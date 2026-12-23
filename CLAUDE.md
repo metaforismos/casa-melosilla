@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V10 (vidrios altos y cielo inclinado en el living, logia con puerta y ventana, zinc negro); V08 y V09 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
+**Estado (2026-12-23):** V11 (vigas a la vista, vidrios altos en living y dormitorio principal, ventana triangular hacia los autos); V08 a V10 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
 **Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
 Los archivos de `local/` no se suben.
 
@@ -24,10 +24,13 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Nunca dibujar una vista aparte: si algo no calza, se corrige el modelo.
 - Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
-- Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V10: `comun`), que siguen el techo. Los tabiques que dan
+- Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
   Desde `ante` 1,90 cuentan como altos y en la planta van en trazos por fuera del muro.
+- `vigas`: `tramos` son `[x, y0, y1]`; corren del bosque al frente y calzan con los palillos de los vidrios altos (hay prueba).
+  Si se mueve un vidrio alto, se mueven sus vigas. La sección es de referencia, no de cálculo.
+- Ventana triangular: `dintel` igual a `ante` y `dintelA` según la pendiente del techo.
 - `revestimiento`: `zinc` (V10) o madera si no se pone.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);

@@ -210,6 +210,17 @@ export function proyectar(m, vista) {
     }
   }
 
+  // Vigas a la vista: corren de y0 a y1 pegadas bajo el techo.
+  if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos) {
+    const bajo = (y) => altoTecho(m, y) - et, x0 = x - m.vigas.ancho / 2, x1 = x + m.vigas.ancho / 2, g = m.vigas.alto;
+    const [p0, p1] = eje === 'x' ? [x0, x1] : [y0, y1];
+    const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
+    if (fondo <= 0) continue;
+    const y = cerca < 0 ? pos : hacia > 0 ? y0 : y1;
+    const pts = eje === 'x' ? P([[y0, bajo(y0) - g], [y1, bajo(y1) - g], [y1, bajo(y1)], [y0, bajo(y0)]]) : rectP(x0, x1, bajo(y) - g, bajo(y));
+    if (cerca < 0) cortado.push({ clase: 'viga-cortada', pts }); else lejos.push({ clase: 'viga', hondo: cerca, pts });
+  }
+
   for (const { rect: [a, b, c, d] } of techos(m)) {
     if (eje === 'x') {
       const cerca = Math.min(hondo(a), hondo(c)), fondo = Math.max(hondo(a), hondo(c));

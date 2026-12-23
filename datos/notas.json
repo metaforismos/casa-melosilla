@@ -219,6 +219,11 @@
         "de": "Claude",
         "texto": "El techo de los autos queda encima de esta ventana y le quita casi todo el sol directo, caiga hacia donde caiga. Propongo que la franja pegada a la casa (1,20 m, el paso a pie) sea traslúcida: entra claridad. ¿La pongo?",
         "fecha": "2026-12-23T12:55:33.874Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "En la V11 la ventana triangular ya trae luz al comedor por encima del techo de los autos, así que la franja traslúcida pasa a ser opcional.",
+        "fecha": "2026-12-23T13:08:07.000Z"
       }
     ]
   },
@@ -246,6 +251,11 @@
         "de": "Claude",
         "texto": "Listo en la V10: los dos vidrios altos del living y el cielo inclinado, de 2,72 m en la cocina a 3,92 m al frente.",
         "fecha": "2026-12-23T13:04:31.000Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "En la V11, como pediste: vigas a la vista en vez del cielo raso, vidrio alto también en el dormitorio principal (2,90 × 1,28 m) y ventana triangular hacia los autos, de 5,81 m, que cierra en punta donde termina la logia.",
+        "fecha": "2026-12-23T13:08:07.000Z"
       }
     ]
   }

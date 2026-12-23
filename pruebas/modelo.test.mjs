@@ -63,6 +63,29 @@ test('V10: lo que respondió Andrés está en el modelo', () => {
   assert.ok(Math.hypot(c[0] - d[2], d[1] - c[3]) >= 0.85, 'paso en la logia');
 });
 
+test('V11: vigas a la vista, vidrio alto en el dormitorio y ventana triangular', () => {
+  const n = leer('v11.json'), muro = (id) => n.muros.find((w) => w.id === id);
+  const t = muro('autos').vanos.find((v) => v.ante > 2);
+  assert.equal(t.dintel, t.ante, 'cierra en punta');
+  assert.ok(Math.abs((t.dintelA - t.dintel) / (t.a - t.de) + n.alturas.pendiente) < 0.002, 'sigue la pendiente del techo');
+  assert.ok(t.ante > n.techoAutos.alto, 'pasa sobre el techo de los autos');
+  assert.ok(t.de >= n.recintos.find((r) => r.id === 'logia').rects[0][3], 'no llega a la logia');
+  const d = muro('frente-suite').vanos.find((v) => v.ante > 2);
+  assert.ok(Math.abs(d.dintel - d.ante - 1.28) < 0.01);
+  const abiertos = n.recintos.filter((r) => n.cieloInclinado.includes(r.id));
+  const enAbierto = (x, y) => abiertos.some((r) => r.rects.some(([a, b, c, e]) => x >= a && x <= c && y >= b - 0.001 && y <= e + 0.001));
+  for (const [x, y0, y1] of n.vigas.tramos) for (let y = y0; y <= y1; y += 0.1) for (const l of [-0.06, 0.06]) assert.ok(enAbierto(x + l, y), `viga ${x} fuera del cielo abierto en y ${y}`);
+  // Las vigas llegan a los palillos o a los bordes de los vidrios altos: ninguna queda frente a un paño.
+  for (const w of ['frente-living', 'frente-suite']) {
+    const v = muro(w).vanos.find((o) => o.ante > 2), fin = muro(w).de[1] - 0.1;
+    for (const [x] of n.vigas.tramos.filter((g) => Math.abs(g[2] - fin) < 0.01 && g[0] > v.de - 0.5 && g[0] < v.a + 0.5)) {
+      const k = ((x - v.de) / (v.a - v.de)) * v.hojas;
+      assert.ok(Math.abs(k - Math.round(k)) < 0.02, `${w}: viga ${x} frente a un paño`);
+    }
+  }
+  assert.ok(altoTecho(n, 0.1) - n.alturas.espesorTecho - n.vigas.alto > 2.4, 'paso libre bajo las vigas');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
@@ -80,7 +103,8 @@ for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) =
       const vs = [...w.vanos].sort((p, q) => p.de - q.de);
       vs.forEach((v, i) => {
         assert.ok(v.de >= t.ini && v.a <= t.fin && v.a > v.de, `${w.id} vano ${v.de}–${v.a}`);
-        for (const l of [v.de, v.a]) assert.ok((v.ante ?? 0) < altoVano(v, l) && altoVano(v, l) <= altoMuro(n, w, t.h ? t.fijo : l) - 0.1, `${w.id} alto`);
+        assert.ok((v.ante ?? 0) < altoVano(v, v.a), `${w.id} vano sin alto`);
+        for (const l of [v.de, v.a]) assert.ok((v.ante ?? 0) <= altoVano(v, l) && altoVano(v, l) <= altoMuro(n, w, t.h ? t.fijo : l) - 0.1, `${w.id} alto`);
         // Dos vanos pueden compartir el largo si uno queda sobre el otro, con al menos 30 cm para la viga.
         for (const o of vs.slice(0, i)) assert.ok(v.de >= o.a || (v.ante ?? 0) >= Math.max(o.dintel, o.dintelA ?? 0) + 0.3 || (o.ante ?? 0) >= Math.max(v.dintel, v.dintelA ?? 0) + 0.3, `${w.id} traslape`);
       });

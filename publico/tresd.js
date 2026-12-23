@@ -27,6 +27,7 @@ const MIRADAS = [
   { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58 },
   { id: 'galeria', nombre: 'Galería, desde el hall', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66 },
   { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72 },
+  { id: 'suite', nombre: 'Dormitorio principal', de: [0.6, 7.2, 1.6], a: [1.6, 8.7, 1.78], fov: 74 },
 ];
 
 export function montar(el) {
@@ -82,7 +83,13 @@ export function montar(el) {
     const z0 = w.base ?? 0;
     return placa(t, [[ini, z0], [fin, z0], [fin, alto(fin)], [ini, alto(ini)]], a0, a1, mat, w.vanos.map((v) => bordeVano(v, v.ante ?? 0.0005)));
   }
-  const bordeVano = (v, b, e = 0) => [[v.de + e, b + e], [v.a - e, b + e], [v.a - e, altoVano(v, v.a - e) - e], [v.de + e, altoVano(v, v.de + e) - e]];
+  function bordeVano(v, b, e = 0) {
+    const alto = (l) => altoVano(v, l) - e;
+    // Vidrio triangular: el borde de arriba se junta con el de abajo antes de llegar al extremo.
+    const punta = v.dintelA ? v.de + ((b + 2 * e - v.dintel) * (v.a - v.de)) / (v.dintelA - v.dintel) : v.de;
+    if (v.dintelA && punta >= v.de + e - 1e-6) return [[punta, b + e], [v.a - e, b + e], [v.a - e, alto(v.a - e)]];
+    return [[v.de + e, b + e], [v.a - e, b + e], [v.a - e, alto(v.a - e)], [v.de + e, alto(v.de + e)]];
+  }
 
   /** Pieza plana y vertical con forma libre [largo, alto], puesta a lo largo de un muro entre a0 y a1 de su eje. */
   function placa(t, puntos, a0, a1, mat, huecos = [], sombra = true) {
@@ -100,7 +107,7 @@ export function montar(el) {
     const t = tramo(w), z0 = v.ante ?? 0;
     const C = (l0, l1, a0, a1, b0, b1, mat, s) => g.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
     if (v.tipo === 'ventana' && v.dintelA) {
-      const e = 0.05, p = 0.03;
+      const e = 0.04, p = 0.03;
       g.add(placa(t, bordeVano(v, z0), -0.006, 0.006, M.vidrio, [], false), placa(t, bordeVano(v, z0), -p, p, M.marco, [bordeVano(v, z0, e)]));
       for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, altoVano(v, l) - e / 2, M.marco); }
     } else if (v.tipo === 'ventana') {
@@ -197,6 +204,7 @@ export function montar(el) {
     const bajo = (y) => altoTecho(m, y) - m.alturas.espesorTecho - 0.004;
     if (!m.cieloInclinado) for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
     else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], bajo, 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
+    if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y) - 0.01, m.vigas.alto, M.madera));
     techo.visible = conTecho;
     casa.add(techo); escena.add(casa);
     pintar();

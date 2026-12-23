@@ -85,9 +85,10 @@ export function planta(m) {
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
   const autos = ta ? rect(...ta.rect, 'proyeccion') + ta.pilares.map((p) => rect(...p, 'poche')).join('') : '';
+  const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   return {
     caja: [-2.7, -3.9, 35.2, 16.7],
-    svg: exterior + pisos(m) + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: exterior + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
