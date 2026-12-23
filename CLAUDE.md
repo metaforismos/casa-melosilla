@@ -82,5 +82,7 @@ mira · los renders anteriores se descartaron por errores.
   junto al camino de abajo (oriente) y más de 420 m arriba. Ancho de norte a sur: 33, 70 m; 32, 58 m; 31, 60 m. En las tres parcelas lo más plano está en los primeros 60 m
   desde ese camino (menos de 4 m de desnivel bajo una casa de 31 × 12 m). Es lectura del plano, no levantamiento.
 - Si la casa da la espalda al poniente, su derecha (los autos) queda al norte.
-- Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y costo de obra.
+- **Costos y etapas** (revisión de cinco expertos, 23-dic): `docs/revision-expertos.md`; informes y cálculos en `docs/revision/`. Propuesta por validar: partir por los dormitorios (x 4,20–18,40; 77 m², $60 M sin la parcela)
+  y crecer hacia el living y después la suite. Los cortes de etapa son x = 4,20 y x = 18,40: ningún vano ni mueble fijo los cruza. Los precios no están cotizados.
+- Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y cotizaciones de obra.
 - En Mando: `personales/casa-melosilla`. Terreno y obra no están en el plan de deudas ni en la meta de patrimonio.
