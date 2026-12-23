@@ -1,6 +1,17 @@
 # Terraza, privacidad de las piezas y humo del asado
 
-Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes de IA). Andrés pidió dibujarla el mismo día: es la **V18**. Falta la opinión de Carla. Croquis inicial: `croquis-terraza.png`.
+Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes de IA). Se dibujó el mismo día como **V18**. Croquis inicial: `croquis-terraza.png`.
+
+> **Decisión de Andrés, 23-dic-2026: V19.** No quiere el entablillado en el patio interior: «reduce los espacios en vez de abrirlos. Quiero que la casa se abra y se proyecte». La privacidad se
+> resuelve con el lugar: la terraza va al costado derecho, donde estaban los autos, y los autos se mueven. Falta la opinión de Carla.
+>
+> - Desde la terraza se ve 0 % de las ventanas de las piezas: las tapa la propia casa. Desde el camino a la puerta se ve hasta 40 %, y en la puerta misma, todo: ahí quedan las cortinas.
+> - Las dos ventanas del costado pasan a correderas de vidrio. El techo de vidrio de los autos se queda y cubre la mesa; no da sombra.
+> - El patio queda a cielo abierto, salvo 9,6 m² de vidrio sobre la entrada.
+> - Autos adelante a la derecha, sin techo, a unos 22 m de camino de la puerta. Es un lugar propuesto: depende de por dónde se entra al terreno.
+> - Parrilla con ruedas a 7,5 m del living y 5 m de los autos.
+>
+> Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa
 La terraza al medio de la U no convence, las piezas pierden privacidad y un asado ahí llenaría la casa de humo.

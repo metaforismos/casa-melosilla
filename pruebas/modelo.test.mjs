@@ -237,6 +237,40 @@ test('V18: privacidad de las piezas y distancias por el fuego', () => {
   assert.ok(n.arbustos.every(({ en: [x, y], radio }) => lejos(parrilla, [x, y, x, y]) - radio >= 5), 'parrilla sin ramas a 5 m');
 });
 
+test('V19: patio abierto y terraza al costado, en el lugar de los autos', () => {
+  const n = leer('v19.json'), v17 = leer('v17.json'), de = (t) => n.exterior.find((e) => e.tipo === t).rect;
+  for (const k of ['huella', 'cuerpos', 'recintos', 'vigas', 'alturas', 'techoAutos', 'cieloInclinado']) assert.deepEqual(n[k], v17[k], k);
+  assert.ok(!n.pantallas && !n.arbustos && !n.techoTerraza, 'nada cierra el patio');
+  assert.deepEqual(n.muros.filter((w) => w.id !== 'autos'), v17.muros.filter((w) => w.id !== 'autos'), 'solo cambia el muro del costado');
+  const costado = (m) => m.muros.find((w) => w.id === 'autos').vanos, [logia, comedor, living, alta] = costado(n), antes = costado(v17);
+  assert.deepEqual([logia, alta], [antes[0], antes[3]]);
+  for (const [v, w] of [[comedor, antes[1]], [living, antes[2]]]) assert.deepEqual([v.abre, v.ante, v.de, v.a, v.dintel], ['corredera', undefined, w.de, w.a, w.dintel], 'la ventana baja al piso');
+  // La terraza cubre todas las salidas del costado y ocupa el lugar que tenían los autos.
+  const terraza = de('terraza'), autos = de('autos'), viejo = v17.exterior.find((e) => e.tipo === 'autos').rect;
+  assert.ok(terraza[0] <= viejo[0] && terraza[1] <= viejo[1] && terraza[2] >= viejo[2] && terraza[3] >= viejo[3]);
+  for (const v of [logia, comedor, living]) assert.ok(v.de > terraza[1] && v.a < terraza[3], `${v.recinto} sale a la terraza`);
+  // Desde la terraza no se ve ninguna ventana de las piezas: la tapa la propia casa.
+  const piezas = n.muros.find((w) => w.id === 'patio').vanos.filter((v) => v.tipo === 'ventana');
+  const enCasa = (x, y) => n.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b + 0.01 && y < d);
+  for (const v of piezas) for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) for (const X of [v.de, (v.de + v.a) / 2, v.a]) {
+    const x = terraza[0] + ((terraza[2] - terraza[0]) * (i + 0.5)) / 12, y = terraza[1] + ((terraza[3] - terraza[1]) * (j + 0.5)) / 12;
+    let tapa = false;
+    for (let s = 0.01; s < 1 && !tapa; s += 0.01) tapa = enCasa(x + (X - x) * s, y + (5.5 - y) * s);
+    assert.ok(tapa, `${v.recinto} se ve desde la terraza en ${x}, ${y}`);
+  }
+  // Mesa y sillas bajo el vidrio, sin chocar entre sí ni con los pilares y con paso libre ante las puertas.
+  const [a, b, c, d] = n.techoAutos.rect, mesa = n.muebles.filter((q) => q.fuera && q.tipo !== 'parrilla').map((q) => q.rect), todo = [...mesa, ...n.techoAutos.pilares];
+  assert.equal(mesa.length, 11, 'mesa y diez sillas');
+  for (const q of mesa) assert.ok(q[0] >= a + 1.2 && q[1] >= b && q[2] <= c && q[3] <= d, `${q} fuera del techo o sin paso`);
+  todo.forEach((p, i) => todo.slice(i + 1).forEach((q) => assert.ok(!(Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005), `chocan ${p} y ${q}`)));
+  // Los autos no quedan ni frente a la terraza ni a su costado.
+  for (const q of n.muebles.filter((x) => x.tipo === 'auto').map((x) => x.rect)) assert.ok(q[0] > autos[0] && q[1] > autos[1] && q[2] < autos[2] && q[3] < autos[3], 'autos en su lugar');
+  assert.ok(autos[0] >= terraza[2] + 1.5 && autos[1] >= terraza[3] + 1, 'vista libre desde la terraza');
+  const parrilla = n.muebles.find((q) => q.tipo === 'parrilla').rect, lejos = (q) => Math.hypot(Math.max(0, q[0] - parrilla[2], parrilla[0] - q[2]), Math.max(0, q[1] - parrilla[3], parrilla[1] - q[3]));
+  for (const w of n.muros.filter((x) => x.ext)) for (const v of w.vanos) { const t = tramo(w); assert.ok(lejos(t.h ? [v.de, t.fijo - 0.1, v.a, t.fijo + 0.1] : [t.fijo - 0.1, v.de, t.fijo + 0.1, v.a]) >= 7.4, `parrilla cerca de ${v.recinto}`); }
+  assert.ok(lejos(autos) >= 5, 'parrilla lejos de los autos');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

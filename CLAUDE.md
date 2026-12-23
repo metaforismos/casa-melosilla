@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V18 (la terraza sale del medio y va delante del living; el patio queda como jardín de las piezas; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V17 para comparar.
+**Estado (2026-12-23):** V19 (patio interior abierto, terraza al costado en el lugar de los autos, autos adelante a la derecha; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V18 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -32,6 +32,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Desde la V18, `techoPatio` cubre solo el paso a la puerta. `techoTerraza` es un techo opaco suelto, con la misma fórmula de caída; `pantallas` son tablillas (`rect` y `alto`) y
   `arbustos` van por centro, radio y alto. Los muebles de afuera llevan `fuera: true` y `piso` (el nivel donde se apoyan). La parrilla, como los autos, sale solo en la planta y el 3D.
   Hay pruebas de privacidad (cuánto tapa la pantalla) y de fuego (arbustos a 2 m de las ventanas, parrilla a 7,4 m): si se mueve algo, mandan esas.
+- **Nada de entablillados ni cierros en el patio interior** (Andrés, V19: «Quiero que la casa se abra y se proyecte»). La privacidad se resuelve con el lugar de las cosas, no tapando. En la V19 `techoAutos` es el
+  techo de la terraza (el nombre quedó por las versiones anteriores) y `alCostado` en `dibujo.js` cambia los rótulos y agranda la hoja. Hay prueba de que desde la terraza no se ve ninguna ventana de las piezas.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
