@@ -1,0 +1,10 @@
+[build]
+builder = "RAILPACK"
+# Solo se publica de nuevo si cambia la página o el modelo, no por notas ni documentos.
+watchPatterns = ["publico/**", "modelo/**", "servidor.mjs", "package.json", "package-lock.json", "railway.toml"]
+
+[deploy]
+startCommand = "node servidor.mjs"
+healthcheckPath = "/health"
+healthcheckTimeout = 60
+restartPolicyType = "ALWAYS"

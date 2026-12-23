@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Plano, fachadas, cortes y 3D de Casa Melosilla desde un modelo único",
   "type": "module",
+  "engines": { "node": "24.x" },
   "scripts": {
     "start": "node servidor.mjs",
     "test": "node --test pruebas/*.test.mjs"

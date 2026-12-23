@@ -1,15 +1,41 @@
 // Servidor de Casa Melosilla: página estática, versiones del modelo y notas. Sin dependencias.
+// En este computador no pide clave. Publicado exige CLAVE y un disco fijo para las notas; sin eso no arranca.
 import { createServer } from 'node:http';
-import { readFile, writeFile, rename, readdir, stat } from 'node:fs/promises';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { constants, copyFile, mkdir, readFile, writeFile, rename, readdir, stat } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('.', import.meta.url));
 const publico = join(raiz, 'publico');
 const modelos = join(raiz, 'modelo');
-const archivoNotas = join(raiz, 'datos', 'notas.json');
+const publicado = !!process.env.RAILWAY_ENVIRONMENT_NAME;
+const clave = (process.env.CLAVE ?? '').trim();
+const discoFijo = process.env.DATOS || process.env.RAILWAY_VOLUME_MOUNT_PATH;
+const archivoNotas = join(discoFijo || join(raiz, 'datos'), 'notas.json');
 const puerto = Number(process.env.PORT || 4400);
-const anfitrion = process.env.HOST || '127.0.0.1';
+const anfitrion = process.env.HOST || (publicado ? '0.0.0.0' : '127.0.0.1');
+if (!clave && anfitrion !== '127.0.0.1') { console.error('Falta CLAVE: sin clave solo se abre en este computador'); process.exit(1); }
+if (publicado && !discoFijo) { console.error('Falta el disco fijo: las notas se borrarían en cada deploy'); process.exit(1); }
+// Disco nuevo: parte con las notas del repositorio. Si ya tiene notas, no se tocan.
+if (discoFijo) {
+  await mkdir(discoFijo, { recursive: true });
+  await copyFile(join(raiz, 'datos', 'notas.json'), archivoNotas, constants.COPYFILE_EXCL).catch((e) => { if (e.code !== 'EEXIST') throw e; });
+}
+
+// Una vez publicada, las notas viven allá: la página local las lee y las escribe en la publicada, y deja aquí una copia.
+const remota = clave || discoFijo ? null : await readFile(join(raiz, 'local', 'publicada.json'), 'utf8').then(JSON.parse, () => null);
+async function enPublicada(ruta, datos) {
+  const r = await fetch(remota.url + ruta, {
+    method: datos ? 'POST' : 'GET', body: datos && JSON.stringify(datos), signal: AbortSignal.timeout(6000),
+    headers: { 'content-type': 'application/json', authorization: 'Basic ' + Buffer.from('casa:' + remota.clave).toString('base64') },
+  }).catch(() => { throw Object.assign(new Error('Sin conexión con la página publicada'), { estado: 502 }); });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'La página publicada no respondió'), { estado: r.status === 401 ? 502 : r.status });
+  return j;
+}
 
 const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 
@@ -21,6 +47,9 @@ async function guardarNotas(notas) {
 // Las escrituras van en fila para que dos notas seguidas no se pisen.
 let fila = Promise.resolve();
 const enFila = (f) => (fila = fila.then(f, f));
+
+const autor = (b) => (b.de === 'Claude' ? 'Claude' : 'Andrés');
+let selloNotas = 0;
 
 const versiones = async () => (await readdir(modelos)).filter((f) => /^v\d+[a-z]?\.json$/.test(f)).map((f) => f.slice(0, -5)).sort();
 
@@ -36,6 +65,44 @@ const texto = (t) => {
   return s.slice(0, 4000);
 };
 
+/* ---------- Clave ---------- */
+const huella = (t) => createHash('sha256').update(String(t)).digest();
+const sesion = createHmac('sha256', clave || 'sin clave').update('casa-melosilla').digest('hex');
+const fallas = new Map(); // intentos fallidos por dirección: 10 y espera 15 minutos
+const quien = (req) => (publicado && String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim()) || req.socket.remoteAddress;
+function probar(req, intento) {
+  const ip = quien(req), f = fallas.get(ip), ahora = Date.now();
+  if (f && f.n >= 10 && ahora < f.hasta) throw Object.assign(new Error('Demasiados intentos. Prueba de nuevo en 15 minutos'), { estado: 429 });
+  if (timingSafeEqual(huella(intento), huella(clave))) { fallas.delete(ip); return true; }
+  if (fallas.size > 5000) fallas.clear();
+  fallas.set(ip, { n: f && ahora < f.hasta ? f.n + 1 : 1, hasta: ahora + 15 * 60e3 });
+  return false;
+}
+function autorizado(req) {
+  if (!clave) return true;
+  const c = String(req.headers.cookie ?? '').split(/;\s*/).find((x) => x.startsWith('casa='));
+  if (c && timingSafeEqual(huella(c.slice(5)), huella(sesion))) return true;
+  const b = String(req.headers.authorization ?? '');
+  return b.startsWith('Basic ') && probar(req, Buffer.from(b.slice(6), 'base64').toString().split(':').slice(1).join(':'));
+}
+const entrada = (error = '') => `<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Casa Melosilla</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#17302b;background:#fff}
+form{width:min(300px,100%)}svg{width:76px;display:block}h1{font-size:22px;font-weight:640;letter-spacing:-.012em;margin:18px 0 22px}label{display:block;color:#566b65;margin-bottom:6px}
+input,button{width:100%;font:inherit;padding:11px 13px;border-radius:8px}input{border:1px solid #b9c7c1;color:inherit}button{margin-top:12px;border:0;background:#153731;color:#fff;font-weight:600;cursor:pointer}
+:focus-visible{outline:2px solid #177589;outline-offset:2px}p{color:#ad4a29;margin:12px 0 0}</style></head>
+<body><form method="post" action="/entrar"><svg viewBox="0 0 25 13" aria-hidden="true"><path d="M1 1h23v10h-7V6H5v7H1z" fill="#153731"/></svg><h1>Casa Melosilla</h1>
+<label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" autofocus required><button>Entrar</button>${error && `<p role="alert">${error}</p>`}</form></body></html>`;
+
+/* ---------- Archivos: comprimidos y con sello, para que en el teléfono no se bajen de nuevo ---------- */
+const comprimir = promisify(gzip), guardados = new Map();
+async function estatico(archivo) {
+  const { mtimeMs } = await stat(archivo), g = guardados.get(archivo);
+  if (g?.mtimeMs === mtimeMs) return g;
+  const crudo = await readFile(archivo), n = { mtimeMs, crudo, chico: extname(archivo) === '.woff2' ? null : await comprimir(crudo), etag: `"${huella(crudo).toString('hex').slice(0, 20)}"` };
+  guardados.set(archivo, n);
+  return n;
+}
+
 async function api(req, ruta) {
   if (req.method === 'GET' && ruta === '/api/versiones') return versiones();
   if (req.method === 'GET' && ruta.startsWith('/api/modelo/')) {
@@ -43,15 +110,21 @@ async function api(req, ruta) {
     if (!(await versiones()).includes(id)) return null;
     return JSON.parse(await readFile(join(modelos, id + '.json'), 'utf8'));
   }
-  // La página lo consulta seguido: cambia cuando Claude edita el modelo o contesta una nota.
+  // La página lo consulta seguido: cambia cuando Claude edita el modelo, contesta una nota o publica.
   if (req.method === 'GET' && ruta === '/api/sello') {
     const marcas = await Promise.all([archivoNotas, ...(await versiones()).map((v) => join(modelos, v + '.json'))].map((f) => stat(f).then((s) => s.mtimeMs, () => 0)));
-    return { notas: marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1 };
+    if (remota) selloNotas = await enPublicada('/api/sello').then((s) => s.notas, () => selloNotas);
+    return { notas: remota ? selloNotas : marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1, build: process.env.RAILWAY_DEPLOYMENT_ID ?? '' };
+  }
+  if (remota && ruta.startsWith('/api/notas')) {
+    if (req.method === 'POST') return enPublicada(ruta, await cuerpo(req));
+    if (ruta !== '/api/notas') return null;
+    return enPublicada(ruta).then((n) => enFila(async () => { if (JSON.stringify(n) !== JSON.stringify(await leerNotas())) await guardarNotas(n); return n; }), () => leerNotas());
   }
   if (req.method === 'GET' && ruta === '/api/notas') return leerNotas();
   if (req.method === 'POST' && ruta === '/api/notas') {
     const b = await cuerpo(req);
-    const nueva = { version: String(b.version ?? '').slice(0, 10), vista: b.vista ?? { tipo: 'planta' }, x: Number(b.x), y: Number(b.y), estado: 'abierta', mensajes: [{ de: 'Andrés', texto: texto(b.texto), fecha: new Date().toISOString() }] };
+    const nueva = { version: String(b.version ?? '').slice(0, 10), vista: b.vista ?? { tipo: 'planta' }, x: Number(b.x), y: Number(b.y), estado: 'abierta', mensajes: [{ de: autor(b), texto: texto(b.texto), fecha: new Date().toISOString() }] };
     if (!Number.isFinite(nueva.x) || !Number.isFinite(nueva.y)) throw Object.assign(new Error('Falta el punto en el plano'), { estado: 400 });
     return enFila(async () => {
       const notas = await leerNotas();
@@ -63,7 +136,7 @@ async function api(req, ruta) {
   const m = ruta.match(/^\/api\/notas\/(\d+)$/);
   if (req.method === 'POST' && m) {
     const b = await cuerpo(req);
-    const mensaje = b.texto === undefined ? null : { de: 'Andrés', texto: texto(b.texto), fecha: new Date().toISOString() };
+    const mensaje = b.texto === undefined ? null : { de: autor(b), texto: texto(b.texto), fecha: new Date().toISOString() };
     return enFila(async () => {
       const notas = await leerNotas();
       const n = notas.find((x) => x.id === Number(m[1]));
@@ -77,22 +150,44 @@ async function api(req, ruta) {
   return null;
 }
 
-createServer(async (req, res) => {
-  const ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname);
+const servidor = createServer(async (req, res) => {
+  res.setHeader('x-robots-tag', 'noindex, nofollow');
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('referrer-policy', 'same-origin');
+  res.setHeader('x-frame-options', 'SAMEORIGIN');
   const json = (estado, v) => { res.writeHead(estado, { 'content-type': tipos['.json'], 'cache-control': 'no-store' }); res.end(JSON.stringify(v)); };
+  const pedirClave = (estado, error) => { res.writeHead(estado, { 'content-type': tipos['.html'], 'cache-control': 'no-store' }); res.end(entrada(error)); };
+  let ruta;
+  try { ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname); } catch { return json(400, { error: 'Dirección inválida' }); }
   try {
+    if (ruta === '/health') return json(200, { ok: true });
+    if (clave && ruta === '/entrar') {
+      if (req.method !== 'POST') { res.writeHead(303, { location: '/' }); return res.end(); }
+      let s = '';
+      for await (const c of req) { s += c; if (s.length > 2000) return pedirClave(413, 'Clave incorrecta'); }
+      let pasa;
+      try { pasa = probar(req, (new URLSearchParams(s).get('clave') ?? '').trim()); } catch (e) { return pedirClave(e.estado ?? 500, e.message); }
+      if (!pasa) return pedirClave(401, 'Clave incorrecta');
+      res.writeHead(303, { location: '/', 'cache-control': 'no-store', 'set-cookie': `casa=${sesion}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${180 * 86400}${publicado ? '; Secure' : ''}` });
+      return res.end();
+    }
+    if (!autorizado(req)) return String(req.headers.accept).includes('text/html') ? pedirClave(401) : json(401, { error: 'Falta la clave' });
     if (ruta.startsWith('/api/')) {
       const r = await api(req, ruta);
       return r === null ? json(404, { error: 'No existe' }) : json(200, r);
     }
     const archivo = normalize(join(publico, ruta === '/' ? 'index.html' : ruta));
     if (!archivo.startsWith(publico + sep)) return json(404, { error: 'No existe' });
-    const datos = await readFile(archivo);
-    res.writeHead(200, { 'content-type': tipos[extname(archivo)] || 'application/octet-stream', 'cache-control': 'no-cache', 'x-robots-tag': 'noindex, nofollow' });
-    res.end(datos);
+    const { crudo, chico, etag } = await estatico(archivo);
+    const cabeceras = { 'content-type': tipos[extname(archivo)] || 'application/octet-stream', 'cache-control': 'private, no-cache', etag, vary: 'accept-encoding' };
+    if (String(req.headers['if-none-match']).includes(etag)) { res.writeHead(304, cabeceras); return res.end(); }
+    const va = chico && /\bgzip\b/.test(req.headers['accept-encoding']) ? chico : crudo;
+    res.writeHead(200, { ...cabeceras, 'content-length': va.length, ...(va === chico && { 'content-encoding': 'gzip' }) });
+    res.end(req.method === 'HEAD' ? undefined : va);
   } catch (e) {
     if (e.code === 'ENOENT' || e.code === 'EISDIR') return json(404, { error: 'No existe' });
     if (!e.estado) console.error(e);
     json(e.estado || 500, { error: e.estado ? e.message : 'Error del servidor' });
   }
-}).listen(puerto, anfitrion, () => console.log(`Casa Melosilla en http://localhost:${puerto}`));
+}).listen(puerto, anfitrion, () => console.log(`Casa Melosilla en http://localhost:${puerto}${remota ? `, con las notas de ${remota.url}` : ''}`));
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { servidor.close(() => process.exit(0)); servidor.closeAllConnections(); });

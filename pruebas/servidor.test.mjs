@@ -1,0 +1,91 @@
+// La página publicada: clave, notas en disco fijo y archivos.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = fileURLToPath(new URL('..', import.meta.url)), CLAVE = 'solo-para-pruebas', PORT = 4497, url = `http://127.0.0.1:${PORT}`;
+const basico = { authorization: 'Basic ' + Buffer.from('casa:' + CLAVE).toString('base64') }, html = { accept: 'text/html' };
+let disco, proceso;
+async function levantar(extra) {
+  const p = spawn(process.execPath, ['servidor.mjs'], { cwd: raiz, env: { PATH: process.env.PATH, PORT, HOST: '127.0.0.1', ...extra } });
+  const fin = new Promise((r) => p.on('exit', r));
+  return { p, fin, listo: new Promise((r) => { p.stdout.once('data', () => r(true)); fin.then(() => r(false)); }) };
+}
+before(async () => { disco = await mkdtemp(join(tmpdir(), 'casa-')); proceso = await levantar({ CLAVE, DATOS: disco }); assert.ok(await proceso.listo); });
+after(async () => { proceso.p.kill('SIGTERM'); assert.equal(await proceso.fin, 0, 'se apaga limpio'); });
+
+test('sin clave no se ve nada', async () => {
+  for (const r of ['/', '/index.html', '/app.js', '/vendor/three.core.js', '/api/versiones', '/api/modelo/v13', '/api/notas', '/api/sello', '/no-existe']) {
+    const x = await fetch(url + r), t = await x.text();
+    assert.equal(x.status, 401, r);
+    assert.deepEqual(JSON.parse(t), { error: 'Falta la clave' }, r);
+  }
+  const x = await fetch(url + '/', { headers: html }), t = await x.text();
+  assert.equal(x.status, 401);
+  assert.match(t, /name="clave"/);
+  assert.doesNotMatch(t, /app\.js|V\d\d/);
+  assert.equal((await fetch(url + '/api/notas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401);
+  assert.equal((await fetch(url + '/', { headers: { cookie: 'casa=otra' } })).status, 401);
+  assert.equal((await fetch(url + '/health')).status, 200);
+});
+
+test('con la clave se entra y la sesión queda guardada', async () => {
+  const x = await fetch(url + '/entrar', { method: 'POST', body: new URLSearchParams({ clave: CLAVE }), redirect: 'manual' });
+  assert.equal(x.status, 303);
+  const galleta = x.headers.get('set-cookie');
+  assert.match(galleta, /HttpOnly; SameSite=Lax/);
+  assert.ok(!galleta.includes(CLAVE));
+  const p = await fetch(url + '/', { headers: { ...html, cookie: galleta.split(';')[0] } });
+  assert.equal(p.status, 200);
+  assert.match(await p.text(), /app\.js/);
+});
+
+test('las notas parten del repositorio, se guardan en el disco fijo y no se pisan al reiniciar', async () => {
+  const antes = JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8'));
+  assert.deepEqual(await (await fetch(url + '/api/notas', { headers: basico })).json(), antes);
+  const crear = (b, r = '') => fetch(url + '/api/notas' + r, { method: 'POST', headers: { ...basico, 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((x) => x.json());
+  const n = await crear({ version: 'v13', x: 1, y: 2, texto: 'De prueba' });
+  assert.equal(n.mensajes[0].de, 'Andrés');
+  const m = await crear({ de: 'Claude', texto: 'Contestada', estado: 'resuelta' }, '/' + n.id);
+  assert.deepEqual([m.estado, m.mensajes[1].de], ['resuelta', 'Claude']);
+  proceso.p.kill('SIGTERM');
+  assert.equal(await proceso.fin, 0);
+  proceso = await levantar({ CLAVE, DATOS: disco });
+  assert.ok(await proceso.listo);
+  assert.equal((await (await fetch(url + '/api/notas', { headers: basico })).json()).length, antes.length + 1);
+  assert.deepEqual(JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8')), antes, 'las del repositorio no cambian');
+});
+
+test('los archivos van comprimidos y no se bajan dos veces', async () => {
+  const a = await fetch(url + '/vendor/three.core.js', { headers: basico });
+  assert.equal(a.headers.get('content-encoding'), 'gzip');
+  assert.ok(Number(a.headers.get('content-length')) < 400000);
+  assert.ok((await a.text()).length > 1e6);
+  assert.equal((await fetch(url + '/vendor/three.core.js', { headers: { ...basico, 'if-none-match': a.headers.get('etag') } })).status, 304);
+});
+
+test('una dirección rara no bota el servidor ni deja salir de la carpeta', async () => {
+  const { request } = await import('node:http');
+  const crudo = (path) => new Promise((ok) => request({ port: PORT, host: '127.0.0.1', path, headers: basico }, (r) => { r.resume(); ok(r.statusCode); }).end());
+  assert.equal(await crudo('/%'), 400);
+  for (const p of ['/../servidor.mjs', '/..%2fservidor.mjs', '/%2e%2e/datos/notas.json', '/vendor']) assert.equal(await crudo(p), 404, p);
+  assert.equal(await crudo('/health'), 200);
+});
+
+test('sin clave o sin disco fijo no se publica', async () => {
+  for (const extra of [{ HOST: '0.0.0.0' }, { RAILWAY_ENVIRONMENT_NAME: 'production', HOST: '127.0.0.1', CLAVE }]) {
+    const s = await levantar({ PORT: PORT + 1, ...extra });
+    assert.equal(await s.listo, false);
+    assert.equal(await s.fin, 1);
+  }
+});
+
+test('diez claves malas y hay que esperar', async () => {
+  const probar = (clave) => fetch(url + '/entrar', { method: 'POST', body: new URLSearchParams({ clave }), redirect: 'manual' }).then((x) => x.status);
+  for (let i = 0; i < 10; i++) assert.equal(await probar('mala' + i), 401);
+  assert.equal(await probar(CLAVE), 429);
+});
