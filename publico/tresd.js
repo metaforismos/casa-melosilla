@@ -74,7 +74,7 @@ export function montar(el, alMover) {
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#3b4346', '#22282a', 0.2), roughness: 0.55, metalness: 0.25 }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
     piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), ladera: mate('#8f9c74', { side: THREE.DoubleSide }), curva: new THREE.LineBasicMaterial({ color: '#5d6a48', transparent: true, opacity: 0.55 }), patio: mate('#dcd8c8'), terraza: mate('#d9cfba'), jardin: mate('#9db083'), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
-    bloque: mate('#b4b2a9'), panel: mate('#1d2c40', { roughness: 0.25, metalness: 0.3 }), marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
+    agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.12 }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#1d2c40', { roughness: 0.25, metalness: 0.3 }), marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
     tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
   };
@@ -215,7 +215,17 @@ export function montar(el, alMover) {
     if (casa) { escena.remove(casa); casa.traverse((o) => o.geometry?.dispose()); }
     modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
     const { losa, cielo } = m.alturas;
-    const suelo = malla(new THREE.CircleGeometry(170, 64), M.suelo, false);
+    let campo = new THREE.CircleGeometry(170, 64);
+    if (m.piscina) {
+      // El suelo se abre donde va la piscina, para que se vea el fondo bajo el agua.
+      const { rect: [a, b, c, d], hondo: h, muro: g, borde: o, agua } = m.piscina, z = -losa, forma = new THREE.Shape().absarc(0, 0, 170, 0, Math.PI * 2);
+      forma.holes.push(new THREE.Path([[a, b], [a, d], [c, d], [c, b]].map(([x, y]) => new THREE.Vector2(x - 12.5, 5 - y))));
+      campo = new THREE.ShapeGeometry(forma, 32);
+      const anillo = (k, z0, z1, mat) => casa.add(caja(a - k, b - k, z0, c + k, b, z1, mat), caja(a - k, d, z0, c + k, d + k, z1, mat), caja(a - k, b, z0, a, d, z1, mat), caja(c, b, z0, c + k, d, z1, mat));
+      anillo(g, z - h, z - 0.01, M.vaso); anillo(o, z - 0.004, z + 0.03, M.terraza);
+      casa.add(caja(a, b, z - h - g, c, d, z - h, M.vaso), caja(a, b, z - agua - 0.01, c, d, z - agua, M.agua, false));
+    }
+    const suelo = malla(campo, M.suelo, false);
     suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005, 5);
     casa.add(suelo, ladera(m), bosque(m));
     for (const e of m.exterior) { const [a, b, c, d] = e.rect; casa.add(caja(a, b, -losa, c, d, e.tipo === 'jardin' ? -losa + 0.012 : -0.02, M[e.tipo], false)); }

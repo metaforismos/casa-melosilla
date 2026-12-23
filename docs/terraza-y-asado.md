@@ -27,6 +27,12 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 > - Quincho de 2,40 × 0,80 m contra el fondo, a 3,1 m de la mesa. Ducto hasta 4,92 m, 60 cm sobre el punto más alto de la casa.
 > - Reemplaza lo dicho abajo sobre descartar la parrilla fija, pero la duda sigue: con viento por sobre la casa el humo puede bajar en el remolino de atrás. En verano el viento viene casi siempre del surponiente, que lo empuja hacia los autos y no hacia el living. El alto final del ducto se define con el viento medido en el terreno.
 >
+> **V23, el mismo día: piscina.** Andrés preguntó si tenía sentido en el patio y aceptó ponerla delante de la terraza: «hazla rectangular, no tapes el espacio para que entren los autos».
+>
+> - 8 × 3 m y 1,40 m de agua, en x 20,5–28,5 e y 15,5–18,5. A 5,20 m de la terraza; su borde, a 2 m de la entrada de autos.
+> - En el patio interior no: miran ahí los dormitorios 2 y 3, el baño y la oficina, queda junto a la puerta de entrada y el 15 de enero ya tiene 25 % de sombra a las 15:50 y no le queda sol a las 18:00. Adelante sigue casi completo a esa hora (cálculo propio, frente al oriente).
+> - Falta: de dónde viene el agua y cuánta hay, si el suelo baja hacia el frente, y el permiso en la Dirección de Obras.
+>
 > Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa

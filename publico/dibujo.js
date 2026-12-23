@@ -85,6 +85,10 @@ function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, du
     + rect(e, b, f, campana.hasta, 'proyeccion') + rect(x - k, y - k, x + k, y + k, 'mueble') + texto(...rotulo, nombre, 't-m t-suave t-fuerte halo-no', 'dy=".35em"');
 }
 
+/** Rectángulo de la piscina con su borde. */
+const conBorde = ({ rect: [a, b, c, d], borde: g }) => [a - g, b - g, c + g, d + g];
+const piscinaPlanta = (q) => rect(...conBorde(q), 'ext-acceso') + rect(...q.rect, 'agua');
+
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
 export function planta(m) {
@@ -93,6 +97,7 @@ export function planta(m) {
   const rotulos = [
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
+    ...(m.piscina ? [texto((m.piscina.rect[0] + m.piscina.rect[2]) / 2, (m.piscina.rect[1] + m.piscina.rect[3]) / 2, `${m.piscina.nombre}, ${fmt(m.piscina.rect[2] - m.piscina.rect[0])} × ${fmt(m.piscina.rect[3] - m.piscina.rect[1])}`, 't-m t-fuerte', 'dy=".35em"')] : []),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, Math.max(12.35, ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
     ...techosCostado(m).map((t) => texto(t.rotulo ?? (t.rect[0] + t.rect[2]) / 2, 7.15, `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
@@ -103,10 +108,10 @@ export function planta(m) {
   const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
-  const afuera = [...m.exterior, ...m.muebles], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
+  const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
-    svg: exterior + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -185,7 +190,8 @@ export function corte(m, c) {
   const { piezas, dentro, U, cielos: techosInt } = vista;
   const minimo = 0;
   const ta = techosCostado(m).at(-1), conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
-  const lo = c.eje === 'x' ? [0, Math.max(11.4, m.techoTerraza?.rect[3] ?? 0)] : [0, conAutos ? ta.rect[2] : 25];
+  const pi = c.eje === 'x' && m.piscina && c.pos > m.piscina.rect[0] && c.pos < m.piscina.rect[2] && m.piscina; // el corte sigue hasta la piscina si la cruza
+  const lo = c.eje === 'x' ? [0, Math.max(11.4, m.techoTerraza?.rect[3] ?? 0, pi ? conBorde(pi)[3] : 0)] : [0, conAutos ? ta.rect[2] : 25];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const planos = techosInt.filter((t) => !t.inclinado);
@@ -205,24 +211,28 @@ export function corte(m, c) {
   const borde = (u) => (c.eje === 'x' ? altoTecho(m, U(1) * u) : altoTecho(m, c.pos));
   const [p0, p1] = dentro.length ? [dentro[0][0], dentro[dentro.length - 1][1]] : [a, b];
   // El alto se lee en el eje del muro, como en las láminas; las marcas van afuera de todo lo dibujado.
-  const eje = m.muros.find((w) => w.ext).esp / 2, todo = piezas.flatMap((p) => p.pts || p.linea).map((p) => p[0]);
+  const eje = m.muros.find((w) => w.ext).esp / 2, todo = piezas.filter((p) => !p.fuera).flatMap((p) => p.pts || p.linea).map((p) => p[0]);
   const tp = c.eje === 'x' && m.techoPatio && c.pos > m.techoPatio.rect[0] && c.pos < m.techoPatio.rect[2] && m.techoPatio;
   const alturas = (u, der) => (tp && der === c.hacia > 0 ? [0, altoPatio(tp, tp.rect[3]), borde(u)] : conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : [0, cielo, borde(u)]);
   const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
   const suelo = m.alturas.losa, lado = ladoDerecho(m);
+  const alberca = pi ? (() => {
+    const [p, q] = [U(pi.rect[1]), U(pi.rect[3])].sort((x, y) => x - y), z = suelo + pi.agua;
+    return texto((p + q) / 2, z + 0.7, pi.nombre, 't-m', 'dy=".35em"') + cota({ eje: 'x', en: suelo + pi.hondo + 0.65, puntos: [p, q] }) + cota({ eje: 'y', en: U(1) > 0 ? q + 0.75 : p - 0.45, puntos: [z, suelo + pi.hondo] });
+  })() : '';
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', lado] : [lado, 'Suite'];
   return {
     caja: [a - 2.2, -5.1, b - a + 4.4, 7.9],
     svg: defs(m) + piezas.filter((p) => !['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') + cielos + etq +
       piezas.filter((p) => ['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') +
-      linea(a - 1.8, suelo, b + 1.8, suelo, 'suelo') + marcas + nombres + texto(a - 1.8, -4.65, ex[0], 't-suave') + texto(b + 1.8, -4.65, ex[1], 't-f t-suave'),
+      linea(a - 1.8, suelo, b + 1.8, suelo, 'suelo') + marcas + nombres + alberca + texto(a - 1.8, -4.65, ex[0], 't-suave') + texto(b + 1.8, -4.65, ex[1], 't-f t-suave'),
   };
 }
 
 /** Planta guía: dónde pasa el corte, o desde qué lado se mira la fachada. */
 export function guia(m, v, tipo) {
-  const fin = m.techoTerraza ? 14 : 13, der = alCostado(m) ? techosCostado(m).at(-1).rect[2] + 1.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
-  let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
+  const fin = m.piscina ? m.piscina.rect[3] + 1.5 : m.techoTerraza ? 14 : 13, der = alCostado(m) ? techosCostado(m).at(-1).rect[2] + 1.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
+  let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + (m.piscina ? piscinaPlanta(m.piscina) : '') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {
     const [p, q] = v.eje === 'x' ? [[v.pos, -1.6], [v.pos, fin]] : [[-1.6, v.pos], [der, v.pos]];

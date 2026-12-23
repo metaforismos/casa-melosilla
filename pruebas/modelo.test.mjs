@@ -345,6 +345,25 @@ test('V22: el quincho va al fondo de la terraza, bota el humo sobre la casa y no
   const suma = partesQuincho(q); assert.ok(suma.every((z) => z.z1 > z.z0));
 });
 
+test('V23: la piscina es rectangular y no toca la entrada de los autos', () => {
+  const n = leer('v23.json'), v22 = leer('v22.json'), { rect: [a, b, c, d], borde: g } = n.piscina, de = (f) => n.exterior.find(f).rect;
+  assert.ok(c - a > d - b);
+  // Los autos entran de frente por una franja de 6 m que sigue libre hasta pasar la piscina.
+  const entrada = de((e) => e.nombre === 'Entrada de autos');
+  assert.ok(entrada[2] - entrada[0] >= 6 && entrada[3] > d + g && entrada[0] - (c + g) >= 2);
+  // Nada de lo que ya estaba queda debajo de la piscina, y el camino a la puerta sigue libre.
+  for (const { rect: [e, f, h, i] } of [...n.exterior, ...n.muebles, n.quincho]) assert.ok(e >= c + g || h <= a - g || f >= d + g || i <= b - g);
+  assert.ok(b - de((e) => e.tipo === 'terraza')[3] >= 5);
+  for (const k of ['muros', 'cuerpos', 'muebles', 'techoAutos', 'quincho', 'fachadas']) assert.deepEqual(n[k], v22[k], k);
+});
+
+test('V23: el corte por el living muestra la piscina y los otros no', () => {
+  const n = leer('v23.json'), agua = (x) => proyectar(n, x).piezas.filter((p) => p.clase === 'agua');
+  for (const x of n.cortes) assert.equal(agua(x).length, x.id === 'C' ? 1 : 0, x.id);
+  const zs = agua(n.cortes.find((x) => x.id === 'C'))[0].pts.map((p) => p[1]);
+  assert.ok(Math.abs(Math.max(...zs) - Math.min(...zs) - 1.4) < 1e-9);
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

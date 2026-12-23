@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V22 (patio interior abierto; al costado del living, la terraza con quincho y los autos, bajo un solo techo con paneles solares; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V21 para comparar.
+**Estado (2026-12-23):** V23 (patio interior abierto; al costado del living, la terraza con quincho y los autos, bajo un solo techo con paneles solares; piscina adelante; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V22 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -39,6 +39,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - **Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera** (Andrés, V22: la «V» de la V20 y la V21 era «absurda»). Es `techoAutos` otra vez; `techoCochera` quedó solo en la V20 y la V21.
   `apoyos` son vigas a medio camino, `placa` el paño de plancha por donde pasa el ducto y `paneles` los solares (`desde`, `filas`, `columnas`, `medida`). La caída es 5 % porque el alto parte bajo el techo de la casa y al final hay que pasar de pie.
 - `quincho` (V22): mesón, fuego, campana y ducto; `partesQuincho` lo arma para todas las vistas. El ducto pasa en 60 cm el punto más alto de la casa y el 3D no pone árboles a menos de 5 m. Hay pruebas de las dos medidas que no se ven: paso a la logia y campana bajo el techo.
+- `piscina` (V23): rectangular, a ras del suelo, delante del living y la terraza, nunca en el patio interior. **La entrada de los autos queda libre** (Andrés; hay prueba: franja de 6 m hasta pasar la piscina). Va bajo el suelo, así que
+  no sale en las fachadas: se ve en la planta, el 3D y los cortes que la cruzan (el C).
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.

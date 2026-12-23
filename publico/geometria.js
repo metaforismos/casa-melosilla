@@ -368,6 +368,14 @@ export function proyectar(m, vista) {
     if (hondo(c) > 0 && !tapado) lejos.push({ clase: 'mata', hondo: hondo(c), pts: P(Array.from({ length: 20 }, (_, i) => { const g = (i * Math.PI) / 10, r = (v) => Math.sign(v) * Math.abs(v) ** 0.6; return [l + radio * r(Math.cos(g)), medio * (1 + r(Math.sin(g))) - losa]; })) });
   }
 
+  // La piscina va bajo el suelo: solo se ve en los cortes que pasan por ella.
+  if (m.piscina) {
+    const { rect: [a, b, c, d], hondo: h, muro: g, agua } = m.piscina, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], z = -losa;
+    if (pos > q0 && pos < q1) cortado.push(
+      { clase: 'losa-cortada', fuera: true, pts: P([[l0 - g, z], [l0 - g, z - h - g], [l1 + g, z - h - g], [l1 + g, z], [l1, z], [l1, z - h], [l0, z - h], [l0, z]]) },
+      { clase: 'agua', fuera: true, pts: rectP(l0, l1, z - h, z - agua) });
+  }
+
   const rangoZ = (l) => altoTecho(m, eje === 'x' ? l : pos) - et;
   const cielos = tramosCielo(m, vista, dentro);
   const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }));
@@ -415,6 +423,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }
