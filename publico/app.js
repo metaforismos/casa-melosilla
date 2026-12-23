@@ -173,8 +173,31 @@ function recorrido() {
   $('despues').onclick = () => pararEn((sig ?? l[0]).id);
 }
 function pararEn(id) { escena.ir(id); $('centrar').hidden = true; opciones(); }
+/* Plano chico sobre el 3D: muestra dónde estás y hacia dónde miras, y lleva al lugar donde se hace clic. */
+function mapa() {
+  const g = guia(est.m, null, 'paseo'), [x, y, w, h] = g.caja;
+  $('mapa').setAttribute('viewBox', g.caja.join(' ')); $('mapa').style.aspectRatio = `${w} / ${h}`;
+  $('mapa').innerHTML = g.svg + '<g id="aqui"><path class="mira" d="M0 0 4.6-3.2A5.6 5.6 0 0 1 4.6 3.2z"/><circle r=".62"/></g>';
+  ubicar.caja = [x + 0.8, y + 0.8, x + w - 0.8, y + h - 0.8];
+}
+function ubicar({ x, y, giro }) {
+  const [a, b, c, d] = ubicar.caja ?? [];
+  $('aqui')?.setAttribute('transform', `translate(${Math.min(c, Math.max(a, x))} ${Math.min(d, Math.max(b, y))}) rotate(${(giro * 180) / Math.PI})`);
+}
+$('mapa').addEventListener('click', (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('mapa').getScreenCTM().inverse()); escena.irA([p.x, p.y], { deUna: true }); });
+/* Botones de flecha: se mantienen apretados para seguir; un toque corto o Enter da un paso. */
+for (const b of document.querySelectorAll('[data-tecla]')) {
+  let desde = 0;
+  const t = b.dataset.tecla, soltar = () => { if (desde) setTimeout(() => escena.soltar(t), Math.max(0, 260 - (Date.now() - desde))); desde = 0; };
+  b.onpointerdown = (e) => { if (e.button) return; b.setPointerCapture(e.pointerId); desde = Date.now(); escena.apretar(t); };
+  b.onpointerup = b.onpointercancel = soltar;
+  b.onclick = (e) => { if (!e.detail) { desde = Date.now(); escena.apretar(t); soltar(); } };
+}
 $('centrar').onclick = () => pararEn(escena.mirada);
-$('gesto').textContent = matchMedia('(pointer: coarse)').matches ? 'Arrastra con un dedo para mirar alrededor. Separa dos dedos para acercarte.' : 'Arrastra para mirar alrededor. Usa la rueda para acercarte.';
+const tactil = matchMedia('(pointer: coarse)').matches;
+$('gesto').textContent = tactil ? 'Arrastra con un dedo para mirar alrededor. Toca un lugar para caminar hasta ahí.' : 'Desliza dos dedos para mirar alrededor. Haz clic en un lugar para caminar hasta ahí, o usa las flechas.';
+$('como').onclick = () => { $('gesto').hidden = !$('gesto').hidden; };
+const seMovio = (camino) => { if (camino || tactil) $('gesto').hidden = true; $('centrar').textContent = `Volver a ${escena.miradas.find((c) => c.id === escena.mirada).nombre}`; $('centrar').hidden = false; };
 async function dibujar(ajustar) {
   const m = est.m, es3d = est.vista === '3d';
   for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
@@ -184,12 +207,12 @@ async function dibujar(ajustar) {
     if (est.herramienta) usar(est.herramienta);
     if (!escena) {
       avisar('Armando el 3D');
-      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), () => { $('gesto').hidden = true; $('centrar').hidden = false; }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
+      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), { alCaminar: () => seMovio(true), alMirar: () => seMovio(false), alPintar: ubicar }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
       avisar(null);
       if (est.vista !== '3d') return;
       $('recorrido').hidden = false;
     }
-    if (escena.modelo !== m) escena.cargar(m);
+    if (escena.modelo !== m) { mapa(); escena.cargar(m); }
     escena.medir(); opciones();
     return;
   }
@@ -280,7 +303,7 @@ async function listar(elegida) {
   sel.value = ids.includes(elegida) ? elegida : ids[0];
   return sel.value;
 }
-$('version').onchange = async (e) => { await cargarVersion(e.target.value); dibujar(); };
+$('version').onchange = async (e) => { e.target.blur(); await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D
 async function latido() {
   try {
     const s = await pedir('/api/sello'), a = est.sello;

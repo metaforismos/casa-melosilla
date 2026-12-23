@@ -63,6 +63,9 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
+- **Moverse en el 3D** (Andrés, 23-dic: con el MacBook costaba navegar). `paseo.js` calcula qué frena el paso y a dónde lleva un clic; `tresd.js` lee los gestos. Dos dedos en el trackpad (o arrastrar) miran alrededor, separarlos avanza,
+  un clic camina hasta ahí y las flechas o WASD también. Las paradas con `de` a más de 3 m de alto (de costado, desde el aire) giran alrededor de la casa y un clic baja a ese lugar. Los muros frenan; las puertas se abren al acercarse.
+  Una puerta o un mueble alto nuevo funciona solo si está en el modelo. Pruebas en `pruebas/paseo.test.mjs`: se cruza cada puerta de cada versión y desde los autos se llega a todas las piezas.
 - **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
   frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra; `tras` dice detrás de cuál va, también para mover una que ya existe (V24).
 - `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin disco fijo ni sin `CLAVE` o `ABIERTA=1`. Abierta, acepta 30 notas por dirección cada 15 minutos. Diez claves malas

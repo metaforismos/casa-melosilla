@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { OrbitControls } from './vendor/OrbitControls.js';
 import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, esRueda } from './paseo.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -29,7 +29,7 @@ const MIRADAS = [
   { id: 'galeria', nombre: 'Galería', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66, texto: 'La galería lleva a los dormitorios, con ventanas hacia el bosque.' },
   { id: 'suite', nombre: 'Dormitorio principal', de: [0.6, 7.2, 1.6], a: [1.6, 8.7, 1.78], fov: 74, texto: 'El dormitorio principal, con la TV frente a la cama y ventanas al frente y al patio.' },
   { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58, texto: 'Desde el lado de los autos se ve cómo el cerro sube detrás de la casa.' },
-  { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca «Sin techo», arriba, para ver los espacios por dentro.' },
+  { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca un lugar para bajar hasta ahí, o «Sin techo» para ver los espacios por dentro.' },
 ];
 
 /** Paradas de una versión: `miradas` del modelo cambia las que ya existen o suma otras; `tras` dice detrás de cuál van. */
@@ -42,10 +42,12 @@ export function paradas(m) {
   return l;
 }
 
-export function montar(el, alMover) {
+/** Monta el 3D en `el`. Avisa cuando alguien camina (`alCaminar`), cuando mira a otro lado (`alMirar`) y dónde está (`alPintar`). */
+export function montar(el, { alCaminar, alMirar, alPintar }) {
   const r = new THREE.WebGLRenderer({ antialias: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
   r.shadowMap.enabled = true;
+  r.shadowMap.autoUpdate = false; // el sol no se mueve: las sombras se calculan al cambiar la casa y no en cada cuadro
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.15;
   el.append(r.domElement);
@@ -68,11 +70,7 @@ export function montar(el, alMover) {
   escena.add(sol, sol.target);
 
   const camara = new THREE.PerspectiveCamera(50, 1, 0.05, 320);
-  const control = new OrbitControls(camara, r.domElement);
-  control.maxPolarAngle = Math.PI * 0.94;
-  const pintar = () => r.render(escena, camara);
-  control.addEventListener('change', pintar);
-  control.addEventListener('start', alMover);
+  const pintar = () => { r.render(escena, camara); alPintar(e); };
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#3b4346', '#22282a', 0.2), roughness: 0.55, metalness: 0.25 }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
@@ -83,6 +81,167 @@ export function montar(el, alMover) {
     tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
   };
   let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
+  let fijos = [], hojas = []; // lo que frena el paso y las hojas de puerta que se abren al acercarse
+
+  /* ---------- Moverse ----------
+     A pie se camina a la altura de los ojos; desde el aire se gira alrededor de la casa.
+     `giro` se mide en la planta (0 hacia los autos, 90° hacia el frente) e `inclina` es hacia arriba. */
+  const e = { aire: false, x: 0, y: 0, z: OJOS, giro: 0, inclina: 0, fov: 50, centro: [0, 0, 0], lejos: 0 };
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, entre = (v, a, b) => Math.min(b, Math.max(a, v));
+  const teclas = new Set();
+  let viaje = null, empuje = 0, caminado = false, cuadro = 0, antes = 0;
+
+  /** Lente vertical que deja ver al menos `ancho` grados de lado a lado, también en un teléfono parado. */
+  const abrirLente = (fov, ancho) => { const g = Math.PI / 360; return Math.min(100, Math.max(fov, Math.atan(Math.tan(ancho * g) / camara.aspect) / g)); };
+  function mirar() {
+    const p = Math.cos(e.inclina), d = [Math.cos(e.giro) * p, Math.sin(e.giro) * p, Math.sin(e.inclina)];
+    if (e.aire) [e.x, e.y, e.z] = e.centro.map((c, i) => c - d[i] * e.lejos);
+    camara.position.set(e.x, e.z, e.y);
+    camara.lookAt(e.x + d[0], e.z + d[2], e.y + d[1]);
+    if (Math.abs(camara.fov - e.fov) > 0.01) { camara.fov = e.fov; camara.updateProjectionMatrix(); }
+  }
+  const pedir = () => { cuadro ||= requestAnimationFrame(paso); };
+  /** Lo que se ve sigue a los dedos: a pie gira la cabeza; desde el aire, la casa. */
+  function girar(dx, dy) {
+    if (e.aire) { e.giro -= dx; e.inclina = entre(e.inclina - dy, -1.45, 0); } else {
+      e.giro += dx; e.inclina = entre(e.inclina + dy, -1.3, 1.3);
+      // Durante un trayecto se puede mirar alrededor sin detenerlo.
+      if (viaje) { viaje.de.giro += dx; viaje.a.giro += dx; viaje.de.inclina = viaje.a.inclina = e.inclina; }
+    }
+    alMirar(); pedir();
+  }
+  const acercar = (k) => { e.lejos = entre(e.lejos * Math.exp(k), 9, 130); alMirar(); pedir(); };
+  /** Camina `metros` hacia donde se mira; desde el aire, acerca. */
+  function empujar(metros) { if (e.aire) return acercar(-metros * 0.06); viaje = null; empuje += metros; caminar(); pedir(); }
+  function caminar() { if (!caminado) { caminado = true; alCaminar(); } }
+
+  /** Va a un punto de la planta. De un clic se llega caminando; desde el plano, de una vez. */
+  function irA(p, { deUna = false, giro } = {}) {
+    const [x, y] = librar(fijos, p), a = { x, y, z: nivel(modelo, x, y) + OJOS, inclina: entre(e.inclina, -0.12, 0.08), giro: e.giro, fov: lente(x, y) };
+    if (deUna || e.aire || giro !== undefined) { a.giro = mirarAbierto(fijos, [x, y], giro ?? e.giro); a.inclina = -0.04; }
+    a.giro = e.giro + Math.atan2(Math.sin(a.giro - e.giro), Math.cos(a.giro - e.giro));
+    const largo = Math.hypot(x - e.x, y - e.y, a.z - e.z);
+    empuje = 0; teclas.clear(); e.aire = false; caminar();
+    if (deUna || calmo) { viaje = null; Object.assign(e, a); abrir(0); mirar(); pintar(); } else { viaje = { t: 0, dura: entre(largo / 7, 0.45, 1.6), de: { ...e }, a }; pedir(); }
+  }
+  const lente = (x, y) => abrirLente(bajoTecho(modelo, x, y) ? 74 : 62, 52);
+
+  /** Abre la puerta más cercana y cierra las demás. Devuelve si alguna se está moviendo. */
+  function abrir(dt) {
+    let cerca = null, d = 1.5, mueve = false;
+    if (caminado && !e.aire) for (const h of hojas) { const k = Math.hypot(e.x - h.centro[0], e.y - h.centro[1]); if (k < d) { d = k; cerca = h; } }
+    for (const h of hojas) {
+      const meta = h === cerca ? h.abierta : 0, falta = meta - h.eje.rotation.y;
+      if (Math.abs(falta) < 0.004 || !dt) h.eje.rotation.y = meta; else { h.eje.rotation.y += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
+    }
+    return mueve;
+  }
+
+  function paso(ahora) {
+    const dt = antes ? Math.min(0.25, (ahora - antes) / 1000) : 1 / 60;
+    cuadro = 0; antes = ahora;
+    let sigue = false;
+    if (viaje) {
+      const { de, a } = viaje, u = Math.min(1, (viaje.t += dt / viaje.dura)), k = u * u * (3 - 2 * u);
+      for (const q of ['x', 'y', 'z', 'giro', 'inclina', 'fov']) e[q] = de[q] + (a[q] - de[q]) * k;
+      if (u === 1) viaje = null; else sigue = true;
+    } else {
+      const va = (...l) => l.some((t) => teclas.has(t)), avance = va('ArrowUp', 'KeyW') - va('ArrowDown', 'KeyS'), lado = va('KeyD') - va('KeyA'), giro = va('ArrowRight') - va('ArrowLeft');
+      if (giro) e.giro += giro * dt * (e.aire ? -0.9 : 1.35);
+      if (e.aire) { if (avance) e.lejos = entre(e.lejos * Math.exp(-avance * dt), 9, 130); if (lado) e.giro -= lado * dt * 0.9; }
+      else if (avance || lado || Math.abs(empuje) > 0.003) {
+        const v = (bajoTecho(modelo, e.x, e.y) ? 2.4 : 4.5) * dt, m = empuje * (1 - Math.exp(-dt * 9)), f = avance * v + m, l = lado * v;
+        empuje -= m;
+        [e.x, e.y] = mover(fijos, [e.x, e.y], Math.cos(e.giro) * f - Math.sin(e.giro) * l, Math.sin(e.giro) * f + Math.cos(e.giro) * l);
+        sigue = true;
+      }
+      if (avance || lado || giro) sigue = true;
+      if (caminado && !e.aire) {
+        // El piso y el lente se acomodan de a poco al pasar de afuera a adentro.
+        const k = 1 - Math.exp(-dt * 7), z = nivel(modelo, e.x, e.y) + OJOS, f = lente(e.x, e.y);
+        if (Math.abs(z - e.z) > 0.003 || Math.abs(f - e.fov) > 0.05) { e.z += (z - e.z) * k; e.fov += (f - e.fov) * k; sigue = true; }
+      }
+    }
+    if (abrir(dt)) sigue = true;
+    mirar(); pintar();
+    if (sigue) pedir(); else antes = 0;
+  }
+
+  /* Qué hay bajo el puntero: se busca en la casa y el terreno, no en el aro. */
+  const rayo = new THREE.Raycaster(), aro = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.23, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false }));
+  rayo.params.Line.threshold = 0.001;
+  aro.rotation.x = -Math.PI / 2; aro.visible = false; escena.add(aro);
+  function apuntar(ev) {
+    if (!casa) return null;
+    const { left, top, width, height } = r.domElement.getBoundingClientRect();
+    rayo.setFromCamera(new THREE.Vector2(((ev.clientX - left) / width) * 2 - 1, 1 - ((ev.clientY - top) / height) * 2), camara);
+    const [t] = rayo.intersectObjects(casa.children.filter((o) => o.visible), true);
+    if (!t) return null;
+    const p = [t.point.x, t.point.z, t.point.y];
+    return (e.aire ? bajada : destino)(modelo, fijos, [e.x, e.y], p);
+  }
+
+  const lienzo = r.domElement, dedos = new Map();
+  let arrastre = 0, separa = 0, encima = null, ultimaRueda = 0, rueda = false;
+  lienzo.style.touchAction = 'none';
+  const porPunto = () => (e.aire ? 0.005 : (e.fov * Math.PI) / 180 / lienzo.clientHeight * 1.15);
+  const sinAro = () => { encima = null; if (aro.visible) { aro.visible = false; pedir(); } };
+  lienzo.addEventListener('pointerdown', (ev) => { if (ev.button) return; document.activeElement?.blur(); if (!dedos.size) arrastre = 0; dedos.set(ev.pointerId, ev); lienzo.setPointerCapture(ev.pointerId); separa = 0; });
+  lienzo.addEventListener('pointermove', (ev) => {
+    const a = dedos.get(ev.pointerId);
+    if (!a) { // sin apretar: el aro muestra dónde se va a llegar
+      if (ev.pointerType !== 'mouse' || viaje) return;
+      if (!encima) requestAnimationFrame(() => {
+        if (!encima) return;
+        const q = apuntar(encima), antesVisible = aro.visible; encima = null;
+        lienzo.style.cursor = q ? 'pointer' : 'grab';
+        aro.visible = !!q?.piso;
+        if (aro.visible) { const [x, y] = q.en; aro.position.set(x, nivel(modelo, x, y) + 0.03, y); aro.scale.setScalar(entre(Math.hypot(x - e.x, y - e.y, e.z) / 5, 1, 7)); }
+        if (aro.visible || antesVisible) pedir();
+      });
+      encima = ev;
+      return;
+    }
+    const dx = ev.clientX - a.clientX, dy = ev.clientY - a.clientY;
+    arrastre += Math.hypot(dx, dy); dedos.set(ev.pointerId, ev);
+    if (dedos.size === 1) { if (arrastre > 4) { sinAro(); lienzo.style.cursor = 'grabbing'; girar(-dx * porPunto(), dy * porPunto()); } } else {
+      const [p, q] = dedos.values(), s = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
+      if (separa) e.aire ? acercar(Math.log(separa / s)) : empujar((s - separa) * 0.018);
+      separa = s; arrastre = 99;
+    }
+  });
+  for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (ev) => { dedos.delete(ev.pointerId); separa = 0; lienzo.style.cursor = 'grab'; });
+  lienzo.addEventListener('pointerleave', sinAro);
+  lienzo.addEventListener('click', (ev) => {
+    if (arrastre > (ev.pointerType === 'touch' ? 12 : 5) || ev.detail > 1) return;
+    const q = apuntar(ev);
+    if (q) { sinAro(); irA(q.en, q); }
+  });
+  // Trackpad: dos dedos miran alrededor y al separarlos se avanza. Con la rueda de un mouse se avanza.
+  el.addEventListener('wheel', (ev) => {
+    ev.preventDefault(); sinAro();
+    if (ev.timeStamp - ultimaRueda > 180) rueda = esRueda(ev);
+    ultimaRueda = ev.timeStamp;
+    if (ev.ctrlKey) return e.aire ? acercar(entre(ev.deltaY, -40, 40) * 0.01) : empujar(-entre(ev.deltaY, -40, 40) * 0.035);
+    if (rueda) return empujar(-Math.sign(ev.deltaY) * 0.7);
+    girar(ev.deltaX * porPunto(), -ev.deltaY * porPunto());
+  }, { passive: false });
+  // Safari avisa el pellizco con sus propios eventos.
+  let escala = 1;
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) el.addEventListener(t, (ev) => {
+    ev.preventDefault();
+    if (t === 'gesturechange' && !dedos.size) e.aire ? acercar(Math.log(escala / ev.scale)) : empujar(Math.log(ev.scale / escala) * 4);
+    escala = ev.scale;
+  });
+  const TECLAS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+  const apretar = (t) => { viaje = null; sinAro(); teclas.add(t); if (e.aire || t === 'ArrowLeft' || t === 'ArrowRight') alMirar(); else caminar(); pedir(); };
+  addEventListener('keydown', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return teclas.clear();
+    if (el.hidden || !TECLAS.includes(ev.code) || ev.target.closest?.('input, textarea, select')) return;
+    ev.preventDefault(); apretar(ev.code);
+  });
+  addEventListener('keyup', (ev) => teclas.delete(ev.code));
+  addEventListener('blur', () => teclas.clear());
 
   const malla = (geo, mat, sombra = true) => { const x = new THREE.Mesh(geo, mat); x.castShadow = sombra; x.receiveShadow = true; return x; };
   const caja = (x0, y0, z0, x1, y1, z1, mat, sombra) => {
@@ -154,7 +313,17 @@ export function montar(el, alMover) {
       const e = 0.09, p = 0.03;
       C(v.de, v.a, -0.006, 0.006, 0.01, v.dintel, M.vidrio, false);
       C(v.de, v.a, -p, p, 0.01, e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco); C(v.de, v.de + e, -p, p, 0.01, v.dintel, M.marco); C(v.a - e, v.a, -p, p, 0.01, v.dintel, M.marco);
-    } else if (v.tipo === 'puerta') C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : M.puerta);
+    } else if (v.tipo === 'puerta') {
+      // La hoja cuelga de su bisagra para poder abrirse al acercarse.
+      const bis = v.bisagra === 'a' ? v.a : v.de, s = v.bisagra === 'a' ? -1 : 1, eje = new THREE.Group();
+      en = new THREE.Group();
+      C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : M.puerta);
+      const [x, y] = t.h ? [bis, t.fijo] : [t.fijo, bis];
+      eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.add(en); g.add(eje);
+      // De «a lo largo del muro» a «hacia adentro», por el lado que dice la planta.
+      const giro = v.giro ?? 1, cruz = t.h ? s * giro : -s * giro;
+      hojas.push({ eje, abierta: -cruz * 1.45, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
+    }
     else if (v.tipo === 'corredera') { const c = v.cara * (t.esp / 2 + 0.03); C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, M.puerta); }
   }
 
@@ -222,6 +391,7 @@ export function montar(el, alMover) {
   function cargar(m) {
     if (casa) { escena.remove(casa); casa.traverse((o) => o.geometry?.dispose()); }
     modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
+    fijos = solidos(m); hojas = []; r.shadowMap.needsUpdate = true;
     const { losa, cielo } = m.alturas;
     let campo = new THREE.CircleGeometry(170, 64);
     if (m.piscina) {
@@ -319,16 +489,17 @@ export function montar(el, alMover) {
   function ir(id) {
     const q = lista.find((c) => c.id === id);
     mirada = id;
-    encuadre();
-    camara.position.set(q.de[0], q.de[2], q.de[1]);
-    control.target.set(q.a[0], q.a[2], q.a[1]);
-    control.update(); pintar();
+    const d = q.a.map((v, i) => v - q.de[i]), largo = Math.hypot(...d);
+    // Las paradas desde lo alto giran alrededor de la casa; las demás son a pie.
+    Object.assign(e, { aire: q.de[2] > 3, x: q.de[0], y: q.de[1], z: q.de[2], giro: Math.atan2(d[1], d[0]), inclina: Math.asin(d[2] / largo), centro: q.a, lejos: largo });
+    viaje = null; empuje = 0; caminado = false; teclas.clear(); aro.visible = false;
+    encuadre(); abrir(0); mirar(); pintar();
   }
   /** En pantallas angostas se abre el lente para que las vistas de afuera muestren la casa entera. */
   function encuadre() {
-    const q = lista.find((c) => c.id === mirada), g = Math.PI / 360;
-    camara.fov = q.ancho ? Math.min(100, Math.max(q.fov, Math.atan(Math.tan(q.ancho * g) / camara.aspect) / g)) : q.fov;
-    camara.updateProjectionMatrix();
+    const q = lista.find((c) => c.id === mirada);
+    e.fov = caminado ? lente(e.x, e.y) : q.ancho ? abrirLente(q.fov, q.ancho) : q.fov;
+    camara.fov = e.fov; camara.updateProjectionMatrix();
   }
   function medir() {
     const { clientWidth: w, clientHeight: h } = el;
@@ -337,5 +508,5 @@ export function montar(el, alMover) {
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, cargar, ir, medir, ponerTecho(v) { conTecho = v; if (techo) techo.visible = v; pintar(); } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, cargar, ir, irA, medir, apretar, soltar: (t) => teclas.delete(t), ponerTecho(v) { conTecho = v; if (techo) techo.visible = v; r.shadowMap.needsUpdate = true; pintar(); } };
 }

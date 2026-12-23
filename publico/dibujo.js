@@ -236,6 +236,7 @@ export function corte(m, c) {
 export function guia(m, v, tipo) {
   const fin = m.piscina ? m.piscina.rect[3] + 1.5 : m.techoTerraza ? 14 : 13, der = alCostado(m) ? techosCostado(m).at(-1).rect[2] + 1.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
   let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + (m.piscina ? piscinaPlanta(m.piscina) : '') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
+  if (tipo === 'paseo') return { caja: [-1.5, -1.5, der + 2.1, fin + 2.5], svg: s };
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {
     const [p, q] = v.eje === 'x' ? [[v.pos, -1.6], [v.pos, fin]] : [[-1.6, v.pos], [der, v.pos]];

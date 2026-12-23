@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 14'%3E%3Cpath d='M1 1h23v10h-7V6H5v7H1z' fill='%23153731'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<link rel="modulepreload" href="tresd.js"><link rel="modulepreload" href="vendor/OrbitControls.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="tresd.js"><link rel="modulepreload" href="paseo.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
 </head>
 <body>
 <header>
@@ -28,7 +28,15 @@
       <svg id="lienzo" role="img" aria-label="Plano"></svg>
       <div id="tresd" hidden>
         <p id="gesto"></p>
-        <button type="button" id="centrar" hidden>Centrar la vista</button>
+        <button type="button" id="centrar" hidden></button>
+        <svg id="mapa" role="img" aria-label="Plano: dónde estás. Haz clic para ir a un lugar"></svg>
+        <div id="flechas" role="group" aria-label="Moverse por la casa">
+          <button type="button" id="como" aria-label="Cómo moverse">?</button>
+          <button type="button" data-tecla="ArrowUp" aria-label="Avanzar"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+          <button type="button" data-tecla="ArrowLeft" aria-label="Girar a la izquierda"><svg viewBox="0 0 16 16"><path d="M13 8H3m4.5-4.5L3 8l4.5 4.5"/></svg></button>
+          <button type="button" data-tecla="ArrowDown" aria-label="Retroceder"><svg viewBox="0 0 16 16"><path d="M8 3v10m-4.5-4.5L8 13l4.5-4.5"/></svg></button>
+          <button type="button" data-tecla="ArrowRight" aria-label="Girar a la derecha"><svg viewBox="0 0 16 16"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button>
+        </div>
       </div>
       <div id="barra" role="toolbar" aria-label="Herramientas del dibujo">
         <button type="button" id="medir" aria-pressed="false">Medir</button>

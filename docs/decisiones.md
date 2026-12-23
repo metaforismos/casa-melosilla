@@ -37,6 +37,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 ## La página
 1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
 2. Carla no deja notas con su nombre, por ahora.
+3. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.
 
 ## Descartado
 - Terraza en el patio interior y pantalla de tablillas (V18).
