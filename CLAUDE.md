@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V14 (techo de vidrio sobre el patio y los autos); V08 a V13 para comparar.
+**Estado (2026-12-23):** V15 (la V14, con techo de vidrio sobre el patio y los autos, y vidrios altos separados de las vigas); V08 a V14 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -34,7 +34,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
   Desde `ante` 1,90 cuentan como altos y en la planta van en trazos por fuera del muro.
 - `vigas`: `tramos` son `[x, y0, y1]`; corren del bosque al frente y calzan con los palillos de los vidrios altos (hay prueba).
-  Si se mueve un vidrio alto, se mueven sus vigas. La sección es de referencia, no de cálculo.
+  Si se mueve un vidrio alto, se mueven sus vigas. **Un vidrio alto jamás toca una viga** (Andrés, V15): al menos 10 cm de muro entre los dos (hay prueba). La sección es de referencia, no de cálculo.
 - Ventana triangular (V11 a V13): `dintel` igual a `ante` y `dintelA` según la pendiente. En la V14 tiene el ancho de la de abajo y queda como trapecio.
 - `revestimiento`: `zinc` (V10) o madera si no se pone.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.

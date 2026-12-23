@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { area, esAlta, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -128,6 +128,27 @@ test('V14: la ventana alta del costado calza con la de abajo y los autos quedan 
   for (const k of ['rect', 'alto', 'pendiente', 'espesor']) assert.deepEqual(t[k], u[k], k);
   assert.ok(altoAutos(t, t.rect[2]) - t.borde[1] >= 2.25, 'alto libre en el borde');
   for (const p of t.pilares) assert.ok(n.muebles.filter((q) => q.tipo === 'auto').every((q) => q.rect[2] < p[0]), 'los pilares no tocan los autos');
+});
+
+test('desde la V15 ningún vidrio alto toca una viga', () => {
+  const ids = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f) && +f.slice(1, -5) >= 15);
+  assert.ok(ids.length);
+  for (const f of ids) {
+    const n = leer(f), g = n.vigas, medio = g.ancho / 2;
+    let revisadas = 0;
+    for (const w of n.muros) for (const v of w.vanos.filter(esAlta)) for (const [x, y0, y1] of g.tramos) {
+      const t = tramo(w), llega = t.h ? [y0, y1].filter((y) => Math.abs(y - t.fijo) <= t.esp && x + medio > v.de && x - medio < v.a) : Math.abs(x - t.fijo) <= t.esp / 2 + medio ? [y0, y1] : [];
+      for (const y of llega) { revisadas++; const bajo = altoTecho(n, y) - n.alturas.espesorTecho - g.alto; assert.ok(bajo - Math.max(v.dintel, v.dintelA ?? 0) >= 0.1, `${f} ${v.recinto}: viga en x ${x} a ${(bajo - v.dintel).toFixed(2)} m del vidrio`); }
+    }
+    assert.ok(revisadas >= 9, `${f}: ${revisadas} encuentros revisados`);
+  }
+});
+
+test('V15: solo cambia el alto de los dos vidrios altos del frente', () => {
+  const n = leer('v15.json'), v14 = leer('v14.json');
+  const sinAltos = (m) => m.muros.map((w) => ({ ...w, vanos: w.vanos.map((v) => (esAlta(v) && w.ext === 'S' ? { ...v, dintel: 0 } : v)) }));
+  assert.deepEqual(sinAltos(n), sinAltos(v14));
+  for (const k of ['muebles', 'recintos', 'cuerpos', 'vigas', 'alturas', 'techoPatio', 'techoAutos']) assert.deepEqual(n[k], v14[k], k);
 });
 
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
