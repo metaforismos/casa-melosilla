@@ -300,6 +300,12 @@ test('V20: los autos van al costado de la terraza y se entra a la casa bajo tech
   assert.ok(lejos(autos) >= 5 && lejos(entrada) >= 5, 'parrilla lejos de los autos');
 });
 
+test('V21: igual a la V20, sin la parrilla', () => {
+  const n = leer('v21.json'), v20 = leer('v20.json');
+  for (const k of Object.keys(v20).filter((x) => !['id', 'nombre', 'fecha', 'resumen', 'fuente', 'muebles', 'supuestos'].includes(x))) assert.deepEqual(n[k], v20[k], k);
+  assert.deepEqual(n.muebles, v20.muebles.filter((q) => q.tipo !== 'parrilla'));
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

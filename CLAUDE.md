@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V20 (patio interior abierto, terraza al costado del living y autos pegados a la terraza, con techo hasta la casa; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V19 para comparar.
+**Estado (2026-12-23):** V21 (patio interior abierto, terraza al costado del living y autos pegados a la terraza, con techo hasta la casa; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V20 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -30,7 +30,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Techos de vidrio: el del patio (`techoPatio`) bajaba al frente en la V12 y desde la V13 sigue el plano del techo de la casa; el de los
   autos es de vidrio si `techoAutos` trae `modulos` (V14). Los pilares del patio van frente a muro, no frente a ventanas (hay prueba). «Patio interior», para Andrés, es el patio de acceso.
 - Desde la V18, `techoPatio` cubre solo el paso a la puerta. `techoTerraza` es un techo opaco suelto, con la misma fórmula de caída; `pantallas` son tablillas (`rect` y `alto`) y
-  `arbustos` van por centro, radio y alto. Los muebles de afuera llevan `fuera: true` y `piso` (el nivel donde se apoyan). La parrilla, como los autos, sale solo en la planta y el 3D.
+  `arbustos` van por centro, radio y alto. Los muebles de afuera llevan `fuera: true` y `piso` (el nivel donde se apoyan). La parrilla, como los autos, sale solo en la planta y el 3D; desde la V21 no se dibuja (Andrés la sacó del frente).
   Hay pruebas de privacidad (cuánto tapa la pantalla) y de fuego (arbustos a 2 m de las ventanas, parrilla a 7,4 m): si se mueve algo, mandan esas.
 - **Nada de entablillados ni cierros en el patio interior** (Andrés, V19: «Quiero que la casa se abra y se proyecte»). La privacidad se resuelve con el lugar de las cosas, no tapando. En la V19 `techoAutos` es el
   techo de la terraza (el nombre quedó por las versiones anteriores) y `alCostado` en `dibujo.js` cambia los rótulos y agranda la hoja. Hay prueba de que desde la terraza no se ve ninguna ventana de las piezas.
