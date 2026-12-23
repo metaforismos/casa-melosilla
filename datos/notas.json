@@ -1,0 +1,138 @@
+[
+  {
+    "id": 1,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 17.4,
+    "y": 5.4,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "La entrada queda en la esquina derecha del patio. Pediste acceso central: ¿la muevo hacia el centro o te gusta que llegue directo al living?",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 25,
+    "y": 2.0,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "La logia no tiene ventana ni puerta afuera. Con una puerta aquí entras de los autos directo a la cocina, sin rodear el living con las bolsas. ¿La pongo?",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 15.95,
+    "y": 2.35,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "¿Son cuatro dormitorios más oficina, o la oficina es el cuarto dormitorio? Hoy hay tres dormitorios y esta pieza.",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 3.15,
+    "y": 3.38,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "El baño de la suite quedó sin puerta: hay un vano abierto de 92 cm. La V07 tenía una corredera. ¿La repongo?",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 18.6,
+    "y": 0.5,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "En la cocina faltan el refrigerador y el lavaplatos, que sí estaban en la V07. Hay que darles lugar antes de fijar el mesón.",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 11,
+    "y": 5.4,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "Todo el techo bota el agua hacia el patio y la puerta, y la ladera también escurre hacia la casa. Falta decidir canaletas y drenaje.",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 0,
+    "y": 8,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "La V08 propone tablas de madera por fuera; la cubicación V17 descartaba el pino por riesgo de incendio, con la casa en medio del bosque. ¿Qué revestimiento prefieres?",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "version": "v08",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 11,
+    "y": -1.2,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "Falta saber dónde está el norte y la topografía. Sin eso no se puede decidir el sol de los dormitorios ni cuánto se excava la ladera.",
+        "fecha": "2026-12-23T12:00:00.000Z"
+      }
+    ]
+  }
+]

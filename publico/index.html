@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Casa Melosilla</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 14'%3E%3Cpath d='M1 1h23v10h-7V6H5v7H1z' fill='%23153731'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<header>
+  <h1>Casa Melosilla</h1>
+  <label class="version"><span class="oculto">Versión</span><select id="version"></select></label>
+  <nav id="vistas" aria-label="Vistas">
+    <button type="button" data-vista="planta">Planta</button>
+    <button type="button" data-vista="fachada">Fachadas</button>
+    <button type="button" data-vista="corte">Cortes</button>
+    <button type="button" data-vista="3d">3D</button>
+  </nav>
+</header>
+<main>
+  <section id="mesa" aria-label="Dibujo">
+    <div id="opciones"></div>
+    <div id="dibujo">
+      <svg id="lienzo" role="img" aria-label="Plano"></svg>
+      <div id="tresd" hidden></div>
+      <div id="barra" role="toolbar" aria-label="Herramientas del dibujo">
+        <button type="button" id="medir" aria-pressed="false">Medir</button>
+        <button type="button" id="anotar" aria-pressed="false">Anotar</button>
+        <span class="sep"></span>
+        <button type="button" id="menos" aria-label="Alejar">−</button>
+        <button type="button" id="mas" aria-label="Acercar">+</button>
+        <button type="button" id="ajustar">Ver todo</button>
+      </div>
+      <p id="aviso" role="status" hidden></p>
+    </div>
+    <div id="guia" hidden><svg id="mini" role="img" aria-label="Planta guía: desde dónde se mira"></svg></div>
+  </section>
+  <aside aria-label="Notas y superficies">
+    <form id="nueva" hidden>
+      <label for="nueva-texto">Tu nota sobre este punto</label>
+      <textarea id="nueva-texto" rows="3" placeholder="Ej.: agrandar esta ventana hasta el piso"></textarea>
+      <div class="fila"><button class="principal" type="submit">Guardar nota</button><button type="button" id="nueva-no">Cancelar</button></div>
+    </form>
+    <h2>Notas <span id="cuenta"></span></h2>
+    <ol id="notas"></ol>
+    <details id="resueltas" hidden><summary></summary><ol></ol></details>
+    <details id="superficies"><summary>Superficies</summary><table></table></details>
+    <details id="supuestos"><summary>Qué es supuesto</summary><ul></ul></details>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

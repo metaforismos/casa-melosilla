@@ -1,0 +1,116 @@
+/* La página es blanca y callada: el color lo pone el dibujo. Terracota = lo que se anota, se mide o se corta. */
+@font-face { font-family: Schibsted; src: url(vendor/schibsted-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root {
+  --tinta: #153731; --texto: #17302b; --suave: #566b65; --linea: #dbe3df; --fondo: #fff; --velo: #f4f7f5;
+  --marca: #ad4a29; --marca-velo: #fbeee9;
+  --vidrio: #bfdbde; --vidrio-linea: #177589; --traslucido: #e2efee;
+  --madera: #dfc6a2; --tabla: #f0e1ca; --tabla-atras: #e4d6bf; --techo: #3b4a47; --cubierta: #55645f;
+  --galeria: #dcebe8; --humedo: #e6f0ef; --pasto: #e6ecdc; --huella: #f6e6d6; --tapiz: #c4d1b6; --textil: #f3ece2; --loza: #fff;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 15px/1.5 Schibsted, "Helvetica Neue", Arial, sans-serif; color: var(--texto); background: var(--fondo); -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--vidrio-linea); outline-offset: 2px; border-radius: 3px; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 24px 0; border-bottom: 1px solid var(--linea); }
+h1 { font-size: 22px; font-weight: 640; letter-spacing: -.012em; margin: 0; }
+.version select { border: 0; background: none; color: var(--suave); padding: 2px 0; max-width: 60vw; }
+nav { display: flex; gap: 26px; margin-left: auto; }
+nav button { padding: 8px 0 11px; color: var(--suave); border-bottom: 3px solid transparent; }
+nav button:hover { color: var(--texto); }
+nav button[aria-current] { color: var(--texto); font-weight: 620; border-color: var(--tinta); }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+#mesa { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 12px 24px 0; }
+#opciones:empty { display: none; }
+#opciones button { padding: 5px 0; color: var(--suave); text-align: left; }
+#opciones button:hover { color: var(--texto); }
+#opciones button[aria-pressed="true"] { color: var(--texto); font-weight: 620; box-shadow: inset 0 -2px var(--marca); }
+#opciones .accion { margin-left: auto; color: var(--marca); }
+#dibujo { position: relative; flex: 1; min-height: 0; }
+#lienzo, #tresd { position: absolute; inset: 0; width: 100%; height: 100%; }
+#lienzo { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#lienzo.arrastra { cursor: grabbing; }
+#lienzo.apunta { cursor: crosshair; }
+#barra { position: absolute; left: 24px; bottom: 16px; display: flex; align-items: center; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; }
+#barra button { min-height: 38px; min-width: 38px; padding: 0 13px; }
+#barra button:hover { background: var(--velo); }
+#barra button[aria-pressed="true"] { color: var(--marca); font-weight: 620; background: var(--marca-velo); }
+#barra .sep { width: 1px; height: 20px; background: var(--linea); }
+#aviso { position: absolute; left: 24px; bottom: 66px; margin: 0; padding: 6px 12px; background: var(--marca); color: #fff; border-radius: 6px; font-size: 14px; max-width: calc(100% - 48px); }
+#guia { flex: 0 0 clamp(130px, 27vh, 230px); min-height: 0; border-top: 1px solid var(--linea); padding: 8px 24px; }
+#mini { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#mini.arrastrable .toma { cursor: grab; }
+
+aside { border-left: 1px solid var(--linea); overflow-y: auto; padding: 16px 20px 32px; }
+h2 { font-size: 16px; font-weight: 640; margin: 0 0 4px; }
+#cuenta { font-weight: 400; color: var(--suave); }
+#notas, #resueltas ol { list-style: none; margin: 0; padding: 0; }
+.nota { display: grid; grid-template-columns: 26px 1fr; gap: 0 8px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.nota .num { width: 24px; height: 24px; border-radius: 50%; background: var(--marca); color: #fff; font-size: 13px; font-weight: 640; line-height: 24px; text-align: center; }
+.nota.resuelta .num { background: var(--suave); }
+.nota.activa { background: linear-gradient(var(--marca-velo), var(--marca-velo)) no-repeat -20px 0 / calc(100% + 40px) 100%; box-shadow: -20px 0 var(--marca-velo), 20px 0 var(--marca-velo); }
+.nota .cuerpo { min-width: 0; }
+.nota .ver { text-align: left; width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota .donde { color: var(--suave); font-size: 13px; }
+.nota .resp { margin: 8px 0 0; padding-left: 10px; border-left: 2px solid var(--linea); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota .resp b { font-weight: 620; }
+.nota textarea { margin-top: 8px; }
+textarea { width: 100%; resize: vertical; border: 1px solid #b9c7c1; border-radius: 6px; padding: 8px 10px; background: #fff; font-size: 16px; }
+.fila { display: flex; gap: 14px; margin-top: 8px; align-items: center; }
+.fila button { min-height: 34px; color: var(--suave); }
+.fila .principal { background: var(--tinta); color: #fff; padding: 0 14px; border-radius: 6px; }
+#nueva { background: var(--marca-velo); margin: -16px -20px 16px; padding: 16px 20px; }
+#nueva label { font-weight: 620; display: block; margin-bottom: 6px; }
+details { border-bottom: 1px solid var(--linea); padding: 12px 0; }
+summary { cursor: pointer; font-weight: 620; }
+#superficies table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+#superficies td { padding: 4px 0; } #superficies td + td { text-align: right; white-space: nowrap; }
+#superficies tr.total td { border-top: 1px solid var(--linea); font-weight: 620; }
+#supuestos ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Dibujo */
+svg text { font-family: Schibsted, "Helvetica Neue", Arial, sans-serif; fill: var(--texto); font-size: var(--letra, .3px); }
+svg * { vector-effect: non-scaling-stroke; }
+.t-m { text-anchor: middle; } .t-f { text-anchor: end; } .t-fuerte { font-weight: 640; } .t-suave { fill: var(--suave); } .t-marca { fill: var(--marca); font-weight: 620; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.poche { fill: var(--tinta); }
+.piso { fill: #fff; } .piso.galeria { fill: var(--galeria); } .piso.humedo { fill: var(--humedo); }
+.ext-patio { fill: var(--pasto); } .ext-acceso { fill: var(--huella); } .ext-autos { fill: #f0f3f2; stroke: #a9b8b2; stroke-dasharray: 5 4; }
+.mueble { stroke: #6f827b; stroke-width: .8px; fill: #fff; }
+.mat-madera, .mat-piedra { fill: var(--madera); } .mat-textil { fill: var(--textil); } .mat-tapiz { fill: var(--tapiz); } .mat-loza, .mat-auto { fill: var(--loza); } .mat-oscuro { fill: var(--techo); }
+.vano { fill: #fff; } .vidrio-p { stroke: var(--vidrio-linea); stroke-width: 2px; } .jamba { stroke: var(--tinta); stroke-width: .8px; fill: none; }
+.hoja { stroke: var(--marca); stroke-width: 1.8px; } .giro { stroke: var(--marca); stroke-width: .9px; fill: none; }
+.cota line { stroke: #7d9089; stroke-width: .8px; } .cota text { fill: var(--suave); } .cota.clave line { stroke: var(--marca); } .cota.clave text { fill: var(--marca); font-weight: 620; }
+.fachada { fill: url(#tablas); stroke: var(--tinta); stroke-width: 1px; } .fachada.atras { fill: url(#tablas-atras); }
+.muro-int, .tabique { fill: #fbfaf7; stroke: #93a39d; stroke-width: .8px; } .canto, .canto-ext { fill: #eef1ee; stroke: #93a39d; stroke-width: .8px; }
+.vidrio { fill: var(--vidrio); stroke: var(--tinta); stroke-width: 1.6px; } .vidrio.traslucido { fill: var(--traslucido); } .palillo { stroke: var(--tinta); stroke-width: 1.3px; }
+.puerta { fill: var(--madera); stroke: var(--tinta); stroke-width: 1.2px; } .corredera { fill: #ead7ba; stroke: var(--tinta); stroke-width: 1px; } .manilla { stroke: var(--tinta); stroke-width: 2.4px; }
+.techo-borde { fill: var(--techo); } .cubierta { fill: url(#emballetado); } .zocalo { fill: var(--tinta); }
+.aire { fill: #fff; } .entretecho { fill: #f1f3f1; } .cielo { stroke: #6f827b; stroke-width: 1.2px; }
+.cortado, .techo-cortado, .losa-cortada { fill: var(--tinta); } .vidrio-cortado { stroke: var(--vidrio-linea); stroke-width: 2.6px; } .hoja-cortada { stroke: var(--marca); stroke-width: 2px; }
+.cortado-mueble { stroke: var(--tinta); stroke-width: 1.6px; }
+.suelo { stroke: #7d9089; stroke-width: 1.2px; stroke-dasharray: 7 5; }
+.nivel line { stroke: var(--marca); stroke-width: .9px; } .nivel text { fill: var(--marca); }
+.corte-linea { stroke: var(--marca); stroke-width: 2px; } .corte-flecha { fill: var(--marca); } .toma { stroke: transparent; stroke-width: 26px; }
+.mira { fill: var(--marca); opacity: .16; }
+.lado { cursor: pointer; fill: #fff; stroke: var(--linea); } .lado:hover { fill: var(--marca-velo); }
+.medida line { stroke: var(--marca); stroke-width: 1.8px; } .medida circle { fill: var(--marca); } .medida text { fill: var(--marca); font-weight: 640; }
+.pin { cursor: pointer; } .pin circle { fill: var(--marca); stroke: #fff; stroke-width: 1.5px; } .pin text { fill: #fff; font-weight: 640; text-anchor: middle; dominant-baseline: central; } .pin.activa circle { stroke: var(--tinta); stroke-width: 3px; } .pin.nuevo circle { fill: var(--tinta); }
+
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 12px; }
+  main { display: block; }
+  #mesa { height: calc(100svh - 104px); min-height: 460px; }
+  #opciones { padding: 10px 16px 0; } #opciones .accion { margin-left: 0; }
+  #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #guia { padding: 8px 16px; }
+  aside { border-left: 0; border-top: 1px solid var(--linea); padding: 16px; overflow: visible; }
+  #nueva { margin: -16px -16px 16px; padding: 16px; }
+}
+.nota-3d { position: absolute; left: 16px; bottom: 12px; margin: 0; max-width: 70%; font-size: 13px; color: #33463f; }

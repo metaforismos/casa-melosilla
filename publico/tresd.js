@@ -1,0 +1,185 @@
+// La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { tramo, altoMuro, altoTecho, techos, cajas } from './geometria.js';
+
+const PIEL = 0.03; // tablas por fuera, blanco por dentro
+
+function tablas(base, junta) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = junta; g.fillRect(0, 0, 4, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / 0.18, 1);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const mate = (color, mas = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...mas });
+
+// Miradas a la altura de los ojos (1,60 m) salvo la aérea. [x, y del plano, altura]
+const MIRADAS = [
+  { id: 'llegada', nombre: 'Llegada', de: [12.5, 32, 1.7], a: [12.5, 5.4, 3], fov: 40, ancho: 70 },
+  { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66 },
+  { id: 'galeria', nombre: 'Galería, desde el hall', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66 },
+  { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72 },
+];
+
+export function montar(el) {
+  const r = new THREE.WebGLRenderer({ antialias: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  r.shadowMap.enabled = true;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.15;
+  el.append(r.domElement);
+  const nota = document.createElement('p');
+  nota.className = 'nota-3d';
+  nota.textContent = 'Terreno, árboles y luz son de referencia: falta la topografía y el norte.';
+  el.append(nota);
+
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color('#eef3f4');
+  escena.fog = new THREE.Fog('#eef3f4', 45, 95);
+  escena.add(new THREE.HemisphereLight('#ffffff', '#e4e1d8', 2.0));
+  const sol = new THREE.DirectionalLight('#fff1dc', 2.4);
+  sol.position.set(26, 24, 26); sol.target.position.set(12.5, 0, 5);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -24, right: 24, top: 22, bottom: -22, near: 5, far: 80 });
+  sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03;
+  escena.add(sol, sol.target);
+
+  const camara = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+  const control = new OrbitControls(camara, r.domElement);
+  control.maxPolarAngle = Math.PI * 0.94;
+  const pintar = () => r.render(escena, camara);
+  control.addEventListener('change', pintar);
+
+  const M = {
+    tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
+    piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), patio: mate('#dcd8c8'), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
+    marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
+    madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
+    tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
+  };
+  let casa = null, techo = null, modelo = null, mirada = 'llegada', conTecho = true;
+
+  const malla = (geo, mat, sombra = true) => { const x = new THREE.Mesh(geo, mat); x.castShadow = sombra; x.receiveShadow = true; return x; };
+  const caja = (x0, y0, z0, x1, y1, z1, mat, sombra) => {
+    const b = malla(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0), Math.abs(y1 - y0)), mat, sombra);
+    b.position.set((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2);
+    return b;
+  };
+
+  /** Lámina vertical del muro entre a0 y a1 (a través), con sus vanos y la cumbre siguiendo el techo. */
+  function lamina(m, w, a0, a1, mat, recorte) {
+    const t = tramo(w), ini = t.ini + recorte, fin = t.fin - recorte;
+    const alto = (l) => altoMuro(m, w, t.h ? t.fijo : l);
+    // En los muros que corren hacia el fondo el largo se invierte para que la extrusión quede del lado correcto.
+    const s = t.h ? 1 : -1, L = (l) => s * l;
+    const forma = new THREE.Shape([[ini, 0], [fin, 0], [fin, alto(fin)], [ini, alto(ini)]].map(([l, z]) => new THREE.Vector2(L(l), z)));
+    for (const v of w.vanos) {
+      const b = v.ante ?? 0.0005;
+      forma.holes.push(new THREE.Path([[v.de, b], [v.a, b], [v.a, v.dintel], [v.de, v.dintel]].map(([l, z]) => new THREE.Vector2(L(l), z))));
+    }
+    const x = malla(new THREE.ExtrudeGeometry(forma, { depth: a1 - a0, bevelEnabled: false }), mat);
+    if (t.h) x.position.set(0, 0, t.fijo + a0);
+    else { x.rotation.y = Math.PI / 2; x.position.set(t.fijo + a0, 0, 0); }
+    return x;
+  }
+
+  function vano(g, w, v) {
+    const t = tramo(w), z0 = v.ante ?? 0;
+    const C = (l0, l1, a0, a1, b0, b1, mat, s) => g.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
+    if (v.tipo === 'ventana') {
+      const e = 0.05, p = 0.03;
+      C(v.de, v.a, -0.006, 0.006, z0, v.dintel, v.traslucido ? M.traslucido : M.vidrio, false);
+      C(v.de, v.a, -p, p, z0, z0 + e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco);
+      C(v.de, v.de + e, -p, p, z0, v.dintel, M.marco); C(v.a - e, v.a, -p, p, z0, v.dintel, M.marco);
+      for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, v.dintel, M.marco); }
+    } else if (v.tipo === 'puerta') C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, M.puerta);
+    else if (v.tipo === 'corredera') { const c = v.cara * (t.esp / 2 + 0.03); C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, M.puerta); }
+  }
+
+  /** Losa inclinada del techo sobre un rectángulo de la planta. */
+  function losaTecho(m, [a, b, c, d]) {
+    const et = m.alturas.espesorTecho, H = (y) => altoTecho(m, y);
+    const s = new THREE.Shape([[b, H(b) - et], [d, H(d) - et], [d, H(d)], [b, H(b)]].map(([y, z]) => new THREE.Vector2(-y, z)));
+    const x = malla(new THREE.ExtrudeGeometry(s, { depth: c - a, bevelEnabled: false }), M.cubierta);
+    x.rotation.y = Math.PI / 2; x.position.x = a;
+    return x;
+  }
+
+  function bosque() {
+    // Árboles de referencia con posiciones fijas (sin azar) al lado de la ladera.
+    const g = new THREE.Group(), pos = [];
+    for (let i = 0; i < 74; i++) {
+      const u = (i * 0.618034) % 1, w = (i * 0.754878) % 1;
+      pos.push([-14 + u * 54, -3.4 - w * 21, 0.8 + ((i * 0.569840) % 1) * 0.6]);
+    }
+    const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.15, 5, 7), M.tronco, pos.length);
+    const copa = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), M.copa, pos.length);
+    const k = new THREE.Matrix4();
+    pos.forEach(([x, y, e], i) => {
+      tronco.setMatrixAt(i, k.makeScale(e, e, e).setPosition(x, 2.5 * e - 0.15, y));
+      copa.setMatrixAt(i, k.makeScale(e, e * 1.35, e).setPosition(x, 5.6 * e, y));
+    });
+    tronco.castShadow = copa.castShadow = true;
+    g.add(tronco, copa);
+    return g;
+  }
+
+  function cargar(m) {
+    if (casa) { escena.remove(casa); casa.traverse((o) => o.geometry?.dispose()); }
+    modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
+    const { losa, cielo } = m.alturas;
+    const suelo = malla(new THREE.CircleGeometry(95, 48), M.suelo, false);
+    suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005, 5);
+    casa.add(suelo, bosque());
+    for (const e of m.exterior) { const [a, b, c, d] = e.rect; casa.add(caja(a, b, -losa, c, d, -0.02, M[e.tipo], false)); }
+    for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0 } })) casa.add(caja(a + 0.004, b + 0.004, -losa, c - 0.004, d - 0.004, -0.004, M.losa, false));
+    const piso = (rects, mat, z) => rects.forEach(([a, b, c, d]) => casa.add(caja(a, b, z - 0.004, c, d, z, mat, false)));
+    piso(m.cuerpos.map((c) => c.rect), M.piso, 0);
+    for (const q of m.recintos) if (q.piso) piso(q.rects, M[q.piso], 0.004);
+    for (const w of m.muros) {
+      const e = w.esp / 2;
+      if (!w.ext) casa.add(lamina(m, w, -e, e, M.blanco, 0));
+      else {
+        const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
+        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, M.tabla, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, M.blanco, PIEL + 0.002));
+      }
+      w.vanos.forEach((v) => vano(casa, w, v));
+    }
+    for (const q of m.muebles) for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, M[c.mat] || M.madera));
+    for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
+    for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
+    techo.visible = conTecho;
+    casa.add(techo); escena.add(casa);
+    pintar();
+  }
+  function ir(id) {
+    const q = MIRADAS.find((c) => c.id === id);
+    mirada = id;
+    encuadre();
+    camara.position.set(q.de[0], q.de[2], q.de[1]);
+    control.target.set(q.a[0], q.a[2], q.a[1]);
+    control.update(); pintar();
+  }
+  /** En pantallas angostas se abre el lente para que las vistas de afuera muestren la casa entera. */
+  function encuadre() {
+    const q = MIRADAS.find((c) => c.id === mirada), g = Math.PI / 360;
+    camara.fov = q.ancho ? Math.min(100, Math.max(q.fov, Math.atan(Math.tan(q.ancho * g) / camara.aspect) / g)) : q.fov;
+    camara.updateProjectionMatrix();
+  }
+  function medir() {
+    const { clientWidth: w, clientHeight: h } = el;
+    if (!w || !h) return;
+    r.setSize(w, h); camara.aspect = w / h; encuadre(); pintar();
+  }
+  new ResizeObserver(medir).observe(el);
+  ir('llegada');
+  return { miradas: MIRADAS, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, cargar, ir, medir, ponerTecho(v) { conTecho = v; if (techo) techo.visible = v; pintar(); } };
+}
