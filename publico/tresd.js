@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoTecho, altoAutos, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoTecho, altoAutos, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -24,6 +24,7 @@ const mate = (color, mas = {}) => new THREE.MeshStandardMaterial({ color, roughn
 const MIRADAS = [
   { id: 'llegada', nombre: 'Llegada', de: [12.5, 32, 1.7], a: [12.5, 5.4, 3], fov: 40, ancho: 70 },
   { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66 },
+  { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58 },
   { id: 'galeria', nombre: 'Galería, desde el hall', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66 },
   { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72 },
 ];
@@ -37,12 +38,12 @@ export function montar(el) {
   el.append(r.domElement);
   const nota = document.createElement('p');
   nota.className = 'nota-3d';
-  nota.textContent = 'Terreno, árboles y luz son de referencia: falta ubicar la casa en la parcela.';
+  nota.textContent = 'Cerro aproximado: sube 24 m en 100 m, como la parcela 32 en el plano de venta. Árboles y luz son de referencia hasta ubicar la casa.';
   el.append(nota);
 
   const escena = new THREE.Scene();
   escena.background = new THREE.Color('#eef3f4');
-  escena.fog = new THREE.Fog('#eef3f4', 45, 95);
+  escena.fog = new THREE.Fog('#eef3f4', 60, 170);
   escena.add(new THREE.HemisphereLight('#ffffff', '#e4e1d8', 2.0));
   const sol = new THREE.DirectionalLight('#fff1dc', 2.4);
   sol.position.set(26, 24, 26); sol.target.position.set(12.5, 0, 5);
@@ -52,7 +53,7 @@ export function montar(el) {
   sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03;
   escena.add(sol, sol.target);
 
-  const camara = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+  const camara = new THREE.PerspectiveCamera(50, 1, 0.05, 320);
   const control = new OrbitControls(camara, r.domElement);
   control.maxPolarAngle = Math.PI * 0.94;
   const pintar = () => r.render(escena, camara);
@@ -60,7 +61,7 @@ export function montar(el) {
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
-    piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), patio: mate('#dcd8c8'), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
+    piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), ladera: mate('#8f9c74', { side: THREE.DoubleSide }), curva: new THREE.LineBasicMaterial({ color: '#5d6a48', transparent: true, opacity: 0.55 }), patio: mate('#dcd8c8'), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
     marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
     tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
@@ -113,19 +114,41 @@ export function montar(el) {
     return x;
   }
 
-  function bosque() {
-    // Árboles de referencia con posiciones fijas (sin azar) al lado de la ladera.
+  /** Ladera detrás de la casa: malla que sigue el perfil del terreno. */
+  function ladera(m) {
+    const [x0, x1, fondo, n] = [-90, 115, 110, 60], v = [], ix = [];
+    // Filas más juntas cerca de la casa, donde el terreno empieza a subir.
+    for (let j = 0; j <= n; j++) {
+      const y = -1.6 - fondo * (j / n) ** 2, h = altoTerreno(m, y) - m.alturas.losa;
+      v.push(x0, h, y, x1, h, y);
+      if (j) { const k = 2 * j; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    g.setIndex(ix); g.computeVertexNormals();
+    const cerro = malla(g, M.ladera, false), curvas = [];
+    // Curvas de nivel cada 2 m, como en el plano de venta.
+    for (let y = -1.6, h = 2; y > -1.6 - fondo; y -= 0.05) if (altoTerreno(m, y) >= h) { curvas.push(x0, h - m.alturas.losa + 0.04, y, x1, h - m.alturas.losa + 0.04, y); h += 2; }
+    const c = new THREE.BufferGeometry();
+    c.setAttribute('position', new THREE.Float32BufferAttribute(curvas, 3));
+    cerro.add(new THREE.LineSegments(c, M.curva));
+    return cerro;
+  }
+
+  function bosque(m) {
+    // Árboles de referencia con posiciones fijas (sin azar) que suben por la ladera; más ralos hacia arriba.
     const g = new THREE.Group(), pos = [];
-    for (let i = 0; i < 74; i++) {
+    for (let i = 0; i < 620; i++) {
       const u = (i * 0.618034) % 1, w = (i * 0.754878) % 1;
-      pos.push([-14 + u * 54, -3.4 - w * 21, 0.8 + ((i * 0.569840) % 1) * 0.6]);
+      pos.push([-55 + u * 136, -4 - 92 * w ** 1.2, 0.45 + ((i * 0.569840) % 1) * 0.45]);
     }
     const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.15, 5, 7), M.tronco, pos.length);
     const copa = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), M.copa, pos.length);
     const k = new THREE.Matrix4();
     pos.forEach(([x, y, e], i) => {
-      tronco.setMatrixAt(i, k.makeScale(e, e, e).setPosition(x, 2.5 * e - 0.15, y));
-      copa.setMatrixAt(i, k.makeScale(e, e * 1.35, e).setPosition(x, 5.6 * e, y));
+      const z = altoTerreno(m, y) - m.alturas.losa;
+      tronco.setMatrixAt(i, k.makeScale(e, e, e).setPosition(x, z + 2.4 * e, y));
+      copa.setMatrixAt(i, k.makeScale(e, e * 1.35, e).setPosition(x, z + 5.7 * e, y));
     });
     tronco.castShadow = copa.castShadow = true;
     g.add(tronco, copa);
@@ -136,9 +159,9 @@ export function montar(el) {
     if (casa) { escena.remove(casa); casa.traverse((o) => o.geometry?.dispose()); }
     modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
     const { losa, cielo } = m.alturas;
-    const suelo = malla(new THREE.CircleGeometry(95, 48), M.suelo, false);
+    const suelo = malla(new THREE.CircleGeometry(170, 64), M.suelo, false);
     suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005, 5);
-    casa.add(suelo, bosque());
+    casa.add(suelo, ladera(m), bosque(m));
     for (const e of m.exterior) { const [a, b, c, d] = e.rect; casa.add(caja(a, b, -losa, c, d, -0.02, M[e.tipo], false)); }
     for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0 } })) casa.add(caja(a + 0.004, b + 0.004, -losa, c - 0.004, d - 0.004, -0.004, M.losa, false));
     const piso = (rects, mat, z) => rects.forEach(([a, b, c, d]) => casa.add(caja(a, b, z - 0.004, c, d, z, mat, false)));

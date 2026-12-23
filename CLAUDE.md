@@ -25,6 +25,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
+- Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
+  al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
 - `servidor.mjs`: Node sin dependencias; solo escucha en este computador y no tiene clave. **Antes de Railway**: poner
   clave y mover las notas a un lugar que no se borre en cada deploy.

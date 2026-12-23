@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, altoTecho, altoAutos, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { area, altoTecho, altoAutos, altoTerreno, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -45,6 +45,12 @@ test('V09: solo cambian los techos; el de la casa baja hacia el bosque y el de l
   cerca(altoAutos(t, c) - t.espesor, 2.26, 'alto libre en el borde de afuera');
   assert.ok(altoAutos(t, a) < altoTecho(n, 0), 'pasa bajo el techo de la casa');
   for (const q of n.muebles.filter((x) => x.tipo === 'auto')) assert.ok(q.rect[0] > a && q.rect[2] < Math.min(...t.pilares.map((p) => p[0])), 'los pilares no tocan los autos');
+});
+
+test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
+  for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
+  cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
+  for (let y = -1.6; y > -20; y -= 0.1) assert.ok(altoTerreno(m, y - 0.1) > altoTerreno(m, y), `sube en ${y}`);
 });
 
 for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) => x.endsWith('.json'))) {

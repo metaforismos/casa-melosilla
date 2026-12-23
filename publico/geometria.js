@@ -10,6 +10,16 @@ export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y
 /** Techo de los autos: plano aparte, que baja al alejarse de la casa. */
 export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
 
+/**
+ * Alto del terreno respecto del suelo de la casa. Plano hacia el frente; detrás sube como cerro.
+ * Mientras la casa no tenga lugar en una parcela, la pendiente es la de la 32 en el plano de venta (24 m en 100 m).
+ */
+export function altoTerreno(m, y) {
+  const { pendiente = 0.24, inicio = -1.6, curva = 3 } = m.terreno ?? {};
+  const d = Math.max(0, inicio - y);
+  return pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2);
+}
+
 export const horizontal = (w) => w.de[1] === w.a[1];
 
 /** Muro con sus medidas a lo largo: `fijo` es la coordenada del eje y [ini, fin] su extensión. */

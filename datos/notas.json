@@ -13,6 +13,11 @@
         "de": "Claude",
         "texto": "La entrada queda en la esquina derecha del patio. Pediste acceso central: ¿la muevo hacia el centro o te gusta que llegue directo al living?",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "Está perfecta donde está.",
+        "fecha": "2026-12-23T12:57:31.699Z"
       }
     ]
   },
@@ -23,13 +28,18 @@
       "tipo": "planta"
     },
     "x": 25,
-    "y": 2.0,
+    "y": 2,
     "estado": "abierta",
     "mensajes": [
       {
         "de": "Claude",
         "texto": "La logia no tiene ventana ni puerta afuera. Con una puerta aquí entras de los autos directo a la cocina, sin rodear el living con las bolsas. ¿La pongo?",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "Debería tener ventana para ventilación, allí estará la secadora y también puerta de acceso.",
+        "fecha": "2026-12-23T12:57:17.317Z"
       }
     ]
   },
@@ -47,6 +57,11 @@
         "de": "Claude",
         "texto": "¿Son cuatro dormitorios más oficina, o la oficina es el cuarto dormitorio? Hoy hay tres dormitorios y esta pieza.",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "Está bien así.",
+        "fecha": "2026-12-23T12:57:56.415Z"
       }
     ]
   },
