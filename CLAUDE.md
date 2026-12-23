@@ -3,15 +3,18 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V12 (la V11 más un techo de vidrio sobre el patio de acceso); V08 a V11 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
-**Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
+**Estado (2026-12-23):** V14 (techo de vidrio sobre el patio y los autos); V08 a V13 para comparar.
+**Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
+**Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
 
 ## Cómo se itera
 
 1. Andrés anota sobre el dibujo (planta, fachada o corte) o lo dice en el chat.
-2. Claude lee `datos/notas.json`, cambia el modelo, contesta en la nota (`{de: "Claude", texto, fecha}`) y la deja
-   `resuelta` cuando Andrés ya decidió. La página se actualiza sola en unos segundos.
+2. Claude lee las notas, cambia el modelo, contesta en la nota y la deja `resuelta` cuando Andrés ya decidió. **Las notas viven en la
+   publicada**; el servidor local las lee y escribe allá: `curl localhost:4400/api/notas`, y para contestar
+   `POST /api/notas/<id>` con `{"de":"Claude","texto":…,"estado":"resuelta"}`. `datos/notas.json` es solo la copia de respaldo que
+   deja cada lectura (se versiona al cerrar la sesión): no editarla a mano.
 3. Un cambio de diseño es una **versión nueva**: copiar el último `modelo/vNN.json` al número siguiente (con su `id`, `nombre`, `fecha`,
    `resumen`) y editar esa. Las anteriores no se tocan. Los errores de copia de la lámina sí se corrigen en la misma.
 4. `npm test` antes de dar por listo: medidas, vanos, muebles y todas las vistas.
@@ -24,22 +27,24 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Nunca dibujar una vista aparte: si algo no calza, se corrige el modelo.
 - Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
-- Techo de vidrio del patio (`techoPatio`, V12): se apoya en el muro del patio y baja hacia el frente; los pilares van frente a muro,
-  no frente a ventanas (hay prueba). «Patio interior», para Andrés, es el patio de acceso.
+- Techos de vidrio: el del patio (`techoPatio`) bajaba al frente en la V12 y desde la V13 sigue el plano del techo de la casa; el de los
+  autos es de vidrio si `techoAutos` trae `modulos` (V14). Los pilares del patio van frente a muro, no frente a ventanas (hay prueba). «Patio interior», para Andrés, es el patio de acceso.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
   Desde `ante` 1,90 cuentan como altos y en la planta van en trazos por fuera del muro.
 - `vigas`: `tramos` son `[x, y0, y1]`; corren del bosque al frente y calzan con los palillos de los vidrios altos (hay prueba).
   Si se mueve un vidrio alto, se mueven sus vigas. La sección es de referencia, no de cálculo.
-- Ventana triangular: `dintel` igual a `ante` y `dintelA` según la pendiente del techo.
+- Ventana triangular (V11 a V13): `dintel` igual a `ante` y `dintelA` según la pendiente. En la V14 tiene el ancho de la de abajo y queda como trapecio.
 - `revestimiento`: `zinc` (V10) o madera si no se pone.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
-- `servidor.mjs`: Node sin dependencias; solo escucha en este computador y no tiene clave. **Antes de Railway**: poner
-  clave y mover las notas a un lugar que no se borre en cada deploy.
+- `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin `CLAVE` ni disco fijo. Diez claves malas
+  bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código.
+- Railway: proyecto `casa-melosilla`, servicio `web`, volumen en `/data` (notas). Cada deploy corta la página unos segundos. Cambiar la clave: variable
+  `CLAVE` + redeploy + `local/publicada.json`; cierra las sesiones abiertas.
 
 ## Lo que pidió Andrés
 

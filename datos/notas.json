@@ -278,5 +278,22 @@
         "fecha": "2026-12-23T13:08:07.000Z"
       }
     ]
+  },
+  {
+    "id": 11,
+    "version": "v14",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 25,
+    "y": 8.38,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "La ventana alta ya no pasa sobre el techo de los autos, así que puede bajar de 2,95 a 2,60 m: quedaría en línea con los vidrios altos del frente y entraría casi el doble de luz por ella. ¿La bajo?",
+        "fecha": "2026-12-23T13:20:56.977Z"
+      }
+    ]
   }
 ]
