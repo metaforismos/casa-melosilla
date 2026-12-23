@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoAutos, esAlta, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoAutos, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -74,7 +74,7 @@ const pisos = (m) => {
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
 export function planta(m) {
-  const ta = m.techoAutos, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
+  const ta = m.techoAutos, tp = m.techoPatio, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
   const exterior = m.exterior.map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('');
   const rotulos = [
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
@@ -82,9 +82,10 @@ export function planta(m) {
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, 12.35, 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
     ...(ta ? [texto((ta.rect[0] + ta.rect[2]) / 2, 7.15, `baja ${porciento(ta.pendiente)} a la derecha`, 't-m t-suave')] : []),
+    ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, `baja ${porciento(tp.pendiente)} hacia el frente`, 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = ta ? rect(...ta.rect, 'proyeccion') + ta.pilares.map((p) => rect(...p, 'poche')).join('') : '';
+  const autos = [ta, tp].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
   const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   return {
     caja: [-2.7, -3.9, 35.2, 16.7],
@@ -185,7 +186,8 @@ export function corte(m, c) {
   const [p0, p1] = dentro.length ? [dentro[0][0], dentro[dentro.length - 1][1]] : [a, b];
   // El alto se lee en el eje del muro, como en las láminas; las marcas van afuera de todo lo dibujado.
   const eje = m.muros.find((w) => w.ext).esp / 2, todo = piezas.flatMap((p) => p.pts || p.linea).map((p) => p[0]);
-  const alturas = (u, der) => (conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : [0, cielo, borde(u)]);
+  const tp = c.eje === 'x' && m.techoPatio && c.pos > m.techoPatio.rect[0] && c.pos < m.techoPatio.rect[2] && m.techoPatio;
+  const alturas = (u, der) => (tp && der === c.hacia > 0 ? [0, altoPatio(tp, tp.rect[3]), borde(u)] : conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : [0, cielo, borde(u)]);
   const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
   const suelo = m.alturas.losa;
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', 'Autos'] : ['Autos', 'Suite'];

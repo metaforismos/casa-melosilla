@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V11 (vigas a la vista, vidrios altos en living y dormitorio principal, ventana triangular hacia los autos); V08 a V10 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
+**Estado (2026-12-23):** V12 (la V11 más un techo de vidrio sobre el patio de acceso); V08 a V11 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
 **Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
 Los archivos de `local/` no se suben.
 
@@ -24,6 +24,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Nunca dibujar una vista aparte: si algo no calza, se corrige el modelo.
 - Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
+- Techo de vidrio del patio (`techoPatio`, V12): se apoya en el muro del patio y baja hacia el frente; los pilares van frente a muro,
+  no frente a ventanas (hay prueba). «Patio interior», para Andrés, es el patio de acceso.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.

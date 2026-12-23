@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, altoTecho, altoAutos, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { area, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -84,6 +84,24 @@ test('V11: vigas a la vista, vidrio alto en el dormitorio y ventana triangular',
     }
   }
   assert.ok(altoTecho(n, 0.1) - n.alturas.espesorTecho - n.vigas.alto > 2.4, 'paso libre bajo las vigas');
+});
+
+test('V12: el techo de vidrio cubre el patio y bota el agua hacia el frente', () => {
+  const n = leer('v12.json'), v11 = leer('v11.json'), t = n.techoPatio, [a, b, c, d] = t.rect;
+  for (const k of ['muros', 'muebles', 'recintos', 'cuerpos', 'vigas', 'techoAutos']) assert.deepEqual(n[k], v11[k], k);
+  for (const e of n.exterior.filter((x) => x.tipo !== 'autos')) assert.ok(e.rect[0] >= a && e.rect[1] >= b && e.rect[2] <= c && e.rect[3] <= d, `${e.tipo} sin techo`);
+  assert.ok(altoPatio(t, d) < altoPatio(t, b), 'baja hacia el frente');
+  assert.ok(altoPatio(t, b) < altoTecho(n, 5.4) - n.alturas.espesorTecho, 'llega al muro, bajo el techo de la casa');
+  const libre = altoPatio(t, d) - t.borde[1];
+  assert.ok(libre > 2.5, `libre ${libre}`);
+  const alPatio = n.muros.filter((w) => ['patio', 'suite-patio', 'living-patio'].includes(w.id)).flatMap((w) => w.vanos);
+  for (const v of alPatio) assert.ok(v.dintel < libre, 'no tapa ventanas ni la puerta');
+  const acceso = n.exterior.find((e) => e.tipo === 'acceso').rect;
+  const fondo = n.muros.find((w) => w.id === 'patio').vanos;
+  for (const p of t.pilares) {
+    assert.ok(p[2] < acceso[0], 'pilar fuera del acceso');
+    assert.ok(fondo.every((v) => p[2] < v.de || p[0] > v.a), `pilar ${p[0]} frente a una ventana`);
+  }
 });
 
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {

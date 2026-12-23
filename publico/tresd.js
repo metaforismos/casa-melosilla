@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoVano, altoTecho, altoAutos, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoAutos, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -25,6 +25,7 @@ const MIRADAS = [
   { id: 'llegada', nombre: 'Llegada', de: [12.5, 32, 1.7], a: [12.5, 5.4, 3], fov: 40, ancho: 70 },
   { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66 },
   { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58 },
+  { id: 'patio', nombre: 'Patio', de: [6.2, 9.7, 1.6], a: [7.6, 8.9, 1.72], fov: 74 },
   { id: 'galeria', nombre: 'Galería, desde el hall', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66 },
   { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72 },
   { id: 'suite', nombre: 'Dormitorio principal', de: [0.6, 7.2, 1.6], a: [1.6, 8.7, 1.78], fov: 74 },
@@ -122,9 +123,9 @@ export function montar(el) {
 
   /** Losa inclinada del techo sobre un rectángulo de la planta. */
   const losaTecho = (m, r) => inclinada(r, (y) => altoTecho(m, y), m.alturas.espesorTecho, M.cubierta);
-  function inclinada([a, b, c, d], H, et, mat) {
+  function inclinada([a, b, c, d], H, et, mat, sombra) {
     const s = new THREE.Shape([[b, H(b) - et], [d, H(d) - et], [d, H(d)], [b, H(b)]].map(([y, z]) => new THREE.Vector2(-y, z)));
-    const x = malla(new THREE.ExtrudeGeometry(s, { depth: c - a, bevelEnabled: false }), mat);
+    const x = malla(new THREE.ExtrudeGeometry(s, { depth: c - a, bevelEnabled: false }), mat, sombra);
     x.rotation.y = Math.PI / 2; x.position.x = a;
     return x;
   }
@@ -199,6 +200,12 @@ export function montar(el) {
       const x = malla(new THREE.ExtrudeGeometry(new THREE.Shape([[a, H(a) - g], [c, H(c) - g], [c, H(c)], [a, H(a)]].map((p) => new THREE.Vector2(...p))), { depth: d - b, bevelEnabled: false }), M.cubierta);
       x.position.z = b; techo.add(x);
       for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
+    }
+    if (m.techoPatio) {
+      const t = m.techoPatio, { rect: [a, b, c, d], perfil: [pa, pg], borde: [ba, bg], pilares } = t, H = (y) => altoPatio(t, y), v = 0.02;
+      techo.add(inclinada(t.rect, H, v, M.vidrio, false), caja(a, d - ba, H(d) - bg, c, d, H(d) - v, M.marco));
+      for (const x of perfiles(t)) techo.add(inclinada([Math.max(a, x - pa / 2), b, Math.min(c, x + pa / 2), d - ba], (y) => H(y) - v, pg - v, M.marco));
+      for (const [e, f, i, j] of pilares) techo.add(caja(e, f, -losa, i, j, H(d) - bg, M.marco));
     }
     // Cielo: plano en toda la casa, o por recinto cuando alguno sigue la inclinación del techo.
     const bajo = (y) => altoTecho(m, y) - m.alturas.espesorTecho - 0.004;
