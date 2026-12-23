@@ -151,6 +151,19 @@ test('V15: solo cambia el alto de los dos vidrios altos del frente', () => {
   for (const k of ['muebles', 'recintos', 'cuerpos', 'vigas', 'alturas', 'techoPatio', 'techoAutos']) assert.deepEqual(n[k], v14[k], k);
 });
 
+test('V16: la TV queda centrada frente a la cama, con una ventana proyectante igual a cada lado', () => {
+  const n = leer('v16.json'), v15 = leer('v15.json'), tv = n.muebles.find((q) => q.tipo === 'tv'), cama = n.muebles.find((q) => q.tipo === 'cama');
+  assert.deepEqual(n.muros.filter((w) => w.id !== 'suite-patio'), v15.muros.filter((w) => w.id !== 'suite-patio'));
+  assert.deepEqual(n.muebles.filter((q) => q.tipo !== 'tv'), v15.muebles.filter((q) => q.tipo !== 'tv'));
+  const medio = (tv.rect[1] + tv.rect[3]) / 2, ancho = tv.rect[3] - tv.rect[1], alto = tv.z[1] - tv.z[0];
+  cerca(medio, (cama.rect[1] + cama.rect[3]) / 2, 'centro de la TV y de la cama');
+  assert.ok(Math.abs(Math.hypot(ancho, alto) / 0.0254 - 50) < 0.5, 'pulgadas');
+  const [i, d] = n.muros.find((w) => w.id === 'suite-patio').vanos;
+  for (const v of [i, d]) { cerca(v.a - v.de, 0.6, 'ancho'); assert.deepEqual([v.abre, v.ante, v.dintel], ['proyectante', 0.8, 2.2]); }
+  cerca(tv.rect[1] - i.a, d.de - tv.rect[3], 'misma distancia a la TV');
+  assert.ok(d.a < 11.3 && i.de > 6.96, 'dentro del dormitorio');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

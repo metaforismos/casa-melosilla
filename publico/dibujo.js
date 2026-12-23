@@ -51,6 +51,8 @@ function vanoPlanta(w, v) {
   // La ventana alta pasa por encima del corte de la planta: va en trazos, por fuera del muro.
   if (esAlta(v)) return L(v.de, t.esp / 2 + 0.16, v.a, t.esp / 2 + 0.16, 'proyeccion');
   let s = rect(...P(v.de, -m), ...P(v.a, m), 'vano');
+  // Proyectante: cuelga del borde de arriba y se abre hacia afuera; en planta se ve cuánto sale.
+  if (v.abre === 'proyectante') { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(v.de, a0, v.de, a1, 'giro') + L(v.de, a1, v.a, a1, 'giro') + L(v.a, a1, v.a, a0, 'giro'); }
   if (v.tipo === 'ventana') return s + L(v.de, 0, v.a, 0, 'vidrio-p') + L(v.de, -t.esp / 2, v.a, -t.esp / 2, 'jamba') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'jamba');
   if (v.tipo === 'puerta') {
     const largo = v.a - v.de, bis = v[v.bisagra], otro = v.bisagra === 'a' ? v.de : v.a;
@@ -106,6 +108,7 @@ function vanoFrente(v, afuera) {
   }
   if (v.tipo === 'ventana') {
     let s = R(`vidrio${v.traslucido ? ' traslucido' : ''}`);
+    if (v.abre === 'proyectante') s += linea(u0, -z0, (u0 + u1) / 2, -z1, 'giro') + linea((u0 + u1) / 2, -z1, u1, -z0, 'giro');
     for (let i = 1; i < (v.hojas || 1); i++) { const u = u0 + ((u1 - u0) * i) / v.hojas; s += linea(u, -z0, u, -z1, 'palillo'); }
     return s;
   }

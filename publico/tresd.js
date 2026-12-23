@@ -106,11 +106,21 @@ export function montar(el) {
 
   function vano(g, w, v) {
     const t = tramo(w), z0 = v.ante ?? 0;
-    const C = (l0, l1, a0, a1, b0, b1, mat, s) => g.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
+    let en = g;
+    const C = (l0, l1, a0, a1, b0, b1, mat, s) => en.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
     if (v.tipo === 'ventana' && v.dintelA) {
       const e = 0.04, p = 0.03;
       g.add(placa(t, bordeVano(v, z0), -0.006, 0.006, M.vidrio, [], false), placa(t, bordeVano(v, z0), -p, p, M.marco, [bordeVano(v, z0, e)]));
       for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, altoVano(v, l) - e / 2, M.marco); }
+    } else if (v.abre === 'proyectante') {
+      // Marco fijo y una hoja colgada del borde de arriba, dibujada entreabierta hacia afuera.
+      const e = 0.035, p = 0.03, marco = (l0, l1, b0, b1, q) => { C(l0, l1, -q, q, b0, b0 + e, M.marco); C(l0, l1, -q, q, b1 - e, b1, M.marco); C(l0, l0 + e, -q, q, b0, b1, M.marco); C(l1 - e, l1, -q, q, b0, b1, M.marco); };
+      marco(v.de, v.a, z0, v.dintel, p);
+      const eje = new THREE.Group(), afuera = w.ext === 'E' || w.ext === 'S' ? 1 : -1, b1 = v.dintel - e;
+      en = new THREE.Group();
+      marco(v.de + e, v.a - e, z0 + e, b1, 0.02); C(v.de + e, v.a - e, -0.006, 0.006, z0 + e, b1, M.vidrio, false);
+      if (t.h) { eje.position.set(0, b1, t.fijo); en.position.set(0, -b1, -t.fijo); eje.rotation.x = -afuera * 0.2; } else { eje.position.set(t.fijo, b1, 0); en.position.set(-t.fijo, -b1, 0); eje.rotation.z = afuera * 0.2; }
+      eje.add(en); g.add(eje);
     } else if (v.tipo === 'ventana') {
       const e = 0.05, p = 0.03;
       C(v.de, v.a, -0.006, 0.006, z0, v.dintel, v.traslucido ? M.traslucido : M.vidrio, false);
