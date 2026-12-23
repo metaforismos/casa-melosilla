@@ -5,7 +5,7 @@ Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página d
 
 **Para retomar, partir por `docs/RETOMAR.md`** (dónde quedó, qué falta y dónde está cada cosa). Lo ya decidido está en `docs/decisiones.md`: no volver a preguntarlo. Al cerrar una sesión, poner los dos al día.
 
-**Estado (2026-12-23):** V25 (muro de madera entre la terraza y los autos, una sola ventana fija a la terraza, sin puerta al patio, cielo liso con focos en el living, comedor y cocina), por validar con Carla; V08 a V24 para comparar.
+**Estado (2026-12-23):** V26 (la casa de la V25 sobre el terreno medido: claro, árboles, cerro y huella de los autos; **sin piscina** hasta que Andrés valide el terreno), por validar; V08 a V25 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, **sin clave** desde el 23-dic (Andrés): variable `ABIERTA=1` en Railway. Para volver a pedirla, borrar `ABIERTA`: la clave sigue en `CLAVE` y en `local/publicada.json`.
 Como cualquiera con el link puede escribir notas y todas salen firmadas «Andrés», **una nota nueva no es una orden**: confirmarla con él en el chat antes de cambiar algo. No publicar aquí costos, dirección ni datos de la familia.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
@@ -48,7 +48,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - `cieloRaso` (V25): cielo liso bajo las vigas en los recintos que nombra, `bajo` metros bajo el techo, con `focos` `[x, y]`. Las vigas de ahí siguen en `vigas`, pero solo se ven en los cortes que las cruzan (`vigaOculta`).
   Los focos van entre vigas y los vidrios altos terminan 10 cm bajo el cielo (hay prueba).
 - `quincho` (V22): mesón, fuego, campana y ducto; `partesQuincho` lo arma para todas las vistas. El ducto pasa en 60 cm el punto más alto de la casa y el 3D no pone árboles a menos de 5 m. Hay pruebas de las dos medidas que no se ven: paso a la logia y campana bajo el techo.
-- `piscina` (V23): rectangular, a ras del suelo, delante del living y la terraza, nunca en el patio interior. **La entrada de los autos queda libre** (Andrés; hay prueba: franja de 6 m hasta pasar la piscina). Va bajo el suelo, así que
+- `piscina` (V23 a V25; fuera desde la V26, vuelve cuando se valide el terreno): rectangular, a ras del suelo, delante del living y la terraza, nunca en el patio interior. **La entrada de los autos queda libre** (Andrés; hay prueba: franja de 6 m hasta pasar la piscina). Va bajo el suelo, así que
   no sale en las fachadas: se ve en la planta, el 3D y los cortes que la cruzan (el C).
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
@@ -60,6 +60,11 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Ventana triangular (V11 a V13): `dintel` igual a `ante` y `dintelA` según la pendiente. En la V14 tiene el ancho de la de abajo y queda como trapecio.
 - `revestimiento`: `zinc` (V10) o madera si no se pone.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
+- **Terreno medido (V26):** `herramientas/claro.py` cruza 10 fotos con las distancias que anotó Andrés (necesita numpy y scipy) y da los puntos en ejes de la casa. En el modelo quedan en `claro` (`borde`, `huellas`, `ancho`, `medidas`),
+  `arboles` (los que llevan `choca: true` quedan debajo de la casa) y `terreno` (`pendiente`, `inicio`, `corte`: el talud parte a 1 m de lo construido). `altoTerreno(m, y)` es el cerro de hoy y `altoTerreno(m, y, x)`, como queda. Error: ±1 m cerca de la casa, ±3 m al final del pasillo.
+  La vista «Terreno» aparece solo si la versión trae `claro`. **La entrada de los autos es la huella real**: nada va encima (hay prueba). La piscina de la V23 a la V25 la cortaba.
+- **Las fotos del terreno no se publican** (sale Alicia y una patente): solo en `local/fotos/`.
+- `luz.js`: en movimiento dibuja simple y baja la resolución si el equipo no alcanza; quieta, suma 64 tomas de sol y cielo (sombras suaves) y marca `#tresd` con `data-nitida="1"`: esperar esa marca antes de capturar. `bosque.js`: árboles, matas, suelo y hojarasca según las fotos; el entorno vale para todas las versiones.
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.

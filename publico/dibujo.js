@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -89,6 +89,49 @@ function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, du
 const conBorde = ({ rect: [a, b, c, d], borde: g }) => [a - g, b - g, c + g, d + g];
 const piscinaPlanta = (q) => rect(...conBorde(q), 'ext-acceso') + rect(...q.rect, 'agua');
 
+/* ---------- El terreno ---------- */
+const camino = (m) => m.claro.huellas.map((l, i) => `<polyline class="huella-autos" style="stroke-width:${i ? n(m.claro.ancho * 0.5) : m.claro.ancho}" points="${l.map((p) => p.join()).join(' ')}"/>`).join('');
+const arbolPlanta = ({ en: [x, y], copa, tronco, choca }) => `<circle class="${choca ? 'copa choca' : 'copa'}" cx="${n(x)}" cy="${n(y)}" r="${n(copa / 2)}"/><circle class="${choca ? 'tronco choca' : 'tronco'}" cx="${n(x)}" cy="${n(y)}" r="${n(tronco / 2)}"/>`;
+const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
+
+/** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */
+export function excavacion(m, paso = 0.25) {
+  const tramos = []; let suma = 0, hondo = 0;
+  for (let y = -9; y < 7; y += paso) for (let x = -7, desde = null; x < 48; x += paso) {
+    const h = altoTerreno(m, y + paso / 2) - altoTerreno(m, y + paso / 2, x + paso / 2), corta = h > 0.05;
+    if (corta) { suma += h * paso * paso; hondo = Math.max(hondo, h); desde ??= x; }
+    if (!corta && desde !== null) { tramos.push([desde, x, y]); desde = null; }
+  }
+  return { tramos, volumen: suma, hondo };
+}
+
+/** Medida anotada en el terreno: la línea entre los dos puntos y los metros que dijo Andrés. */
+function medidaTerreno({ de: [a, b], a: [c, d], son }) {
+  const l = Math.hypot(c - a, d - b), u = (c - a) / l, v = (d - b) / l, g = 0.28;
+  let giro = (Math.atan2(v, u) * 180) / Math.PI;
+  if (giro > 90 || giro <= -90) giro += 180;
+  const [x, y] = [(a + c) / 2, (b + d) / 2];
+  return linea(a, b, c, d) + linea(a - v * g, b + u * g, a + v * g, b - u * g) + linea(c - v * g, d + u * g, c + v * g, d - u * g) + texto(x, y, `${son} m`, 't-m halo', `transform="rotate(${n(giro)} ${n(x)} ${n(y)})" dy="-.4em"`);
+}
+
+/** El lugar visto desde arriba: claro, cerro, árboles, huella de autos y medidas, con la casa puesta encima. */
+export function terreno(m) {
+  const caja = [-7, -9.5, 52, 39], [x0, y0, w, h] = caja, { inicio } = m.terreno, { tramos } = excavacion(m);
+  const curvas = [1, 2, 3, 4].map((z) => { let y = inicio; while (altoTerreno(m, y) < z) y -= 0.01; return linea(x0, y, x0 + w, y, 'curva') + texto(x0 + w - 0.4, y, `+${z} m`, 't-f t-suave halo-no', 'dy="-.35em"'); }).join('');
+  const zona = (e) => rect(...e.rect, 'obra');
+  return {
+    caja,
+    svg: rect(x0 - 40, y0 - 40, x0 + w + 40, y0 + h + 40, 'bosque') + elClaro(m) + tramos.map(([a, b, y]) => rect(a, y, b, y + 0.25, 'excava')).join('') + curvas + camino(m)
+      + m.exterior.filter((e) => ['terraza', 'autos'].includes(e.tipo)).map(zona).join('') + `<polygon class="obra casa" points="${m.huella.map((p) => p.join()).join(' ')}"/>`
+      + m.arboles.map(arbolPlanta).join('') + `<g class="medida-terreno">${m.claro.medidas.map(medidaTerreno).join('')}</g>`
+      + texto(12.5, -7.2, 'El cerro sube hacia acá, cerca de ' + porciento(m.terreno.pendiente), 't-m t-suave halo-no')
+      + [['Casa', 21.7, 8.6], ['Terraza', 28.05, 9.6], ['Autos', 34, 5.4]].map(([t, x, y]) => texto(x, y, t, 't-m t-fuerte')).join('')
+      + texto(31, -1.6, 'Lo sombreado se excava para la casa', 't-m t-marca')
+      + m.claro.puntos.map((p) => texto(...p.en, p.texto, 't-m t-suave halo-no')).join('')
+      + m.arboles.map((a) => texto(...a.rotulo, a.nombre, `t-m ${a.choca ? 't-marca' : 't-fuerte'} halo`, 'dy=".6em"')).join(''),
+  };
+}
+
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
 export function planta(m) {
@@ -113,7 +156,7 @@ export function planta(m) {
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
-    svg: exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: (m.claro ? camino(m) : '') + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter((a) => !a.choca).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -224,9 +267,16 @@ export function corte(m, c) {
     return texto((p + q) / 2, z + 0.7, pi.nombre, 't-m', 'dy=".35em"') + cota({ eje: 'x', en: suelo + pi.hondo + 0.65, puntos: [p, q] }) + cota({ eje: 'y', en: U(1) > 0 ? q + 0.75 : p - 0.45, puntos: [z, suelo + pi.hondo] });
   })() : '';
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', lado] : [lado, 'Suite'];
+  // El cerro detrás: cómo es hoy, en trazos, y cómo queda después de excavar.
+  const atras = m.claro && c.eje === 'x' ? 5.2 : 0, izq = atras && U(1) > 0 ? atras : 0;
+  const cerro = !atras ? '' : (() => {
+    const perfil = (corta, y0, y1) => { const l = []; for (let y = y0; y <= y1 + 1e-9; y += 0.2) l.push([U(y), altoTerreno(m, y, corta ? c.pos : undefined) - suelo]); return l; };
+    const queda = perfil(true, -7, 0), hoy = perfil(false, -7, m.terreno.inicio), linea2 = (l, k) => `<polyline class="${k}" points="${l.map(([u, z]) => `${n(u)},${n(-z)}`).join(' ')}"/>`;
+    return poli([...queda, [U(0), -suelo - 0.5], [U(-7), -suelo - 0.5]], 'cerro') + linea2(hoy, 'cerro-hoy') + texto(U(-4.1), suelo + 0.95, 'Cerro', 't-m t-suave') + texto(U(-4.1), suelo + 1.5, 'en trazos, como es hoy', 't-m t-suave');
+  })();
   return {
-    caja: [a - 2.2, -5.1, b - a + 4.4, 7.9],
-    svg: defs(m) + piezas.filter((p) => !['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') + cielos + etq +
+    caja: [a - 2.2 - izq, -5.1, b - a + 4.4 + atras, 7.9],
+    svg: defs(m) + cerro + piezas.filter((p) => !['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') + cielos + etq +
       piezas.filter((p) => ['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') +
       linea(a - 1.8, suelo, b + 1.8, suelo, 'suelo') + marcas + nombres + alberca + texto(a - 1.8, -4.65, ex[0], 't-suave') + texto(b + 1.8, -4.65, ex[1], 't-f t-suave'),
   };
@@ -236,6 +286,7 @@ export function corte(m, c) {
 export function guia(m, v, tipo) {
   const fin = m.piscina ? m.piscina.rect[3] + 1.5 : m.techoTerraza ? 14 : 13, der = alCostado(m) ? techosCostado(m).at(-1).rect[2] + 1.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
   let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + (m.piscina ? piscinaPlanta(m.piscina) : '') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
+  if (tipo === 'paseo' && m.claro) return { caja: [-3, -5, 46, 33], svg: rect(-60, -60, 100, 100, 'bosque') + elClaro(m) + camino(m) + s + m.arboles.filter((a) => !a.choca).map(arbolPlanta).join('') };
   if (tipo === 'paseo') return { caja: [-1.5, -1.5, der + 2.1, fin + 2.5], svg: s };
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {

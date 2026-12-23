@@ -34,6 +34,11 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 5. Zinc negro por fuera (V10).
 6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
 
+## El terreno
+1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
+2. La entrada de los autos es la huella que ya existe: nada va encima. Ahí estaba la piscina de la V23 a la V25.
+3. Primero se valida el terreno; la piscina se ubica después.
+
 ## La página
 1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
 2. Carla no deja notas con su nombre, por ahora.
@@ -68,3 +73,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V23 | Suma una piscina rectangular de 8 × 3 m delante de la terraza. La entrada de los autos queda libre. |
 | V24 | La puerta de entrada pasa al costado de la terraza, bajo techo y en línea con los autos. El patio interior queda solo para la casa. |
 | V25 | Un muro de madera separa la terraza de los autos. Una sola ventana fija da a la terraza, se elimina la puerta antigua del patio y el living, comedor y cocina llevan cielo liso con focos embutidos. |
+| V26 | La casa de la V25 sobre el terreno medido con las fotos de la visita: claro, árboles, cerro y entrada real de los autos. Sale la piscina hasta validar el terreno. |

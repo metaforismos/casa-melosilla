@@ -9,7 +9,7 @@ const seCruza = (v) => (v.tipo === 'ventana' ? v.abre === 'corredera' && !v.ante
 const alPiso = (m) => m.muros.filter((w) => !(w.base > 0));
 const enRect = ([a, b, c, d], x, y, e = 0) => x > a - e && x < c + e && y > b - e && y < d + e;
 
-/** Rectángulos que no se atraviesan: muros sin sus puertas, muebles altos, el muro de la terraza, el quincho y la piscina. */
+/** Rectángulos que no se atraviesan: muros sin sus puertas, muebles altos, el muro de la terraza, el quincho, la piscina y los troncos. */
 export function solidos(m) {
   const s = [];
   for (const w of alPiso(m)) {
@@ -23,6 +23,7 @@ export function solidos(m) {
   if (m.divisor) s.push(m.divisor.rect);
   if (m.quincho) s.push(m.quincho.rect);
   if (m.piscina) s.push(m.piscina.rect);
+  for (const { en: [x, y], tronco: t, choca } of m.arboles ?? []) if (!choca) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);
   return s;
 }
 
@@ -61,7 +62,7 @@ export function librar(s, [x, y]) {
 export function nivel(m, x, y) {
   if (m.cuerpos.some((c) => enRect(c.rect, x, y))) return 0;
   if (m.exterior.some((e) => e.tipo !== 'jardin' && enRect(e.rect, x, y))) return -0.02;
-  return altoTerreno(m, y) - m.alturas.losa;
+  return altoTerreno(m, y, x) - m.alturas.losa;
 }
 export const bajoTecho = (m, x, y) => m.cuerpos.some((c) => enRect(c.rect, x, y));
 

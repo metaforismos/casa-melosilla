@@ -36,11 +36,17 @@ export const perfiles = ({ rect: [a, b, c, d], modulos }, caida = 'y') => { cons
  * Alto del terreno respecto del suelo de la casa. Plano hacia el frente; detrás sube como cerro.
  * Mientras la casa no tenga lugar en una parcela, la pendiente es la de la 32 en el plano de venta (24 m en 100 m).
  */
-export function altoTerreno(m, y) {
-  const { pendiente = 0.24, inicio = -1.6, curva = 3 } = m.terreno ?? {};
-  const d = Math.max(0, inicio - y);
-  return pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2);
+export function altoTerreno(m, y, x) {
+  const { pendiente = 0.24, inicio = -1.6, curva = 3, corte } = m.terreno ?? {};
+  const d = Math.max(0, inicio - y), h = pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2);
+  // Donde la casa entra en el cerro, el terreno se corta: plano hasta 1 m de lo construido y después un talud. Sin `x` se pide el terreno natural.
+  return h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
 }
+/** Metros desde un punto hasta lo construido más cercano: la casa, la terraza o los autos. */
+export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior].map(({ rect: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
+
+/** ¿El punto está dentro del polígono? */
+export const dentroDe = (pol, x, y) => pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return (b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a ? !s : s; }, false);
 
 export const horizontal = (w) => w.de[1] === w.a[1];
 

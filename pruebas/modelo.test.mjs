@@ -2,7 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, aLaObra, dentroDe, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { plantar, ESPECIES } from '../publico/bosque.js';
+import { paradas } from '../publico/tresd.js';
+import { terreno, excavacion, guia } from '../publico/dibujo.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -500,4 +503,71 @@ test('F1 muestra siete ventanas y la puerta; F2, siete ventanas', () => {
 test('la huincha se pega a las caras: el patio mide 14,00 m libres', () => {
   const pegar = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
   cerca(pegar(18.24, guias(m, [18.24, 7]).xs) - pegar(4.33, guias(m, [4.33, 7]).xs), 14, 'patio');
+});
+
+/* ---------- V26: el terreno medido ---------- */
+const v26 = leer('v26.json'), lejosDe = ([a, b, c, d], [x, y]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
+const alTramo = ([x, y], [a, b], [c, d]) => { const u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v))); return Math.hypot(x - a - t * u, y - b - t * v); };
+const porHuella = (p) => Math.min(...v26.claro.huellas[0].slice(1).map((q, i) => alTramo(p, v26.claro.huellas[0][i], q)));
+
+test('V26: la casa es la de la V25; cambian el lugar y la piscina, que sale hasta validar el terreno', () => {
+  const v25 = leer('v25.json');
+  for (const k of ['huella', 'cuerpos', 'muros', 'recintos', 'vigas', 'alturas', 'techoAutos', 'quincho', 'divisor', 'cieloRaso', 'muebles', 'fachadas', 'cotas']) assert.deepEqual(v26[k], v25[k], k);
+  assert.equal(v26.piscina, undefined);
+  assert.ok(!/piscina/i.test(JSON.stringify([v26.miradas, v26.cortes, v26.supuestos])), 'nadie nombra una piscina que no está');
+});
+
+test('V26: cada distancia dibujada es la que anotó Andrés, con hasta 1 m de diferencia', () => {
+  for (const { de, a, son } of v26.claro.medidas) {
+    const plano = Math.hypot(a[0] - de[0], a[1] - de[1]), sube = altoTerreno(v26, a[1]) - altoTerreno(v26, de[1]);
+    assert.ok(Math.abs(Math.hypot(plano, sube) - son) < 1.05, `${son} m: el dibujo mide ${plano.toFixed(2)}`);
+  }
+});
+
+test('V26: los autos entran por la huella hasta su techo sin topar con árboles, casa ni terraza', () => {
+  const { huellas: [h], ancho, borde } = v26.claro, acceso = v26.exterior.find((e) => e.tipo === 'acceso').rect, obra = [...v26.cuerpos, ...v26.exterior.filter((e) => e.tipo === 'terraza')];
+  for (const a of v26.arboles.filter((q) => !q.choca)) assert.ok(porHuella(a.en) > ancho / 2 + a.tronco / 2, a.nombre);
+  for (let i = 1; i < h.length; i++) for (let t = 0; t <= 1; t += 0.1) {
+    const p = [0, 1].map((k) => h[i - 1][k] + (h[i][k] - h[i - 1][k]) * t);
+    assert.ok(obra.every((o) => lejosDe(o.rect, p) > ancho / 2), `la huella roza la obra en ${p}`);
+    assert.ok(dentroDe(borde, ...p) || p[1] > 26.5, `la huella se sale del claro en ${p}`);
+  }
+  assert.ok(h.some((q, i) => i && alTramo([(acceso[0] + acceso[2]) / 2, acceso[3]], h[i - 1], q) < ancho / 2), 'la huella llega a la entrada de los autos');
+});
+
+test('V26: los árboles que se quedan están fuera de los muros y los que chocan están marcados', () => {
+  for (const a of v26.arboles) {
+    const d = Math.min(...[...v26.cuerpos, ...v26.exterior.filter((e) => e.tipo !== 'jardin')].map((o) => lejosDe(o.rect, a.en)));
+    if (a.choca) assert.ok(d < a.copa / 2, a.nombre); else assert.ok(d > 2, `${a.nombre} a ${d.toFixed(2)} m`);
+  }
+});
+
+test('V26: el terreno queda plano a 1 m de lo construido y nunca más alto que el cerro de hoy', () => {
+  for (let x = -12; x < 50; x += 0.7) for (let y = -14; y < 20; y += 0.7) {
+    const hoy = altoTerreno(v26, y), queda = altoTerreno(v26, y, x);
+    assert.ok(queda <= hoy + 1e-9 && queda >= 0);
+    if (aLaObra(v26, x, y) <= 1) assert.equal(queda, 0, `${x}, ${y}`);
+  }
+  const { hondo, volumen } = excavacion(v26);
+  assert.ok(hondo > 1 && hondo < 2 && volumen > 100 && volumen < 300, `${hondo} m, ${volumen} m³`);
+});
+
+test('V26: el bosque respeta el claro, la huella, la obra y el fuego', () => {
+  const plantas = plantar(v26, paradas(v26).filter((q) => q.ancho)), obra = [...v26.cuerpos, ...v26.exterior].map((o) => o.rect);
+  assert.ok(plantas.length > 600, String(plantas.length));
+  for (const p of plantas) {
+    const copa = ESPECIES[p.tipo].copa * p.e;
+    assert.ok(!dentroDe(v26.claro.borde, ...p.en), `árbol dentro del claro en ${p.en}`);
+    assert.ok(Math.min(...obra.map((r) => lejosDe(r, p.en))) >= copa / 2 + 1 - 1e-9);
+    assert.ok(porHuella(p.en) > v26.claro.ancho / 2);
+    assert.ok(Math.hypot(p.en[0] - v26.quincho.ducto.en[0], p.en[1] - v26.quincho.ducto.en[1]) >= 5 + copa / 2 - 1e-9);
+  }
+});
+
+test('El terreno se dibuja solo en las versiones que lo tienen medido', () => {
+  const t = terreno(v26);
+  for (const { nombre } of v26.arboles) assert.ok(t.svg.includes(nombre), nombre);
+  for (const { son } of v26.claro.medidas) assert.ok(t.svg.includes(`${son} m`));
+  assert.ok(!/NaN|undefined/.test(t.svg));
+  assert.ok(!guia(leer('v25.json'), null, 'paseo').svg.includes('claro') && guia(v26, null, 'paseo').svg.includes('claro'));
 });

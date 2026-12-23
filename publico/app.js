@@ -1,5 +1,5 @@
 import { area, fmt, guias } from './geometria.js';
-import { planta, fachada, corte, guia } from './dibujo.js';
+import { planta, terreno, fachada, corte, guia } from './dibujo.js';
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; return e; };
@@ -199,7 +199,10 @@ $('gesto').textContent = tactil ? 'Arrastra con un dedo para mirar alrededor. To
 $('como').onclick = () => { $('gesto').hidden = !$('gesto').hidden; };
 const seMovio = (camino) => { if (camino || tactil) $('gesto').hidden = true; $('centrar').textContent = `Volver a ${escena.miradas.find((c) => c.id === escena.mirada).nombre}`; $('centrar').hidden = false; };
 async function dibujar(ajustar) {
-  const m = est.m, es3d = est.vista === '3d';
+  const m = est.m;
+  $('vistas').querySelector('[data-vista=terreno]').hidden = !m.claro;
+  if (est.vista === 'terreno' && !m.claro) est.vista = 'planta'; // las versiones anteriores no tienen el lugar medido
+  const es3d = est.vista === '3d';
   for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d; $('recorrido').hidden = !es3d || !escena;
   $('guia').hidden = !['fachada', 'corte'].includes(est.vista);
@@ -217,9 +220,9 @@ async function dibujar(ajustar) {
     return;
   }
   const f = m.fachadas.find((x) => x.id === est.fachada);
-  const d = est.vista === 'planta' ? planta(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
+  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
   svg.innerHTML = d.svg + '<g id="encima"></g>';
-  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
+  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
   const cambia = base.some((x, i) => x !== d.caja[i]);
   base = d.caja;
   encuadrar(ajustar || cambia ? base : caja);
@@ -255,6 +258,7 @@ for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => {
 function donde(n) {
   const v = n.vista;
   if (v.tipo === 'planta') return 'Planta';
+  if (v.tipo === 'terreno') return 'Terreno';
   if (v.tipo === 'fachada') return 'Fachada, ' + (est.m.fachadas.find((f) => f.id === v.id)?.nombre.toLowerCase() ?? v.id);
   return v.eje === 'x' ? `Corte a ${fmt(v.pos)} m de la suite` : `Corte a ${fmt(v.pos)} m del bosque`;
 }
@@ -327,7 +331,7 @@ async function latido() {
 await cargarVersion(await listar());
 est.notas = await pedir('/api/notas');
 const inicial = location.hash.slice(1);
-if (['planta', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
+if (['planta', 'terreno', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
 await dibujar(true);
 pintarNotas();
 await latido();
