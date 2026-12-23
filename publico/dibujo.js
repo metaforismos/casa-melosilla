@@ -23,7 +23,7 @@ function cota({ eje, en, puntos, clave, nota }) {
 
 function mueblePlanta(q) {
   const [a, b, c, d] = q.rect;
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O', w = (lx ? d - b : c - a) / q.plazas;
@@ -53,6 +53,8 @@ function vanoPlanta(w, v) {
   let s = rect(...P(v.de, -m), ...P(v.a, m), 'vano');
   // Proyectante: cuelga del borde de arriba y se abre hacia afuera; en planta se ve cuánto sale.
   if (v.abre === 'proyectante') { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(v.de, a0, v.de, a1, 'giro') + L(v.de, a1, v.a, a1, 'giro') + L(v.a, a1, v.a, a0, 'giro'); }
+  // Corredera de vidrio: dos hojas en rieles paralelos.
+  if (v.abre === 'corredera') { const c = (v.de + v.a) / 2; return s + L(v.de, -0.04, c + 0.05, -0.04, 'vidrio-p') + L(c - 0.05, 0.04, v.a, 0.04, 'vidrio-p') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'giro'); }
   if (v.tipo === 'ventana') return s + L(v.de, 0, v.a, 0, 'vidrio-p') + L(v.de, -t.esp / 2, v.a, -t.esp / 2, 'jamba') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'jamba');
   if (v.tipo === 'puerta') {
     const largo = v.a - v.de, bis = v[v.bisagra], otro = v.bisagra === 'a' ? v.de : v.a;
@@ -76,22 +78,25 @@ const pisos = (m) => {
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
 export function planta(m) {
-  const ta = m.techoAutos, tp = m.techoPatio, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
+  const ta = m.techoAutos, tp = m.techoPatio, tt = m.techoTerraza, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
   const exterior = m.exterior.map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('');
   const rotulos = [
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
-    texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, 12.35, 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
+    texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, Math.max(12.35, ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
     ...(ta ? [texto((ta.rect[0] + ta.rect[2]) / 2, 7.15, `baja ${porciento(ta.pendiente)} a la derecha`, 't-m t-suave')] : []),
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [ta, tp].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
+  const autos = [ta, tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
   const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
+  const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
+  // La hoja crece hacia el frente si hay algo dibujado más allá.
+  const abajo = Math.max(12.8, ...[...m.exterior, ...m.muebles].map((q) => q.rect[3] + 0.7));
   return {
-    caja: [-2.7, -3.9, 35.2, 16.7],
-    svg: exterior + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    caja: [-2.7, -3.9, 35.2, n(abajo + 3.9)],
+    svg: exterior + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -110,6 +115,7 @@ function vanoFrente(v, afuera) {
     let s = R(`vidrio${v.traslucido ? ' traslucido' : ''}`);
     if (v.abre === 'proyectante') s += linea(u0, -z0, (u0 + u1) / 2, -z1, 'giro') + linea((u0 + u1) / 2, -z1, u1, -z0, 'giro');
     for (let i = 1; i < (v.hojas || 1); i++) { const u = u0 + ((u1 - u0) * i) / v.hojas; s += linea(u, -z0, u, -z1, 'palillo'); }
+    if (v.abre === 'corredera') { const u = (u0 + u1) / 2 + 0.1; s += linea(u, -0.92, u, -1.18, 'manilla'); }
     return s;
   }
   if (v.tipo === 'puerta') {
@@ -136,7 +142,7 @@ const PIELES = { madera: ['var(--tabla)', '#bfa57e', 'var(--tabla-atras)', '#a99
 const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera; return `<defs>
 <pattern id="tablas" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${a}"/><path d="M0 0V1" stroke="${ja}" stroke-width=".9"/></pattern>
 <pattern id="tablas-atras" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${b}"/><path d="M0 0V1" stroke="${jb}" stroke-width=".9"/></pattern>
-<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern></defs>`; };
+<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}</defs>`; };
 
 const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z ? '.35em' : '-.05em'}"`)}</g>`;
 /** Marcas de nivel sin encimarse, en orden de importancia: la que queda a menos de 28 cm de otra ya puesta se omite. */
@@ -150,7 +156,8 @@ export function fachada(m, f) {
   const ta = m.techoAutos, frente = m.cuerpos.map((c) => altoTecho(m, c.rect[3])), bosque = altoTecho(m, 0);
   // Desde cada lado se marcan los bordes que se ven: el de más atrás solo asoma si el techo sube hacia allá.
   const zs = f.eje === 'x' ? null : f.hacia < 0 ? [0, 2.2, ...frente, ...(bosque > Math.max(...frente) ? [bosque] : [])] : [0, 2.2, bosque, ...(Math.max(...frente) > bosque ? [Math.max(...frente)] : [])];
-  const alto = (u) => altoTecho(m, U(1) * u);
+  // De costado, el alto se lee en el borde de la casa aunque las cotas sigan hasta la terraza.
+  const orilla = Math.max(...m.cuerpos.map((c) => c.rect[3])), alto = (u) => { const y = U(1) * u; return altoTecho(m, y > orilla ? Math.max(...f.cotas.filter((q) => q <= orilla)) : y); };
   const suelo = -m.alturas.losa;
   const autosDer = f.hacia < 0, bajo = ta && [0, altoAutos(ta, ta.rect[2])];
   const marcas = zs ? (ta ? (autosDer ? niveles(a - 0.25, zs, -1) + niveles(b + 0.25, bajo, 1) : niveles(a - 0.25, bajo, -1) + niveles(b + 0.25, zs, 1)) : niveles(b + 0.25, zs, 1)) : niveles(a - 0.25, [0, alto(a)], -1) + niveles(b + 0.25, [0, alto(b)], 1);
@@ -168,7 +175,7 @@ export function corte(m, c) {
   const { piezas, dentro, U, cielos: techosInt } = vista;
   const minimo = 0;
   const ta = m.techoAutos, conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
-  const lo = c.eje === 'x' ? [0, 11.4] : [0, conAutos ? ta.rect[2] : 25];
+  const lo = c.eje === 'x' ? [0, Math.max(11.4, m.techoTerraza?.rect[3] ?? 0)] : [0, conAutos ? ta.rect[2] : 25];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const planos = techosInt.filter((t) => !t.inclinado);
@@ -204,15 +211,15 @@ export function corte(m, c) {
 
 /** Planta guía: dónde pasa el corte, o desde qué lado se mira la fachada. */
 export function guia(m, v, tipo) {
-  const caja = [-3, -3, 31, 17.4];
+  const fin = m.techoTerraza ? 14 : 13, caja = [-3, -3, 31, fin + 4.4];
   let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {
-    const [p, q] = v.eje === 'x' ? [[v.pos, -1.6], [v.pos, 13]] : [[-1.6, v.pos], [26.6, v.pos]];
+    const [p, q] = v.eje === 'x' ? [[v.pos, -1.6], [v.pos, fin]] : [[-1.6, v.pos], [26.6, v.pos]];
     s += linea(...p, ...q, 'corte-linea') + flecha(...p) + flecha(...q) + linea(...p, ...q, 'toma');
   } else {
     const [r0, r1] = v.recorte || (v.eje === 'x' ? [0, 11.4] : [0, 25]);
-    const x = v.eje === 'x' ? Math.max(-1.8, Math.min(26.8, v.pos)) : 0, y = v.eje === 'y' ? Math.max(-1.8, Math.min(13, v.pos)) : 0;
+    const x = v.eje === 'x' ? Math.max(-1.8, Math.min(26.8, v.pos)) : 0, y = v.eje === 'y' ? Math.max(-1.8, Math.min(fin, v.pos)) : 0;
     s += v.eje === 'x' ? linea(x, r0, x, r1, 'corte-linea') + flecha(x, (r0 + r1) / 2) : linea(r0, y, r1, y, 'corte-linea') + flecha((r0 + r1) / 2, y);
   }
   return { caja, svg: s };

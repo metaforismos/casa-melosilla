@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V17 (dormitorio principal: TV de 75 pulgadas y dos ventanas proyectantes con 2,50 m entre ellas); V08 a V16 para comparar.
+**Estado (2026-12-23):** V18 (la terraza sale del medio y va delante del living; el patio queda como jardín de las piezas; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V17 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -29,11 +29,14 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
 - Techos de vidrio: el del patio (`techoPatio`) bajaba al frente en la V12 y desde la V13 sigue el plano del techo de la casa; el de los
   autos es de vidrio si `techoAutos` trae `modulos` (V14). Los pilares del patio van frente a muro, no frente a ventanas (hay prueba). «Patio interior», para Andrés, es el patio de acceso.
+- Desde la V18, `techoPatio` cubre solo el paso a la puerta. `techoTerraza` es un techo opaco suelto, con la misma fórmula de caída; `pantallas` son tablillas (`rect` y `alto`) y
+  `arbustos` van por centro, radio y alto. Los muebles de afuera llevan `fuera: true` y `piso` (el nivel donde se apoyan). La parrilla, como los autos, sale solo en la planta y el 3D.
+  Hay pruebas de privacidad (cuánto tapa la pantalla) y de fuego (arbustos a 2 m de las ventanas, parrilla a 7,4 m): si se mueve algo, mandan esas.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
   Desde `ante` 1,90 cuentan como altos y en la planta van en trazos por fuera del muro.
-- Ventana que se abre: `abre: "proyectante"` (V16) cuelga de arriba y sale hacia afuera; en el 3D va entreabierta. Las dos del dormitorio principal van con al menos 2,50 m entre ellas (Andrés, V17).
+- Ventana que se abre: `abre: "proyectante"` (V16) cuelga de arriba y sale hacia afuera; en el 3D va entreabierta. `abre: "corredera"` sin `ante` es la puerta de vidrio del living a la terraza (V18). Las dos del dormitorio principal van con al menos 2,50 m entre ellas (Andrés, V17).
 - `vigas`: `tramos` son `[x, y0, y1]`; corren del bosque al frente y calzan con los palillos de los vidrios altos (hay prueba).
   Si se mueve un vidrio alto, se mueven sus vigas. **Un vidrio alto jamás toca una viga** (Andrés, V15): al menos 10 cm de muro entre los dos (hay prueba). La sección es de referencia, no de cálculo.
 - Ventana triangular (V11 a V13): `dintel` igual a `ante` y `dintelA` según la pendiente. En la V14 tiene el ancho de la de abajo y queda como trapecio.
@@ -43,7 +46,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
 - **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
-  frase (`texto`) y el botón «Siguiente». Las frases valen para cualquier versión: no poner medidas ni cosas que solo tenga una.
+  frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra (`tras`).
 - `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin `CLAVE` ni disco fijo. Diez claves malas
   bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código.
 - Railway: proyecto `casa-melosilla`, servicio `web`, volumen en `/data` (notas). Cada deploy corta la página unos segundos. Cambiar la clave: variable

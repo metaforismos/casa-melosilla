@@ -1,0 +1,244 @@
+{
+  "id": "v18",
+  "nombre": "V18",
+  "fecha": "2026-12-23",
+  "resumen": "La terraza sale del medio y va delante del living; el patio queda como jardín de las piezas y el vidrio solo cubre el paso a la puerta.",
+  "fuente": "Terraza, jardín, pantalla y parrilla: docs/terraza-y-asado.md, aprobado por Andrés el 23-dic-2026. Techos, vidrios altos, vigas a la vista, techo del patio y respuestas a las notas: Andrés, 23-dic-2026. Cocina: posición de la V07. Lo demás: docs/fuentes/Casa-U-V08.pdf (coordenadas leídas del PDF vectorial a 1:100; metros, origen en la esquina ladera/suite, x hacia los autos, y hacia el frente)",
+  "supuestos": [
+    "Altura de puertas interiores: 2,10 m",
+    "Alturas de muebles, salvo cama y clóset, que vienen del corte A–A",
+    "Losa de 15 cm y terreno plano bajo la casa; atrás el cerro parte a 1,50 m del muro y sube 24 %, como la parcela 32 en el plano de venta",
+    "Techo de la casa: la misma pendiente y las mismas alturas extremas de la V08 (2,95 y 4,32 m), al revés",
+    "Techo de los autos: 35,4 m² de vidrio laminado; baja 8 % hacia la derecha, con 2,26 m libres en el borde de afuera, dos pilares ahí y apoyo en el muro de la casa",
+    "Sin cielo raso en living, comedor, cocina, hall y dormitorio principal: se ve el entablado claro bajo el techo, de 2,72 m en el bosque a 3,92 m al frente del living y 4,07 m en el dormitorio. El resto sigue con cielo a 2,55 m",
+    "Vigas de 12 × 28 cm, de referencia: van del bosque al frente, alineadas con los palillos de los vidrios altos para no cortar la luz. Las tres del living que miden 10 m necesitan un apoyo al medio o más altura: lo define el cálculo",
+    "Vidrios altos del frente: de 2,60 a 3,50 m en el living y a 3,64 m en el dormitorio. Quedan 14 cm de muro entre el vidrio y las vigas, y 40 cm sobre las ventanas de abajo",
+    "Ventana alta del costado: 2,20 m de ancho, alineada con la ventana del living. Arriba sigue la pendiente del techo y mide de 44 a 70 cm de alto; terminada en punta, con ese ancho, tendría solo 26 cm",
+    "TV del dormitorio principal: 75 pulgadas (1,66 × 0,93 m), centrada frente a la cama, con el centro de la pantalla a 1,30 m",
+    "Ventanas proyectantes a los lados de la TV: 0,60 × 1,40 m, de 0,80 a 2,20 m como las otras del jardín, con 2,50 m libres entre ellas y 42 cm hasta la pantalla; cuelgan de arriba y abren hacia el jardín. La cama y la TV quedan al centro del dormitorio, 1,27 m libres a cada lado de la cama",
+    "Techo de vidrio de la entrada: 9,6 m² de vidrio laminado, solo sobre el paso a la puerta, en el mismo plano que el techo de la casa. Un pilar, en la línea de la pantalla. Antes cubría 67,2 m²",
+    "El agua del vidrio corre sobre el techo de la casa hasta la canaleta del bosque",
+    "Logia: L lavadora, S secadora, C congelador, juntos hacia el bosque para dejar 86 cm de paso desde la puerta",
+    "Zinc negro sobre cámara ventilada, por el calor",
+    "Terraza: 6,80 × 3,20 m a nivel del piso de la casa, de un material que no se queme. Supone suelo plano hasta la parrilla: falta medirlo",
+    "Puerta del living a la terraza: corredera de vidrio de 2,35 × 2,20 m, donde estaba la ventana de la izquierda",
+    "Techo de la terraza: 8,2 m² de metal, solo sobre la mesa y separado 80 cm de la casa para no oscurecer el living. Baja hacia el frente, de 2,55 a 2,41 m, con 2,29 m libres",
+    "Pantalla: 8 m de tablillas metálicas de 1,80 m, giradas para que desde la entrada, el camino y la terraza casi no se vean las piezas. Al jardín se entra por el costado del dormitorio principal",
+    "Arbustos de 1,40 m, a 2 m o más de cualquier ventana por el riesgo de incendio. Tapan solo la parte baja de las piezas: de noche hacen falta cortinas",
+    "Parrilla con tapa y ruedas, a 7,5 m del living. El lugar fijo se decide después de probar un verano y medir el viento",
+    "Camino de los autos a la puerta: 1,60 m de ancho, por fuera de la terraza. Falta saber por dónde entran los autos al terreno"
+  ],
+  "revestimiento": "zinc",
+  "cieloInclinado": ["comun","dorm-1"],
+  "vigas": { "ancho": 0.12, "alto": 0.28, "tramos": [[17.94,0.1,5.3],[19.2,0.1,10.1],[20.46,0.1,10.1],[21.73,0.1,10.1],[22.99,3.66,10.1],[24.25,3.66,10.1],[0.65,6.96,11.3],[1.62,6.96,11.3],[2.58,6.96,11.3],[3.55,6.96,11.3]] },
+  "alturas": { "cielo": 2.55, "techoAlto": 2.95, "pendiente": -0.12, "espesorTecho": 0.24, "losa": 0.15, "alero": 0 },
+  "techoAutos": { "rect": [25.1,0,31,6], "alto": 2.87, "pendiente": 0.08, "espesor": 0.14, "modulos": 5, "perfil": [0.06,0.12], "borde": [0.12,0.14], "pilares": [[30.88,0,31,0.12],[30.88,5.88,31,6]] },
+  "techoPatio": { "rect": [16.3,5.5,18.3,10.3], "alto": 3.61, "pendiente": -0.12, "modulos": 2, "perfil": [0.06,0.12], "borde": [0.1,0.2], "pilares": [[16.3,10.2,16.4,10.3]] },
+  "huella": [[0,0],[25,0],[25,10.2],[18.4,10.2],[18.4,5.4],[4.2,5.4],[4.2,11.4],[0,11.4]],
+  "cuerpos": [
+    { "id": "central", "rect": [0,0,25,5.4], "bordes": "NSOE" },
+    { "id": "suite", "rect": [0,5.4,4.2,11.4], "bordes": "SOE" },
+    { "id": "living", "rect": [18.4,5.4,25,10.2], "bordes": "SOE" }
+  ],
+  "muros": [
+    { "id": "norte", "ext": "N", "de": [0,0], "a": [25,0], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 0.36, "a": 2.46, "ante": 1.5, "dintel": 2.2, "hojas": 2, "traslucido": true, "recinto": "Baño suite" },
+      { "tipo": "ventana", "de": 2.9, "a": 5.53, "ante": 0.6, "dintel": 2.2, "hojas": 2, "recinto": "Galería" },
+      { "tipo": "ventana", "de": 5.7, "a": 8.33, "ante": 0.6, "dintel": 2.2, "hojas": 2, "recinto": "Galería" },
+      { "tipo": "ventana", "de": 8.5, "a": 11.13, "ante": 0.6, "dintel": 2.2, "hojas": 2, "recinto": "Galería" },
+      { "tipo": "ventana", "de": 11.3, "a": 13.93, "ante": 0.6, "dintel": 2.2, "hojas": 2, "recinto": "Galería" },
+      { "tipo": "ventana", "de": 14.1, "a": 16.73, "ante": 0.6, "dintel": 2.2, "hojas": 2, "recinto": "Galería" },
+      { "tipo": "ventana", "de": 19.16, "a": 20.38, "ante": 1.1, "dintel": 2.2, "hojas": 1, "recinto": "Cocina" },
+      { "tipo": "ventana", "de": 22.6, "a": 23.8, "ante": 1.1, "dintel": 2.2, "hojas": 2, "recinto": "Logia" }
+    ]},
+    { "id": "autos", "ext": "E", "de": [25,0], "a": [25,10.2], "esp": 0.2, "vanos": [
+      { "tipo": "puerta", "de": 2.56, "a": 3.46, "dintel": 2.2, "bisagra": "a", "giro": -1, "recinto": "Logia" },
+      { "tipo": "ventana", "de": 4.18, "a": 5.98, "ante": 0.8, "dintel": 2.2, "hojas": 2, "recinto": "Comedor" },
+      { "tipo": "ventana", "de": 7.28, "a": 9.48, "ante": 0.8, "dintel": 2.2, "hojas": 2, "recinto": "Living" },
+      { "tipo": "ventana", "de": 7.28, "a": 9.48, "ante": 2.95, "dintel": 3.386, "dintelA": 3.65, "hojas": 2, "recinto": "Living, vidrio alto" }
+    ]},
+    { "id": "frente-living", "ext": "S", "de": [18.4,10.2], "a": [25,10.2], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 19.2, "a": 21.55, "dintel": 2.2, "hojas": 2, "abre": "corredera", "recinto": "Living, salida a la terraza" },
+      { "tipo": "ventana", "de": 21.9, "a": 24.25, "ante": 0.4, "dintel": 2.2, "hojas": 2, "recinto": "Living" },
+      { "tipo": "ventana", "de": 19.2, "a": 24.25, "ante": 2.6, "dintel": 3.5, "hojas": 4, "recinto": "Living, vidrio alto" }
+    ]},
+    { "id": "living-patio", "ext": "O", "de": [18.4,5.4], "a": [18.4,10.2], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 6.12, "a": 8.82, "ante": 0.4, "dintel": 2.2, "hojas": 2, "recinto": "Living" }
+    ]},
+    { "id": "patio", "ext": "S", "de": [4.2,5.4], "a": [18.4,5.4], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 4.65, "a": 7.05, "ante": 0.8, "dintel": 2.2, "hojas": 2, "recinto": "Dormitorio 2" },
+      { "tipo": "ventana", "de": 7.95, "a": 10.35, "ante": 0.8, "dintel": 2.2, "hojas": 2, "recinto": "Dormitorio 3" },
+      { "tipo": "ventana", "de": 11.4, "a": 12.6, "ante": 1.6, "dintel": 2.2, "hojas": 1, "traslucido": true, "recinto": "Baño 2" },
+      { "tipo": "ventana", "de": 13.75, "a": 16.05, "ante": 0.8, "dintel": 2.2, "hojas": 2, "recinto": "Oficina" },
+      { "tipo": "puerta", "de": 16.84, "a": 17.96, "dintel": 2.2, "bisagra": "de", "giro": -1, "recinto": "Entrada" }
+    ]},
+    { "id": "suite-patio", "ext": "E", "de": [4.2,5.4], "a": [4.2,11.4], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "abre": "proyectante", "de": 7.28, "a": 7.88, "ante": 0.8, "dintel": 2.2, "hojas": 1, "recinto": "Dormitorio principal" },
+      { "tipo": "ventana", "abre": "proyectante", "de": 10.38, "a": 10.98, "ante": 0.8, "dintel": 2.2, "hojas": 1, "recinto": "Dormitorio principal" }
+    ]},
+    { "id": "frente-suite", "ext": "S", "de": [0,11.4], "a": [4.2,11.4], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 0.65, "a": 3.55, "ante": 0.55, "dintel": 2.2, "hojas": 3, "recinto": "Dormitorio principal" },
+      { "tipo": "ventana", "de": 0.65, "a": 3.55, "ante": 2.6, "dintel": 3.64, "hojas": 3, "recinto": "Dormitorio principal, vidrio alto" }
+    ]},
+    { "id": "costado-suite", "ext": "O", "de": [0,0], "a": [0,11.4], "esp": 0.2, "vanos": [
+      { "tipo": "ventana", "de": 0.42, "a": 1.4, "ante": 1.5, "dintel": 2.2, "hojas": 1, "traslucido": true, "recinto": "Baño suite" },
+      { "tipo": "ventana", "de": 5.0, "a": 5.86, "ante": 1.1, "dintel": 2.2, "hojas": 1, "recinto": "Vestidor" }
+    ]},
+    { "id": "galeria", "de": [4.2,1.36], "a": [16.6,1.36], "esp": 0.12, "vanos": [
+      { "tipo": "puerta", "de": 6.32, "a": 7.3, "dintel": 2.1, "bisagra": "a", "giro": 1, "recinto": "Dormitorio 2" },
+      { "tipo": "puerta", "de": 9.62, "a": 10.6, "dintel": 2.1, "bisagra": "a", "giro": 1, "recinto": "Dormitorio 3" },
+      { "tipo": "corredera", "de": 11.98, "a": 13.02, "dintel": 2.1, "guarda": [10.98,12.06], "cara": -1, "recinto": "Baño 2" },
+      { "tipo": "puerta", "de": 15.38, "a": 16.36, "dintel": 2.1, "bisagra": "a", "giro": 1, "recinto": "Oficina" }
+    ]},
+    { "id": "t-suite-d2", "de": [4.2,1.36], "a": [4.2,5.4], "esp": 0.12, "vanos": [] },
+    { "id": "t-d2-d3", "de": [7.5,1.36], "a": [7.5,5.4], "esp": 0.12, "vanos": [] },
+    { "id": "t-d3-bano", "de": [10.8,1.36], "a": [10.8,5.4], "esp": 0.12, "vanos": [] },
+    { "id": "t-bano-oficina", "de": [13.2,1.36], "a": [13.2,5.4], "esp": 0.12, "vanos": [] },
+    { "id": "t-oficina-hall", "de": [16.6,1.36], "a": [16.6,5.4], "esp": 0.12, "alto": "techo", "vanos": [] },
+    { "id": "sobre-galeria", "de": [16.6,0], "a": [16.6,1.36], "esp": 0.12, "base": 2.55, "alto": "techo", "vanos": [] },
+    { "id": "t-bano-suite", "de": [2.6,0], "a": [2.6,6.9], "esp": 0.12, "vanos": [
+      { "tipo": "puerta", "de": 2.92, "a": 3.84, "dintel": 2.1, "bisagra": "a", "giro": -1, "recinto": "Baño suite" }
+    ]},
+    { "id": "t-bano-vestidor", "de": [0,4.2], "a": [2.6,4.2], "esp": 0.12, "vanos": [] },
+    { "id": "t-vestidor-dorm", "de": [0,6.9], "a": [1.28,6.9], "esp": 0.12, "alto": "techo", "vanos": [] },
+    { "id": "sobre-suite", "de": [1.28,6.9], "a": [4.2,6.9], "esp": 0.12, "base": 2.55, "alto": "techo", "vanos": [] },
+    { "id": "t-entrada-suite", "de": [2.6,1.65], "a": [4.2,1.65], "esp": 0.12, "vanos": [
+      { "tipo": "puerta", "de": 2.99, "a": 4.03, "dintel": 2.1, "bisagra": "a", "giro": 1, "recinto": "Suite" }
+    ]},
+    { "id": "t-cocina-logia", "de": [22,0], "a": [22,3.6], "esp": 0.12, "alto": "techo", "vanos": [
+      { "tipo": "corredera", "de": 1.02, "a": 2.14, "dintel": 2.1, "guarda": [0.1,1.22], "cara": -1, "recinto": "Logia" }
+    ]},
+    { "id": "t-logia-comedor", "de": [22,3.6], "a": [25,3.6], "esp": 0.12, "alto": "techo", "vanos": [] }
+  ],
+  "recintos": [
+    { "id": "galeria", "nombre": "Galería", "rects": [[2.66,0.1,16.66,1.3]], "rotulo": [8.6,0.72], "piso": "galeria", "nota": "14,00 × 1,20" },
+    { "id": "bano-suite", "nombre": "Baño suite", "rects": [[0.1,0.1,2.54,4.14]], "rotulo": [1.55,2.6], "piso": "humedo" },
+    { "id": "vestidor", "nombre": "Vestidor", "rects": [[0.1,4.26,2.54,6.84]], "rotulo": [1.32,5.95] },
+    { "id": "paso-suite", "nombre": "Paso de la suite", "rects": [[2.66,1.71,4.14,6.96]], "rotulo": null },
+    { "id": "dorm-1", "nombre": "Dormitorio principal", "rects": [[0.1,6.96,4.1,11.3]], "rotulo": [2.1,10.82] },
+    { "id": "dorm-2", "nombre": "Dormitorio 2", "rects": [[4.26,1.42,7.44,5.3]], "rotulo": [5.85,4.9] },
+    { "id": "dorm-3", "nombre": "Dormitorio 3", "rects": [[7.56,1.42,10.74,5.3]], "rotulo": [9.15,4.9] },
+    { "id": "bano-2", "nombre": "Baño 2", "rects": [[10.86,1.42,13.14,5.3]], "rotulo": [12.3,2.85], "piso": "humedo" },
+    { "id": "oficina", "nombre": "Oficina / D4", "rects": [[13.26,1.42,16.54,5.3]], "rotulo": [15.4,3.2] },
+    { "id": "comun", "nombre": "Hall, cocina, comedor y living", "rects": [[16.66,0.1,21.94,5.3],[21.94,3.66,24.9,5.3],[18.5,5.3,24.9,10.1]], "rotulo": null },
+    { "id": "logia", "nombre": "Logia", "rects": [[22.06,0.1,24.9,3.54]], "rotulo": [23.05,1.6], "piso": "humedo" }
+  ],
+  "rotulos": [
+    { "texto": "Hall", "en": [17.45,3.4] },
+    { "texto": "Cocina", "en": [19.7,1.55] },
+    { "texto": "Living", "en": [21,9.15] }
+  ],
+  "exterior": [
+    { "tipo": "jardin", "rect": [4.3,5.5,16.3,13.5], "nombre": "Jardín de las piezas", "rotulo": [10.3,7.5] },
+    { "tipo": "acceso", "rect": [16.4,5.5,18.3,15.1], "nombre": "Entrada", "rotulo": [17.35,7.9] },
+    { "tipo": "terraza", "rect": [18.3,10.3,25.1,13.5], "nombre": "Terraza", "rotulo": [19.95,12.35] },
+    { "tipo": "acceso", "rect": [18.3,13.5,26.1,15.1], "nombre": "Camino a la puerta", "rotulo": [22,14.45] },
+    { "tipo": "acceso", "rect": [26.1,6.1,27.7,15.1], "nombre": "" },
+    { "tipo": "autos", "rect": [25.1,0,31,6], "nombre": "Autos, techo de vidrio", "rotulo": [28.05,6.5] }
+  ],
+  "muebles": [
+    { "tipo": "ducha", "rect": [0.18,0.17,2.4,1.42], "nombre": "Ducha" },
+    { "tipo": "vanitorio", "rect": [0.17,2.0,0.62,3.6] },
+    { "tipo": "wc", "rect": [1.88,1.69,2.42,2.17], "espalda": "E" },
+    { "tipo": "closet", "rect": [0.18,4.35,2.4,4.93] },
+    { "tipo": "cama", "rect": [0.2,8.23,2.2,10.03], "espalda": "O", "plazas": 2 },
+    { "tipo": "tv", "rect": [3.975,8.3,4.065,9.96], "z": [0.835,1.765], "nombre": "TV", "rotulo": [3.62,9.13] },
+    { "tipo": "closet", "rect": [4.36,1.5,6.2,2.06] },
+    { "tipo": "cama", "rect": [4.3,3.0,6.3,4.4], "espalda": "O", "plazas": 2 },
+    { "tipo": "closet", "rect": [7.66,1.5,9.5,2.06] },
+    { "tipo": "cama", "rect": [7.6,3.0,9.6,4.4], "espalda": "O", "plazas": 2 },
+    { "tipo": "vanitorio", "rect": [10.95,1.53,11.43,2.61] },
+    { "tipo": "wc", "rect": [10.95,3.03,11.58,3.49], "espalda": "O" },
+    { "tipo": "ducha", "rect": [10.94,4.06,13.06,5.25], "nombre": "Ducha" },
+    { "tipo": "cama", "rect": [13.32,1.53,14.24,3.58], "espalda": "N", "plazas": 1 },
+    { "tipo": "closet", "rect": [14.42,1.51,15.24,2.07] },
+    { "tipo": "escritorio", "rect": [13.86,4.58,15.96,5.19] },
+    { "tipo": "refrigerador", "rect": [18.3,0.16,19.1,0.88], "nombre": "Ref." },
+    { "tipo": "meson", "rect": [19.1,0.16,21.8,0.9] },
+    { "tipo": "lavaplatos", "rect": [19.37,0.27,20.17,0.71], "sobre": true },
+    { "tipo": "encimera", "rect": [20.82,0.26,21.62,0.8], "sobre": true },
+    { "tipo": "isla", "rect": [18.36,2.12,20.56,3.07], "nombre": "Isla" },
+    { "tipo": "lavadora", "rect": [24.1,0.14,24.79,0.81], "nombre": "L" },
+    { "tipo": "lavadora", "rect": [24.1,0.84,24.79,1.51], "nombre": "S" },
+    { "tipo": "congelador", "rect": [24.1,1.54,24.79,2.21], "nombre": "C" },
+    { "tipo": "despensa", "rect": [22.12,3.0,23.77,3.41] },
+    { "tipo": "mesa", "rect": [20.38,4.99,22.96,6.04], "nombre": "Comedor" },
+    { "tipo": "silla", "rect": [20.62,4.42,21.1,4.9], "espalda": "N" },
+    { "tipo": "silla", "rect": [21.42,4.42,21.9,4.9], "espalda": "N" },
+    { "tipo": "silla", "rect": [22.22,4.42,22.7,4.9], "espalda": "N" },
+    { "tipo": "silla", "rect": [20.62,6.12,21.1,6.6], "espalda": "S" },
+    { "tipo": "silla", "rect": [21.42,6.12,21.9,6.6], "espalda": "S" },
+    { "tipo": "silla", "rect": [22.22,6.12,22.7,6.6], "espalda": "S" },
+    { "tipo": "silla", "rect": [19.8,5.28,20.28,5.76], "espalda": "O" },
+    { "tipo": "silla", "rect": [23.06,5.28,23.54,5.76], "espalda": "E" },
+    { "tipo": "sofa", "rect": [19.9,7.45,23.34,8.35], "espalda": "N" },
+    { "tipo": "sofa", "rect": [22.46,8.35,23.34,9.47], "espalda": "E" },
+    { "tipo": "auto", "rect": [26.3,0.46,28.18,5.24], "nombre": "Tiida" },
+    { "tipo": "auto", "rect": [28.78,0.46,30.66,5.24], "nombre": "Outback" },
+    { "tipo": "mesa", "rect": [21.9,11.8,24.9,12.8], "nombre": "Mesa para diez", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [21.97,11.3,22.43,11.74], "espalda": "N", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [21.97,12.86,22.43,13.3], "espalda": "S", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [22.57,11.3,23.03,11.74], "espalda": "N", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [22.57,12.86,23.03,13.3], "espalda": "S", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [23.17,11.3,23.63,11.74], "espalda": "N", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [23.17,12.86,23.63,13.3], "espalda": "S", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [23.77,11.3,24.23,11.74], "espalda": "N", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [23.77,12.86,24.23,13.3], "espalda": "S", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [24.37,11.3,24.83,11.74], "espalda": "N", "fuera": true, "piso": -0.02 },
+    { "tipo": "silla", "rect": [24.37,12.86,24.83,13.3], "espalda": "S", "fuera": true, "piso": -0.02 },
+    { "tipo": "parrilla", "rect": [22.6,17.8,23.8,18.4], "nombre": "Parrilla con ruedas", "rotulo": [23.2,17.35], "fuera": true, "piso": -0.15 }
+  ],
+  "cotas": [
+    { "eje": "x", "en": -2.1, "puntos": [0,25,31] },
+    { "eje": "x", "en": -0.75, "puntos": [0,4.2,7.5,10.8,13.2,16.6,22,25] },
+    { "eje": "y", "en": -1.95, "puntos": [0,11.4] },
+    { "eje": "y", "en": -0.85, "puntos": [0,5.4,11.4] },
+    { "eje": "y", "en": 31.85, "puntos": [0,6,10.2] },
+    { "eje": "y", "en": 15.3, "puntos": [0.1,1.3], "clave": true },
+    { "eje": "x", "en": 9.6, "puntos": [4.3,16.3], "nota": "libres" },
+    { "eje": "y", "en": 25.8, "puntos": [10.3,13.5] },
+    { "eje": "x", "en": 15.85, "puntos": [18.3,25.1] }
+  ],
+  "cortes": [
+    { "id": "A", "nombre": "Galería y dormitorio 2", "eje": "x", "pos": 5.58, "hacia": 1 },
+    { "id": "B", "nombre": "Suite", "eje": "x", "pos": 1.4, "hacia": -1 },
+    { "id": "C", "nombre": "Cocina y living", "eje": "x", "pos": 21.3, "hacia": -1 },
+    { "id": "D", "nombre": "A lo largo, al bosque", "eje": "y", "pos": 4.75, "hacia": -1 },
+    { "id": "E", "nombre": "A lo largo, al frente", "eje": "y", "pos": 0.7, "hacia": 1 },
+    { "id": "F", "nombre": "Living y terraza", "eje": "x", "pos": 23.4, "hacia": -1 }
+  ],
+  "fachadas": [
+    { "id": "F1", "nombre": "Desde la explanada", "eje": "y", "pos": 14, "hacia": -1, "cotas": [0,4.2,18.4,25,31] },
+    { "id": "F2", "nombre": "Desde el bosque", "eje": "y", "pos": -3, "hacia": 1, "cotas": [0,2.6,16.6,22,25,31] },
+    { "id": "F3", "nombre": "Costado de la suite", "eje": "x", "pos": -3, "hacia": 1, "cotas": [0,11.4,13.5] },
+    { "id": "F4", "nombre": "Costado de los autos", "eje": "x", "pos": 33, "hacia": -1, "cotas": [0,10.2,13.5] },
+    { "id": "F5", "nombre": "La suite, desde el jardín", "eje": "x", "pos": 10, "hacia": -1, "recorte": [5.5,11.5], "cotas": [5.4,11.4] },
+    { "id": "F6", "nombre": "El living, desde la entrada", "eje": "x", "pos": 17.2, "hacia": 1, "recorte": [5.5,10.3], "cotas": [5.4,10.2] }
+  ],
+  "techoTerraza": { "rect": [21.7,11.1,25.1,13.5], "alto": 2.55, "pendiente": 0.06, "espesor": 0.12, "pilares": [[21.7,11.1,21.8,11.2],[25.0,11.1,25.1,11.2],[21.7,13.4,21.8,13.5],[25.0,13.4,25.1,13.5]] },
+  "pantallas": [
+    { "rect": [16.3,5.5,16.4,13.5], "alto": 1.8 }
+  ],
+  "arbustos": [
+    { "en": [5.1,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [6.15,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [7.2,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [8.25,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [9.3,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [10.35,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [11.4,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [12.45,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [13.5,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [14.55,13.5], "radio": 0.5, "alto": 1.4 },
+    { "en": [15.6,13.5], "radio": 0.5, "alto": 1.4 }
+  ],
+  "miradas": [
+    { "id": "llegada", "texto": "Así se ve la casa al llegar: el jardín de las piezas al medio, la terraza a la derecha y la puerta al fondo del paso.", "de": [14.8,34,1.7], "a": [14.8,5.4,3] },
+    { "id": "entrada", "tras": "llegada", "nombre": "Entrada", "de": [17.4,13.7,1.6], "a": [17.15,5.4,1.75], "fov": 62, "texto": "El paso a la puerta, con techo de vidrio. La pantalla de la izquierda tapa la vista hacia las piezas." },
+    { "id": "patio", "nombre": "Jardín", "de": [5.0,11.4,1.6], "a": [6.3,10.55,1.62], "fov": 74, "texto": "El espacio del medio queda como jardín de las piezas, sin terraza ni humo. Al fondo, la pantalla que lo separa de la entrada." },
+    { "id": "living", "texto": "Living, comedor y cocina en un solo espacio. Gira para ver la puerta de vidrio que sale a la terraza." },
+    { "id": "terraza", "tras": "living", "nombre": "Terraza", "de": [18.6,13.3,1.6], "a": [19.95,12.35,1.55], "fov": 74, "texto": "La terraza sale directo del living, con techo solo sobre la mesa. La parrilla va aparte, lejos de la casa." },
+    { "id": "suite", "texto": "El dormitorio principal, con la TV frente a la cama y ventanas al frente y al jardín." },
+    { "id": "aire", "de": [29,32,20], "a": [14.5,6.6,0] }
+  ]
+}

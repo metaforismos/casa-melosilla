@@ -178,6 +178,65 @@ test('V17: TV de 75 pulgadas centrada frente a la cama y 2,50 m entre las ventan
   assert.ok(i.de - dorm[1] >= 0.3 && dorm[3] - d.a >= 0.3, 'las ventanas no quedan pegadas a las esquinas');
 });
 
+test('V18: la terraza sale del medio y el resto de la casa no cambia', () => {
+  const n = leer('v18.json'), v17 = leer('v17.json'), de = (t) => n.exterior.filter((e) => e.tipo === t);
+  for (const k of ['huella', 'cuerpos', 'recintos', 'vigas', 'alturas', 'techoAutos', 'cieloInclinado']) assert.deepEqual(n[k], v17[k], k);
+  assert.deepEqual(n.muebles.filter((q) => !q.fuera), v17.muebles);
+  const sinPuerta = (m) => m.muros.map((w) => (w.id === 'frente-living' ? { ...w, vanos: w.vanos.slice(1) } : w));
+  assert.deepEqual(sinPuerta(n), sinPuerta(v17), 'de los muros solo cambia la ventana que pasa a puerta');
+  const frente = n.muros.find((w) => w.id === 'frente-living').vanos, [puerta] = frente, alto = frente.find(esAlta), [ta, tb, tc, td] = de('terraza')[0].rect;
+  assert.ok(puerta.abre === 'corredera' && !puerta.ante && puerta.de > ta && puerta.a < tc, 'la puerta parte del piso y sale a la terraza');
+  // Techo de la terraza: bajo los vidrios altos, suelto de la casa y con paso libre.
+  const t = n.techoTerraza, [a, b, , d] = t.rect;
+  assert.ok(t.alto < alto.ante && b - 10.3 >= 0.75, 'no tapa ni toca los vidrios altos');
+  assert.ok(altoPatio(t, d) - t.espesor >= 2.25 && altoPatio(t, d) < altoPatio(t, b), 'paso libre y agua hacia el frente');
+  assert.ok(a >= puerta.a, 'los pilares no estorban la puerta');
+  // Lo de afuera: dentro de la terraza, sin chocar entre sí ni con los pilares.
+  const mesa = n.muebles.filter((q) => q.fuera && q.tipo !== 'parrilla').map((q) => q.rect), choca = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
+  assert.equal(mesa.length, 11, 'mesa y diez sillas');
+  for (const q of mesa) assert.ok(q[0] >= ta && q[1] >= tb + 0.9 && q[2] <= tc && q[3] <= td, `${q} fuera de la terraza o sin paso por detrás`);
+  const todo = [...mesa, ...t.pilares];
+  todo.forEach((p, i) => todo.slice(i + 1).forEach((q) => assert.ok(!choca(p, q), `chocan ${p} y ${q}`)));
+  // El vidrio cubre solo el paso, en el plano del techo de la casa.
+  const v = n.techoPatio, [e, f, g, h] = v.rect;
+  cerca((g - e) * (h - f), 9.6, 'm² de vidrio');
+  for (const y of [f, h]) cerca(altoPatio(v, y), altoTecho(n, y), 'plano');
+  const entrada = n.muros.find((w) => w.id === 'patio').vanos.find((q) => q.tipo === 'puerta');
+  assert.ok(entrada.de > e && entrada.a < g, 'la puerta de entrada queda bajo techo');
+});
+
+test('V18: privacidad de las piezas y distancias por el fuego', () => {
+  const n = leer('v18.json'), [pantalla] = n.pantallas, terraza = n.exterior.find((e) => e.tipo === 'terraza').rect, paso = n.techoPatio.rect;
+  const piezas = n.muros.find((w) => w.id === 'patio').vanos.filter((v) => v.tipo === 'ventana' && !v.traslucido);
+  assert.equal(piezas.length, 3);
+  const enCasa = (x, y) => n.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b + 0.01 && y < d);
+  // Parte de cada ventana que no se ve desde una zona, con los ojos a 1,65 m.
+  const tapado = ([a, b, c, d], v) => {
+    let t = 0, total = 0;
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) for (let k = 0; k < 6; k++) for (let l = 0; l < 6; l++) {
+      const x = a + ((c - a) * (i + 0.5)) / 8, y = b + ((d - b) * (j + 0.5)) / 8, X = v.de + ((v.a - v.de) * (k + 0.5)) / 6, Z = v.ante + ((v.dintel - v.ante) * (l + 0.5)) / 6;
+      const px = (pantalla.rect[0] + pantalla.rect[2]) / 2, s = (x - px) / (x - X), y1 = y + (5.5 - y) * s, z1 = 1.65 + (Z - 1.65) * s;
+      let ve = !(y1 >= pantalla.rect[1] && y1 <= pantalla.rect[3] && z1 <= pantalla.alto);
+      for (let q = 0.02; ve && q < 1; q += 0.02) if (enCasa(x + (X - x) * q, y + (5.5 - y) * q)) ve = false;
+      total++; if (!ve) t++;
+    }
+    return t / total;
+  };
+  const caminos = n.exterior.filter((e) => e.tipo === 'acceso').map((e) => e.rect);
+  for (const v of piezas) {
+    for (const [a, b, c, d] of [[16.5, pantalla.rect[3] - 2.2, caminos[0][2], caminos[0][3]], caminos[1]]) assert.ok(tapado([a, b, c, d], v) >= 0.75, `${v.recinto} desde el camino: ${tapado([a, b, c, d], v)}`);
+    assert.ok(tapado(terraza, v) >= 0.9, `${v.recinto} desde la terraza: ${tapado(terraza, v)}`);
+    assert.ok(tapado([paso[0] + 0.2, paso[1] + 0.1, paso[2], paso[3]], v) >= 0.85, `${v.recinto} desde la entrada: ${tapado([paso[0] + 0.2, paso[1] + 0.1, paso[2], paso[3]], v)}`);
+  }
+  // Distancia de un punto o de un rectángulo a cada ventana de la casa.
+  const ventanas = n.muros.filter((w) => w.ext).flatMap((w) => w.vanos.filter((v) => v.tipo === 'ventana').map((v) => { const t = tramo(w); return t.h ? [v.de, t.fijo - 0.1, v.a, t.fijo + 0.1] : [t.fijo - 0.1, v.de, t.fijo + 0.1, v.a]; }));
+  const lejos = (p, q) => Math.hypot(Math.max(0, q[0] - p[2], p[0] - q[2]), Math.max(0, q[1] - p[3], p[1] - q[3]));
+  for (const { en: [x, y], radio } of n.arbustos) for (const v of ventanas) assert.ok(lejos([x, y, x, y], v) - radio >= 2, `arbusto en ${x} a ${(lejos([x, y, x, y], v) - radio).toFixed(2)} m de una ventana`);
+  const parrilla = n.muebles.find((q) => q.tipo === 'parrilla').rect;
+  assert.ok(Math.min(...ventanas.map((v) => lejos(parrilla, v))) >= 7.4, 'parrilla lejos de las ventanas');
+  assert.ok(n.arbustos.every(({ en: [x, y], radio }) => lejos(parrilla, [x, y, x, y]) - radio >= 5), 'parrilla sin ramas a 5 m');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
@@ -210,7 +269,7 @@ for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) =
       return cub >= (c - a) * (d - b) * 0.97;
     });
     for (const q of n.muebles.filter((x) => x.sobre)) assert.ok(n.muebles.some((x) => x.tipo === 'meson' && x.rect[0] <= q.rect[0] && x.rect[1] <= q.rect[1] && x.rect[2] >= q.rect[2] && x.rect[3] >= q.rect[3]), `${q.tipo} fuera del mesón`);
-    const casa = n.muebles.filter((q) => q.tipo !== 'auto' && !q.sobre);
+    const casa = n.muebles.filter((q) => q.tipo !== 'auto' && !q.sobre && !q.fuera);
     for (const q of casa) assert.ok(dentro(q), `${q.tipo} ${q.rect} fuera de recinto`);
     for (let i = 0; i < casa.length; i++) for (let j = i + 1; j < casa.length; j++) {
       const [a, b, c, d] = casa[i].rect, [e, g, h, k] = casa[j].rect;

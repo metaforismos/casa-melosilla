@@ -264,7 +264,7 @@ function pintarNotas() {
 function pintarFicha() {
   const m = est.m, t = $('superficies').querySelector('table'), m2 = (x) => `${fmt(x)} m²`;
   const fila = (a, b, c) => { const tr = crear('tr', c); tr.append(crear('td', '', a), crear('td', '', b)); return tr; };
-  t.replaceChildren(...m.recintos.map((r) => fila(r.nombre, m2(area(r.rects)))), fila('Útil', m2(m.recintos.reduce((s, r) => s + area(r.rects), 0)), 'total'), fila('Construida, entre ejes', m2(area(m.cuerpos.map((c) => c.rect))), 'total'));
+  t.replaceChildren(...m.recintos.map((r) => fila(r.nombre, m2(area(r.rects)))), fila('Útil', m2(m.recintos.reduce((s, r) => s + area(r.rects), 0)), 'total'), fila('Construida, entre ejes', m2(area(m.cuerpos.map((c) => c.rect))), 'total'), ...m.exterior.filter((e) => e.tipo === 'terraza').map((e) => fila(e.nombre, m2(area([e.rect])))));
   $('supuestos').querySelector('ul').replaceChildren(...m.supuestos.map((s) => crear('li', '', s)));
 }
 

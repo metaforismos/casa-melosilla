@@ -60,7 +60,8 @@ export function techos(m) {
 /** Cada mueble como cajas simples [x0,y0,z0,x1,y1,z1] con su material. */
 export function cajas(q) {
   const [a, b, c, d] = q.rect;
-  const caja = (x0, y0, z0, x1, y1, z1, mat) => ({ x0, y0, z0, x1, y1, z1, mat });
+  const piso = q.piso ?? 0; // lo de afuera se apoya más abajo que el piso de la casa
+  const caja = (x0, y0, z0, x1, y1, z1, mat) => ({ x0, y0, z0: z0 + piso, x1, y1, z1: z1 + piso, mat });
   const borde = (lado, g, z0, z1, mat) => ({
     N: caja(a, b, z0, c, b + g, z1, mat), S: caja(a, d - g, z0, c, d, z1, mat),
     O: caja(a, b, z0, a + g, d, z1, mat), E: caja(c - g, b, z0, c, d, z1, mat),
@@ -102,6 +103,12 @@ export function cajas(q) {
       return [caja(a, b, 0.42, c, d, 0.46, 'madera'), borde(q.espalda, 0.035, 0.46, 0.84, 'madera'), ...patas.map(([x, y]) => caja(x, y, 0, x + p, y + p, 0.42, 'madera'))];
     }
     case 'sofa': return [caja(a, b, 0, c, d, 0.42, 'tapiz'), borde(q.espalda, 0.2, 0.42, 0.8, 'tapiz')];
+    case 'parrilla': {
+      const p = 0.05, m = (b + d) / 2;
+      const patas = [[a + 0.12, b + 0.06], [a + 0.12, d - 0.06 - p], [c - 0.12 - p, b + 0.06], [c - 0.12 - p, d - 0.06 - p]];
+      return [caja(a + 0.08, b, 0.66, c - 0.08, d, 0.9, 'oscuro'), caja(a + 0.12, b + 0.04, 0.9, c - 0.12, d - 0.04, 1.14, 'oscuro'), caja(a, m - 0.15, 0.84, a + 0.08, m + 0.15, 0.88, 'madera'),
+        ...patas.map(([x, y]) => caja(x, y, 0.08, x + p, y + p, 0.66, 'oscuro')), ...[b, d - 0.05].map((y) => caja(c - 0.24, y, 0, c - 0.06, y + 0.05, 0.18, 'piedra'))];
+    }
     case 'auto': return [caja(a, b, 0.2, c, d, 0.85, 'auto'), caja(a + 0.12, b + 1, 0.85, c - 0.12, d - 0.7, 1.45, 'autoVidrio')];
     default: return [caja(a, b, 0, c, d, 0.5, 'madera')];
   }
@@ -205,7 +212,7 @@ export function proyectar(m, vista) {
   }
 
   for (const q of m.muebles) {
-    if (q.tipo === 'auto') continue;
+    if (q.tipo === 'auto' || q.tipo === 'parrilla') continue; // se mueven: solo van en la planta y el 3D
     for (const c of cajas(q)) {
       const [p0, p1, l0, l1] = eje === 'x' ? [c.x0, c.x1, c.y0, c.y1] : [c.y0, c.y1, c.x0, c.x1];
       const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
@@ -280,25 +287,44 @@ export function proyectar(m, vista) {
     }
   }
 
-  if (m.techoAutos) {
-    const { rect: [a, b, c, d], espesor: g, pilares } = m.techoAutos, H = (x) => altoAutos(m.techoAutos, x);
-    const [p0, p1] = eje === 'x' ? [a, c] : [b, d];
-    const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
-    if (m.techoAutos.modulos) vidriado(m.techoAutos, 'x', H);
-    else if (fondo > 0) {
-      const corta = cerca < 0;
-      if (eje === 'y') (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: cerca, pts: P([[a, H(a) - g], [c, H(c) - g], [c, H(c)], [a, H(a)]]) });
-      else {
-        const x = corta ? pos : hacia > 0 ? a : c, z = H(x), zf = H(hacia > 0 ? c : a);
-        if (zf > z) lejos.push({ clase: 'cubierta', hondo: Math.max(cerca, 0), pts: rectP(b, d, z, zf) });
-        (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: cerca, pts: rectP(b, d, z - g, z) });
-      }
-    }
-    for (const [e, f, h, i] of pilares) {
+  /** Techo opaco aparte de la casa, con caída en `caida`: de lado se ve inclinado; de frente, su borde y la cubierta si sube hacia el fondo. */
+  const opaco = (t, caida, H) => {
+    const { rect: [a, b, c, d], espesor: g } = t, [s0, s1, k0, k1] = caida === 'y' ? [b, d, a, c] : [a, c, b, d];
+    const [p0, p1] = eje === caida ? [s0, s1] : [k0, k1];
+    const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1)), corta = cerca < 0;
+    if (fondo <= 0) return;
+    const en = corta ? cortado : lejos, clase = corta ? 'techo-cortado' : 'techo-borde';
+    if (eje !== caida) return en.push({ clase, hondo: cerca, pts: P([[s0, H(s0) - g], [s1, H(s1) - g], [s1, H(s1)], [s0, H(s0)]]) });
+    const s = corta ? pos : hacia > 0 ? s0 : s1, z = H(s), zf = H(hacia > 0 ? s1 : s0);
+    if (zf > z) lejos.push({ clase: 'cubierta', hondo: Math.max(cerca, 0), pts: rectP(k0, k1, z, zf) });
+    en.push({ clase, hondo: cerca, pts: rectP(k0, k1, z - g, z) });
+  };
+  const postes = (t, caida, H) => {
+    for (const [e, f, h, i] of t.pilares) {
       const [q0, q1, l0, l1] = eje === 'x' ? [e, h, f, i] : [f, i, e, h];
-      const hp = Math.min(hondo(q0), hondo(q1)), top = (l) => (eje === 'x' ? H((e + h) / 2) : H(l)) - g;
+      const hp = Math.min(hondo(q0), hondo(q1)), top = (l) => H(eje === caida ? (q0 + q1) / 2 : l) - t.espesor;
       if (hp > 0) lejos.push({ clase: 'pilar', hondo: hp, pts: P([[l0, -losa], [l1, -losa], [l1, top(l1)], [l0, top(l0)]]) });
     }
+  };
+
+  if (m.techoAutos) {
+    const H = (x) => altoAutos(m.techoAutos, x);
+    (m.techoAutos.modulos ? vidriado : opaco)(m.techoAutos, 'x', H);
+    postes(m.techoAutos, 'x', H);
+  }
+  if (m.techoTerraza) { const H = (y) => altoPatio(m.techoTerraza, y); opaco(m.techoTerraza, 'y', H); postes(m.techoTerraza, 'y', H); }
+
+  for (const { rect: [a, b, c, d], alto } of m.pantallas ?? []) {
+    const [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1));
+    if (Math.max(hondo(q0), hondo(q1)) <= 0) continue;
+    const pts = rectP(l0, l1, 0, alto);
+    if (cerca < 0) cortado.push({ clase: 'cortado', pts }); else lejos.push({ clase: l1 - l0 > 0.5 ? 'pantalla' : 'perfil', hondo: cerca, pts });
+  }
+  for (const { en, radio, alto } of m.arbustos ?? []) {
+    const [c, l] = eje === 'x' ? en : [en[1], en[0]], medio = (alto + losa) / 2;
+    // Con la casa de por medio no se ve.
+    const tapado = m.cuerpos.some(({ rect: q }) => { const [p0, p1, l0, l1] = eje === 'x' ? [q[0], q[2], q[1], q[3]] : [q[1], q[3], q[0], q[2]]; return l > l0 && l < l1 && Math.min(hondo(p0), hondo(p1)) > 0 && hondo((p0 + p1) / 2) < hondo(c); });
+    if (hondo(c) > 0 && !tapado) lejos.push({ clase: 'mata', hondo: hondo(c), pts: P(Array.from({ length: 20 }, (_, i) => { const g = (i * Math.PI) / 10, r = (v) => Math.sign(v) * Math.abs(v) ** 0.6; return [l + radio * r(Math.cos(g)), medio * (1 + r(Math.sin(g))) - losa]; })) });
   }
 
   const rangoZ = (l) => altoTecho(m, eje === 'x' ? l : pos) - et;

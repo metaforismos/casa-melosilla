@@ -1,6 +1,6 @@
 # Terraza, privacidad de las piezas y humo del asado
 
-Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes de IA). **Es una recomendación: falta que Andrés y Carla decidan.** Croquis: `croquis-terraza.png`.
+Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes de IA). Andrés pidió dibujarla el mismo día: es la **V18**. Falta la opinión de Carla. Croquis inicial: `croquis-terraza.png`.
 
 ## Qué preocupa
 La terraza al medio de la U no convence, las piezas pierden privacidad y un asado ahí llenaría la casa de humo.
@@ -8,10 +8,16 @@ La terraza al medio de la U no convence, las piezas pierden privacidad y un asad
 ## Recomendación (metros, ejes del modelo)
 1. Terraza delante del living: x 18,4–25, y 10,3–13,5. Mesa x 21,7–24,7, y 11,8–12,8, con techo suelto de 8 m² (x 21,6–25, y 11,1–13,5). Un techo pegado a la casa oscurecería el living.
 2. La ventana del living x 19,2–21,55 baja al piso como puerta corredera. Hoy el living no tiene salida.
-3. Parrilla con tapa y ruedas desde y 17,8: 7,6 m del living y 14 m de la oficina. Lugar fijo solo después de probar un verano.
+3. Parrilla con tapa y ruedas desde y 17,8: 7,5 m del living y 14 m de la oficina. Lugar fijo solo después de probar un verano.
 4. El medio queda como jardín de las piezas, sin techo. Vidrio solo sobre el paso a la puerta: x 16,3–18,3, y 5,5–10,3 (unos 10 de los 67 m²).
-5. Pantalla de tablillas de 1,80 m en x 16,3, y 5,5–11,3. Tapa 92 % o más de las ventanas de las piezas desde la terraza y 87 % o más desde el paso; desde el camino, de 57 % (dormitorio 2) a 92 % (oficina). Al frente, arbustos de 1,40 m en y 11,3 y cortinas.
+5. Pantalla de tablillas de 1,80 m en x 16,3, y 5,5–13,5. Tapa 95 % o más de las ventanas de las piezas desde la terraza, 88 % o más bajo el vidrio de la entrada y 79 % o más desde el camino. Al frente, arbustos de 1,40 m en y 13,5 y cortinas.
 6. Camino de los autos a la puerta por y 13,5–15,1, sin cruzar la terraza.
+
+**Cambios al pasarla a la V18**
+- La pantalla mide 8 m y no 5,8: con la corta, al acercarse a la puerta se veía el 77–85 % de las ventanas de los dormitorios 2 y 3.
+- Los arbustos van en y 13,5 y no en 11,3: así quedan a 2 m o más de cualquier ventana, incluidas las del dormitorio principal.
+- Al jardín se entra por el costado del dormitorio principal.
+- El camino rodea la terraza: de los autos a la puerta son unos 26 m. Para el día a día está la puerta de la logia.
 
 ## Segunda opción
 Autos en x 31,5–37,5 y terraza al norte (x 25,1–31, y 3,6–10,2). El 21 de junio tiene sol completo hasta las 16 h; la de adelante baja a 55 % a las 15 h y 37 % a las 16 h. En enero la de adelante ya tiene sombra a las 17 h y la del norte no. Pide 37,5 m planos de frente: lo decide el levantamiento.
