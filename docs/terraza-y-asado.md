@@ -11,6 +11,14 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 > - Autos adelante a la derecha, sin techo, a unos 22 m de camino de la puerta. Es un lugar propuesto: depende de por dónde se entra al terreno.
 > - Parrilla con ruedas a 7,5 m del living y 5 m de los autos.
 >
+> **V20, el mismo día: los autos van pegados a la terraza.** Andrés: «se requiere bajarse del auto y poder entrar cómodamente a la casa, no quedar fuera de la casa, especialmente si llueve».
+>
+> - Autos en x 31–37, y 0–6, con techo de vidrio continuo hasta la casa: 6 m hasta la puerta de la logia, que da a la cocina. La mesa giró para dejar 3,9 m de paso.
+> - Los dos techos botan el agua a una sola canaleta entre la terraza y los autos.
+> - Cabe: el conjunto mide 37 m y las parcelas unos 70 m (33), 58 m (32) y 60 m (31) de ancho, con la casa de espaldas al cerro. En la 32, con 37 m de largo, la casa cruza al menos dos curvas
+>   de nivel (con 31 m cruzaba una): más corte y relleno. Faltan las distancias a los vecinos que exija la comunidad.
+> - Reemplaza lo dicho arriba sobre los autos adelante a la derecha.
+>
 > Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa

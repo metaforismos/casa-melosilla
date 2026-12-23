@@ -271,6 +271,35 @@ test('V19: patio abierto y terraza al costado, en el lugar de los autos', () => 
   assert.ok(lejos(autos) >= 5, 'parrilla lejos de los autos');
 });
 
+test('V20: los autos van al costado de la terraza y se entra a la casa bajo techo', () => {
+  const n = leer('v20.json'), v19 = leer('v19.json'), de = (m, x) => m.exterior.find((e) => e.tipo === x).rect;
+  for (const k of ['huella', 'cuerpos', 'recintos', 'muros', 'vigas', 'alturas', 'techoAutos', 'techoPatio', 'cieloInclinado']) assert.deepEqual(n[k], v19[k], k);
+  assert.ok(!n.pantallas && !n.arbustos, 'nada cierra el patio');
+  const terraza = de(n, 'terraza'), autos = de(n, 'autos'), t = n.techoAutos, u = n.techoCochera;
+  assert.deepEqual(terraza, de(v19, 'terraza'));
+  assert.deepEqual([autos[0], autos[1]], [terraza[2], terraza[1]], 'autos pegados a la terraza');
+  assert.deepEqual(u.rect, autos, 'autos bajo techo');
+  // Los dos techos se juntan a la misma altura, en el punto más bajo, y queda alto libre para pasar.
+  const H = (q, x) => q.alto - q.pendiente * (x - q.rect[0]);
+  assert.ok(u.rect[0] === t.rect[2] && Math.abs(H(t, t.rect[2]) - H(u, u.rect[0])) < 0.005, 'los techos calzan');
+  assert.ok(H(u, u.rect[2]) > H(u, u.rect[0]) && H(u, u.rect[0]) - u.borde[1] >= 2.2, 'alto libre');
+  for (const q of n.muebles.filter((x) => x.tipo === 'auto').map((x) => x.rect)) assert.ok(q[0] >= autos[0] + 1 && q[1] > autos[1] && q[2] < autos[2] && q[3] < autos[3], 'auto en su lugar, con espacio para abrir la puerta');
+  // Paso techado y despejado, de 1,50 m o más, desde los autos hasta la puerta de la logia.
+  const puerta = n.muros.find((w) => w.id === 'autos').vanos.find((v) => v.tipo === 'puerta'), medio = (puerta.de + puerta.a) / 2, paso = [terraza[0], medio - 0.75, autos[0] + 1, medio + 0.75];
+  assert.ok(paso[1] >= t.rect[1] && paso[3] <= t.rect[3] && paso[2] <= u.rect[2], 'paso bajo techo');
+  const fuera = n.muebles.filter((q) => q.fuera && q.tipo !== 'parrilla').map((q) => q.rect), cosas = [...fuera, ...t.pilares, ...u.pilares], choca = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
+  for (const q of cosas) assert.ok(!choca(q, paso), `${q} estorba el paso`);
+  cosas.forEach((p, i) => cosas.slice(i + 1).forEach((q) => assert.ok(!choca(p, q), `chocan ${p} y ${q}`)));
+  assert.equal(fuera.length, 11, 'mesa y diez sillas');
+  for (const q of fuera) assert.ok(q[0] >= t.rect[0] + 1.2 && q[1] >= t.rect[1] && q[2] <= t.rect[2] && q[3] <= t.rect[3], `${q} fuera del techo o tapa la corredera`);
+  // La entrada de autos llega hasta ellos y se junta con el camino a la puerta principal.
+  const [camino, entrada] = n.exterior.filter((e) => e.tipo === 'acceso').slice(1).map((e) => e.rect);
+  assert.deepEqual([entrada[0], entrada[1], entrada[2]], [autos[0], autos[3], autos[2]]);
+  assert.equal(camino[2], entrada[0]);
+  const p = n.muebles.find((q) => q.tipo === 'parrilla').rect, lejos = (q) => Math.hypot(Math.max(0, q[0] - p[2], p[0] - q[2]), Math.max(0, q[1] - p[3], p[1] - q[3]));
+  assert.ok(lejos(autos) >= 5 && lejos(entrada) >= 5, 'parrilla lejos de los autos');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

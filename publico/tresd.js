@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoVano, altoTecho, altoAutos, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoAutos, techosCostado, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -238,19 +238,19 @@ export function montar(el, alMover) {
     }
     for (const q of m.muebles) for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, M[c.mat] || M.madera));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
-    if (m.techoAutos) {
-      const { rect: [a, b, c, d], espesor: g, pilares } = m.techoAutos, H = (x) => altoAutos(m.techoAutos, x);
+    for (const t of techosCostado(m)) {
+      const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
       // Este techo cae en x: se dibuja de frente y se estira en y.
       const plano = (x0, y0, x1, y1, baja, et, mat, sombra) => {
         const x = malla(new THREE.ExtrudeGeometry(new THREE.Shape([[x0, H(x0) - baja - et], [x1, H(x1) - baja - et], [x1, H(x1) - baja], [x0, H(x0) - baja]].map((p) => new THREE.Vector2(...p))), { depth: y1 - y0, bevelEnabled: false }), mat, sombra);
         x.position.z = y0; techo.add(x);
       };
-      if (!m.techoAutos.modulos) plano(a, b, c, d, 0, g, M.cubierta);
+      if (!t.modulos) plano(a, b, c, d, 0, g, M.cubierta);
       else {
-        const { perfil: [pa, pg], borde: [ba, bg] } = m.techoAutos, v = 0.02;
+        const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
         plano(a, b, c, d, 0, v, M.vidrio, false);
-        techo.add(caja(c - ba, b, H(c) - bg, c, d, H(c) - v, M.marco));
-        for (const y of perfiles(m.techoAutos, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
+        techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
+        for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
       }
       for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
     }

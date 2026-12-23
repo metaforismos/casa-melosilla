@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoAutos, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoAutos, techosCostado, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -76,23 +76,24 @@ const pisos = (m) => {
 };
 
 /** Terraza al costado, en el lugar que tenían los autos (V19). */
+const ladoDerecho = (m) => (m.techoCochera || !alCostado(m) ? 'Autos' : 'Terraza');
 const alCostado = (m) => m.exterior.find((e) => e.tipo === 'terraza' && e.rect[0] >= 25);
 
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
 export function planta(m) {
-  const ta = m.techoAutos, tp = m.techoPatio, tt = m.techoTerraza, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
+  const tp = m.techoPatio, tt = m.techoTerraza, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
   const exterior = m.exterior.map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('');
   const rotulos = [
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, Math.max(12.35, ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
-    ...(ta ? [texto((ta.rect[0] + ta.rect[2]) / 2, 7.15, `baja ${porciento(ta.pendiente)} a la derecha`, 't-m t-suave')] : []),
+    ...techosCostado(m).map((t) => texto((t.rect[0] + t.rect[2]) / 2, 7.15, `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [ta, tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
   const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
@@ -156,7 +157,7 @@ export function fachada(m, f) {
   const minimo = Math.min(...piezas.filter((p) => p.clase === 'fachada').map((p) => p.hondo));
   const us = f.cotas.map(U).sort((a, b) => a - b), a = us[0], b = us[us.length - 1];
   const [r0, r1] = limites || [a - 0.6, b + 0.6];
-  const ta = m.techoAutos, frente = m.cuerpos.map((c) => altoTecho(m, c.rect[3])), bosque = altoTecho(m, 0);
+  const ta = techosCostado(m).at(-1), frente = m.cuerpos.map((c) => altoTecho(m, c.rect[3])), bosque = altoTecho(m, 0);
   // Desde cada lado se marcan los bordes que se ven: el de más atrás solo asoma si el techo sube hacia allá.
   const zs = f.eje === 'x' ? null : f.hacia < 0 ? [0, 2.2, ...frente, ...(bosque > Math.max(...frente) ? [bosque] : [])] : [0, 2.2, bosque, ...(Math.max(...frente) > bosque ? [Math.max(...frente)] : [])];
   // De costado, el alto se lee en el borde de la casa aunque las cotas sigan hasta la terraza.
@@ -164,7 +165,7 @@ export function fachada(m, f) {
   const suelo = -m.alturas.losa;
   const autosDer = f.hacia < 0, bajo = ta && [0, altoAutos(ta, ta.rect[2])];
   const marcas = zs ? (ta ? (autosDer ? niveles(a - 0.25, zs, -1) + niveles(b + 0.25, bajo, 1) : niveles(a - 0.25, bajo, -1) + niveles(b + 0.25, zs, 1)) : niveles(b + 0.25, zs, 1)) : niveles(a - 0.25, [0, alto(a)], -1) + niveles(b + 0.25, [0, alto(b)], 1);
-  const id = `rec-${f.id}`, lado = alCostado(m) ? 'Terraza' : 'Autos';
+  const id = `rec-${f.id}`, lado = ladoDerecho(m);
   const extremos = f.eje === 'x' ? (f.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : f.hacia < 0 ? ['Suite', lado] : [lado, 'Suite'];
   return {
     caja: [a - (ta ? 2.7 : 2), -5.1, b - a + (ta ? 5.4 : 4), 7.4],
@@ -177,7 +178,7 @@ export function corte(m, c) {
   const vista = proyectar(m, c);
   const { piezas, dentro, U, cielos: techosInt } = vista;
   const minimo = 0;
-  const ta = m.techoAutos, conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
+  const ta = techosCostado(m).at(-1), conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
   const lo = c.eje === 'x' ? [0, Math.max(11.4, m.techoTerraza?.rect[3] ?? 0)] : [0, conAutos ? ta.rect[2] : 25];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
@@ -202,7 +203,7 @@ export function corte(m, c) {
   const tp = c.eje === 'x' && m.techoPatio && c.pos > m.techoPatio.rect[0] && c.pos < m.techoPatio.rect[2] && m.techoPatio;
   const alturas = (u, der) => (tp && der === c.hacia > 0 ? [0, altoPatio(tp, tp.rect[3]), borde(u)] : conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : [0, cielo, borde(u)]);
   const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
-  const suelo = m.alturas.losa, lado = alCostado(m) ? 'Terraza' : 'Autos';
+  const suelo = m.alturas.losa, lado = ladoDerecho(m);
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', lado] : [lado, 'Suite'];
   return {
     caja: [a - 2.2, -5.1, b - a + 4.4, 7.9],
@@ -214,7 +215,7 @@ export function corte(m, c) {
 
 /** Planta guía: dónde pasa el corte, o desde qué lado se mira la fachada. */
 export function guia(m, v, tipo) {
-  const fin = m.techoTerraza ? 14 : 13, der = alCostado(m) ? 32.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
+  const fin = m.techoTerraza ? 14 : 13, der = m.techoCochera ? m.techoCochera.rect[2] + 1.4 : alCostado(m) ? 32.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
   let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {

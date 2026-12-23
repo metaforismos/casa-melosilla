@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V19 (patio interior abierto, terraza al costado en el lugar de los autos, autos adelante a la derecha; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V18 para comparar.
+**Estado (2026-12-23):** V20 (patio interior abierto, terraza al costado del living y autos pegados a la terraza, con techo hasta la casa; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V19 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -34,6 +34,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Hay pruebas de privacidad (cuánto tapa la pantalla) y de fuego (arbustos a 2 m de las ventanas, parrilla a 7,4 m): si se mueve algo, mandan esas.
 - **Nada de entablillados ni cierros en el patio interior** (Andrés, V19: «Quiero que la casa se abra y se proyecte»). La privacidad se resuelve con el lugar de las cosas, no tapando. En la V19 `techoAutos` es el
   techo de la terraza (el nombre quedó por las versiones anteriores) y `alCostado` en `dibujo.js` cambia los rótulos y agranda la hoja. Hay prueba de que desde la terraza no se ve ninguna ventana de las piezas.
+- **De los autos a la casa se llega bajo techo** (Andrés, V20). `techoCochera` es el techo de los autos, sigue a `techoAutos` y sube hacia la derecha; `techosCostado(m)` los entrega en orden. Hay prueba del paso techado y
+  despejado hasta la puerta de la logia.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
@@ -69,7 +71,7 @@ mira · los renders anteriores se descartaron por errores.
   de acero, 128,8 m² interiores. No usar sus cantidades para la casa en U.
 - **Terreno** (plano de venta, jun-2026, vectorial): el norte está arriba de la hoja; en la vista grande 250 m = 864,5 pt del PDF;
   curvas cada 2 m (duplicadas en el PDF) con cotas escritas como trazos cada 10 m. El cerro sube hacia el poniente: ≈ 360 m
-  junto al camino de abajo (oriente) y más de 420 m arriba. En las tres parcelas lo más plano está en los primeros 60 m
+  junto al camino de abajo (oriente) y más de 420 m arriba. Ancho de norte a sur: 33, 70 m; 32, 58 m; 31, 60 m. En las tres parcelas lo más plano está en los primeros 60 m
   desde ese camino (menos de 4 m de desnivel bajo una casa de 31 × 12 m). Es lectura del plano, no levantamiento.
 - Si la casa da la espalda al poniente, su derecha (los autos) queda al norte.
 - Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y costo de obra.

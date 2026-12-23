@@ -9,6 +9,8 @@ export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y
 
 /** Techo de los autos: plano aparte, que baja al alejarse de la casa. Con `modulos` es de vidrio (V14). */
 export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
+/** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
+export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
 
 /** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
@@ -307,10 +309,10 @@ export function proyectar(m, vista) {
     }
   };
 
-  if (m.techoAutos) {
-    const H = (x) => altoAutos(m.techoAutos, x);
-    (m.techoAutos.modulos ? vidriado : opaco)(m.techoAutos, 'x', H);
-    postes(m.techoAutos, 'x', H);
+  for (const t of techosCostado(m)) {
+    const H = (x) => altoAutos(t, x);
+    (t.modulos ? vidriado : opaco)(t, 'x', H);
+    postes(t, 'x', H);
   }
   if (m.techoTerraza) { const H = (y) => altoPatio(m.techoTerraza, y); opaco(m.techoTerraza, 'y', H); postes(m.techoTerraza, 'y', H); }
 
