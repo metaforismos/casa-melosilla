@@ -87,6 +87,23 @@ test('sin clave o sin disco fijo no se publica', async () => {
   }
 });
 
+test('abierta: se entra directo, se anota y hay un tope de notas', async () => {
+  const s = await levantar({ PORT: PORT + 2, HOST: '0.0.0.0', ABIERTA: '1', CLAVE, DATOS: await mkdtemp(join(tmpdir(), 'casa-')) }), u = `http://127.0.0.1:${PORT + 2}`;
+  assert.ok(await s.listo);
+  const x = await fetch(u + '/', { headers: html });
+  assert.equal(x.status, 200);
+  assert.match(x.headers.get('x-robots-tag'), /noindex/);
+  assert.match(await x.text(), /<h1><svg/);
+  assert.equal((await fetch(u + '/api/modelo/v23')).status, 200);
+  const vuelve = await fetch(u + '/entrar', { redirect: 'manual' });
+  assert.deepEqual([vuelve.status, vuelve.headers.get('location')], [303, '/']);
+  const anotar = () => fetch(u + '/api/notas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: 'v23', x: 1, y: 1, texto: 'prueba' }) }).then((r) => r.status);
+  for (let i = 0; i < 30; i++) assert.equal(await anotar(), 200);
+  assert.equal(await anotar(), 429);
+  s.p.kill('SIGTERM');
+  assert.equal(await s.fin, 0);
+});
+
 test('diez claves malas y hay que esperar', async () => {
   const probar = (clave) => fetch(url + '/entrar', { method: 'POST', body: new URLSearchParams({ clave }), redirect: 'manual' }).then((x) => x.status);
   for (let i = 0; i < 10; i++) assert.equal(await probar('mala' + i), 401);

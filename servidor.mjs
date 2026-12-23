@@ -1,5 +1,5 @@
 // Servidor de Casa Melosilla: página estática, versiones del modelo y notas. Sin dependencias.
-// En este computador no pide clave. Publicado exige CLAVE y un disco fijo para las notas; sin eso no arranca.
+// En este computador no pide clave. Publicado exige un disco fijo para las notas y CLAVE, o ABIERTA=1 para que entre cualquiera con el link; sin eso no arranca.
 import { createServer } from 'node:http';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { constants, copyFile, mkdir, readFile, writeFile, rename, readdir, stat } from 'node:fs/promises';
@@ -12,12 +12,13 @@ const raiz = fileURLToPath(new URL('.', import.meta.url));
 const publico = join(raiz, 'publico');
 const modelos = join(raiz, 'modelo');
 const publicado = !!process.env.RAILWAY_ENVIRONMENT_NAME;
-const clave = (process.env.CLAVE ?? '').trim();
+const abierta = process.env.ABIERTA === '1';
+const clave = abierta ? '' : (process.env.CLAVE ?? '').trim();
 const discoFijo = process.env.DATOS || process.env.RAILWAY_VOLUME_MOUNT_PATH;
 const archivoNotas = join(discoFijo || join(raiz, 'datos'), 'notas.json');
 const puerto = Number(process.env.PORT || 4400);
 const anfitrion = process.env.HOST || (publicado ? '0.0.0.0' : '127.0.0.1');
-if (!clave && anfitrion !== '127.0.0.1') { console.error('Falta CLAVE: sin clave solo se abre en este computador'); process.exit(1); }
+if (!clave && !abierta && anfitrion !== '127.0.0.1') { console.error('Falta CLAVE (o ABIERTA=1): sin clave solo se abre en este computador'); process.exit(1); }
 if (publicado && !discoFijo) { console.error('Falta el disco fijo: las notas se borrarían en cada deploy'); process.exit(1); }
 // Disco nuevo: parte con las notas del repositorio. Si ya tiene notas, no se tocan.
 if (discoFijo) {
@@ -83,6 +84,14 @@ function probar(req, intento) {
   if (fallas.size > 5000) fallas.clear();
   fallas.set(ip, { n: f && ahora < f.hasta ? f.n + 1 : 1, hasta: ahora + 15 * 60e3 });
   return false;
+}
+// Sin clave cualquiera puede escribir notas: 30 por dirección cada 15 minutos.
+const escrituras = new Map();
+function frenar(req) {
+  const ip = quien(req), ahora = Date.now(), e = escrituras.get(ip), n = e && ahora < e.hasta ? e : { n: 0, hasta: ahora + 15 * 60e3 };
+  if (++n.n > 30) throw Object.assign(new Error('Demasiadas notas seguidas. Prueba de nuevo en 15 minutos'), { estado: 429 });
+  if (escrituras.size > 5000) escrituras.clear();
+  escrituras.set(ip, n);
 }
 function autorizado(req) {
   if (!clave) return true;
@@ -167,8 +176,8 @@ const servidor = createServer(async (req, res) => {
   try { ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname); } catch { return json(400, { error: 'Dirección inválida' }); }
   try {
     if (ruta === '/health') return json(200, { ok: true });
-    if (clave && ruta === '/entrar') {
-      if (req.method !== 'POST') { res.writeHead(303, { location: '/' }); return res.end(); }
+    if (ruta === '/entrar') {
+      if (!clave || req.method !== 'POST') { res.writeHead(303, { location: '/' }); return res.end(); }
       let s = '';
       for await (const c of req) { s += c; if (s.length > 2000) return pedirClave(413, 'Clave incorrecta'); }
       let pasa;
@@ -179,6 +188,7 @@ const servidor = createServer(async (req, res) => {
     }
     if (!autorizado(req)) return String(req.headers.accept).includes('text/html') ? pedirClave(401) : json(401, { error: 'Falta la clave' });
     if (ruta.startsWith('/api/')) {
+      if (abierta && req.method === 'POST') frenar(req);
       const r = await api(req, ruta);
       return r === null ? json(404, { error: 'No existe' }) : json(200, r);
     }
