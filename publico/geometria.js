@@ -402,7 +402,7 @@ export function proyectar(m, vista) {
   // Focos embutidos: su borde, a ras del cielo. Mirando al frente el cielo sube y no se ven.
   if (cielos.some((c) => c.raso)) for (const [x, y] of m.cieloRaso.focos) {
     const [p, l] = eje === 'x' ? [x, y] : [y, x], z = altoCieloRaso(m, y);
-    if (hondo(p) >= 0 && (eje === 'x' || hacia < 0)) entretecho.push({ clase: 'foco', pts: rectP(l - 0.06, l + 0.06, z - 0.02, z + 0.03) });
+    if (hondo(p) >= 0 && (eje === 'x' || hacia < 0) && cielos.some((c) => c.raso && l > c.l0 && l < c.l1)) entretecho.push({ clase: 'foco', pts: rectP(l - 0.06, l + 0.06, z - 0.02, z + 0.03) });
   }
   const losas = dentro.map(([l0, l1]) => ({ clase: 'losa-cortada', pts: rectP(l0, l1, -losa, 0) }));
   const fondoInterior = dentro.map(([l0, l1]) => ({ clase: 'aire', pts: rectP(l0, l1, 0, cielo) }));

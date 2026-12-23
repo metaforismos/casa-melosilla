@@ -3,6 +3,16 @@
 23-dic-2026, sobre la V23 (el arquitecto ya contó la puerta de la V24). Cinco expertos, agentes de IA: constructor civil, calefacción y energía, interiores, fotovoltaico y arquitecto. Informes completos y cálculos en `revision/`.
 **Es una propuesta: falta que Andrés decida.** Nada de esto va en la página, que está abierta.
 
+## Qué cambia con la V25
+Los informes no la conocían. Los costos de abajo no están recalculados.
+1. **Entrada de la primera etapa:** era la puerta de vidrio al patio, que la V25 elimina. Si se construye por etapas, esa puerta se deja hasta terminar la E2 y después se cierra.
+2. **Aire del living:** energía proponía fijas las ventanas del frente y abiertas las de la terraza. Ahora la de la terraza es fija, así que se abre una hoja en cada ventana del frente: se mantiene en 16 % del piso; sin eso baja a 10 %.
+3. **Viga cruzada:** mide 42 cm y las otras 28, así que asomaría 14 cm bajo el cielo liso, o el cielo baja. Lo resuelve el calculista junto con el cielo.
+4. **Sismo:** quedan 2,36 m de muro entero hacia la terraza. Podría sobrar uno de los dos marcos de acero.
+5. **Costo:** 8,4 m² menos de vidrio, pero se suman el muro de madera, el cielo y los focos. Sin cotizar.
+6. **Sol de la terraza:** el muro le quita cerca de una hora el 21 de junio (de 6,9 a 5,8 h) y nada a la mesa desde marzo.
+7. **Salidas:** las dos puertas dan a la terraza, junto al quincho. Conviene una tercera al patio.
+
 ## Conclusión
 1. **Los 60 millones alcanzan justo para una primera etapa de 77 m²**, si pagan solo la construcción y Andrés compra los materiales: dos dormitorios, un baño y cocina-comedor-estar de 26 m².
 2. **No alcanzan si también pagan la parcela** (agua, fosa, luz, plataforma, proyectos y permiso): son $13 a 22 M más.
@@ -39,7 +49,7 @@
 4. Toda el agua del techo cae hacia el cerro: zanja con dren atrás. Relacionado con la nota 6.
 5. Poco sol en invierno. Girar el frente 15° hacia el norte da cerca de 50 % más, gratis (comprobado con un segundo cálculo).
 
-## Cambios propuestos al plano (V25)
+## Cambios propuestos al plano (sin dibujar)
 Obligatorios:
 1. Galería: que ninguna ventana cruce x = 4,20, donde se corta la E1. Propuesta: tres de 2,44 m en vez de cinco (menos fuego y $1,2 M menos, pero se ve menos bosque: decide Andrés).
 2. Viga cruzada en y = 5,40, de x 18,40 a 25, con 2,94 m libres. No toca los vidrios altos.
@@ -69,5 +79,7 @@ Antes de firmar la compra: (1) ver un permiso y una recepción de otra casa del 
 - Permisos en ese loteo y zona del plan → alto → Dirección de Obras y SEREMI.
 - Vigas, marcos y machones → alto → ingeniero calculista.
 - Sol sin contar cerro ni árboles → medio → medir en el terreno.
+
+**Rehacer el resto:** `docs/revision/calculos/` (cada script se corre desde su carpeta): `energia/` calor y aire, `fotovoltaico/` paneles, `interiores/` guardado y pasos, `sol_giro.py` giro de la casa y `sol_muro.py` sombra del muro. El clima es de Open-Meteo (ERA5), NASA POWER y Global Solar Atlas, guardado en `datos/`. `interiores/precios.py` y `ficha.py` leen precios de tiendas en internet.
 
 **Rehacer los costos:** `cd docs/revision/costos/arquitecto && python3 etapas.py` y `python3 plan.py` (usan los precios de `../constructor/cubicacion.py`).

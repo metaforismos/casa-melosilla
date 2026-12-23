@@ -1,0 +1,69 @@
+# Decisiones de Andrés
+
+Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-2026; entre paréntesis, la versión donde quedó.
+
+## Idea de la casa
+1. Es en Melosilla, Casablanca, para los tres y por 25 años. Un piso, integrada a la ladera, sin escalones.
+2. «Quiero que la casa se abra y se proyecte» (V19). Nada de entablillados ni cierros en el patio interior.
+3. La galería debe sentirse dentro del bosque, y el bosque se toca lo mínimo.
+4. Por etapas: habitable con 60 millones y después avanzar.
+
+## Techos
+1. El techo de la casa baja hacia el bosque (V09).
+2. Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera (V22). Hacia adentro es «absurdo».
+3. Techo de vidrio sobre los autos (V14) y la terraza (V19), con paneles solares encima (V22).
+
+## Ventanas
+1. Vidrios altos en el living (V10) y el dormitorio principal (V11). «Las ventanas superiores jamas deben tocar las vigas» (V15).
+2. La ventana alta del costado sigue la pendiente y tiene el mismo ancho que la de abajo (V14).
+3. A la terraza, **una sola ventana fija y no a piso** (V25): «así optimizamos recursos».
+4. En el dormitorio principal, dos ventanas proyectantes con 2,50 m o más entre ellas y la TV al medio (V17).
+
+## Entrada, terraza y autos
+1. De los autos se llega a la casa bajo techo (V20).
+2. La entrada es por la terraza (V24). La puerta antigua del patio se elimina (V25).
+3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25).
+4. Quincho con campana al fondo de la terraza (V22); la parrilla del frente se sacó (V21).
+5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23).
+
+## Interiores
+1. Living, comedor y cocina **sin vigas a la vista**: cielo liso que sigue la pendiente, con focos embutidos (V25). Reemplaza las vigas a la vista de la V11. El dormitorio principal las mantiene: él no las mencionó.
+2. Logia con ventana, una lavadora, secadora y puerta de acceso (V10).
+3. Baño de la suite con puerta normal que abre hacia adentro, no corredera (V10).
+4. Tina en el baño de la suite y shower door en el otro. Todavía no está dibujado.
+5. Zinc negro por fuera (V10).
+6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
+
+## La página
+1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
+2. Carla no deja notas con su nombre, por ahora.
+
+## Descartado
+- Terraza en el patio interior y pantalla de tablillas (V18).
+- Autos lejos de la casa (V19).
+- Techo de la terraza en «V» (V20, V21).
+- Techo de vidrio sobre el patio (V12 a V23): sobra desde que se entra por la terraza.
+- Correderas a la terraza (V18 a V24).
+
+## Versiones
+
+| Versión | Qué trajo |
+|---|---|
+| V08 | Casa en U de un piso. Galería al bosque de 1,20 m libres. |
+| V09 | Igual a la V08, con el techo de la casa bajando hacia el bosque y un techo aparte para los autos que baja hacia la derecha. |
+| V10 | Vidrios altos y cielo inclinado en el living, logia con puerta y ventana, baño de la suite con puerta, cocina completa y revestimiento de zinc negro. |
+| V11 | Vigas a la vista en vez de cielo raso, vidrio alto también en el dormitorio principal y ventana triangular hacia los autos. |
+| V12 | Igual a la V11, con un techo de vidrio sobre el patio de acceso. |
+| V13 | Igual a la V12, con el vidrio del patio en el mismo plano que el techo de la casa. |
+| V14 | Techo de vidrio también sobre los autos, y la ventana alta del costado del mismo ancho que la del living. |
+| V15 | Igual a la V14, con los vidrios altos más bajos para que nunca toquen las vigas. |
+| V16 | Dormitorio principal: TV de 50 pulgadas frente a la cama, con una ventana proyectante a cada lado. |
+| V17 | Dormitorio principal: TV de 75 pulgadas y 2,50 m libres entre las dos ventanas proyectantes. |
+| V18 | La terraza sale del medio y va delante del living; el patio queda como jardín de las piezas y el vidrio solo cubre el paso a la puerta. |
+| V19 | Patio interior abierto, sin entablillado. La terraza va al costado, en el lugar de los autos, y el living y el comedor se abren hacia ella. |
+| V20 | Los autos van al costado de la terraza y bajo techo: se llega de los autos a la cocina sin mojarse. La mesa gira para dejar libre el paso. |
+| V21 | Igual a la V20, sin la parrilla frente a la casa. |
+| V22 | Un solo techo baja desde la casa hasta el final de los autos, con paneles solares encima. La terraza suma un quincho con campana al fondo. |
+| V23 | Suma una piscina rectangular de 8 × 3 m delante de la terraza. La entrada de los autos queda libre. |
+| V24 | La puerta de entrada pasa al costado de la terraza, bajo techo y en línea con los autos. El patio interior queda solo para la casa. |
+| V25 | Un muro de madera separa la terraza de los autos. Una sola ventana fija da a la terraza, se elimina la puerta antigua del patio y el living, comedor y cocina llevan cielo liso con focos embutidos. |

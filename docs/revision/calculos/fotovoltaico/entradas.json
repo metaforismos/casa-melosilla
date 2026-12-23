@@ -1,0 +1,31 @@
+{
+ "calefaccion_c": [
+  1,
+  0,
+  12,
+  107,
+  322,
+  435,
+  501,
+  386,
+  244,
+  99,
+  32,
+  2
+ ],
+ "nota": "kWh eléctricos/mes del informe final de energía: split COP 3,5 y termo con bomba de calor",
+ "acs_c": [
+  78,
+  69,
+  76,
+  75,
+  81,
+  82,
+  86,
+  88,
+  84,
+  86,
+  80,
+  80
+ ]
+}

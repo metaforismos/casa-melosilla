@@ -427,6 +427,9 @@ test('V25: el cielo raso tapa las vigas, no toca los vidrios altos y lleva los f
     const w = n.muros.find((q) => q.id === id), t = tramo(w), v = w.vanos.find(esAlta);
     for (const l of [v.de, v.a]) assert.ok(altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l) - altoVano(v, l) >= 0.1, `${id}: el vidrio alto topa el cielo`);
   }
+  // Un corte solo muestra los focos del cielo que cruza: los del hall quedan detrás del muro del patio.
+  const f = proyectar(n, n.cortes.find((c) => c.id === 'F'));
+  for (const p of f.piezas.filter((q) => q.clase === 'foco')) assert.ok(f.cielos.some((c) => c.raso && p.pts.every(([u]) => u > c.p && u < c.q)), 'foco fuera del living en el corte F');
   const dentro = (x, y) => comun.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
   for (const [x, y] of n.cieloRaso.focos) {
     for (const [i, j] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) assert.ok(dentro(x + i, y + j), `foco ${x}, ${y} pegado a un muro`);

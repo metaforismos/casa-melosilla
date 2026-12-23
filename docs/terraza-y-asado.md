@@ -40,6 +40,13 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 > - Las visitas ya no pasan frente a los dormitorios. Salen el camino del frente y el vidrio sobre la puerta antigua; ahí queda una puerta de vidrio al patio.
 > - Por resolver: 33 cm de muro entre la puerta y las correderas es poco para el panel; lo ve el cálculo.
 >
+> **V25, el mismo día: muro de madera y una sola ventana.** Andrés: «Añade un muro divisor entre la terraza y el estacionamiento, idealmente de madera para ganar calidez» y «elimina las ventanas de corredera y hazlas solo una de hoja fija y como ventana normal (no a piso)».
+>
+> - Muro de 4,23 m en x 30,89–30,99, y 0,12–4,35, de 2,31 m de alto, bajo la viga. Deja libre el paso de 1,53 m de los autos a la puerta y queda a 1,69 m del fuego.
+> - Quita cerca de una hora de sol a la terraza en invierno; con 1,80 m de alto sería casi lo mismo.
+> - A la terraza se sale solo por la puerta de entrada o por la logia. Con 2,36 m de muro entero se resuelve lo que quedaba pendiente en la V24.
+> - Falta: la madera debe ir tratada contra el fuego y separada del suelo. Lo define el proyecto.
+>
 > Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa
