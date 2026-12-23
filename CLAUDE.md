@@ -4,6 +4,8 @@ Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no 
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
 **Estado (2026-12-23):** V08 cargada, página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
+**Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
+Los archivos de `local/` no se suben.
 
 ## Cómo se itera
 
