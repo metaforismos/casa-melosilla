@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoVano, altoTecho, altoAutos, techosCostado, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -74,7 +74,7 @@ export function montar(el, alMover) {
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#3b4346', '#22282a', 0.2), roughness: 0.55, metalness: 0.25 }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
     piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), ladera: mate('#8f9c74', { side: THREE.DoubleSide }), curva: new THREE.LineBasicMaterial({ color: '#5d6a48', transparent: true, opacity: 0.55 }), patio: mate('#dcd8c8'), terraza: mate('#d9cfba'), jardin: mate('#9db083'), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
-    marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
+    bloque: mate('#b4b2a9'), panel: mate('#1d2c40', { roughness: 0.25, metalness: 0.3 }), marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
     tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
   };
@@ -180,6 +180,15 @@ export function montar(el, alMover) {
     return cerro;
   }
 
+  /** Bloque que va de un rectángulo a otro más arriba: sirve para muros y para la campana, que se angosta. */
+  function bloque({ r0, r1, z0, z1, mat }) {
+    const v = [[r0, z0], [r1, z1]].flatMap(([[a, b, c, d], z]) => [[a, z, b], [c, z, b], [c, z, d], [a, z, d]]), caras = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])), 3));
+    g.computeVertexNormals();
+    return malla(g, M[mat]);
+  }
+
   function bosque(m) {
     // Árboles de referencia con posiciones fijas (sin azar) que suben por la ladera; más ralos hacia arriba.
     const g = new THREE.Group(), pos = [];
@@ -187,6 +196,8 @@ export function montar(el, alMover) {
       const u = (i * 0.618034) % 1, w = (i * 0.754878) % 1;
       pos.push([-55 + u * 136, -4 - 92 * w ** 1.2, 0.45 + ((i * 0.569840) % 1) * 0.45]);
     }
+    // Con quincho, ninguna rama a menos de 5 m del ducto.
+    if (m.quincho) { const [x, y] = m.quincho.ducto.en; pos.splice(0, pos.length, ...pos.filter(([a, b, e]) => Math.hypot(a - x, b - y) > 5 + 1.7 * e)); }
     const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.15, 5, 7), M.tronco, pos.length);
     const copa = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), M.copa, pos.length);
     const k = new THREE.Matrix4();
@@ -237,6 +248,7 @@ export function montar(el, alMover) {
       w.vanos.forEach((v) => vano(casa, w, v));
     }
     for (const q of m.muebles) for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, M[c.mat] || M.madera));
+    if (m.quincho) for (const q of partesQuincho(m.quincho)) casa.add(bloque(q));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const t of techosCostado(m)) {
       const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
@@ -253,6 +265,9 @@ export function montar(el, alMover) {
         for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
       }
       for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
+      for (const x of t.apoyos ?? []) techo.add(caja(x - t.borde[0] / 2, b, H(x) - t.perfil[1] - t.borde[1], x + t.borde[0] / 2, d, H(x) - t.perfil[1], M.marco));
+      if (t.placa) plano(...t.placa, -0.012, 0.012, M.cubierta); // paño de plancha por donde pasa el ducto
+      for (const p of paneles(t)) plano(...p, -t.paneles.sobre - t.paneles.espesor, t.paneles.espesor, M.panel);
     }
     if (m.techoPatio) {
       const t = m.techoPatio, { rect: [a, b, c, d], perfil: [pa, pg], borde: [ba, bg], pilares } = t, H = (y) => altoPatio(t, y), v = 0.02;

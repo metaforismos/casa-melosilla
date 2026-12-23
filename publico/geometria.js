@@ -9,6 +9,21 @@ export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y
 
 /** Techo de los autos: plano aparte, que baja al alejarse de la casa. Con `modulos` es de vidrio (V14). */
 export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
+/** Paneles solares sobre un techo del costado: `filas` en su caída y `columnas` a lo ancho. */
+export const paneles = ({ paneles: p }) => (!p ? [] : Array.from({ length: p.filas * p.columnas }, (_, i) => {
+  const [l, w] = p.medida, x = p.desde[0] + Math.floor(i / p.columnas) * (l + p.junta), y = p.desde[1] + (i % p.columnas) * (w + p.junta);
+  return [x, y, x + l, y + w];
+}));
+/** Quincho por partes: cada una va del rectángulo `r0` en `z0` al `r1` en `z1` (la campana se angosta hacia el ducto). */
+export function partesQuincho({ rect: [a, b, c, d], alto, fuego: [e, f], muro: g, campana, ducto }) {
+  const pieza = (r, z0, z1, mat = 'bloque') => ({ r0: r, r1: r, z0, z1, mat }), [x, y] = ducto.en, cuadro = (k) => [x - k, y - k, x + k, y + k], tubo = cuadro(ducto.lado / 2);
+  return [
+    pieza([a, b, c, d], -0.02, alto), pieza([e, b, f, b + g], alto, campana.de), pieza([e, b, e + g, d], alto, campana.de), pieza([f - g, b, f, d], alto, campana.de),
+    pieza([e + g, b + g, f - g, d - 0.04], alto, alto + 0.05, 'oscuro'),
+    { r0: [e, b, f, campana.hasta], r1: tubo, z0: campana.de, z1: campana.a, mat: 'oscuro' },
+    pieza(tubo, campana.a, ducto.alto - 0.25, 'oscuro'), pieza(cuadro(0.09), ducto.alto - 0.25, ducto.alto - 0.12, 'oscuro'), pieza(cuadro(ducto.lado / 2 + 0.08), ducto.alto - 0.12, ducto.alto, 'oscuro'),
+  ];
+}
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
 
@@ -224,6 +239,13 @@ export function proyectar(m, vista) {
     }
   }
 
+  for (const { r0, r1, z0, z1, mat } of m.quincho ? partesQuincho(m.quincho) : []) {
+    const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
+    if (fondo <= 0) continue;
+    const pieza = { clase: 'mueble', mat, tipo: 'quincho', hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
+    if (cerca < 0) cortado.push({ ...pieza, clase: 'mueble cortado-mueble' }); else lejos.push(pieza);
+  }
+
   // Vigas a la vista: corren de y0 a y1 pegadas bajo el techo.
   if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos) {
     const bajo = (y) => altoTecho(m, y) - et, x0 = x - m.vigas.ancho / 2, x1 = x + m.vigas.ancho / 2, g = m.vigas.alto;
@@ -279,6 +301,22 @@ export function proyectar(m, vista) {
     }
     if (hondo(s1) > 0) lejos.push({ clase: 'perfil', hondo: hondo(s1), pts: rectP(k0, k1, H(s1) - bg, H(s1)) });
   };
+  /** Vigas que sostienen un techo largo a medio camino (`apoyos`) y sus paneles solares. */
+  const sobreTecho = (t, H) => {
+    const { rect: [a, b, c, d], perfil: [, pg], borde: [ba, bg] } = t, [p0, p1] = eje === 'x' ? [a, c] : [b, d];
+    if (Math.max(hondo(p0), hondo(p1)) <= 0) return;
+    const h = Math.max(Math.min(hondo(p0), hondo(p1)), 0);
+    for (const x of t.apoyos ?? []) {
+      const z = H(x) - pg;
+      if (eje === 'y') lejos.push({ clase: 'perfil', hondo: h, pts: rectP(x - ba / 2, x + ba / 2, z - bg, z) });
+      else if (hondo(x) > 0) lejos.push({ clase: 'perfil', hondo: hondo(x), pts: rectP(b, d, z - bg, z) });
+    }
+    for (const [x0, y0, x1, y1] of paneles(t)) {
+      const s = t.paneles.sobre, e = s + t.paneles.espesor;
+      if (eje === 'y') lejos.push({ clase: 'panel-solar', hondo: h, pts: P([[x0, H(x0) + s], [x1, H(x1) + s], [x1, H(x1) + e], [x0, H(x0) + e]]) });
+      else if (Math.max(hondo(x0), hondo(x1)) > 0) lejos.push({ clase: 'panel-solar', hondo: h, pts: rectP(y0, y1, H(x1) + s, H(x0) + e) });
+    }
+  };
 
   if (m.techoPatio) {
     const t = m.techoPatio, d = t.rect[3], H = (y) => altoPatio(t, y);
@@ -313,6 +351,7 @@ export function proyectar(m, vista) {
     const H = (x) => altoAutos(t, x);
     (t.modulos ? vidriado : opaco)(t, 'x', H);
     postes(t, 'x', H);
+    if (t.modulos) sobreTecho(t, H);
   }
   if (m.techoTerraza) { const H = (y) => altoPatio(m.techoTerraza, y); opaco(m.techoTerraza, 'y', H); postes(m.techoTerraza, 'y', H); }
 
@@ -376,6 +415,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of m.muebles) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }

@@ -20,6 +20,13 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 > - Reemplaza lo dicho arriba sobre los autos adelante a la derecha.
 > - **V21:** Andrés sacó la parrilla del frente. Tiene ruedas y no se dibuja; valen las distancias al usarla.
 >
+> **V22, el mismo día: un solo techo, paneles solares y quincho.** Andrés: «la pendiente debe partir de la casa y caer hacia el termino del estacionamiento, una sola pendiente. Recuerda que allí van los paneles solares» y «un quincho (parrilla) en la parte de atrás de la terraza, con campana para que el humo se vaya dirigidamente».
+>
+> - Techo de 11,9 × 6 m con 5 % de caída: 2,87 m junto a la casa y 2,13 m libres al final. Una canaleta al final.
+> - 15 paneles sobre los autos (6,6 kW con 440 W cada uno, por confirmar con el consumo). Con la derecha de la casa al norte, la caída los inclina hacia el sol: rinden entre 3 y 7 % menos que en su mejor ángulo, sin contar la sombra del cerro y de los árboles.
+> - Quincho de 2,40 × 0,80 m contra el fondo, a 3,1 m de la mesa. Ducto hasta 4,92 m, 60 cm sobre el punto más alto de la casa.
+> - Reemplaza lo dicho abajo sobre descartar la parrilla fija, pero la duda sigue: con viento por sobre la casa el humo puede bajar en el remolino de atrás. En verano el viento viene casi siempre del surponiente, que lo empuja hacia los autos y no hacia el living. El alto final del ducto se define con el viento medido en el terreno.
+>
 > Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa

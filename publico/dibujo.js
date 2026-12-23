@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoAutos, techosCostado, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -75,9 +75,15 @@ const pisos = (m) => {
   return huella + m.recintos.filter((r) => r.piso).flatMap((r) => r.rects.map((q) => rect(...q, `piso ${r.piso}`))).join('');
 };
 
-/** Terraza al costado, en el lugar que tenían los autos (V19). */
-const ladoDerecho = (m) => (m.techoCochera || !alCostado(m) ? 'Autos' : 'Terraza');
+/** Qué queda más afuera al lado derecho: los autos, salvo que ahí esté solo la terraza (V19). */
+const ladoDerecho = (m) => { const t = alCostado(m); return t && !m.exterior.some((e) => e.tipo === 'autos' && e.rect[0] >= t.rect[2] && e.rect[1] < t.rect[3]) ? 'Terraza' : 'Autos'; };
 const alCostado = (m) => m.exterior.find((e) => e.tipo === 'terraza' && e.rect[0] >= 25);
+
+function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, ducto: { en: [x, y], lado }, nombre, rotulo }) {
+  const k = lado / 2;
+  return rect(a, b, c, d, 'mueble mat-bloque') + rect(e + g, b + g, f - g, d - 0.04, 'mueble mat-oscuro') + [[e, b, f, b + g], [e, b, e + g, d], [f - g, b, f, d]].map((r) => rect(...r, 'poche')).join('')
+    + rect(e, b, f, campana.hasta, 'proyeccion') + rect(x - k, y - k, x + k, y + k, 'mueble') + texto(...rotulo, nombre, 't-m t-suave t-fuerte halo-no', 'dy=".35em"');
+}
 
 const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
 
@@ -89,11 +95,11 @@ export function planta(m) {
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, Math.max(12.35, ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
-    ...techosCostado(m).map((t) => texto((t.rect[0] + t.rect[2]) / 2, 7.15, `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
+    ...techosCostado(m).map((t) => texto(t.rotulo ?? (t.rect[0] + t.rect[2]) / 2, 7.15, `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '');
   const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
@@ -215,7 +221,7 @@ export function corte(m, c) {
 
 /** Planta guía: dónde pasa el corte, o desde qué lado se mira la fachada. */
 export function guia(m, v, tipo) {
-  const fin = m.techoTerraza ? 14 : 13, der = m.techoCochera ? m.techoCochera.rect[2] + 1.4 : alCostado(m) ? 32.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
+  const fin = m.techoTerraza ? 14 : 13, der = alCostado(m) ? techosCostado(m).at(-1).rect[2] + 1.4 : 26.6, caja = [-3, -3, der + 4.4, fin + 4.4];
   let s = m.exterior.filter((e) => e.tipo !== 'autos').map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('') + pisos(m) + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.filter((q) => !esAlta(q)).map((q) => { const t = tramo(w), h = t.esp / 2 + 0.01; return t.h ? rect(q.de, t.fijo - h, q.a, t.fijo + h, 'vano') : rect(t.fijo - h, q.de, t.fijo + h, q.a, 'vano'); })).join('');
   const flecha = (x, y) => { const [dx, dy] = v.eje === 'x' ? [v.hacia, 0] : [0, v.hacia]; return `<polygon class="corte-flecha" points="${n(x + dx * 0.95)},${n(y + dy * 0.95)} ${n(x + dy * 0.5)},${n(y + dx * 0.5)} ${n(x - dy * 0.5)},${n(y - dx * 0.5)}"/>`; };
   if (tipo === 'corte') {

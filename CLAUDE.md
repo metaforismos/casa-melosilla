@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V21 (patio interior abierto, terraza al costado del living y autos pegados a la terraza, con techo hasta la casa; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V20 para comparar.
+**Estado (2026-12-23):** V22 (patio interior abierto; al costado del living, la terraza con quincho y los autos, bajo un solo techo con paneles solares; ver `docs/terraza-y-asado.md`), por validar con Carla; V08 a V21 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, con clave. La clave está en `local/publicada.json` y en la variable `CLAVE` de Railway.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
 Los archivos de `local/` no se suben.
@@ -34,8 +34,11 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Hay pruebas de privacidad (cuánto tapa la pantalla) y de fuego (arbustos a 2 m de las ventanas, parrilla a 7,4 m): si se mueve algo, mandan esas.
 - **Nada de entablillados ni cierros en el patio interior** (Andrés, V19: «Quiero que la casa se abra y se proyecte»). La privacidad se resuelve con el lugar de las cosas, no tapando. En la V19 `techoAutos` es el
   techo de la terraza (el nombre quedó por las versiones anteriores) y `alCostado` en `dibujo.js` cambia los rótulos y agranda la hoja. Hay prueba de que desde la terraza no se ve ninguna ventana de las piezas.
-- **De los autos a la casa se llega bajo techo** (Andrés, V20). `techoCochera` es el techo de los autos, sigue a `techoAutos` y sube hacia la derecha; `techosCostado(m)` los entrega en orden. Hay prueba del paso techado y
+- **De los autos a la casa se llega bajo techo** (Andrés, V20). Hay prueba del paso techado y
   despejado hasta la puerta de la logia.
+- **Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera** (Andrés, V22: la «V» de la V20 y la V21 era «absurda»). Es `techoAutos` otra vez; `techoCochera` quedó solo en la V20 y la V21.
+  `apoyos` son vigas a medio camino, `placa` el paño de plancha por donde pasa el ducto y `paneles` los solares (`desde`, `filas`, `columnas`, `medida`). La caída es 5 % porque el alto parte bajo el techo de la casa y al final hay que pasar de pie.
+- `quincho` (V22): mesón, fuego, campana y ducto; `partesQuincho` lo arma para todas las vistas. El ducto pasa en 60 cm el punto más alto de la casa y el 3D no pone árboles a menos de 5 m. Hay pruebas de las dos medidas que no se ven: paso a la logia y campana bajo el techo.
 - Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V11: `comun` y `dorm-1`), que quedan abiertos hasta el techo. Los tabiques que dan
   a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
 - Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
@@ -60,7 +63,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 
 Un piso integrado a la ladera · cuatro dormitorios · acceso central sin escalones · intervenir lo mínimo el bosque ·
 galería que se sienta dentro del bosque · conservar el árbol de la derecha · estudiar un patio de luz · trabajar primero
-la planta · **no inventar medidas** (lo supuesto se declara en `supuestos` del modelo) · mostrar siempre desde dónde se
+la planta · **paneles solares sobre el techo de los autos y la terraza** (V22) · **no inventar medidas** (lo supuesto se declara en `supuestos` del modelo) · mostrar siempre desde dónde se
 mira · los renders anteriores se descartaron por errores.
 
 ## Fuentes y cuidados

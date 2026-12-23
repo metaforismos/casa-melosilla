@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, esAlta, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -304,6 +304,45 @@ test('V21: igual a la V20, sin la parrilla', () => {
   const n = leer('v21.json'), v20 = leer('v20.json');
   for (const k of Object.keys(v20).filter((x) => !['id', 'nombre', 'fecha', 'resumen', 'fuente', 'muebles', 'supuestos'].includes(x))) assert.deepEqual(n[k], v20[k], k);
   assert.deepEqual(n.muebles, v20.muebles.filter((q) => q.tipo !== 'parrilla'));
+});
+
+test('V22: un solo techo cae desde la casa hasta el final de los autos', () => {
+  const n = leer('v22.json'), t = n.techoAutos, de = (tipo) => n.exterior.find((e) => e.tipo === tipo).rect;
+  assert.equal(techosCostado(n).length, 1);
+  assert.ok(t.pendiente > 0, 'baja al alejarse de la casa');
+  assert.equal(t.rect[0], de('terraza')[0]); assert.equal(t.rect[2], de('autos')[2]);
+  // Se pasa de pie hasta el final, también bajo la viga del borde y la del medio.
+  assert.ok(altoAutos(t, t.rect[2]) - t.borde[1] >= 2.1);
+  for (const x of t.apoyos) assert.ok(altoAutos(t, x) - t.perfil[1] - t.borde[1] >= 2.2);
+  // Nace bajo el borde del techo de la casa.
+  assert.ok(altoAutos(t, t.rect[0]) <= altoTecho(n, 0));
+});
+
+test('V22: los paneles solares van sobre los autos y caben en el techo', () => {
+  const n = leer('v22.json'), t = n.techoAutos, ps = paneles(t), autos = n.exterior.find((e) => e.tipo === 'autos').rect;
+  assert.equal(ps.length, 15);
+  for (const [a, b, c, d] of ps) assert.ok(a >= autos[0] && b >= t.rect[1] && c <= t.rect[2] && d <= t.rect[3]);
+  ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => assert.ok(p[2] <= q[0] || q[2] <= p[0] || p[3] <= q[1] || q[3] <= p[1])));
+});
+
+test('V22: el quincho va al fondo de la terraza, bota el humo sobre la casa y no tapa el paso', () => {
+  const n = leer('v22.json'), q = n.quincho, [a, b, c, d] = q.rect, [e, f, g, h] = n.exterior.find((x) => x.tipo === 'terraza').rect;
+  assert.ok(a >= e && b >= f && c <= g && d <= h);
+  // El ducto pasa en 60 cm el punto más alto de la casa.
+  const alto = Math.max(...n.cuerpos.map((k) => altoTecho(n, k.rect[3])));
+  assert.ok(q.ducto.alto - alto >= 0.6 - 1e-9);
+  // La campana cabe bajo el techo y el ducto pasa entre dos perfiles, por el paño de plancha.
+  const t = n.techoAutos, [x, y] = q.ducto.en, k = q.ducto.lado / 2;
+  assert.ok(q.campana.a < altoAutos(t, x) - t.perfil[1]);
+  for (const p of perfiles(t, 'x')) assert.ok(Math.abs(p - y) > k + t.perfil[0] / 2);
+  assert.ok(x - k >= t.placa[0] && y - k >= t.placa[1] && x + k <= t.placa[2] && y + k <= t.placa[3]);
+  // Paso de los autos a la logia: 2 m o más entre el quincho y la mesa, y nada frente a la puerta.
+  const fuera = n.muebles.filter((z) => z.fuera), puerta = n.muros.find((w) => w.id === 'autos').vanos.find((v) => v.tipo === 'puerta');
+  assert.ok(Math.min(...fuera.map((z) => z.rect[1])) - d >= 2);
+  assert.ok(d < puerta.de);
+  assert.ok(n.exterior.find((z) => z.tipo === 'autos').rect[0] - q.fuego[1] >= 1.5, 'fuego lejos de los autos');
+  assert.ok(t.paneles.desde[0] - (x + k) >= 2, 'ducto lejos de los paneles');
+  const suma = partesQuincho(q); assert.ok(suma.every((z) => z.z1 > z.z0));
 });
 
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
