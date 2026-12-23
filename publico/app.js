@@ -10,9 +10,9 @@ const pedir = async (ruta, datos) => {
   return j;
 };
 
-const est = { m: null, vista: 'planta', fachada: 'F1', corte: null, herramienta: null, medida: [], cursor: null, punto: null, activa: null, notas: [], sello: null };
+const est = { m: null, vista: '3d', fachada: 'F1', corte: null, herramienta: null, medida: [], cursor: null, punto: null, activa: null, notas: [], sello: null };
 const svg = $('lienzo'), mini = $('mini');
-let caja = [0, 0, 10, 10], base = caja, escena = null;
+let caja = [0, 0, 10, 10], base = caja, escena = null, montando = null;
 
 /* ---------- Lienzo: encuadre, acercar y mover ---------- */
 function encuadrar(c) {
@@ -159,20 +159,35 @@ function opciones() {
     const giro = boton('Mirar al otro lado', false, () => { est.corte = { ...c, hacia: -c.hacia }; dibujar(); }, 'accion'); giro.removeAttribute('aria-pressed');
     o.replaceChildren(...m.cortes.map((p) => boton(`${p.id}. ${p.nombre}`, igual(p), () => { est.corte = { ...p }; dibujar(true); })), giro);
   } else if (est.vista === '3d' && escena) {
-    o.replaceChildren(...escena.miradas.map((c) => boton(c.nombre, c.id === escena.mirada, () => { escena.ir(c.id); opciones(); })), boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); }, 'accion'));
+    o.replaceChildren(...escena.miradas.map((c) => boton(c.nombre, c.id === escena.mirada, () => { pararEn(c.id); })), boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); }, 'accion'));
+    recorrido();
   } else o.replaceChildren();
 }
+/* Recorrido: una frase por parada y un botón que dice cuál viene. */
+function recorrido() {
+  const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
+  $('recorrido').querySelector('p').textContent = l[i].texto;
+  $('antes').style.visibility = i ? '' : 'hidden';
+  $('antes').onclick = () => pararEn(l[i - 1].id);
+  $('despues').textContent = sig ? `Siguiente: ${sig.nombre}` : 'Empezar de nuevo';
+  $('despues').onclick = () => pararEn((sig ?? l[0]).id);
+}
+function pararEn(id) { escena.ir(id); $('centrar').hidden = true; opciones(); }
+$('centrar').onclick = () => pararEn(escena.mirada);
+$('gesto').textContent = matchMedia('(pointer: coarse)').matches ? 'Arrastra con un dedo para mirar alrededor. Separa dos dedos para acercarte.' : 'Arrastra para mirar alrededor. Usa la rueda para acercarte.';
 async function dibujar(ajustar) {
   const m = est.m, es3d = est.vista === '3d';
   for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d;
+  svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d; $('recorrido').hidden = !es3d || !escena;
   $('guia').hidden = !['fachada', 'corte'].includes(est.vista);
   if (es3d) {
     if (est.herramienta) usar(est.herramienta);
     if (!escena) {
       avisar('Armando el 3D');
-      try { const { montar } = await import('./tresd.js'); escena = montar($('tresd')); } catch (e) { console.error(e); return avisar('Este navegador no pudo abrir el 3D'); }
+      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), () => { $('gesto').hidden = true; $('centrar').hidden = false; }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
       avisar(null);
+      if (est.vista !== '3d') return;
+      $('recorrido').hidden = false;
     }
     if (escena.modelo !== m) escena.cargar(m);
     escena.medir(); opciones();
@@ -289,7 +304,7 @@ async function latido() {
 await cargarVersion(await listar());
 est.notas = await pedir('/api/notas');
 const inicial = location.hash.slice(1);
-if (['fachada', 'corte', '3d'].includes(inicial)) est.vista = inicial;
+if (['planta', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
 await dibujar(true);
 pintarNotas();
 await latido();

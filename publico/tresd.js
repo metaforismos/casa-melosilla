@@ -21,17 +21,18 @@ function tablas(base, junta, paso = 0.18) {
 const mate = (color, mas = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...mas });
 
 // Miradas a la altura de los ojos (1,60 m) salvo la aérea. [x, y del plano, altura]
+// Van en el orden en que se recorre la casa; `texto` acompaña a quien la mira por primera vez.
 const MIRADAS = [
-  { id: 'llegada', nombre: 'Llegada', de: [12.5, 32, 1.7], a: [12.5, 5.4, 3], fov: 40, ancho: 70 },
-  { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66 },
-  { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58 },
-  { id: 'patio', nombre: 'Patio', de: [6.2, 9.7, 1.6], a: [7.6, 8.9, 1.72], fov: 74 },
-  { id: 'galeria', nombre: 'Galería, desde el hall', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66 },
-  { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72 },
-  { id: 'suite', nombre: 'Dormitorio principal', de: [0.6, 7.2, 1.6], a: [1.6, 8.7, 1.78], fov: 74 },
+  { id: 'llegada', nombre: 'Llegada', de: [12.5, 32, 1.7], a: [12.5, 5.4, 3], fov: 40, ancho: 70, texto: 'Así se ve la casa al llegar. La puerta de entrada está al fondo del patio.' },
+  { id: 'patio', nombre: 'Patio', de: [6.2, 9.7, 1.6], a: [7.6, 8.9, 1.72], fov: 74, texto: 'El patio une los dormitorios con el living. Se entra por la puerta de madera.' },
+  { id: 'living', nombre: 'Living y comedor', de: [18.95, 9.7, 1.6], a: [19.95, 8.4, 1.52], fov: 72, texto: 'Living, comedor y cocina en un solo espacio. Gira para ver las ventanas del frente.' },
+  { id: 'galeria', nombre: 'Galería', de: [16.9, 0.72, 1.6], a: [15.4, 0.71, 1.56], fov: 66, texto: 'La galería lleva a los dormitorios, con ventanas hacia el bosque.' },
+  { id: 'suite', nombre: 'Dormitorio principal', de: [0.6, 7.2, 1.6], a: [1.6, 8.7, 1.78], fov: 74, texto: 'El dormitorio principal, con la TV frente a la cama y ventanas al frente y al patio.' },
+  { id: 'costado', nombre: 'De costado', de: [66, 13, 6], a: [14, -9, 5.5], fov: 40, ancho: 58, texto: 'Desde el lado de los autos se ve cómo el cerro sube detrás de la casa.' },
+  { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca «Sin techo», arriba, para ver los espacios por dentro.' },
 ];
 
-export function montar(el) {
+export function montar(el, alMover) {
   const r = new THREE.WebGLRenderer({ antialias: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
   r.shadowMap.enabled = true;
@@ -40,7 +41,8 @@ export function montar(el) {
   el.append(r.domElement);
   const nota = document.createElement('p');
   nota.className = 'nota-3d';
-  nota.textContent = 'Cerro aproximado: sube 24 m en 100 m, como la parcela 32 en el plano de venta. Árboles y luz son de referencia hasta ubicar la casa.';
+  nota.textContent = 'Cerro, árboles y luz aproximados';
+  nota.title = 'El cerro sube 24 m en 100 m, como la parcela 32 en el plano de venta, hasta ubicar la casa';
   el.append(nota);
 
   const escena = new THREE.Scene();
@@ -60,6 +62,7 @@ export function montar(el) {
   control.maxPolarAngle = Math.PI * 0.94;
   const pintar = () => r.render(escena, camara);
   control.addEventListener('change', pintar);
+  control.addEventListener('start', alMover);
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#3b4346', '#22282a', 0.2), roughness: 0.55, metalness: 0.25 }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),

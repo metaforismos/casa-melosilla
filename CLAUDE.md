@@ -42,6 +42,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
+- **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
+  frase (`texto`) y el botón «Siguiente». Las frases valen para cualquier versión: no poner medidas ni cosas que solo tenga una.
 - `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin `CLAVE` ni disco fijo. Diez claves malas
   bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código.
 - Railway: proyecto `casa-melosilla`, servicio `web`, volumen en `/data` (notas). Cada deploy corta la página unos segundos. Cambiar la clave: variable

@@ -43,6 +43,12 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 #barra button[aria-pressed="true"] { color: var(--marca); font-weight: 620; background: var(--marca-velo); }
 #barra .sep { width: 1px; height: 20px; background: var(--linea); }
 #aviso { position: absolute; left: 24px; bottom: 66px; margin: 0; padding: 6px 12px; background: var(--marca); color: #fff; border-radius: 6px; font-size: 14px; max-width: calc(100% - 48px); }
+#gesto { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 14px; background: var(--tinta); color: #fff; border-radius: 8px; text-align: center; text-wrap: balance; pointer-events: none; }
+#centrar { position: absolute; right: 16px; top: 14px; min-height: 40px; padding: 0 14px; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; }
+#recorrido { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--linea); padding: 12px 24px; }
+#recorrido p { flex: 1; margin: 0; }
+#recorrido button { min-height: 44px; padding: 0 16px; border-radius: 8px; color: var(--suave); }
+#recorrido #despues { background: var(--tinta); color: #fff; font-weight: 620; }
 #guia { flex: 0 0 clamp(130px, 27vh, 230px); min-height: 0; border-top: 1px solid var(--linea); padding: 8px 24px; }
 #mini { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 #mini.arrastrable .toma { cursor: grab; }
@@ -111,6 +117,7 @@ svg * { vector-effect: non-scaling-stroke; }
   main { display: block; }
   #mesa { height: calc(100svh - 104px); min-height: 460px; }
   #opciones { padding: 10px 16px 0; } #opciones .accion { margin-left: 0; }
+  #recorrido { flex-wrap: wrap; padding: 12px 16px; } #recorrido p { flex: 1 0 100%; min-height: 3em; } #recorrido button { padding: 0 8px; } #recorrido #despues { flex: 1; }
   #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #guia { padding: 8px 16px; }
   aside { border-left: 0; border-top: 1px solid var(--linea); padding: 16px; overflow: visible; }
   #nueva { margin: -16px -16px 16px; padding: 16px; }
