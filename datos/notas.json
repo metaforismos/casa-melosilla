@@ -163,6 +163,11 @@
         "de": "Claude",
         "texto": "En la V12 el techo de vidrio del patio bota su agua hacia el frente: necesita su propia canaleta de 14 m en ese borde, aparte de la de atrás.",
         "fecha": "2026-12-23T13:11:53.000Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Desde la V13 el vidrio del patio sigue la pendiente del techo: su agua corre a la canaleta del bosque y ya no hace falta la de 14 m adelante. Quedan por definir esa canaleta de atrás, el drenaje del cerro y una canaleta de 6 m en el borde de los autos.",
+        "fecha": "2026-12-23T13:17:35.000Z"
       }
     ]
   },
@@ -223,7 +228,7 @@
     },
     "x": 25,
     "y": 5.08,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -234,6 +239,11 @@
         "de": "Claude",
         "texto": "En la V11 la ventana triangular ya trae luz al comedor por encima del techo de los autos, así que la franja traslúcida pasa a ser opcional.",
         "fecha": "2026-12-23T13:08:07.000Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Resuelto en la V14: todo el techo de los autos es de vidrio, así que la ventana del comedor recibe luz sin la franja traslúcida.",
+        "fecha": "2026-12-23T13:17:35.000Z"
       }
     ]
   },

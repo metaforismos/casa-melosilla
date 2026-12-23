@@ -48,6 +48,8 @@ async function guardarNotas(notas) {
 let fila = Promise.resolve();
 const enFila = (f) => (fila = fila.then(f, f));
 
+/** Cambia cuando cambia el código de la página: así una pestaña abierta no dibuja un modelo nuevo con el código viejo. */
+const codigo = async () => process.env.RAILWAY_DEPLOYMENT_ID ?? String(Math.max(...await Promise.all((await readdir(publico)).map((f) => stat(join(publico, f)).then((s) => s.mtimeMs)))));
 const autor = (b) => (b.de === 'Claude' ? 'Claude' : 'Andrés');
 let selloNotas = 0;
 
@@ -114,7 +116,7 @@ async function api(req, ruta) {
   if (req.method === 'GET' && ruta === '/api/sello') {
     const marcas = await Promise.all([archivoNotas, ...(await versiones()).map((v) => join(modelos, v + '.json'))].map((f) => stat(f).then((s) => s.mtimeMs, () => 0)));
     if (remota) selloNotas = await enPublicada('/api/sello').then((s) => s.notas, () => selloNotas);
-    return { notas: remota ? selloNotas : marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1, build: process.env.RAILWAY_DEPLOYMENT_ID ?? '' };
+    return { notas: remota ? selloNotas : marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1, codigo: await codigo() };
   }
   if (remota && ruta.startsWith('/api/notas')) {
     if (req.method === 'POST') return enPublicada(ruta, await cuerpo(req));

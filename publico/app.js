@@ -271,10 +271,10 @@ async function latido() {
     const s = await pedir('/api/sello'), a = est.sello;
     est.sello = s;
     if (!a) return;
-    // Página publicada de nuevo: se recarga para no mirar un modelo nuevo con el dibujo viejo, salvo que estés escribiendo.
-    if (s.build !== a.build) {
+    // Cambió el código de la página: se recarga, salvo que estés escribiendo.
+    if (s.codigo !== a.codigo) {
       if (![...document.querySelectorAll('textarea')].some((t) => t.value.trim())) return location.reload();
-      s.build = a.build;
+      s.codigo = a.codigo;
     }
     if (s.modelo !== a.modelo || s.versiones !== a.versiones) {
       // Si apareció una versión nueva, se muestra esa; si no, se recarga la que estás viendo.

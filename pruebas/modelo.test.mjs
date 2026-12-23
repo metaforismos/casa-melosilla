@@ -115,6 +115,21 @@ test('V13: el vidrio del patio sigue el plano del techo de la casa', () => {
   for (const p of t.pilares) assert.ok(fondo.every((v) => p[2] < v.de || p[0] > v.a), `pilar ${p[0]} frente a una ventana`);
 });
 
+test('V14: la ventana alta del costado calza con la de abajo y los autos quedan bajo vidrio', () => {
+  const n = leer('v14.json'), v13 = leer('v13.json'), costado = (m) => m.muros.find((w) => w.id === 'autos');
+  for (const k of ['muebles', 'recintos', 'cuerpos', 'vigas', 'alturas', 'techoPatio']) assert.deepEqual(n[k], v13[k], k);
+  assert.deepEqual(n.muros.filter((w) => w.id !== 'autos'), v13.muros.filter((w) => w.id !== 'autos'), 'los demás muros no cambian');
+  assert.deepEqual(costado(n).vanos.slice(0, 3), costado(v13).vanos.slice(0, 3));
+  const [, , abajo, alta] = costado(n).vanos;
+  assert.deepEqual([alta.de, alta.a, alta.hojas], [abajo.de, abajo.a, abajo.hojas]);
+  assert.ok(Math.abs((alta.dintelA - alta.dintel) / (alta.a - alta.de) + n.alturas.pendiente) < 0.001, 'sigue la pendiente del techo');
+  assert.ok(alta.dintelA < altoTecho(n, alta.a) - n.alturas.espesorTecho && alta.dintel < altoTecho(n, alta.de) - n.alturas.espesorTecho);
+  const t = n.techoAutos, u = v13.techoAutos;
+  for (const k of ['rect', 'alto', 'pendiente', 'espesor']) assert.deepEqual(t[k], u[k], k);
+  assert.ok(altoAutos(t, t.rect[2]) - t.borde[1] >= 2.25, 'alto libre en el borde');
+  for (const p of t.pilares) assert.ok(n.muebles.filter((q) => q.tipo === 'auto').every((q) => q.rect[2] < p[0]), 'los pilares no tocan los autos');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
