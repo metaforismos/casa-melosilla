@@ -7,7 +7,7 @@
     },
     "x": 17.4,
     "y": 5.4,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -18,6 +18,11 @@
         "de": "Andrés",
         "texto": "Está perfecta donde está.",
         "fecha": "2026-12-23T12:57:31.699Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Queda ahí.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -29,7 +34,7 @@
     },
     "x": 25,
     "y": 2,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -40,6 +45,11 @@
         "de": "Andrés",
         "texto": "Debería tener ventana para ventilación, allí estará la secadora y también puerta de acceso.",
         "fecha": "2026-12-23T12:57:17.317Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Listo en la V10: puerta de 90 cm hacia los autos, bajo techo, y ventana de 1,20 m hacia el bosque. Dejé una lavadora, la secadora y el congelador juntos; la segunda lavadora de la V07 salió para dar lugar a la secadora.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -51,7 +61,7 @@
     },
     "x": 15.95,
     "y": 2.35,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -62,6 +72,11 @@
         "de": "Andrés",
         "texto": "Está bien así.",
         "fecha": "2026-12-23T12:57:56.415Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Quedan tres dormitorios y la oficina.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -73,12 +88,22 @@
     },
     "x": 3.15,
     "y": 3.38,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
         "texto": "El baño de la suite quedó sin puerta: hay un vano abierto de 92 cm. La V07 tenía una corredera. ¿La repongo?",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "no es necesario una corredeora, una puerta normal que se abra hacia dentro a la izquierda está bien",
+        "fecha": "2026-12-23T12:58:24.998Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Listo en la V10: abre hacia adentro, con las bisagras a la izquierda al entrar.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -90,12 +115,22 @@
     },
     "x": 18.6,
     "y": 0.5,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
         "texto": "En la cocina faltan el refrigerador y el lavaplatos, que sí estaban en la V07. Hay que darles lugar antes de fijar el mesón.",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "si, dales lugar",
+        "fecha": "2026-12-23T12:58:41.834Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Listo en la V10: refrigerador a la izquierda, lavaplatos bajo la ventana y encimera a la derecha, como en la V07.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -129,12 +164,22 @@
     },
     "x": 0,
     "y": 8,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
         "texto": "La V08 propone tablas de madera por fuera; la cubicación V17 descartaba el pino por riesgo de incendio, con la casa en medio del bosque. ¿Qué revestimiento prefieres?",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Andrés",
+        "texto": "zinc negro",
+        "fecha": "2026-12-23T12:58:56.950Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Listo en la V10: zinc negro en toda la casa, en fachadas y 3D. Conviene con cámara ventilada detrás, por el calor.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   },
@@ -185,7 +230,7 @@
     },
     "x": 21.7,
     "y": 10.2,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -196,6 +241,11 @@
         "de": "Claude",
         "texto": "Andrés marcó tres vidrios altos sobre el 3D (23-dic). Caben así: frente del living, 5,05 × 1,10 m (5,7 m²); costado de los autos, 3,20 m con el borde siguiendo el techo (2,7 m²); suite, hasta 1,28 m de alto. Recomiendo los dos del living con el cielo inclinado, y no el de la suite.",
         "fecha": "2026-12-23T12:56:35.217Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Listo en la V10: los dos vidrios altos del living y el cielo inclinado, de 2,72 m en la cocina a 3,92 m al frente.",
+        "fecha": "2026-12-23T13:04:31.000Z"
       }
     ]
   }

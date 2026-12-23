@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, altoTecho, altoAutos, altoTerreno, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { area, altoTecho, altoAutos, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -47,6 +47,22 @@ test('V09: solo cambian los techos; el de la casa baja hacia el bosque y el de l
   for (const q of n.muebles.filter((x) => x.tipo === 'auto')) assert.ok(q.rect[0] > a && q.rect[2] < Math.min(...t.pilares.map((p) => p[0])), 'los pilares no tocan los autos');
 });
 
+test('V10: lo que respondió Andrés está en el modelo', () => {
+  const n = leer('v10.json'), v9 = leer('v09.json');
+  for (const k of ['huella', 'cuerpos', 'recintos', 'techoAutos', 'alturas']) assert.deepEqual(k === 'recintos' ? n[k].map((r) => [r.id, r.rects]) : n[k], k === 'recintos' ? v9[k].map((r) => [r.id, r.rects]) : v9[k], k);
+  const vanos = n.muros.flatMap((w) => w.vanos.map((v) => ({ ...v, muro: w.id })));
+  const altos = vanos.filter((v) => v.recinto === 'Living, vidrio alto');
+  const m2 = altos.reduce((s, v) => s + (v.a - v.de) * ((altoVano(v, v.de) + altoVano(v, v.a)) / 2 - v.ante), 0);
+  assert.equal(altos.length, 2); assert.ok(Math.abs(m2 - 8.2) < 0.1, `vidrio alto ${m2}`);
+  assert.ok(altos.find((v) => v.muro === 'autos').de >= n.techoAutos.rect[3], 'el techo de los autos no tapa el vidrio alto');
+  assert.deepEqual(vanos.filter((v) => v.recinto === 'Logia').map((v) => v.tipo).sort(), ['corredera', 'puerta', 'ventana']);
+  assert.equal(vanos.find((v) => v.recinto === 'Baño suite' && v.muro === 't-bano-suite').tipo, 'puerta');
+  for (const t of ['refrigerador', 'lavaplatos', 'encimera']) assert.ok(n.muebles.some((q) => q.tipo === t), t);
+  // Paso en la logia: de la esquina del congelador a la de la despensa.
+  const c = n.muebles.find((q) => q.tipo === 'congelador').rect, d = n.muebles.find((q) => q.tipo === 'despensa').rect;
+  assert.ok(Math.hypot(c[0] - d[2], d[1] - c[3]) >= 0.85, 'paso en la logia');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
@@ -64,8 +80,9 @@ for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) =
       const vs = [...w.vanos].sort((p, q) => p.de - q.de);
       vs.forEach((v, i) => {
         assert.ok(v.de >= t.ini && v.a <= t.fin && v.a > v.de, `${w.id} vano ${v.de}–${v.a}`);
-        assert.ok((v.ante ?? 0) < v.dintel && v.dintel <= n.alturas.cielo, `${w.id} alto`);
-        if (i) assert.ok(v.de >= vs[i - 1].a, `${w.id} traslape`);
+        for (const l of [v.de, v.a]) assert.ok((v.ante ?? 0) < altoVano(v, l) && altoVano(v, l) <= altoMuro(n, w, t.h ? t.fijo : l) - 0.1, `${w.id} alto`);
+        // Dos vanos pueden compartir el largo si uno queda sobre el otro, con al menos 30 cm para la viga.
+        for (const o of vs.slice(0, i)) assert.ok(v.de >= o.a || (v.ante ?? 0) >= Math.max(o.dintel, o.dintelA ?? 0) + 0.3 || (o.ante ?? 0) >= Math.max(v.dintel, v.dintelA ?? 0) + 0.3, `${w.id} traslape`);
       });
     }
   });
@@ -76,7 +93,8 @@ for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) =
       const cub = r.rects.reduce((s, [e, g, h, i]) => s + Math.max(0, Math.min(c, h) - Math.max(a, e)) * Math.max(0, Math.min(d, i) - Math.max(b, g)), 0);
       return cub >= (c - a) * (d - b) * 0.97;
     });
-    const casa = n.muebles.filter((q) => q.tipo !== 'auto');
+    for (const q of n.muebles.filter((x) => x.sobre)) assert.ok(n.muebles.some((x) => x.tipo === 'meson' && x.rect[0] <= q.rect[0] && x.rect[1] <= q.rect[1] && x.rect[2] >= q.rect[2] && x.rect[3] >= q.rect[3]), `${q.tipo} fuera del mesón`);
+    const casa = n.muebles.filter((q) => q.tipo !== 'auto' && !q.sobre);
     for (const q of casa) assert.ok(dentro(q), `${q.tipo} ${q.rect} fuera de recinto`);
     for (let i = 0; i < casa.length; i++) for (let j = i + 1; j < casa.length; j++) {
       const [a, b, c, d] = casa[i].rect, [e, g, h, k] = casa[j].rect;

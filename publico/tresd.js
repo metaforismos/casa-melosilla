@@ -1,11 +1,11 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoTecho, altoAutos, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoAutos, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
-function tablas(base, junta) {
+function tablas(base, junta, paso = 0.18) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d');
@@ -13,7 +13,7 @@ function tablas(base, junta) {
   g.fillStyle = junta; g.fillRect(0, 0, 4, 64);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1 / 0.18, 1);
+  t.repeat.set(1 / paso, 1);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
@@ -60,7 +60,7 @@ export function montar(el) {
   control.addEventListener('change', pintar);
 
   const M = {
-    tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
+    tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#3b4346', '#22282a', 0.2), roughness: 0.55, metalness: 0.25 }), blanco: mate('#f7f5f0'), cubierta: mate('#55625f', { side: THREE.DoubleSide }),
     piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), ladera: mate('#8f9c74', { side: THREE.DoubleSide }), curva: new THREE.LineBasicMaterial({ color: '#5d6a48', transparent: true, opacity: 0.55 }), patio: mate('#dcd8c8'), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
     marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
@@ -79,14 +79,18 @@ export function montar(el) {
   function lamina(m, w, a0, a1, mat, recorte) {
     const t = tramo(w), ini = t.ini + recorte, fin = t.fin - recorte;
     const alto = (l) => altoMuro(m, w, t.h ? t.fijo : l);
+    const z0 = w.base ?? 0;
+    return placa(t, [[ini, z0], [fin, z0], [fin, alto(fin)], [ini, alto(ini)]], a0, a1, mat, w.vanos.map((v) => bordeVano(v, v.ante ?? 0.0005)));
+  }
+  const bordeVano = (v, b, e = 0) => [[v.de + e, b + e], [v.a - e, b + e], [v.a - e, altoVano(v, v.a - e) - e], [v.de + e, altoVano(v, v.de + e) - e]];
+
+  /** Pieza plana y vertical con forma libre [largo, alto], puesta a lo largo de un muro entre a0 y a1 de su eje. */
+  function placa(t, puntos, a0, a1, mat, huecos = [], sombra = true) {
     // En los muros que corren hacia el fondo el largo se invierte para que la extrusión quede del lado correcto.
-    const s = t.h ? 1 : -1, L = (l) => s * l;
-    const forma = new THREE.Shape([[ini, 0], [fin, 0], [fin, alto(fin)], [ini, alto(ini)]].map(([l, z]) => new THREE.Vector2(L(l), z)));
-    for (const v of w.vanos) {
-      const b = v.ante ?? 0.0005;
-      forma.holes.push(new THREE.Path([[v.de, b], [v.a, b], [v.a, v.dintel], [v.de, v.dintel]].map(([l, z]) => new THREE.Vector2(L(l), z))));
-    }
-    const x = malla(new THREE.ExtrudeGeometry(forma, { depth: a1 - a0, bevelEnabled: false }), mat);
+    const s = t.h ? 1 : -1, V = ([l, z]) => new THREE.Vector2(s * l, z);
+    const forma = new THREE.Shape(puntos.map(V));
+    for (const h of huecos) forma.holes.push(new THREE.Path(h.map(V)));
+    const x = malla(new THREE.ExtrudeGeometry(forma, { depth: a1 - a0, bevelEnabled: false }), mat, sombra);
     if (t.h) x.position.set(0, 0, t.fijo + a0);
     else { x.rotation.y = Math.PI / 2; x.position.set(t.fijo + a0, 0, 0); }
     return x;
@@ -95,7 +99,11 @@ export function montar(el) {
   function vano(g, w, v) {
     const t = tramo(w), z0 = v.ante ?? 0;
     const C = (l0, l1, a0, a1, b0, b1, mat, s) => g.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
-    if (v.tipo === 'ventana') {
+    if (v.tipo === 'ventana' && v.dintelA) {
+      const e = 0.05, p = 0.03;
+      g.add(placa(t, bordeVano(v, z0), -0.006, 0.006, M.vidrio, [], false), placa(t, bordeVano(v, z0), -p, p, M.marco, [bordeVano(v, z0, e)]));
+      for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, altoVano(v, l) - e / 2, M.marco); }
+    } else if (v.tipo === 'ventana') {
       const e = 0.05, p = 0.03;
       C(v.de, v.a, -0.006, 0.006, z0, v.dintel, v.traslucido ? M.traslucido : M.vidrio, false);
       C(v.de, v.a, -p, p, z0, z0 + e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco);
@@ -106,10 +114,10 @@ export function montar(el) {
   }
 
   /** Losa inclinada del techo sobre un rectángulo de la planta. */
-  function losaTecho(m, [a, b, c, d]) {
-    const et = m.alturas.espesorTecho, H = (y) => altoTecho(m, y);
+  const losaTecho = (m, r) => inclinada(r, (y) => altoTecho(m, y), m.alturas.espesorTecho, M.cubierta);
+  function inclinada([a, b, c, d], H, et, mat) {
     const s = new THREE.Shape([[b, H(b) - et], [d, H(d) - et], [d, H(d)], [b, H(b)]].map(([y, z]) => new THREE.Vector2(-y, z)));
-    const x = malla(new THREE.ExtrudeGeometry(s, { depth: c - a, bevelEnabled: false }), M.cubierta);
+    const x = malla(new THREE.ExtrudeGeometry(s, { depth: c - a, bevelEnabled: false }), mat);
     x.rotation.y = Math.PI / 2; x.position.x = a;
     return x;
   }
@@ -167,12 +175,13 @@ export function montar(el) {
     const piso = (rects, mat, z) => rects.forEach(([a, b, c, d]) => casa.add(caja(a, b, z - 0.004, c, d, z, mat, false)));
     piso(m.cuerpos.map((c) => c.rect), M.piso, 0);
     for (const q of m.recintos) if (q.piso) piso(q.rects, M[q.piso], 0.004);
+    const piel = m.revestimiento === 'zinc' ? M.zinc : M.tabla;
     for (const w of m.muros) {
       const e = w.esp / 2;
       if (!w.ext) casa.add(lamina(m, w, -e, e, M.blanco, 0));
       else {
         const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
-        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, M.tabla, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, M.blanco, PIEL + 0.002));
+        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, M.blanco, PIEL + 0.002));
       }
       w.vanos.forEach((v) => vano(casa, w, v));
     }
@@ -184,7 +193,10 @@ export function montar(el) {
       x.position.z = b; techo.add(x);
       for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
     }
-    for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
+    // Cielo: plano en toda la casa, o por recinto cuando alguno sigue la inclinación del techo.
+    const bajo = (y) => altoTecho(m, y) - m.alturas.espesorTecho - 0.004;
+    if (!m.cieloInclinado) for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
+    else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], bajo, 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
     techo.visible = conTecho;
     casa.add(techo); escena.add(casa);
     pintar();

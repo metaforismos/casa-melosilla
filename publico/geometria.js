@@ -32,8 +32,13 @@ export function tramo(w) {
   return { h, fijo, ini: Math.min(p, q) - x, fin: Math.max(p, q) + x, esp: w.esp };
 }
 
-/** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo. */
-export const altoMuro = (m, w, y) => (w.ext ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
+/** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo, salvo los que dan a un recinto con cielo inclinado. */
+export const altoMuro = (m, w, y) => (w.ext || w.alto === 'techo' ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
+
+/** Borde de arriba de un vano: recto, o inclinado si trae `dintelA` (el alto en su extremo `a`). */
+export const altoVano = (v, l) => v.dintel + ((v.dintelA ?? v.dintel) - v.dintel) * ((l - v.de) / (v.a - v.de));
+/** Ventana alta: queda sobre las otras y no se ve en el corte de la planta. */
+export const esAlta = (v) => (v.ante ?? 0) >= 1.9;
 
 /** Techo en tres cuerpos que comparten el mismo plano inclinado. */
 export function techos(m) {
@@ -74,6 +79,9 @@ export function cajas(q) {
     case 'vanitorio': return [caja(a, b, 0, c, d, 0.8, 'madera'), caja(a, b, 0.8, c, d, 0.85, 'loza')];
     case 'ducha': return [caja(a, b, 0, c, d, 0.03, 'loza')];
     case 'wc': return [caja(a, b, 0, c, d, 0.42, 'loza'), borde(q.espalda, 0.17, 0.42, 0.8, 'loza')];
+    case 'refrigerador': return [caja(a, b, 0.03, c, d, 1.8, 'loza')];
+    case 'lavaplatos': return [caja(a, b, 0.9, c, d, 0.91, 'loza')];
+    case 'encimera': return [caja(a, b, 0.9, c, d, 0.915, 'oscuro')];
     case 'lavadora': return [caja(a, b, 0, c, d, 0.85, 'loza')];
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': return [caja(a, b, 0.95, c, d, 1.65, 'oscuro')];
@@ -111,6 +119,25 @@ function interiores(m, eje, pos) {
   }, []);
 }
 
+/** Tramos de cielo que cruza un corte: plano, o inclinado en los recintos de `cieloInclinado`. */
+function tramosCielo(m, { eje, pos }, dentro) {
+  const inc = m.recintos.filter((r) => m.cieloInclinado?.includes(r.id)).flatMap((r) => r.rects)
+    .map(([a, b, c, d]) => (eje === 'x' ? [a, c, b, d] : [b, d, a, c])).filter(([p0, p1]) => pos >= p0 && pos <= p1)
+    .map(([, , l0, l1]) => [l0, l1]).sort((p, q) => p[0] - q[0])
+    .reduce((s, [l0, l1]) => { const u = s[s.length - 1]; if (u && l0 <= u[1] + 0.01) u[1] = Math.max(u[1], l1); else s.push([l0, l1]); return s; }, []);
+  const out = [], tabique = 0.12;
+  for (const [ini, fin] of dentro) {
+    let l = ini + 0.2;
+    for (const [l0, l1] of inc.filter(([p, q]) => q > ini && p < fin)) {
+      if (l0 - tabique > l + 0.05) out.push({ l0: l, l1: l0 - tabique, inclinado: false });
+      out.push({ l0, l1, inclinado: true });
+      l = l1 + tabique;
+    }
+    if (fin - 0.2 > l + 0.05) out.push({ l0: l, l1: fin - 0.2, inclinado: false });
+  }
+  return out;
+}
+
 /**
  * Proyecta la casa desde un plano vertical. Con el plano fuera de la casa es una fachada; dentro, un corte.
  * vista = { eje: 'x'|'y', pos, hacia: 1|-1, recorte?: [ini, fin] }
@@ -129,7 +156,7 @@ export function proyectar(m, vista) {
   const dentro = interiores(m, eje, pos);
 
   for (const w of m.muros) {
-    const t = tramo(w);
+    const t = tramo(w), base = w.base ?? 0;
     const alto = (l) => altoMuro(m, w, t.h ? t.fijo : l);
     // ¿El muro corre de lado a lado de la vista (se ve de frente) o hacia el fondo (se ve de canto)?
     const deFrente = eje === 'y' ? t.h : !t.h;
@@ -142,8 +169,8 @@ export function proyectar(m, vista) {
         clase: enPlano ? 'cortado' : afuera ? 'fachada' : w.ext ? 'muro-int' : 'tabique',
         // Cuenta la cara que se ve: así tapa la punta de los muros que llegan hasta él.
         hondo: f - t.esp / 2 - 0.01, muro: w.id,
-        pts: P([[t.ini, 0], [t.fin, 0], [t.fin, alto(t.fin)], [t.ini, alto(t.ini)]]),
-        vanos: w.vanos.map((v) => ({ ...v, pts: rectP(v.de, v.a, v.ante ?? 0, v.dintel) })),
+        pts: P([[t.ini, base], [t.fin, base], [t.fin, alto(t.fin)], [t.ini, alto(t.ini)]]),
+        vanos: w.vanos.map((v) => ({ ...v, pts: P([[v.de, v.ante ?? 0], [v.a, v.ante ?? 0], [v.a, altoVano(v, v.a)], [v.de, v.dintel]]) })),
       };
       (enPlano ? cortado : lejos).push(pieza);
     } else {
@@ -151,21 +178,23 @@ export function proyectar(m, vista) {
       if (cruza) {
         const l0 = t.fijo - t.esp / 2, l1 = t.fijo + t.esp / 2;
         const top = (l) => altoMuro(m, w, eje === 'y' ? pos : l);
-        const v = w.vanos.find((o) => pos > o.de && pos < o.a);
+        const vs = w.vanos.filter((o) => pos > o.de && pos < o.a).sort((p, q) => (p.ante ?? 0) - (q.ante ?? 0));
         const trozo = (z0, cumbre) => cortado.push({ clase: 'cortado', muro: w.id, pts: P([[l0, z0], [l1, z0], [l1, cumbre(l1)], [l0, cumbre(l0)]]) });
-        if (!v) trozo(0, top);
-        else {
-          if (v.ante) trozo(0, () => v.ante);
-          trozo(v.dintel, top);
-          if (v.tipo !== 'paso') cortado.push({ clase: v.tipo === 'ventana' ? 'vidrio-cortado' : 'hoja-cortada', linea: P([[t.fijo, v.ante ?? 0], [t.fijo, v.dintel]]) });
+        let z = base;
+        for (const v of vs) {
+          const z1 = altoVano(v, pos);
+          if ((v.ante ?? 0) > z) trozo(z, () => v.ante);
+          if (v.tipo !== 'paso') cortado.push({ clase: v.tipo === 'ventana' ? 'vidrio-cortado' : 'hoja-cortada', linea: P([[t.fijo, v.ante ?? 0], [t.fijo, z1]]) });
+          z = z1;
         }
+        trozo(z, top);
       } else {
         const cerca = Math.min(hondo(t.ini), hondo(t.fin));
         if (cerca <= 0) continue;
         const punta = hondo(t.ini) < hondo(t.fin) ? t.ini : t.fin;
         const top = (l) => altoMuro(m, w, eje === 'y' ? punta : l);
         const l0 = t.fijo - t.esp / 2, l1 = t.fijo + t.esp / 2;
-        lejos.push({ clase: w.ext ? 'canto-ext' : 'canto', hondo: cerca, muro: w.id, pts: P([[l0, 0], [l1, 0], [l1, top(l1)], [l0, top(l0)]]) });
+        lejos.push({ clase: w.ext ? 'canto-ext' : 'canto', hondo: cerca, muro: w.id, pts: P([[l0, base], [l1, base], [l1, top(l1)], [l0, top(l0)]]) });
       }
     }
   }
@@ -220,9 +249,11 @@ export function proyectar(m, vista) {
   }
 
   const rangoZ = (l) => altoTecho(m, eje === 'x' ? l : pos) - et;
-  const entretecho = dentro.map(([l0, l1]) => ({ clase: 'entretecho', pts: P([[l0 + 0.2, cielo], [l1 - 0.2, cielo], [l1 - 0.2, rangoZ(l1 - 0.2)], [l0 + 0.2, rangoZ(l0 + 0.2)]]) }));
+  const cielos = tramosCielo(m, vista, dentro);
+  const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }));
   const losas = dentro.map(([l0, l1]) => ({ clase: 'losa-cortada', pts: rectP(l0, l1, -losa, 0) }));
   const fondoInterior = dentro.map(([l0, l1]) => ({ clase: 'aire', pts: rectP(l0, l1, 0, cielo) }));
+  for (const { l0, l1, inclinado } of cielos) if (inclinado) fondoInterior.push({ clase: 'aire', pts: P([[l0, 0], [l1, 0], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) });
 
   // A igual profundidad, los muros van antes que lo que se apoya en ellos.
   const orden = { cubierta: 0, 'techo-borde': 1 };
@@ -236,7 +267,7 @@ export function proyectar(m, vista) {
   }
   const piezas = [...fondoInterior, ...plintos, ...lejos, ...entretecho, ...losas, ...cortado];
   const lim = recorte ? recorte.map(U).sort((p, q) => p - q) : null;
-  return { piezas, dentro: dentro.map(([p, q]) => [U(p), U(q)].sort((x, y) => x - y)), limites: lim, U, su };
+  return { piezas, dentro: dentro.map(([p, q]) => [U(p), U(q)].sort((x, y) => x - y)), limites: lim, U, su, cielos: cielos.map((c) => { const [p, q] = [U(c.l0), U(c.l1)].sort((x, y) => x - y); return { p, q, inclinado: c.inclinado }; }) };
 }
 
 /** Nombre de los recintos que atraviesa un corte, con su centro y largo útil. */
@@ -258,6 +289,7 @@ export function guias(m, [x, y], cerca = 0.4) {
   const xs = [], ys = [];
   const junto = (a, b, c, d) => x > a - cerca && x < c + cerca && y > b - cerca && y < d + cerca;
   for (const w of m.muros) {
+    if (w.base) continue;
     const t = tramo(w), f0 = t.fijo - t.esp / 2, f1 = t.fijo + t.esp / 2;
     if (!(t.h ? junto(t.ini, f0, t.fin, f1) : junto(f0, t.ini, f1, t.fin))) continue;
     (t.h ? ys : xs).push(f0, f1);

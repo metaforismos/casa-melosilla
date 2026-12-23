@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V09 (techos nuevos) y V08 para comparar; página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
+**Estado (2026-12-23):** V10 (vidrios altos y cielo inclinado en el living, logia con puerta y ventana, zinc negro); V08 y V09 para comparar. Página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
 **Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
 Los archivos de `local/` no se suben.
 
@@ -12,7 +12,7 @@ Los archivos de `local/` no se suben.
 1. Andrés anota sobre el dibujo (planta, fachada o corte) o lo dice en el chat.
 2. Claude lee `datos/notas.json`, cambia el modelo, contesta en la nota (`{de: "Claude", texto, fecha}`) y la deja
    `resuelta` cuando Andrés ya decidió. La página se actualiza sola en unos segundos.
-3. Un cambio de diseño es una **versión nueva**: copiar `modelo/v08.json` a `v09.json` (con su `id`, `nombre`, `fecha`,
+3. Un cambio de diseño es una **versión nueva**: copiar el último `modelo/vNN.json` al número siguiente (con su `id`, `nombre`, `fecha`,
    `resumen`) y editar esa. Las anteriores no se tocan. Los errores de copia de la lámina sí se corrigen en la misma.
 4. `npm test` antes de dar por listo: medidas, vanos, muebles y todas las vistas.
 
@@ -24,6 +24,11 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Nunca dibujar una vista aparte: si algo no calza, se corrige el modelo.
 - Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
   el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
+- Cielo: plano a `alturas.cielo`, salvo los recintos de `cieloInclinado` (V10: `comun`), que siguen el techo. Los tabiques que dan
+  a ellos llevan `alto: "techo"`; `base` es para un muro que parte más arriba del piso (`sobre-galeria`).
+- Vanos: `dintelA` inclina el borde de arriba (alto en el extremo `a`); dos vanos pueden ir uno sobre otro con 30 cm entre ellos.
+  Desde `ante` 1,90 cuentan como altos y en la planta van en trazos por fuera del muro.
+- `revestimiento`: `zinc` (V10) o madera si no se pone.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
 - Cerro del 3D: `altoTerreno` en `geometria.js`. Sin parcela elegida usa 24 % (la 32 en el plano de venta; la 31 y la 33 suben más);
   al ubicar la casa, poner `terreno: { pendiente, inicio }` en el modelo.
