@@ -10,7 +10,7 @@ export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y
 /** Techo de los autos: plano aparte, que baja al alejarse de la casa. */
 export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
 
-/** Techo de vidrio del patio: se apoya en la casa y baja hacia el frente. `perfiles` son sus líneas de apoyo, a lo largo de x. */
+/** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). `perfiles` son sus líneas de apoyo, a lo largo de x. */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
 export const perfiles = ({ rect: [a, , c], modulos }) => Array.from({ length: modulos + 1 }, (_, i) => a + ((c - a) * i) / modulos);
 

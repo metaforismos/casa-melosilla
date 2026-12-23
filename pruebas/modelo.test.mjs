@@ -104,6 +104,17 @@ test('V12: el techo de vidrio cubre el patio y bota el agua hacia el frente', ()
   }
 });
 
+test('V13: el vidrio del patio sigue el plano del techo de la casa', () => {
+  const n = leer('v13.json'), v12 = leer('v12.json'), t = n.techoPatio, [a, b, c, d] = t.rect;
+  for (const k of ['muros', 'muebles', 'recintos', 'cuerpos', 'vigas', 'techoAutos', 'alturas']) assert.deepEqual(n[k], v12[k], k);
+  for (const y of [b, (b + d) / 2, d]) assert.ok(Math.abs(altoPatio(t, y) - altoTecho(n, y)) < 0.001, `plano en y ${y}`);
+  // Calza sin huecos con los techos de la suite, la galería y el living.
+  const r = Object.fromEntries(techos(n).map((x) => [x.id, x.rect]));
+  assert.ok(Math.abs(r.central[3] - b) < 0.001 && Math.abs(r.suite[2] - a) < 0.001 && Math.abs(r.living[0] - c) < 0.001 && Math.abs(r.living[3] - d) < 0.001, JSON.stringify(r));
+  const fondo = n.muros.find((w) => w.id === 'patio').vanos;
+  for (const p of t.pilares) assert.ok(fondo.every((v) => p[2] < v.de || p[0] > v.a), `pilar ${p[0]} frente a una ventana`);
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

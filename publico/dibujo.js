@@ -82,7 +82,7 @@ export function planta(m) {
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, 12.35, 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
     ...(ta ? [texto((ta.rect[0] + ta.rect[2]) / 2, 7.15, `baja ${porciento(ta.pendiente)} a la derecha`, 't-m t-suave')] : []),
-    ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, `baja ${porciento(tp.pendiente)} hacia el frente`, 't-m t-suave')),
+    ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
   const autos = [ta, tp].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('')).join('');
