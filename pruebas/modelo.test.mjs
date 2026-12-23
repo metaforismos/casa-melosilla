@@ -164,6 +164,20 @@ test('V16: la TV queda centrada frente a la cama, con una ventana proyectante ig
   assert.ok(d.a < 11.3 && i.de > 6.96, 'dentro del dormitorio');
 });
 
+test('V17: TV de 75 pulgadas centrada frente a la cama y 2,50 m entre las ventanas', () => {
+  const n = leer('v17.json'), v16 = leer('v16.json'), de = (m, t) => m.muebles.find((q) => q.tipo === t);
+  assert.deepEqual(n.muros.filter((w) => w.id !== 'suite-patio'), v16.muros.filter((w) => w.id !== 'suite-patio'));
+  assert.deepEqual(n.muebles.filter((q) => q !== de(n, 'tv') && q !== de(n, 'cama')), v16.muebles.filter((q) => q !== de(v16, 'tv') && q !== de(v16, 'cama')));
+  const tv = de(n, 'tv'), cama = de(n, 'cama'), [i, d] = n.muros.find((w) => w.id === 'suite-patio').vanos, dorm = n.recintos.find((r) => r.id === 'dorm-1').rects[0];
+  assert.ok(d.de - i.a >= 2.5 - 1e-9, `${d.de - i.a} m entre ventanas`);
+  for (const v of [i, d]) { cerca(v.a - v.de, 0.6, 'ancho'); assert.deepEqual([v.abre, v.ante, v.dintel], ['proyectante', 0.8, 2.2]); }
+  const medio = (tv.rect[1] + tv.rect[3]) / 2;
+  assert.ok(Math.abs(Math.hypot(tv.rect[3] - tv.rect[1], tv.z[1] - tv.z[0]) / 0.0254 - 75) < 0.5, 'pulgadas');
+  cerca(medio, (cama.rect[1] + cama.rect[3]) / 2, 'centro de la TV y de la cama');
+  cerca(medio, (i.a + d.de) / 2, 'centro entre las ventanas'); cerca(medio, (dorm[1] + dorm[3]) / 2, 'centro del dormitorio');
+  assert.ok(i.de - dorm[1] >= 0.3 && dorm[3] - d.a >= 0.3, 'las ventanas no quedan pegadas a las esquinas');
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');
