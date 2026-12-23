@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Estado (2026-12-23):** V08 cargada, página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
+**Estado (2026-12-23):** V09 (techos nuevos) y V08 para comparar; página en local. Railway queda para cuando Andrés lo pida; no publicar antes.
 **Repo:** `metaforismos/casa-melosilla` (privado). Al cerrar cada sesión, commit y push: ahí se respaldan también las notas.
 Los archivos de `local/` no se suben.
 
@@ -22,6 +22,8 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 
 - **Un solo modelo** (`modelo/vNN.json`, en metros) del que salen planta, 6 fachadas, cortes en cualquier posición y 3D.
   Nunca dibujar una vista aparte: si algo no calza, se corrige el modelo.
+- Techos: `alturas.techoAlto` es el alto en el bosque (y = 0) y `pendiente` positiva baja hacia el frente (V08), negativa hacia
+  el bosque (V09). `techoAutos` es un plano aparte que baja hacia la derecha; la V08 no lo tiene.
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
 - `servidor.mjs`: Node sin dependencias; solo escucha en este computador y no tiene clave. **Antes de Railway**: poner
@@ -40,5 +42,10 @@ mira · los renders anteriores se descartaron por errores.
   presentación de Bosques de Melosilla y plano de venta de las parcelas 31, 32 y 33, que trae RUT de terceros.
 - La planilla «Cubicación Casa Melosilla V17» (artifact `Rokz7yzAM3dJ26f4qug9Yx`) es de **otra casa**: sobre 17 pilares
   de acero, 128,8 m² interiores. No usar sus cantidades para la casa en U.
-- Falta: parcela elegida y precio, topografía, norte, normas de la comunidad y costo de obra.
+- **Terreno** (plano de venta, jun-2026, vectorial): el norte está arriba de la hoja; en la vista grande 250 m = 864,5 pt del PDF;
+  curvas cada 2 m (duplicadas en el PDF) con cotas escritas como trazos cada 10 m. El cerro sube hacia el poniente: ≈ 360 m
+  junto al camino de abajo (oriente) y más de 420 m arriba. En las tres parcelas lo más plano está en los primeros 60 m
+  desde ese camino (menos de 4 m de desnivel bajo una casa de 31 × 12 m). Es lectura del plano, no levantamiento.
+- Si la casa da la espalda al poniente, su derecha (los autos) queda al norte.
+- Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y costo de obra.
 - En Mando: `personales/casa-melosilla`. Terreno y obra no están en el plan de deudas ni en la meta de patrimonio.

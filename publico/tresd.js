@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoTecho, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoTecho, altoAutos, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -37,7 +37,7 @@ export function montar(el) {
   el.append(r.domElement);
   const nota = document.createElement('p');
   nota.className = 'nota-3d';
-  nota.textContent = 'Terreno, árboles y luz son de referencia: falta la topografía y el norte.';
+  nota.textContent = 'Terreno, árboles y luz son de referencia: falta ubicar la casa en la parcela.';
   el.append(nota);
 
   const escena = new THREE.Scene();
@@ -155,6 +155,12 @@ export function montar(el) {
     }
     for (const q of m.muebles) for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, M[c.mat] || M.madera));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
+    if (m.techoAutos) {
+      const { rect: [a, b, c, d], espesor: g, pilares } = m.techoAutos, H = (x) => altoAutos(m.techoAutos, x);
+      const x = malla(new THREE.ExtrudeGeometry(new THREE.Shape([[a, H(a) - g], [c, H(c) - g], [c, H(c)], [a, H(a)]].map((p) => new THREE.Vector2(...p))), { depth: d - b, bevelEnabled: false }), M.cubierta);
+      x.position.z = b; techo.add(x);
+      for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
+    }
     for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
     techo.visible = conTecho;
     casa.add(techo); escena.add(casa);

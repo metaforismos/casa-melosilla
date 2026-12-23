@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoAutos, proyectar, recintosDelCorte } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -65,17 +65,23 @@ const pisos = (m) => {
   return huella + m.recintos.filter((r) => r.piso).flatMap((r) => r.rects.map((q) => rect(...q, `piso ${r.piso}`))).join('');
 };
 
+const porciento = (p) => `${Math.round(Math.abs(p) * 100)} %`;
+
 export function planta(m) {
+  const ta = m.techoAutos, alBosque = m.alturas.pendiente < 0, baja = `, el techo baja hacia acá ${porciento(m.alturas.pendiente)}`;
   const exterior = m.exterior.map((e) => rect(...e.rect, `ext-${e.tipo}`)).join('');
   const rotulos = [
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
-    texto(12.5, -3.3, 'Ladera y bosque', 't-m t-suave'), texto(12.5, 12.35, 'Frente y explanada', 't-m t-suave'),
+    texto(12.5, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(12.5, 12.35, 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
+    ...(ta ? [texto((ta.rect[0] + ta.rect[2]) / 2, 7.15, `baja ${porciento(ta.pendiente)} a la derecha`, 't-m t-suave')] : []),
   ];
+  // Lo que está por encima del corte de la planta va en línea de trazos.
+  const autos = ta ? rect(...ta.rect, 'proyeccion') + ta.pilares.map((p) => rect(...p, 'poche')).join('') : '';
   return {
     caja: [-2.7, -3.9, 35.2, 16.7],
-    svg: exterior + pisos(m) + m.muebles.map(mueblePlanta).join('') + murosPlanta(m) + m.muros.flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: exterior + pisos(m) + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + m.muros.flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -114,23 +120,25 @@ const defs = `<defs>
 <pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern></defs>`;
 
 const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z ? '.35em' : '-.05em'}"`)}</g>`;
-/** Marcas de nivel sin encimarse: si dos quedan a menos de 28 cm, la segunda se omite. */
-const niveles = (u, zs, lado) => [...new Set(zs.map((z) => +z.toFixed(3)))].sort((a, b) => a - b).filter((z, i, l) => !i || z - l[i - 1] >= 0.28).map((z) => nivel(u, z, lado)).join('');
+/** Marcas de nivel sin encimarse, en orden de importancia: la que queda a menos de 28 cm de otra ya puesta se omite. */
+const niveles = (u, zs, lado) => zs.reduce((l, z) => (l.some((q) => Math.abs(q - z) < 0.28) ? l : [...l, z]), []).map((z) => nivel(u, z, lado)).join('');
 
 export function fachada(m, f) {
   const { piezas, U, limites } = proyectar(m, f);
   const minimo = Math.min(...piezas.filter((p) => p.clase === 'fachada').map((p) => p.hondo));
   const us = f.cotas.map(U).sort((a, b) => a - b), a = us[0], b = us[us.length - 1];
   const [r0, r1] = limites || [a - 0.6, b + 0.6];
-  let zs;
-  if (f.eje === 'y') zs = f.hacia < 0 ? [0, 2.2, ...m.cuerpos.map((c) => altoTecho(m, c.rect[3])), m.alturas.techoAlto] : [0, 2.2, m.alturas.techoAlto];
+  const ta = m.techoAutos, frente = m.cuerpos.map((c) => altoTecho(m, c.rect[3])), bosque = altoTecho(m, 0);
+  // Desde cada lado se marcan los bordes que se ven: el de más atrás solo asoma si el techo sube hacia allá.
+  const zs = f.eje === 'x' ? null : f.hacia < 0 ? [0, 2.2, ...frente, ...(bosque > Math.max(...frente) ? [bosque] : [])] : [0, 2.2, bosque, ...(Math.max(...frente) > bosque ? [Math.max(...frente)] : [])];
   const alto = (u) => altoTecho(m, U(1) * u);
   const suelo = -m.alturas.losa;
-  const marcas = zs ? niveles(b + 0.25, zs, 1) : niveles(a - 0.25, [0, alto(a)], -1) + niveles(b + 0.25, [0, alto(b)], 1);
+  const autosDer = f.hacia < 0, bajo = ta && [0, altoAutos(ta, ta.rect[2])];
+  const marcas = zs ? (ta ? (autosDer ? niveles(a - 0.25, zs, -1) + niveles(b + 0.25, bajo, 1) : niveles(a - 0.25, bajo, -1) + niveles(b + 0.25, zs, 1)) : niveles(b + 0.25, zs, 1)) : niveles(a - 0.25, [0, alto(a)], -1) + niveles(b + 0.25, [0, alto(b)], 1);
   const id = `rec-${f.id}`;
   const extremos = f.eje === 'x' ? (f.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : f.hacia < 0 ? ['Suite', 'Autos'] : ['Autos', 'Suite'];
   return {
-    caja: [a - 2, -5.1, b - a + 4, 7.4],
+    caja: [a - (ta ? 2.7 : 2), -5.1, b - a + (ta ? 5.4 : 4), 7.4],
     svg: `${defs}<clipPath id="${id}"><rect x="${n(r0 - 0.001)}" y="-9" width="${n(r1 - r0 + 0.002)}" height="12"/></clipPath><g clip-path="url(#${id})">${piezas.map((p) => piezaSvg(p, minimo)).join('')}</g>` +
       linea(a - 1.6, -suelo, b + 1.6, -suelo, 'suelo') + marcas + cota({ eje: 'x', en: 1.25, puntos: us }) + texto(a, 1.95, extremos[0], 't-suave') + texto(b, 1.95, extremos[1], 't-f t-suave'),
   };
@@ -140,7 +148,8 @@ export function corte(m, c) {
   const vista = proyectar(m, c);
   const { piezas, dentro, U } = vista;
   const minimo = 0;
-  const lo = c.eje === 'x' ? [0, 11.4] : [0, 25];
+  const ta = m.techoAutos, conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
+  const lo = c.eje === 'x' ? [0, 11.4] : [0, conAutos ? ta.rect[2] : 25];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const cielos = dentro.map(([p, q]) => linea(p + 0.2, -cielo, q - 0.2, -cielo, 'cielo')).join('');
@@ -153,14 +162,15 @@ export function corte(m, c) {
     return cota({ eje: 'x', en: 0.85, puntos: [p, q] }) + partes.map((t, i) => texto((p + q) / 2, 1.35, t, 't-m', `dy="${(i * 1.15).toFixed(2)}em"`)).join('');
   }).join('');
   const etq = dentro.map(([p, q]) => {
-    const med = (p + q) / 2, z = (cielo + altoTecho(m, c.eje === 'x' ? U(1) * med : c.pos) - espesorTecho) / 2;
-    return q - p > 3.5 ? texto(med, -z, 'Entretecho', 't-m t-suave', 'dy=".35em"') : '';
+    const med = (p + q) / 2, sobre = altoTecho(m, c.eje === 'x' ? U(1) * med : c.pos) - espesorTecho, z = (cielo + sobre) / 2;
+    return q - p > 3.5 && sobre - cielo > 0.35 ? texto(med, -z, 'Entretecho', 't-m t-suave', 'dy=".35em"') : '';
   }).join('');
   const borde = (u) => (c.eje === 'x' ? altoTecho(m, U(1) * u) : altoTecho(m, c.pos));
   const [p0, p1] = dentro.length ? [dentro[0][0], dentro[dentro.length - 1][1]] : [a, b];
   // El alto se lee en el eje del muro, como en las láminas; las marcas van afuera de todo lo dibujado.
   const eje = m.muros.find((w) => w.ext).esp / 2, todo = piezas.flatMap((p) => p.pts || p.linea).map((p) => p[0]);
-  const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, [0, cielo, borde(p0 + eje)], -1) + niveles(Math.max(p1, ...todo) + 0.25, [0, cielo, borde(p1 - eje)], 1) : '';
+  const alturas = (u, der) => (conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : [0, cielo, borde(u)]);
+  const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
   const suelo = m.alturas.losa;
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', 'Autos'] : ['Autos', 'Suite'];
   return {

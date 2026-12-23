@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { area, altoTecho, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { area, altoTecho, altoAutos, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -35,8 +35,23 @@ test('V08: patio de 14,00 m libres entre alas', () => {
   cerca((l.fijo - l.esp / 2) - (s.fijo + s.esp / 2), 14, 'patio');
 });
 
+test('V09: solo cambian los techos; el de la casa baja hacia el bosque y el de los autos, hacia afuera', () => {
+  const n = leer('v09.json');
+  for (const k of ['huella', 'cuerpos', 'muros', 'recintos', 'muebles', 'cortes']) assert.deepEqual(n[k], m[k], k);
+  cerca(altoTecho(n, 0), 2.95, 'bosque'); cerca(altoTecho(n, 5.4), 3.6, 'patio');
+  cerca(altoTecho(n, 10.2), 4.17, 'living'); cerca(altoTecho(n, 11.4), 4.32, 'suite');
+  const { techoAutos: t } = n, [a, , c] = t.rect;
+  assert.ok(altoAutos(t, a) > altoAutos(t, c), 'baja hacia afuera');
+  cerca(altoAutos(t, c) - t.espesor, 2.26, 'alto libre en el borde de afuera');
+  assert.ok(altoAutos(t, a) < altoTecho(n, 0), 'pasa bajo el techo de la casa');
+  for (const q of n.muebles.filter((x) => x.tipo === 'auto')) assert.ok(q.rect[0] > a && q.rect[2] < Math.min(...t.pilares.map((p) => p[0])), 'los pilares no tocan los autos');
+});
+
 for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
   const n = leer(f);
+  test(`${f}: el techo queda sobre el cielo en toda la casa`, () => {
+    for (const { rect: [, b, , d] } of n.cuerpos) for (const y of [b, d]) assert.ok(altoTecho(n, y) - n.alturas.espesorTecho > n.alturas.cielo, `y = ${y}`);
+  });
   test(`${f}: vanos dentro de su muro, sin traslapes y bajo el techo`, () => {
     for (const w of n.muros) {
       const t = tramo(w);

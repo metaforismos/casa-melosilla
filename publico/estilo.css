@@ -91,7 +91,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .muro-int, .tabique { fill: #fbfaf7; stroke: #93a39d; stroke-width: .8px; } .canto, .canto-ext { fill: #eef1ee; stroke: #93a39d; stroke-width: .8px; }
 .vidrio { fill: var(--vidrio); stroke: var(--tinta); stroke-width: 1.6px; } .vidrio.traslucido { fill: var(--traslucido); } .palillo { stroke: var(--tinta); stroke-width: 1.3px; }
 .puerta { fill: var(--madera); stroke: var(--tinta); stroke-width: 1.2px; } .corredera { fill: #ead7ba; stroke: var(--tinta); stroke-width: 1px; } .manilla { stroke: var(--tinta); stroke-width: 2.4px; }
-.techo-borde { fill: var(--techo); } .cubierta { fill: url(#emballetado); } .zocalo { fill: var(--tinta); }
+.techo-borde, .pilar { fill: var(--techo); } .proyeccion { fill: none; stroke: var(--techo); stroke-width: 1.4px; stroke-dasharray: 7 4; } .cubierta { fill: url(#emballetado); } .zocalo { fill: var(--tinta); }
 .aire { fill: #fff; } .entretecho { fill: #f1f3f1; } .cielo { stroke: #6f827b; stroke-width: 1.2px; }
 .cortado, .techo-cortado, .losa-cortada { fill: var(--tinta); } .vidrio-cortado { stroke: var(--vidrio-linea); stroke-width: 2.6px; } .hoja-cortada { stroke: var(--marca); stroke-width: 2px; }
 .cortado-mueble { stroke: var(--tinta); stroke-width: 1.6px; }

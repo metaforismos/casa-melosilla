@@ -98,6 +98,11 @@
         "de": "Claude",
         "texto": "Todo el techo bota el agua hacia el patio y la puerta, y la ladera también escurre hacia la casa. Falta decidir canaletas y drenaje.",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "En la V09 el techo baja hacia el bosque: el patio y la puerta quedan sin esa agua. Ahora cae toda atrás, donde también llega la de la ladera. Falta definir una canaleta de 25 m con rejilla para las hojas y un drenaje entre la casa y el cerro.",
+        "fecha": "2026-12-23T12:55:33.874Z"
       }
     ]
   },
@@ -132,6 +137,50 @@
         "de": "Claude",
         "texto": "Falta saber dónde está el norte y la topografía. Sin eso no se puede decidir el sol de los dormitorios ni cuánto se excava la ladera.",
         "fecha": "2026-12-23T12:00:00.000Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "El plano de venta trae el norte (arriba en la hoja) y curvas cada 2 m. El cerro sube hacia el poniente. Falta que elijas la parcela (31, 32 o 33) y dónde va la casa.",
+        "fecha": "2026-12-23T12:55:33.874Z"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "version": "v09",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 25,
+    "y": 5.08,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "El techo de los autos queda encima de esta ventana y le quita casi todo el sol directo, caiga hacia donde caiga. Propongo que la franja pegada a la casa (1,20 m, el paso a pie) sea traslúcida: entra claridad. ¿La pongo?",
+        "fecha": "2026-12-23T12:55:33.874Z"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "version": "v09",
+    "vista": {
+      "tipo": "planta"
+    },
+    "x": 21.7,
+    "y": 10.2,
+    "estado": "abierta",
+    "mensajes": [
+      {
+        "de": "Claude",
+        "texto": "El living ahora sube a 4,17 m por este lado, pero el cielo sigue plano a 2,55 m. ¿Dejo el cielo inclinado y agrego ventanas altas aquí? Es lo que más luz le daría.",
+        "fecha": "2026-12-23T12:55:33.874Z"
+      },
+      {
+        "de": "Claude",
+        "texto": "Andrés marcó tres vidrios altos sobre el 3D (23-dic). Caben así: frente del living, 5,05 × 1,10 m (5,7 m²); costado de los autos, 3,20 m con el borde siguiendo el techo (2,7 m²); suite, hasta 1,28 m de alto. Recomiendo los dos del living con el cielo inclinado, y no el de la suite.",
+        "fecha": "2026-12-23T12:56:35.217Z"
       }
     ]
   }

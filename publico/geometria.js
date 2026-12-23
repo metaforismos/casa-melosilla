@@ -4,8 +4,11 @@
 export const fmt = (n) => n.toFixed(2).replace('.', ',');
 export const area = (rects) => rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
 
-/** Alto del borde superior del techo sobre el piso terminado: baja del bosque al frente. */
+/** Alto del borde superior del techo sobre el piso terminado. `techoAlto` se mide en el bosque (y = 0); con pendiente positiva baja hacia el frente y con negativa, hacia el bosque. */
 export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y;
+
+/** Techo de los autos: plano aparte, que baja al alejarse de la casa. */
+export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
 
 export const horizontal = (w) => w.de[1] === w.a[1];
 
@@ -180,9 +183,29 @@ export function proyectar(m, vista) {
       const yCerca = corta ? pos : hacia > 0 ? b : d;
       const yLejos = hacia > 0 ? d : b;
       const z = altoTecho(m, yCerca);
-      // Mirando al bosque el techo sube hacia el fondo y se ve su cubierta; mirando al frente, solo el borde.
-      if (hacia < 0) lejos.push({ clase: 'cubierta', hondo: Math.max(hondo(yCerca), 0), pts: rectP(a, c, z, altoTecho(m, yLejos)) });
+      // Si el techo sube hacia el fondo se ve su cubierta; si baja, solo el borde.
+      if (altoTecho(m, yLejos) > z) lejos.push({ clase: 'cubierta', hondo: Math.max(hondo(yCerca), 0), pts: rectP(a, c, z, altoTecho(m, yLejos)) });
       (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: hondo(yCerca), pts: rectP(a, c, z - et, z) });
+    }
+  }
+
+  if (m.techoAutos) {
+    const { rect: [a, b, c, d], espesor: g, pilares } = m.techoAutos, H = (x) => altoAutos(m.techoAutos, x);
+    const [p0, p1] = eje === 'x' ? [a, c] : [b, d];
+    const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
+    if (fondo > 0) {
+      const corta = cerca < 0;
+      if (eje === 'y') (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: cerca, pts: P([[a, H(a) - g], [c, H(c) - g], [c, H(c)], [a, H(a)]]) });
+      else {
+        const x = corta ? pos : hacia > 0 ? a : c, z = H(x), zf = H(hacia > 0 ? c : a);
+        if (zf > z) lejos.push({ clase: 'cubierta', hondo: Math.max(cerca, 0), pts: rectP(b, d, z, zf) });
+        (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: cerca, pts: rectP(b, d, z - g, z) });
+      }
+    }
+    for (const [e, f, h, i] of pilares) {
+      const [q0, q1, l0, l1] = eje === 'x' ? [e, h, f, i] : [f, i, e, h];
+      const hp = Math.min(hondo(q0), hondo(q1)), top = (l) => (eje === 'x' ? H((e + h) / 2) : H(l)) - g;
+      if (hp > 0) lejos.push({ clase: 'pilar', hondo: hp, pts: P([[l0, -losa], [l1, -losa], [l1, top(l1)], [l0, top(l0)]]) });
     }
   }
 
