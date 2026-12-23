@@ -23,7 +23,7 @@ function cota({ eje, en, puntos, clave, nota }) {
 
 function mueblePlanta(q) {
   const [a, b, c, d] = q.rect;
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O', w = (lx ? d - b : c - a) / q.plazas;
@@ -136,7 +136,7 @@ function vanoFrente(v, afuera) {
   if (v.tipo === 'puerta') {
     // La manilla va del lado contrario a la bisagra, también al mirar el muro por detrás.
     const espejo = v.pts[0][0] > v.pts[1][0], bisIzq = (v.bisagra === 'de') !== espejo, u = bisIzq ? u1 - 0.1 : u0 + 0.1;
-    return R('puerta') + linea(u, -0.95, u, -1.12, 'manilla');
+    return R(v.vidriada ? 'vidrio' : v.negra ? 'puerta negra' : 'puerta') + linea(u, -0.95, u, -1.12, 'manilla');
   }
   if (v.tipo === 'corredera') return R('corredera');
   return '';

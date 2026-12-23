@@ -109,6 +109,7 @@ export function cajas(q) {
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
     case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera')];
+    case 'banca': return [caja(a, b, 0, c, d, 0.45, 'madera'), borde(q.espalda, 0.03, 1.6, 1.75, 'madera')]; // con percheros arriba
     case 'mesa': {
       const p = 0.07, g = 0.08;
       const patas = [[a + g, b + g], [c - g - p, b + g], [a + g, d - g - p], [c - g - p, d - g - p]];

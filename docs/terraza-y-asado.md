@@ -33,6 +33,13 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 > - En el patio interior no: miran ahí los dormitorios 2 y 3, el baño y la oficina, queda junto a la puerta de entrada y el 15 de enero ya tiene 25 % de sombra a las 15:50 y no le queda sol a las 18:00. Adelante sigue casi completo a esa hora (cálculo propio, frente al oriente).
 > - Falta: de dónde viene el agua y cuánta hay, si el suelo baja hacia el frente, y el permiso en la Dirección de Obras.
 >
+> **V24, el mismo día: la entrada por la terraza.** Andrés: «Haz la puerta de entrada por la pared norte, es decir, por la pared que da hacia la terraza y reubica los elementos».
+>
+> - Puerta de 1,12 m en x 25, y 3,80–4,92: junto a la logia, bajo techo y a pasos de la cocina. Más adelante cortaría el living en dos y quedaría fuera del techo.
+> - La mesa de la terraza se acerca al quincho (1,50 m frente al fuego) y deja un paso recto de 1,53 m desde los autos.
+> - Las visitas ya no pasan frente a los dormitorios. Salen el camino del frente y el vidrio sobre la puerta antigua; ahí queda una puerta de vidrio al patio.
+> - Por resolver: 33 cm de muro entre la puerta y las correderas es poco para el panel; lo ve el cálculo.
+>
 > Lo que sigue es el análisis anterior, que sirve por el sol, el viento y las distancias.
 
 ## Qué preocupa

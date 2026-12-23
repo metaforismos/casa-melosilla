@@ -364,6 +364,37 @@ test('V23: el corte por el living muestra la piscina y los otros no', () => {
   assert.ok(Math.abs(Math.max(...zs) - Math.min(...zs) - 1.4) < 1e-9);
 });
 
+test('V24: se entra por el muro de la terraza, derecho desde los autos y bajo techo', () => {
+  const n = leer('v24.json'), v23 = leer('v23.json'), vanos = (m, id) => m.muros.find((w) => w.id === id).vanos, de = (f) => n.exterior.find(f).rect;
+  const abajo = vanos(n, 'autos').filter((v) => !v.ante), [logia, entrada, comedor, living] = abajo, antes = vanos(v23, 'autos');
+  assert.deepEqual(abajo.map((v) => v.recinto.split(',')[0]), ['Logia', 'Entrada', 'Comedor', 'Living']);
+  assert.equal(entrada.tipo, 'puerta');
+  assert.ok(entrada.a - entrada.de >= 1.1, 'puerta ancha');
+  assert.deepEqual([logia.de, logia.a, living.de, living.a], [antes[0].de, antes[0].a, antes[2].de, antes[2].a], 'la logia y el living no se mueven');
+  abajo.slice(1).forEach((v, i) => assert.ok(v.de - abajo[i].a >= 0.3, `muro entre ${abajo[i].recinto} y ${v.recinto}`));
+  // Paso recto de 1,50 m, bajo techo y despejado, desde los autos hasta la casa, que llega a la puerta.
+  const t = n.techoAutos, fuera = n.muebles.filter((q) => q.fuera).map((q) => q.rect), choca = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
+  const y0 = Math.max(...fuera.map((q) => q[3])), paso = [t.rect[0], y0, de((e) => e.tipo === 'autos')[0], y0 + 1.5];
+  assert.ok(paso[3] <= t.pilares[1][1], 'el paso cabe entre la mesa y los pilares');
+  assert.ok(Math.min(paso[3], entrada.a) - Math.max(paso[1], entrada.de) >= 0.5, 'el paso da a la puerta');
+  for (const q of [...fuera, ...t.pilares, n.quincho.rect]) assert.ok(!choca(q, paso) && !choca(q, [t.rect[0], entrada.de, t.rect[0] + 1.9, entrada.a]), `${q} estorba la entrada`);
+  assert.ok(Math.min(...fuera.map((q) => q[1])) - n.quincho.rect[3] >= 1.5, 'espacio para asar');
+  // Adentro: la hoja abre sin topar y quedan 90 cm o más de paso hasta la cocina y la galería, sin pasar entre las sillas.
+  const adentro = n.muebles.filter((q) => !q.fuera && !q.sobre && q.tipo !== 'auto').map((q) => q.rect), ancho = entrada.a - entrada.de;
+  for (const q of adentro) assert.ok(!choca(q, [24.9 - ancho, entrada.de, 24.9, entrada.a]), `la puerta topa con ${q}`);
+  const libre = (x, y) => Math.min(...[...adentro, [21.94, 0.1, 24.9, 3.66]].map((q) => Math.hypot(Math.max(0, q[0] - x, x - q[2]), Math.max(0, q[1] - y, y - q[3]))));
+  for (const [x, y] of [[23.7, 4.75], [22.3, 4.6], [21.9, 4.15], [21.2, 3.9], [19.5, 3.85], [17.5, 3.6], [17.5, 1.5]]) assert.ok(libre(x, y) >= 0.45, `paso angosto en ${x}, ${y}: ${libre(x, y)}`);
+});
+
+test('V24: el patio interior queda sin paso de visitas, con salida desde la casa', () => {
+  const n = leer('v24.json'), v23 = leer('v23.json'), patio = (m) => m.muros.find((w) => w.id === 'patio').vanos, salida = patio(n).find((v) => v.tipo === 'puerta'), vieja = patio(v23).find((v) => v.tipo === 'puerta');
+  assert.ok(!n.techoPatio && !n.pantallas, 'nada cubre ni cierra el patio');
+  assert.ok(salida.vidriada && salida.de === vieja.de && salida.a === vieja.a, 'puerta de vidrio donde estaba la entrada');
+  for (const { nombre, rect: [a, , c] } of n.exterior.filter((e) => e.tipo === 'acceso')) assert.ok(a >= 31 || (nombre === 'Al patio' && c <= 18.3), `${nombre} no pasa frente a las piezas`);
+  for (const k of ['huella', 'cuerpos', 'recintos', 'vigas', 'alturas', 'techoAutos', 'quincho', 'piscina', 'fachadas']) assert.deepEqual(n[k], v23[k], k);
+  assert.deepEqual(n.muros.filter((w) => !['autos', 'patio'].includes(w.id)), v23.muros.filter((w) => !['autos', 'patio'].includes(w.id)));
+});
+
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
   for (const y of [-1.6, 0, 11.4, 30]) assert.equal(altoTerreno(m, y), 0);
   cerca(altoTerreno(m, -110) - altoTerreno(m, -10), 24, 'subida');

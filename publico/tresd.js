@@ -32,10 +32,13 @@ const MIRADAS = [
   { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca «Sin techo», arriba, para ver los espacios por dentro.' },
 ];
 
-/** Paradas de una versión: `miradas` del modelo cambia las que ya existen o suma otras detrás de `tras`. */
+/** Paradas de una versión: `miradas` del modelo cambia las que ya existen o suma otras; `tras` dice detrás de cuál van. */
 export function paradas(m) {
   const l = MIRADAS.map((q) => ({ ...q, ...m?.miradas?.find((x) => x.id === q.id) }));
-  for (const q of m?.miradas ?? []) if (q.tras) l.splice(l.findIndex((x) => x.id === q.tras) + 1, 0, q);
+  for (const q of m?.miradas ?? []) if (q.tras) {
+    const i = l.findIndex((x) => x.id === q.id), [p] = i < 0 ? [q] : l.splice(i, 1);
+    l.splice(l.findIndex((x) => x.id === q.tras) + 1, 0, p);
+  }
   return l;
 }
 
@@ -146,7 +149,11 @@ export function montar(el, alMover) {
       C(v.de, v.a, -p, p, z0, z0 + e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco);
       C(v.de, v.de + e, -p, p, z0, v.dintel, M.marco); C(v.a - e, v.a, -p, p, z0, v.dintel, M.marco);
       for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, v.dintel, M.marco); }
-    } else if (v.tipo === 'puerta') C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, M.puerta);
+    } else if (v.vidriada) {
+      const e = 0.09, p = 0.03;
+      C(v.de, v.a, -0.006, 0.006, 0.01, v.dintel, M.vidrio, false);
+      C(v.de, v.a, -p, p, 0.01, e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco); C(v.de, v.de + e, -p, p, 0.01, v.dintel, M.marco); C(v.a - e, v.a, -p, p, 0.01, v.dintel, M.marco);
+    } else if (v.tipo === 'puerta') C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : M.puerta);
     else if (v.tipo === 'corredera') { const c = v.cara * (t.esp / 2 + 0.03); C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, M.puerta); }
   }
 
