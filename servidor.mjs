@@ -1,7 +1,7 @@
 // Servidor de Casa Melosilla: página estática, versiones del modelo y notas. Sin dependencias.
 // En este computador no pide clave. Publicado exige CLAVE y un disco fijo para las notas; sin eso no arranca.
 import { createServer } from 'node:http';
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { constants, copyFile, mkdir, readFile, writeFile, rename, readdir, stat } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
@@ -69,7 +69,11 @@ const texto = (t) => {
 
 /* ---------- Clave ---------- */
 const huella = (t) => createHash('sha256').update(String(t)).digest();
-const sesion = createHmac('sha256', clave || 'sin clave').update('casa-melosilla').digest('hex');
+// La sesión depende también de un secreto al azar que vive en el disco fijo: con la clave sola no se puede fabricar, así que nadie se salta el límite de intentos.
+const archivoSecreto = join(discoFijo || raiz, 'secreto');
+if (discoFijo) await writeFile(archivoSecreto, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 }).catch((e) => { if (e.code !== 'EEXIST') throw e; });
+const secreto = discoFijo ? await readFile(archivoSecreto, 'utf8') : randomBytes(32).toString('hex');
+const sesion = createHmac('sha256', secreto).update(clave).digest('hex');
 const fallas = new Map(); // intentos fallidos por dirección: 10 y espera 15 minutos
 const quien = (req) => (publicado && String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim()) || req.socket.remoteAddress;
 function probar(req, intento) {

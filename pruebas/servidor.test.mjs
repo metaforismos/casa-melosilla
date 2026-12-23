@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url)), CLAVE = 'solo-para-pruebas', PORT = 4497, url = `http://127.0.0.1:${PORT}`;
 const basico = { authorization: 'Basic ' + Buffer.from('casa:' + CLAVE).toString('base64') }, html = { accept: 'text/html' };
-let disco, proceso;
+let disco, proceso, sesion;
 async function levantar(extra) {
   const p = spawn(process.execPath, ['servidor.mjs'], { cwd: raiz, env: { PATH: process.env.PATH, PORT, HOST: '127.0.0.1', ...extra } });
   const fin = new Promise((r) => p.on('exit', r));
@@ -42,6 +42,9 @@ test('con la clave se entra y la sesión queda guardada', async () => {
   const p = await fetch(url + '/', { headers: { ...html, cookie: galleta.split(';')[0] } });
   assert.equal(p.status, 200);
   assert.match(await p.text(), /app\.js/);
+  sesion = galleta.split(';')[0];
+  const { createHmac } = await import('node:crypto');
+  for (const c of [createHmac('sha256', CLAVE).update('casa-melosilla'), createHmac('sha256', '').update(CLAVE)]) assert.equal((await fetch(url + '/', { headers: { cookie: 'casa=' + c.digest('hex') } })).status, 401, 'la sesión no se fabrica con la clave');
 });
 
 test('las notas parten del repositorio, se guardan en el disco fijo y no se pisan al reiniciar', async () => {
@@ -56,7 +59,7 @@ test('las notas parten del repositorio, se guardan en el disco fijo y no se pisa
   assert.equal(await proceso.fin, 0);
   proceso = await levantar({ CLAVE, DATOS: disco });
   assert.ok(await proceso.listo);
-  assert.equal((await (await fetch(url + '/api/notas', { headers: basico })).json()).length, antes.length + 1);
+  assert.equal((await (await fetch(url + '/api/notas', { headers: { cookie: sesion } })).json()).length, antes.length + 1, 'la sesión y las notas siguen tras reiniciar');
   assert.deepEqual(JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8')), antes, 'las del repositorio no cambian');
 });
 
