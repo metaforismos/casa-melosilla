@@ -57,6 +57,12 @@ export function tramo(w) {
 /** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo, salvo los que dan a un recinto con cielo inclinado. */
 export const altoMuro = (m, w, y) => (w.ext || w.alto === 'techo' ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
 
+/** Cielo raso inclinado (V25): sigue la pendiente del techo por debajo de las vigas, que quedan ocultas. `bajo` es lo que baja desde la cara de abajo del techo. */
+export const altoCieloRaso = (m, y) => altoTecho(m, y) - m.alturas.espesorTecho - m.cieloRaso.bajo;
+const rectsRaso = (m) => m.recintos.filter((r) => m.cieloRaso?.recintos.includes(r.id)).flatMap((r) => r.rects);
+/** Una viga queda oculta si parte dentro de un recinto con cielo raso. */
+export const vigaOculta = (m, [x, y0]) => rectsRaso(m).some(([a, b, c, d]) => x > a && x < c && y0 + 0.05 > b && y0 + 0.05 < d);
+
 /** Borde de arriba de un vano: recto, o inclinado si trae `dintelA` (el alto en su extremo `a`). */
 export const altoVano = (v, l) => v.dintel + ((v.dintelA ?? v.dintel) - v.dintel) * ((l - v.de) / (v.a - v.de));
 /** Ventana alta: queda sobre las otras y no se ve en el corte de la planta. */
@@ -151,16 +157,16 @@ function interiores(m, eje, pos) {
 
 /** Tramos de cielo que cruza un corte: plano, o inclinado en los recintos de `cieloInclinado`. */
 function tramosCielo(m, { eje, pos }, dentro) {
-  const inc = m.recintos.filter((r) => m.cieloInclinado?.includes(r.id)).flatMap((r) => r.rects)
-    .map(([a, b, c, d]) => (eje === 'x' ? [a, c, b, d] : [b, d, a, c])).filter(([p0, p1]) => pos >= p0 && pos <= p1)
-    .map(([, , l0, l1]) => [l0, l1]).sort((p, q) => p[0] - q[0])
-    .reduce((s, [l0, l1]) => { const u = s[s.length - 1]; if (u && l0 <= u[1] + 0.01) u[1] = Math.max(u[1], l1); else s.push([l0, l1]); return s; }, []);
+  const inc = m.recintos.filter((r) => m.cieloInclinado?.includes(r.id)).flatMap((r) => r.rects.map((q) => [...q, !!m.cieloRaso?.recintos.includes(r.id)]))
+    .map(([a, b, c, d, raso]) => (eje === 'x' ? [a, c, b, d, raso] : [b, d, a, c, raso])).filter(([p0, p1]) => pos >= p0 && pos <= p1)
+    .map(([, , l0, l1, raso]) => [l0, l1, raso]).sort((p, q) => p[0] - q[0])
+    .reduce((s, [l0, l1, raso]) => { const u = s[s.length - 1]; if (u && l0 <= u[1] + 0.01) u[1] = Math.max(u[1], l1); else s.push([l0, l1, raso]); return s; }, []);
   const out = [], tabique = 0.12;
   for (const [ini, fin] of dentro) {
     let l = ini + 0.2;
-    for (const [l0, l1] of inc.filter(([p, q]) => q > ini && p < fin)) {
+    for (const [l0, l1, raso] of inc.filter(([p, q]) => q > ini && p < fin)) {
       if (l0 - tabique > l + 0.05) out.push({ l0: l, l1: l0 - tabique, inclinado: false });
-      out.push({ l0, l1, inclinado: true });
+      out.push({ l0, l1, inclinado: true, raso });
       l = l1 + tabique;
     }
     if (fin - 0.2 > l + 0.05) out.push({ l0: l, l1: fin - 0.2, inclinado: false });
@@ -252,7 +258,7 @@ export function proyectar(m, vista) {
     const bajo = (y) => altoTecho(m, y) - et, x0 = x - m.vigas.ancho / 2, x1 = x + m.vigas.ancho / 2, g = m.vigas.alto;
     const [p0, p1] = eje === 'x' ? [x0, x1] : [y0, y1];
     const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
-    if (fondo <= 0) continue;
+    if (fondo <= 0 || (cerca >= 0 && vigaOculta(m, [x, y0]))) continue;
     const y = cerca < 0 ? pos : hacia > 0 ? y0 : y1;
     const pts = eje === 'x' ? P([[y0, bajo(y0) - g], [y1, bajo(y1) - g], [y1, bajo(y1)], [y0, bajo(y0)]]) : rectP(x0, x1, bajo(y) - g, bajo(y));
     if (cerca < 0) cortado.push({ clase: 'viga-cortada', pts }); else lejos.push({ clase: 'viga', hondo: cerca, pts });
@@ -369,6 +375,18 @@ export function proyectar(m, vista) {
     if (hondo(c) > 0 && !tapado) lejos.push({ clase: 'mata', hondo: hondo(c), pts: P(Array.from({ length: 20 }, (_, i) => { const g = (i * Math.PI) / 10, r = (v) => Math.sign(v) * Math.abs(v) ** 0.6; return [l + radio * r(Math.cos(g)), medio * (1 + r(Math.sin(g))) - losa]; })) });
   }
 
+  // Muro que separa la terraza de los autos.
+  if (m.divisor) {
+    const { rect: [a, b, c, d], base, alto } = m.divisor, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1));
+    if (Math.max(hondo(q0), hondo(q1)) > 0) (cerca < 0 ? cortado : lejos).push({ clase: cerca < 0 ? 'viga-cortada' : 'divisor', hondo: cerca, pts: rectP(l0, l1, base, alto) });
+  }
+
+  // Cielo raso visto hacia el bosque: baja al alejarse. Va por franjas, para que cada cosa tape lo que tiene detrás.
+  if (m.cieloRaso && eje === 'y' && hacia < 0) for (const [a, b, c, d] of rectsRaso(m)) for (let y = b, paso = 0.2; y < Math.min(d, pos) - 1e-6; y += paso) {
+    const y1 = Math.min(y + paso, d, pos);
+    lejos.push({ clase: 'cielo-raso', hondo: pos - (y + y1) / 2, pts: rectP(a, c, altoCieloRaso(m, y), altoCieloRaso(m, y1) + 0.01) });
+  }
+
   // La piscina va bajo el suelo: solo se ve en los cortes que pasan por ella.
   if (m.piscina) {
     const { rect: [a, b, c, d], hondo: h, muro: g, agua } = m.piscina, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], z = -losa;
@@ -380,6 +398,12 @@ export function proyectar(m, vista) {
   const rangoZ = (l) => altoTecho(m, eje === 'x' ? l : pos) - et;
   const cielos = tramosCielo(m, vista, dentro);
   const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }));
+  for (const { l0, l1, raso } of cielos) if (raso) { const z = (l) => altoCieloRaso(m, eje === 'x' ? l : pos); entretecho.push({ clase: 'entretecho', pts: P([[l0, z(l0)], [l1, z(l1)], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }); }
+  // Focos embutidos: su borde, a ras del cielo. Mirando al frente el cielo sube y no se ven.
+  if (cielos.some((c) => c.raso)) for (const [x, y] of m.cieloRaso.focos) {
+    const [p, l] = eje === 'x' ? [x, y] : [y, x], z = altoCieloRaso(m, y);
+    if (hondo(p) >= 0 && (eje === 'x' || hacia < 0)) entretecho.push({ clase: 'foco', pts: rectP(l - 0.06, l + 0.06, z - 0.02, z + 0.03) });
+  }
   const losas = dentro.map(([l0, l1]) => ({ clase: 'losa-cortada', pts: rectP(l0, l1, -losa, 0) }));
   const fondoInterior = dentro.map(([l0, l1]) => ({ clase: 'aire', pts: rectP(l0, l1, 0, cielo) }));
   for (const { l0, l1, inclinado } of cielos) if (inclinado) fondoInterior.push({ clase: 'aire', pts: P([[l0, 0], [l1, 0], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) });
@@ -396,7 +420,7 @@ export function proyectar(m, vista) {
   }
   const piezas = [...fondoInterior, ...plintos, ...lejos, ...entretecho, ...losas, ...cortado];
   const lim = recorte ? recorte.map(U).sort((p, q) => p - q) : null;
-  return { piezas, dentro: dentro.map(([p, q]) => [U(p), U(q)].sort((x, y) => x - y)), limites: lim, U, su, cielos: cielos.map((c) => { const [p, q] = [U(c.l0), U(c.l1)].sort((x, y) => x - y); return { p, q, inclinado: c.inclinado }; }) };
+  return { piezas, dentro: dentro.map(([p, q]) => [U(p), U(q)].sort((x, y) => x - y)), limites: lim, U, su, cielos: cielos.map((c) => { const [p, q] = [U(c.l0), U(c.l1)].sort((x, y) => x - y); return { p, q, inclinado: c.inclinado, raso: c.raso }; }) };
 }
 
 /** Nombre de los recintos que atraviesa un corte, con su centro y largo útil. */
@@ -424,6 +448,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }

@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte } from './geometria.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -105,13 +105,15 @@ export function planta(m) {
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
   const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '');
-  const vigas = (m.vigas?.tramos ?? []).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
+  const vigas = (m.vigas?.tramos ?? []).filter((v) => !vigaOculta(m, v)).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
+  const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
+  const divisor = m.divisor ? rect(...m.divisor.rect, 'divisor-planta') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
   const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
-    svg: exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + autos + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -157,7 +159,7 @@ const PIELES = { madera: ['var(--tabla)', '#bfa57e', 'var(--tabla-atras)', '#a99
 const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera; return `<defs>
 <pattern id="tablas" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${a}"/><path d="M0 0V1" stroke="${ja}" stroke-width=".9"/></pattern>
 <pattern id="tablas-atras" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${b}"/><path d="M0 0V1" stroke="${jb}" stroke-width=".9"/></pattern>
-<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}</defs>`; };
+<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}${m.divisor ? '\n<pattern id="tablas-divisor" width=".14" height="1" patternUnits="userSpaceOnUse"><rect width=".14" height="1" fill="#bb8d60"/><path d="M0 0V1" stroke="#80592f" stroke-width="1"/></pattern>' : ''}</defs>`; };
 
 const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z ? '.35em' : '-.05em'}"`)}</g>`;
 /** Marcas de nivel sin encimarse, en orden de importancia: la que queda a menos de 28 cm de otra ya puesta se omite. */
@@ -195,7 +197,8 @@ export function corte(m, c) {
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const planos = techosInt.filter((t) => !t.inclinado);
-  const cielos = planos.map(({ p, q }) => linea(p, -cielo, q, -cielo, 'cielo')).join('');
+  const altoRaso = (u) => altoCieloRaso(m, c.eje === 'x' ? U(1) * u : c.pos);
+  const cielos = planos.map(({ p, q }) => linea(p, -cielo, q, -cielo, 'cielo')).join('') + techosInt.filter((t) => t.raso).map(({ p, q }) => linea(p, -altoRaso(p), q, -altoRaso(q), 'cielo')).join('');
   const recs = recintosDelCorte(m, c);
   const nombres = recs.map((r) => {
     const [p, q] = [U(r.ini), U(r.fin)].sort((x, y) => x - y);
@@ -213,7 +216,7 @@ export function corte(m, c) {
   // El alto se lee en el eje del muro, como en las láminas; las marcas van afuera de todo lo dibujado.
   const eje = m.muros.find((w) => w.ext).esp / 2, todo = piezas.filter((p) => !p.fuera).flatMap((p) => p.pts || p.linea).map((p) => p[0]);
   const tp = c.eje === 'x' && m.techoPatio && c.pos > m.techoPatio.rect[0] && c.pos < m.techoPatio.rect[2] && m.techoPatio;
-  const alturas = (u, der) => (tp && der === c.hacia > 0 ? [0, altoPatio(tp, tp.rect[3]), borde(u)] : conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : [0, cielo, borde(u)]);
+  const alturas = (u, der) => (tp && der === c.hacia > 0 ? [0, altoPatio(tp, tp.rect[3]), borde(u)] : conAutos && der === c.hacia < 0 ? [0, altoAutos(ta, ta.rect[2])] : techosInt.some((t) => t.inclinado && !t.raso && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, borde(u)] : techosInt.some((t) => t.raso && Math.abs((der ? t.q : t.p) - u) < 0.15) ? [0, altoRaso(u), borde(u)] : [0, cielo, borde(u)]);
   const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
   const suelo = m.alturas.losa, lado = ladoDerecho(m);
   const alberca = pi ? (() => {

@@ -1,7 +1,7 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { tramo, altoMuro, altoVano, altoTecho, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -79,6 +79,7 @@ export function montar(el, alMover) {
     piso: mate('#e9e2d3'), galeria: mate('#d9b98a'), humedo: mate('#d5e0e0'), losa: mate('#c9c7bf'), suelo: mate('#a9b394'), ladera: mate('#8f9c74', { side: THREE.DoubleSide }), curva: new THREE.LineBasicMaterial({ color: '#5d6a48', transparent: true, opacity: 0.55 }), patio: mate('#dcd8c8'), terraza: mate('#d9cfba'), jardin: mate('#9db083'), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#cfcabb'), autos: mate('#c3c0b6'),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.12 }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#1d2c40', { roughness: 0.25, metalness: 0.3 }), marco: mate('#3c4644'), puerta: mate('#b98a55'), vidrio: mate('#bfdbe0', { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#cda673'), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#ffffff', { roughness: 0.4 }), oscuro: mate('#23302d'), auto: mate('#aab3b5', { roughness: 0.4 }), autoVidrio: mate('#4a5a5e', { roughness: 0.2 }),
+    canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
     tronco: mate('#6d5a48'), copa: mate('#5f7a5a'),
   };
   let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
@@ -266,6 +267,7 @@ export function montar(el, alMover) {
     }
     for (const q of m.muebles) for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, M[c.mat] || M.madera));
     if (m.quincho) for (const q of partesQuincho(m.quincho)) casa.add(bloque(q));
+    if (m.divisor) { const { rect: [a, b, c, d], base, alto } = m.divisor; casa.add(placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], (a - c) / 2, (c - a) / 2, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const t of techosCostado(m)) {
       const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
@@ -300,8 +302,13 @@ export function montar(el, alMover) {
     // Cielo: plano en toda la casa, o por recinto cuando alguno sigue la inclinación del techo.
     const bajo = (y) => altoTecho(m, y) - m.alturas.espesorTecho - 0.004;
     if (!m.cieloInclinado) for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
-    else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], bajo, 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
-    if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y) - 0.01, m.vigas.alto, M.madera));
+    else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], m.cieloRaso?.recintos.includes(r.id) ? (y) => altoCieloRaso(m, y) + 0.02 : bajo, 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
+    if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos.filter((v) => !vigaOculta(m, v))) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y) - 0.01, m.vigas.alto, M.madera));
+    // Focos embutidos: aro del color del marco y luz, a ras del cielo inclinado.
+    for (const [x, y] of m.cieloRaso?.focos ?? []) for (const [r, h, mat] of [[0.065, 0.006, M.loza], [0.05, 0.01, M.foco]]) {
+      const f = malla(new THREE.CylinderGeometry(r, r, h, 24), mat, false);
+      f.position.set(x, altoCieloRaso(m, y) - h / 2, y); f.rotation.x = Math.atan(m.alturas.pendiente); techo.add(f);
+    }
     techo.visible = conTecho;
     casa.add(techo); escena.add(casa);
     // Si la parada actual no existe en esta versión o se mira desde otro lugar, la cámara se acomoda.

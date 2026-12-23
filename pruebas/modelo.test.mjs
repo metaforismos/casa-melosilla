@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -393,6 +393,45 @@ test('V24: el patio interior queda sin paso de visitas, con salida desde la casa
   for (const { nombre, rect: [a, , c] } of n.exterior.filter((e) => e.tipo === 'acceso')) assert.ok(a >= 31 || (nombre === 'Al patio' && c <= 18.3), `${nombre} no pasa frente a las piezas`);
   for (const k of ['huella', 'cuerpos', 'recintos', 'vigas', 'alturas', 'techoAutos', 'quincho', 'piscina', 'fachadas']) assert.deepEqual(n[k], v23[k], k);
   assert.deepEqual(n.muros.filter((w) => !['autos', 'patio'].includes(w.id)), v23.muros.filter((w) => !['autos', 'patio'].includes(w.id)));
+});
+
+test('V25: un muro de madera separa la terraza de los autos y deja el paso a la puerta', () => {
+  const n = leer('v25.json'), v24 = leer('v24.json'), [a, b, c, d] = n.divisor.rect, t = n.techoAutos, de = (tipo) => n.exterior.find((e) => e.tipo === tipo).rect;
+  assert.ok(c <= de('autos')[0] && c > de('autos')[0] - 0.15, 'va en el límite con los autos');
+  assert.ok(b >= t.pilares[0][3] && t.pilares[1][1] - d >= 1.5, 'quedan 1,50 m libres hasta el pilar');
+  const entrada = n.muros.find((w) => w.id === 'autos').vanos.find((v) => v.recinto === 'Entrada');
+  assert.ok(entrada.a - Math.max(d, entrada.de) >= 0.5, 'el paso da a la puerta');
+  assert.ok(n.divisor.base > 0 && n.divisor.alto <= altoAutos(t, t.apoyos[0]) - t.perfil[1] - t.borde[1], 'no toca el suelo ni pasa de la viga');
+  assert.ok(n.divisor.alto >= 1.8, 'tapa los autos desde la mesa');
+  assert.ok(a - n.quincho.fuego[1] >= 1.5, 'madera lejos del fuego');
+  for (const q of n.muebles) assert.ok(q.tipo === 'auto' ? q.rect[0] - c >= 1 : !q.fuera || a - q.rect[2] >= 0.8, `${q.tipo} pegado al muro`);
+  for (const k of ['huella', 'cuerpos', 'recintos', 'vigas', 'alturas', 'techoAutos', 'quincho', 'piscina', 'muebles', 'fachadas', 'cortes', 'cieloInclinado']) assert.deepEqual(n[k], v24[k], k);
+});
+
+test('V25: una sola ventana fija a la terraza y ninguna puerta al patio', () => {
+  const n = leer('v25.json'), v24 = leer('v24.json'), autos = n.muros.find((w) => w.id === 'autos').vanos, [ventana, ...otras] = autos.filter((v) => v.tipo === 'ventana' && !esAlta(v)), alta = autos.find(esAlta);
+  assert.equal(otras.length, 0);
+  assert.ok(ventana.hojas === 1 && !ventana.abre && ventana.ante >= 0.6, 'fija, de una hoja y no a piso');
+  assert.deepEqual([alta.de, alta.a], [ventana.de, ventana.a], 'el vidrio alto tiene el ancho de la de abajo');
+  assert.deepEqual(n.muros.filter((w) => w.ext).flatMap((w) => w.vanos).filter((v) => v.tipo === 'puerta').map((v) => v.recinto), ['Logia', 'Entrada']);
+  assert.ok(!n.exterior.some((e) => e.tipo === 'acceso' && e.rect[0] < 31), 'sin piso de acceso en el patio');
+  assert.deepEqual(n.muros.filter((w) => !['autos', 'patio'].includes(w.id)), v24.muros.filter((w) => !['autos', 'patio'].includes(w.id)));
+});
+
+test('V25: el cielo raso tapa las vigas, no toca los vidrios altos y lleva los focos entre ellas', () => {
+  const n = leer('v25.json'), comun = n.recintos.find((r) => r.id === 'comun').rects, { alto, ancho, tramos } = n.vigas;
+  assert.ok(n.cieloRaso.bajo > alto, 'las vigas caben sobre el cielo');
+  assert.equal(tramos.filter((v) => !vigaOculta(n, v)).length, 4, 'solo se ven las del dormitorio');
+  assert.ok(altoCieloRaso(n, 0.1) >= 2.4, 'alto en la cocina');
+  for (const id of ['autos', 'frente-living']) {
+    const w = n.muros.find((q) => q.id === id), t = tramo(w), v = w.vanos.find(esAlta);
+    for (const l of [v.de, v.a]) assert.ok(altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l) - altoVano(v, l) >= 0.1, `${id}: el vidrio alto topa el cielo`);
+  }
+  const dentro = (x, y) => comun.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+  for (const [x, y] of n.cieloRaso.focos) {
+    for (const [i, j] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) assert.ok(dentro(x + i, y + j), `foco ${x}, ${y} pegado a un muro`);
+    for (const [g, y0, y1] of tramos) assert.ok(y < y0 || y > y1 || Math.abs(x - g) >= ancho / 2 + 0.07, `foco ${x}, ${y} bajo una viga`);
+  }
 });
 
 test('el terreno es plano bajo la casa y sube 24 m en 100 m hacia el bosque', () => {
