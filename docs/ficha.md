@@ -1,6 +1,6 @@
-# Ficha de la casa, V36
+# Ficha de la casa, V37
 
-Sale del modelo `modelo/v36.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v37.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -127,21 +127,22 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 34. Baños: además de la ventana, extractor
 35. Baño de la suite: tina de 1,80 × 0,80 m con una repisa de 38 cm a su lado, que deja lugar para una tina de hasta 2,20 m. Sobre el espejo, ventana fija de 1,50 × 0,50 m desde 1,90 m del piso: da al costado y desde afuera no se ve hacia adentro. El espejo baja a 1,75 m
 36. Baño 2: shower door, sin tina. Su espejo está contra el vestidor y no da afuera, así que se agranda la ventana del cerro, de 1,20 × 0,60 a 1,80 × 0,90 m, con vidrio traslúcido
-37. Luz de los baños (cálculo propio, 21 de junio y 21 de diciembre, con cielo despejado): el de la suite recibe cerca del doble que en la V31 y el baño 2, dos veces y media. Puede errar al doble en cada cifra; la comparación entre versiones es más firme
-38. Entrada: muro de 1,60 m de largo y 2,10 m de alto, abierto por arriba, con 80 cm de percheros a dos alturas (la de abajo para Alicia) y un recibidor de 70 × 35 cm para llaves y zapatos. Reemplaza el clóset cerrado de abrigos. Medidas de propuesta
-39. Quincho fijo al fondo de la terraza: 2,40 × 0,80 m, de albañilería, con mesón y fuego entre tres muros. Campana desde 1,80 m y ducto metálico hasta 4,63 m, 60 cm más alto que toda la casa, con rejilla contra chispas. El paño de techo que cruza el ducto es de plancha y no de vidrio
-40. Largo total con terraza y autos: 31 m, 6 m menos que la casa en U. En el plano de venta las parcelas miden de ancho unos 70 m (33), 58 m (32) y 60 m (31). Faltan las distancias a los vecinos que exija la comunidad
-41. Humo: con viento por sobre la casa puede bajar igual, porque detrás de ella se forma un remolino. El alto final del ducto se define con el viento medido en el terreno
-42. Fuego y bosque: ninguna rama a menos de 5 m del ducto y nada de leña guardada junto al quincho. Obliga a podar o sacar los árboles que caigan en ese círculo. No se encontró una norma chilena de distancia para una parrilla de casa: la guía de preparación (Biobío, 2023) aconseja 5 m
-43. Paneles solares: 15 de 1,72 × 1,13 m sobre los autos, medida de referencia; con unos 440 W cada uno suman 6,6 kW. Los que hagan falta dependen del consumo. Bajo ellos el vidrio no da luz, así que esa parte puede ser de plancha. La estructura se calcula con su peso
-44. Paneles casi planos: si la derecha de la casa queda al norte, la caída los inclina hacia el sol y rinden entre 3 y 7 % menos que en su mejor ángulo (cálculo propio, sin la sombra del cerro ni de los árboles). Con 5 % de caída juntan más polvo
-45. Focos: 30 embutidos de luz cálida, de referencia: 14 entre cocina, hall y llegada, dos sobre el comedor, ocho en el living y seis en el dormitorio principal, tres a cada lado de la cama. Van en el espacio de las vigas, sin perforar el panel del techo
-46. Terreno: medido cruzando 10 fotos con las distancias que anotó Andrés. Cerca de la casa el error es de ±1 m y al final del pasillo llega a ±3 m. Sirve para diseñar, no reemplaza a un topógrafo
-47. Lugar de la casa: el árbol que se conserva queda frente al living, a 2,80 m del muro, como dijo Andrés. Como la casa es menos profunda, queda 1,20 m más adelante que en la V26 y entra menos en el cerro. Todo lo demás se mide desde ese árbol
-48. Cerro: en las fotos sube cerca de 35 % detrás de la casa; el plano de venta da 24 % de promedio para la parcela 32. El claro se dibuja plano, aunque en las fotos tiene lomas de hasta medio metro
-49. Bosque: la orilla del claro y los árboles con nombre salen de las fotos; los demás árboles son de relleno, con las especies y alturas que se ven
-50. Árbol gris: su tronco queda a 1,20 m del costado de la suite, con un error de ±1 m, y su copa pasa sobre el techo. Está marcado como que choca; se define al replantear la casa en el terreno
-51. Paredes interiores: tabla machihembrada de 5 pulgadas (12,7 cm), horizontal y pintada blanca, sobre el yeso-cartón. En la tienda la tabla de 5" viene cepillada y cubre algo menos: unos 11 cm, por confirmar. Los cielos siguen lisos
-52. Muros con agua: cerámica blanca de 30 × 60 cm hasta 2,10 m en la ducha y la tina, y 60 cm sobre el mesón de la cocina. Ahí no van tablas
-53. Puertas interiores: hoja lisa enchapada en madera, sin tablas, con marco y manilla negra
-54. Artefactos de baño, cocina y logia: tamaño según el plano; forma, color, grifería, espejos y luces de techo de referencia
+37. Baño 2, agua en un solo muro: ducha, WC y lavamanos van contra el vestidor, en ese orden desde el cerro. El eje del WC queda a 40 cm de la ducha y a 46 cm del mueble del lavamanos, que conserva su 1,08 m. Al otro lado quedan 1,45 m libres frente al WC
+38. Luz de los baños (cálculo propio, 21 de junio y 21 de diciembre, con cielo despejado): el de la suite recibe cerca del doble que en la V31 y el baño 2, dos veces y media. Puede errar al doble en cada cifra; la comparación entre versiones es más firme
+39. Entrada: muro de 1,60 m de largo y 2,10 m de alto, abierto por arriba, con 80 cm de percheros a dos alturas (la de abajo para Alicia) y un recibidor de 70 × 35 cm para llaves y zapatos. Reemplaza el clóset cerrado de abrigos. Medidas de propuesta
+40. Quincho fijo al fondo de la terraza: 2,40 × 0,80 m, de albañilería, con mesón y fuego entre tres muros. Campana desde 1,80 m y ducto metálico hasta 4,63 m, 60 cm más alto que toda la casa, con rejilla contra chispas. El paño de techo que cruza el ducto es de plancha y no de vidrio
+41. Largo total con terraza y autos: 31 m, 6 m menos que la casa en U. En el plano de venta las parcelas miden de ancho unos 70 m (33), 58 m (32) y 60 m (31). Faltan las distancias a los vecinos que exija la comunidad
+42. Humo: con viento por sobre la casa puede bajar igual, porque detrás de ella se forma un remolino. El alto final del ducto se define con el viento medido en el terreno
+43. Fuego y bosque: ninguna rama a menos de 5 m del ducto y nada de leña guardada junto al quincho. Obliga a podar o sacar los árboles que caigan en ese círculo. No se encontró una norma chilena de distancia para una parrilla de casa: la guía de preparación (Biobío, 2023) aconseja 5 m
+44. Paneles solares: 15 de 1,72 × 1,13 m sobre los autos, medida de referencia; con unos 440 W cada uno suman 6,6 kW. Los que hagan falta dependen del consumo. Bajo ellos el vidrio no da luz, así que esa parte puede ser de plancha. La estructura se calcula con su peso
+45. Paneles casi planos: si la derecha de la casa queda al norte, la caída los inclina hacia el sol y rinden entre 3 y 7 % menos que en su mejor ángulo (cálculo propio, sin la sombra del cerro ni de los árboles). Con 5 % de caída juntan más polvo
+46. Focos: 30 embutidos de luz cálida, de referencia: 14 entre cocina, hall y llegada, dos sobre el comedor, ocho en el living y seis en el dormitorio principal, tres a cada lado de la cama. Van en el espacio de las vigas, sin perforar el panel del techo
+47. Terreno: medido cruzando 10 fotos con las distancias que anotó Andrés. Cerca de la casa el error es de ±1 m y al final del pasillo llega a ±3 m. Sirve para diseñar, no reemplaza a un topógrafo
+48. Lugar de la casa: el árbol que se conserva queda frente al living, a 2,80 m del muro, como dijo Andrés. Como la casa es menos profunda, queda 1,20 m más adelante que en la V26 y entra menos en el cerro. Todo lo demás se mide desde ese árbol
+49. Cerro: en las fotos sube cerca de 35 % detrás de la casa; el plano de venta da 24 % de promedio para la parcela 32. El claro se dibuja plano, aunque en las fotos tiene lomas de hasta medio metro
+50. Bosque: la orilla del claro y los árboles con nombre salen de las fotos; los demás árboles son de relleno, con las especies y alturas que se ven
+51. Árbol gris: su tronco queda a 1,20 m del costado de la suite, con un error de ±1 m, y su copa pasa sobre el techo. Está marcado como que choca; se define al replantear la casa en el terreno
+52. Paredes interiores: tabla machihembrada de 5 pulgadas (12,7 cm), horizontal y pintada blanca, sobre el yeso-cartón. En la tienda la tabla de 5" viene cepillada y cubre algo menos: unos 11 cm, por confirmar. Los cielos siguen lisos
+53. Muros con agua: cerámica blanca de 30 × 60 cm hasta 2,10 m en la ducha y la tina, y 60 cm sobre el mesón de la cocina. Ahí no van tablas
+54. Puertas interiores: hoja lisa enchapada en madera, sin tablas, con marco y manilla negra
+55. Artefactos de baño, cocina y logia: tamaño según el plano; forma, color, grifería, espejos y luces de techo de referencia

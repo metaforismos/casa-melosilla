@@ -824,6 +824,16 @@ test('V36: cama de 200 × 200 con un velador de 50 × 40 a cada lado, y se pasa 
   assert.deepEqual(v36.muros, v35.muros); assert.deepEqual(v36.muebles.filter((q) => !en(q)), v35.muebles.filter((q) => !en(q)), 'lo demás no se mueve');
 });
 
+test('V37: en el baño 2 el WC y el lavamanos van en la misma pared y el otro lado queda libre', () => {
+  const v36 = leer('v36.json'), v37 = leer('v37.json'), [a, b, c, d] = v37.recintos.find((r) => r.id === 'bano-2').rects[0], en = ({ rect: [e, f, g, h] }) => e >= a && f >= b && g <= c && h <= d;
+  const suyos = v37.muebles.filter(en), de = (t) => suyos.find((q) => q.tipo === t), wc = de('wc').rect, lava = de('vanitorio').rect, ducha = de('ducha').rect, eje = (wc[1] + wc[3]) / 2;
+  assert.deepEqual([de('wc').espalda, de('vanitorio').espalda], ['O', 'O']); assert.ok(wc[0] - a <= 0.05 && lava[0] - a <= 0.05 && ducha[0] - a <= 0.05, 'los tres contra el mismo muro');
+  assert.ok(eje - ducha[3] >= 0.4 - 1e-9 && lava[1] - eje >= 0.4, 'espacio a los lados del WC'); cerca(lava[3] - lava[1], 1.08, 'el mueble no se achica'); assert.ok(c - Math.max(wc[2], lava[2]) >= 1.4, 'paso libre');
+  // La corredera abierta queda por dentro, contra el muro del pasillo: no topa con el mueble, y el vano da al lado libre.
+  const w = v37.muros.find((x) => x.id === 'pasillo-cerro'), puerta = w.vanos.find((v) => v.recinto === 'Baño 2'); assert.ok(w.de[1] - w.esp / 2 - 0.05 - lava[3] >= 0.05, 'la hoja corre libre'); assert.ok(puerta.de >= Math.max(wc[2], lava[2]) + 0.3, 'se entra derecho');
+  assert.deepEqual(v37.muros, v36.muros); assert.deepEqual(v37.muebles.filter((q) => !en(q)), v36.muebles.filter((q) => !en(q)), 'lo demás no se mueve');
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');

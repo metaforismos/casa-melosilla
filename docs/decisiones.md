@@ -53,6 +53,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 15. **Clósets «en obra»** (V34): «que no se perciban como un mueble independiente del dormitorio sino integrado». Entre muros, de piso a cielo. Propuesta mía: puertas a ras con la misma tabla blanca de la pared y sin tirador; con puertas lisas se notaban más.
 16. **El estudio va sin clóset** (V35): «esta muy mal situado, elimínalo».
 17. **Dormitorio principal con cama súper king de 200 × 200 cm y veladores de 50 de ancho por 40 de fondo** (V36), «para ir viendo dimensiones reales».
+18. **Baño 2 con el WC en la misma pared del lavamanos** (V37): «así toda la línea de agua va en la misma pared… y de paso el espacio de tránsito queda libre».
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -108,3 +109,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V34 | La V33 con los clósets en obra: metidos entre muros, de piso a cielo y con puertas de la misma tabla de la pared. |
 | V35 | La V34 sin el clóset del estudio: escritorio de muro a muro, cama contra el pasillo y piso libre. |
 | V36 | La V35 con la cama de 200 × 200 cm y dos veladores de 50 × 40 cm en el dormitorio principal. |
+| V37 | La V36 con el WC del baño 2 en la misma pared del lavamanos y de la ducha. |
