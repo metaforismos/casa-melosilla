@@ -177,7 +177,10 @@
   "url": "https://megapanel.cl/producto/panel-sip-aa114/",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "OSB con mejor protección. Precio normal; oferta $55.918."
+  "nota": "OSB con mejor protección. Precio normal; oferta $55.918.",
+  "opcion_de": [
+   "sip-114"
+  ]
  },
  {
   "id": "sip-162",
@@ -192,7 +195,10 @@
   "url": "https://megapanel.cl/producto/panel-sip-opp160/",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "160 mm, núcleo EPS 138 mm. Sin flete."
+  "nota": "160 mm, núcleo EPS 138 mm. Sin flete.",
+  "opcion_de": [
+   "sip-162-alt"
+  ]
  },
  {
   "id": "sip-162-alt",
@@ -282,7 +288,10 @@
   "url": "https://www.sodimac.cl/sodimac-cl/product/206598",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Sin graduación estructural; usar solo si el calculista lo acepta."
+  "nota": "Sin graduación estructural; usar solo si el calculista lo acepta.",
+  "opcion_de": [
+   "pino-2x8"
+  ]
  },
  {
   "id": "viga-laminada",
@@ -516,13 +525,16 @@
   "formato": "0,85 × 3,66 m",
   "precio": 12990,
   "iva_incluido": true,
-  "rinde": 3.11,
+  "rinde": 2.8,
   "unidad": "m2",
   "tienda": "Prodalam",
   "url": "https://www.prodalam.cl/plancha-zincalum-acanalada-negra-0-35-0-85x3-66/p",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Más barata y delgada. Rinde bruto; útil ~10 % menos."
+  "nota": "Más delgada (0,35 mm) y de otra forma: acanalada. Rinde ya sin el traslapo, cerca de 10 % menos que la plancha.",
+  "opcion_de": [
+   "zinc-negro"
+  ]
  },
  {
   "id": "hojalateria",

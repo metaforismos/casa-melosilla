@@ -12,7 +12,11 @@
   "url": "https://www.easy.cl/porcelanato-pordoi-eco-20x120-cm-24-m2-1441467/p",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Símil madera, alto tráfico residencial/comercial. PEI y antideslizante no publicados; espesor 6 mm, confirmar para perro."
+  "nota": "Símil madera, alto tráfico residencial/comercial. PEI y antideslizante no publicados; espesor 6 mm, confirmar para perro.",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Porcelanato Pordoi Eco, 20 × 120 cm"
  },
  {
   "id": "piso-maderato",
@@ -27,7 +31,9 @@
   "url": "https://www.mk.cl/kpg101197-porcelanatos-klipen-maderato/p",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "Elegido por Andrés. $13.990 el m2 en oferta; precio normal $31.690 el m2 ($44.366 la caja). Outlet, 804 m2 en stock. 10 mm, tráfico comercial leve, no antideslizante, junta mínima 3 mm."
+  "nota": "$13.990 el m2 en oferta; precio normal $31.690 el m2 ($44.366 la caja). Outlet, 804 m2 en stock. 10 mm, tráfico comercial leve, no antideslizante, junta mínima 3 mm.",
+  "elegido": true,
+  "corto": "Klipen Maderato Almendro, 20 × 120 cm"
  },
  {
   "id": "porcelanato-madera-alt",
@@ -42,7 +48,11 @@
   "url": "https://www.easy.cl/porcelanato-portofino-nature-20x120-cm-168-m2-1457150/p",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Alto tráfico, 8,5 mm (más grueso), no antideslizante. Oferta 30.223."
+  "nota": "Alto tráfico, 8,5 mm (más grueso), no antideslizante. Oferta 30.223.",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Porcelanato Portofino Nature, 20 × 120 cm"
  },
  {
   "id": "porcelanato-bano",
@@ -147,7 +157,10 @@
   "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=guardapolvo+mdf",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Más barato, menos resistente al agua. Precio leído en listado de búsqueda."
+  "nota": "Más barato, menos resistente al agua. Precio leído en listado de búsqueda.",
+  "opcion_de": [
+   "guardapolvo"
+  ]
  },
  {
   "id": "pasta-muro",
@@ -417,7 +430,8 @@
   "url": "https://www.jobbing.cl/precios/muebles-cocina-a-medida-precio-chile",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Melamina, muebles de abajo y de arriba; rango de $350.000 a $650.000"
+  "nota": "Melamina, muebles de abajo y de arriba; rango de $350.000 a $650.000",
+  "corto": "A medida en melamina, de abajo y de arriba, instalados"
  },
  {
   "id": "muebles-cocina-tienda",
@@ -432,7 +446,11 @@
   "url": "https://www.easy.cl/mueble-base-cocina-120-cm-3-puertas-1-cajon-milano-blanco-1383432/p",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Solo base, incluye cubierta; armado propio. Aéreos aparte."
+  "nota": "Solo base, incluye cubierta; armado propio. Aéreos aparte.",
+  "opcion_de": [
+   "muebles-cocina"
+  ],
+  "corto": "Módulos Milano de 1,20 m, solo los de abajo"
  },
  {
   "id": "cubierta-cuarzo",
@@ -447,7 +465,8 @@
   "url": "https://www.jobbing.cl/precios/cubierta-cocina-cuarzo-granito-porcelanico-precio",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Rango de $200.000 a $400.000 por metro lineal, instalada"
+  "nota": "Rango de $200.000 a $400.000 por metro lineal, instalada",
+  "corto": "Cuarzo, instalada"
  },
  {
   "id": "cubierta-postformada",
@@ -567,7 +586,8 @@
   "url": "https://www.cronoshare.cl/cuanto-cuesta/hacer-vestidor",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Melamina con puertas, instalado; rango de $280.000 a $450.000"
+  "nota": "Melamina con puertas, instalado; rango de $280.000 a $450.000",
+  "corto": "A medida en melamina con puertas, instalados"
  },
  {
   "id": "closet-simple",
@@ -582,7 +602,11 @@
   "url": "https://www.easy.cl/closet-abierto-madesa-valencia-129-cm-2-cajones-marronnegro-mkgj390jfd/p",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Precio vigente en oferta; tachado 391.999 parece inflado, no se usó."
+  "nota": "Precio vigente en oferta; tachado 391.999 parece inflado, no se usó.",
+  "opcion_de": [
+   "closet-medida"
+  ],
+  "corto": "Clóset abierto Madesa de 1,29 m"
  },
  {
   "id": "mo-porcelanato",
@@ -657,7 +681,8 @@
   "url": "https://www.chocalan.cl/p/tabla-de-forro-34-x-5-x-320-mts",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "La más barata de 5\" que encontré, con 1.089 en stock. Cubre 0,345 m² (ficha de Arauco: 115 mm de ancho, avanza 108). Casablanca no sale en su lista de despacho: preguntar. En Sodimac vale $3.490 y en Construmart $3.690."
+  "nota": "La más barata de 5\" que encontré, con 1.089 en stock. Cubre 0,345 m² (ficha de Arauco: 115 mm de ancho, avanza 108). Casablanca no sale en su lista de despacho: preguntar.",
+  "corto": "Machihembrada de 3/4 × 5\""
  },
  {
   "id": "tabla-interior-alt",
@@ -672,7 +697,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110307421/3-4-x-5-x-3,20-m-pino-seco-Machihembrado/110307429",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "114 mm de ancho y 14 mm de espesor según la ficha."
+  "nota": "114 mm de ancho y 14 mm de espesor según la ficha.",
+  "opcion_de": [
+   "tabla-interior"
+  ],
+  "corto": "Machihembrada de 3/4 × 5\""
  },
  {
   "id": "fijacion-tabla",
@@ -714,6 +743,7 @@
   "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=puerta%20interior%20enchapada%20lisa",
   "tipo": "estimado",
   "fecha": "2026-12-24",
-  "nota": "Puerta $117.990 más marco $14.890. Una lisa blanca para pintar cuesta $41.990. Mide 2,00 m de alto y el plano pide 2,10"
+  "nota": "Puerta $117.990 más marco $14.890. Una lisa blanca para pintar cuesta $41.990. Mide 2,00 m de alto y el plano pide 2,10",
+  "corto": "Enchapada Mara lisa, con marco"
  }
 ]

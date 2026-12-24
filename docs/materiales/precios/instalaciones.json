@@ -27,7 +27,10 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110185676/panel-led-embutido-redondo-18-w-calido/110185688",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Más barato; sobre el rango de potencia pedido."
+  "nota": "Más barato; sobre el rango de potencia pedido.",
+  "opcion_de": [
+   "foco-led"
+  ]
  },
  {
   "id": "lampara-exterior",
@@ -357,7 +360,8 @@
   "url": "https://ryee.cl/categoria-producto/agua-caliente/",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Incluye instalación (no sumar aparte). La página no indica IVA."
+  "nota": "Incluye instalación (no sumar aparte). La página no indica IVA.",
+  "corto": "Bomba de calor de 200 litros, instalada"
  },
  {
   "id": "termo-bc-alt",
@@ -387,7 +391,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=7675909",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Precio normal; internet $239.990."
+  "nota": "Sin instalar. Gasta bastante más luz que la bomba de calor. Precio normal; por internet $239.990.",
+  "opcion_de": [
+   "termo-bc"
+  ],
+  "corto": "Termo eléctrico de 150 litros"
  },
  {
   "id": "split-18",

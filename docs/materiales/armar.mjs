@@ -20,12 +20,20 @@ export function cargarPrecios() {
 /** Precio de un envase con IVA. La mano de obra («mo-…») se paga con boleta y va tal cual; lo demás que venga neto suma el IVA. */
 const conIva = (p) => Math.round(p.precio * (p.iva_incluido === false && !p.id.startsWith('mo-') ? IVA : 1));
 
+/** Lo que cuesta un renglón con un producto dado: cuántos envases hay que comprar y el total. */
+function precia(r, x) {
+  const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
+  return { neta, envases, entero, unidad: x.unidad, formato: x.formato, precioUn: conIva(x), total: Math.round(envases * conIva(x)), tipo: x.tipo, tienda: x.tienda, url: /^https:\/\//.test(x.url ?? '') ? x.url : '', nota: x.nota, producto: x.producto, corto: x.corto ?? x.producto, ...(x.flotante ? { flotante: true } : {}) };
+}
+
 export function presupuesto(m, precios = cargarPrecios()) {
   const partidas = lista(m).map((p) => ({ ...p, renglones: p.renglones.map((r) => {
-    const x = precios.get(r.fijo ?? r.precio);
-    if (!x) throw new Error(`Falta el precio de «${r.fijo ?? r.precio}» (${p.nombre})`);
-    const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
-    return { ...r, neta, envases, entero, unidad: x.unidad, formato: x.formato, precioUn: conIva(x), total: Math.round(envases * conIva(x)), tipo: x.tipo, tienda: x.tienda, url: /^https:\/\//.test(x.url ?? '') ? x.url : '', fecha: x.fecha, nota: x.nota, producto: x.producto };
+    const clave = r.fijo ?? r.precio, x = precios.get(clave);
+    if (!x) throw new Error(`Falta el precio de «${clave}» (${p.nombre})`);
+    if (r.mo) return { ...r, ...precia(r, x) };
+    // Las alternativas son los precios que dicen `opcion_de`: se compran para la misma cantidad del plano.
+    const otras = [...precios.values()].filter((y) => y.opcion_de?.includes(clave));
+    return { ...r, clave, ...precia(r, x), ...(x.elegido ? { elegido: true } : {}), ...(otras.length ? { opciones: [x, ...otras].map((y) => ({ id: y.id, ...precia(r, y) })).sort((a, b) => a.total - b.total) } : {}), ...(r.pegado ? { sinPegar: precia({ ...r, q: r.q - r.pegado }, x) } : {}) };
   }) }));
   for (const p of partidas) { p.materiales = p.renglones.filter((r) => !r.mo).reduce((s, r) => s + r.total, 0); p.obra = p.renglones.filter((r) => r.mo).reduce((s, r) => s + r.total, 0); }
   return partidas;

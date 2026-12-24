@@ -33,3 +33,16 @@ test('Materiales: las tablas se cuentan pared por pared y sin los baños', () =>
   for (const q of t.lista) assert.ok(q.tablas * m2 >= q.m2 && q.tablas * m2 <= q.m2 * 1.2, `${q.nombre}: ${q.tablas} tablas para ${q.m2.toFixed(1)} m²`);
   assert.equal(r('tablas', 'tabla-interior').q, t.tablas);
 });
+
+test('Materiales: cada alternativa reemplaza a un precio en uso y se mide igual', () => {
+  const precios = cargarPrecios(), todos = presupuesto(m).flatMap((p) => p.renglones), clase = (u) => ({ 'm lineal': 'm', kg: 'kg' })[u] ?? u;
+  for (const x of precios.values()) for (const id of x.opcion_de ?? []) {
+    const base = precios.get(id), r = todos.find((y) => y.clave === id); assert.ok(base && r?.opciones, `${x.id} es opción de ${id}, que no está en la lista`);
+    assert.ok(clase(x.unidad) === clase(base.unidad) || (clase(base.unidad) === 'un' && x.unidad === 'un'), `${x.id} se mide en ${x.unidad} y ${id} en ${base.unidad}`);
+    const o = r.opciones.find((y) => y.id === x.id); assert.ok(o.total > 0 && o.corto, x.id); assert.ok(o.envases * (x.rinde || 1) >= o.neta - 1e-6, `${x.id}: alcanza`);
+  }
+  // Lo de partida es una de las opciones y cuesta lo mismo que en el total.
+  for (const r of todos.filter((y) => y.opciones)) assert.equal(r.opciones.find((o) => o.id === r.clave).total, r.total, r.clave);
+  assert.ok(todos.find((r) => r.clave === 'piso-maderato').elegido, 'el piso ya lo eligió Andrés');
+  const pega = todos.find((r) => r.clave === 'adhesivo' && r.sinPegar); assert.ok(pega.sinPegar.total < pega.total, 'un piso flotante ahorra adhesivo');
+});

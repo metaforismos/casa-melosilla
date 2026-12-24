@@ -120,11 +120,11 @@ export function lista(m) {
   const ducha = k.mueble('ducha')[0].rect, tina = k.mueble('tina')[0].rect, meson = k.mueble('meson').slice(1).reduce((s, q) => s + k.frente(q), 0), dDucha = ducha[2] - ducha[0] + 2 * (ducha[3] - ducha[1]), dTina = tina[2] - tina[0] + 2 * (tina[3] - tina[1]), ceramica = (dDucha + dTina) * 2.1 + meson * (m.interior?.salpicadero ?? 0.6) + 1.3, pisos = seco + humedo;
   const maderato = m.interior?.piso === 'maderato';
   abre('pisos', 'casa', 'Pisos, cerámicas y pintura', { pie: maderato ? 'El Maderato no es antideslizante: por eso baños y logia llevan otro. Está en oferta de outlet; conviene comprarlo todo junto y del mismo lote.' : 'Porcelanato por el perro, el barro y los 25 años. Pedir tránsito alto (PEI IV) y antideslizante en baños y logia.' });
-  r(maderato ? 'piso-maderato' : 'porcelanato-madera-alt', maderato ? 'Piso Klipen Maderato Almendro' : 'Porcelanato símil madera', maderato ? 'Elegido. 20 × 120 cm, toda la casa menos baños y logia' : 'Toda la casa menos baños y logia', seco, SOBRA.piso, PLANO);
+  r(maderato ? 'piso-maderato' : 'porcelanato-madera-alt', maderato ? 'Piso de la casa' : 'Porcelanato símil madera', 'Toda la casa menos baños y logia', seco, SOBRA.piso, PLANO);
   r('porcelanato-bano', 'Porcelanato antideslizante', 'Baños y logia', humedo, SOBRA.piso, PLANO);
   r('ceramica-muro', 'Cerámica de muro', 'Ducha y tina hasta 2,10 m, y muro de la cocina', ceramica, 10, CALC);
-  r('adhesivo', 'Adhesivo', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO);
-  r('frague', 'Fragüe', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO);
+  r('adhesivo', 'Adhesivo', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO, { pegado: seco }); // `pegado`: lo que se ahorra si el piso va flotante
+  r('frague', 'Fragüe', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO, { pegado: seco });
   r('impermeabilizante', 'Impermeabilizante', 'Muros de ducha y tina, y piso de los baños', (dDucha + dTina) * 2.1 + banos, 5, CALC);
   r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
   const paredes = m.interior?.lisos ? tablas(m) : null, banosLisos = paredes ? paredes.liso - (dDucha + dTina) * 2.1 : 0; // la pared de los baños, sin la cerámica
@@ -137,7 +137,7 @@ export function lista(m) {
   mo('mo-pintura', 'Empastar y pintar', 'Muros y cielos', pintaMuro + k.inclinado + k.plano, PLANO);
   if (paredes) {
     abre('tablas', 'casa', 'Paredes de tabla blanca', { pie: 'Van sobre el yeso-cartón, que queda por el fuego y el ruido. Van en toda la casa menos los baños, la cerámica, el interior de los clósets y detrás de los muebles de cocina. Las puertas de los clósets están en su partida.' });
-    r('tabla-interior', 'Tabla de pino machihembrada de 5"', `${fmt(paredes.m2)} m² de pared, sin los baños. Contadas fila por fila, más 10 % por nudos y cortes malos`, paredes.tablas, 10, CALC);
+    r('tabla-interior', 'Tabla de pino para las paredes', `${fmt(paredes.m2)} m² de pared, sin los baños. Contadas fila por fila, más 10 % por nudos y cortes malos`, paredes.tablas, 10, CALC);
     r('fijacion-tabla', 'Clavos y adhesivo', '', paredes.m2, 0, EST);
     mo('mo-tabla', 'Poner las tablas', '', paredes.m2, PLANO);
   }
@@ -161,8 +161,8 @@ export function lista(m) {
 
   const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
   abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavadora ni secadora.' });
-  r('muebles-cocina', 'Muebles a medida', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m, instalados`, bajos, 0, PLANO);
-  r('cubierta-cuarzo', 'Cubierta de cuarzo', 'Mesón e isla', largo * 0.65 + area([isla]), 5, PLANO);
+  r('muebles-cocina', 'Muebles de cocina', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m`, bajos, 0, PLANO);
+  r('cubierta-cuarzo', 'Cubierta de la cocina', 'Mesón e isla', largo * 0.65 + area([isla]), 5, PLANO);
   r('lavaplatos', 'Lavaplatos', '', 1, 0, PLANO);
   r('griferia-cocina', 'Grifería de cocina', '', 1, 0, PLANO);
   r('encimera', 'Encimera eléctrica', '', 1, 0, PLANO);
@@ -173,7 +173,7 @@ export function lista(m) {
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
   abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
-  r('closet-medida', 'Clósets a medida con puertas', `Vestidor${closets.length > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  r('closet-medida', 'Clósets', `Vestidor${closets.length > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
   const luces = k.focos + 20 + visitas, fuera = 7, enchufes = 43 + visitas, puntos = luces + fuera + enchufes;
@@ -208,7 +208,7 @@ export function lista(m) {
   abre('clima', 'casa', 'Calefacción y agua caliente', { pie: 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
   r('split-18', 'Split de 18.000 BTU', 'Living, comedor y cocina', 1, 0, EST);
   r('split-9', 'Split de 9.000 BTU', 'Un equipo por dormitorio', 3, 0, EST);
-  r('termo-bc', 'Termo con bomba de calor, 200 litros', 'Gasta cerca de la mitad que un calefont a gas', 1, 0, EST);
+  r('termo-bc', 'Agua caliente', 'Para toda la casa', 1, 0, EST);
   mo('inst-split', 'Instalar los splits', '', 4, EST);
 
   const T = k.techoF, tm2 = area([T.rect]), placa = area([T.placa]), autos = k.ext.autos;
@@ -217,7 +217,7 @@ export function lista(m) {
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
-  r('vidrio-techo', 'Vidrio laminado de seguridad', 'Sobre la terraza', tm2 - autos - placa, 5, PLANO);
+  r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa, 5, PLANO);
   r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
   r('zinc-terraza', 'Plancha prepintada', 'Bajo los paneles y junto al ducto del quincho', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);

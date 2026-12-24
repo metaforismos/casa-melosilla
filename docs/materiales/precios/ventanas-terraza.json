@@ -87,7 +87,8 @@
   "url": "https://eficlim.cl/blog/precio-ventanas-termopanel-chile/",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Igual que las proyectantes, con vidrio satinado"
+  "nota": "Igual que las proyectantes, con vidrio satinado",
+  "corto": "PVC negro, vidrio satinado, a medida"
  },
  {
   "id": "vent-bano-alt",
@@ -102,7 +103,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110310779",
   "tipo": "buscador",
   "fecha": "2026-12-23",
-  "nota": "Aluminio, no PVC; medida girada. Precio visto en listado de Sodimac."
+  "nota": "Aluminio, no PVC; medida girada. Precio visto en listado de Sodimac.",
+  "opcion_de": [
+   "vent-bano"
+  ],
+  "corto": "Aluminio de tienda, 0,60 × 1,20 m"
  },
  {
   "id": "recargo-negro",
@@ -192,7 +197,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/147205902",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Prepintada blanca, para pintar negra. Alto 2,00; vano 2,20: falta paño superior. Sin marco."
+  "nota": "Prepintada blanca, para pintar negra. Alto 2,00; vano 2,20: falta paño superior. Sin marco.",
+  "opcion_de": [
+   "puerta-logia-alt"
+  ],
+  "corto": "Sinfonia de acero, 0,90 × 2,00 m"
  },
  {
   "id": "puerta-logia-alt",
@@ -207,7 +216,8 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110310461",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Precolgada y más segura. Sin aislación."
+  "nota": "Precolgada y más segura. Sin aislación.",
+  "corto": "Seguridad precolgada café, 0,86 × 2,05 m"
  },
  {
   "id": "cerradura-ext",
@@ -237,7 +247,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/147204936",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Puerta $40.990 más marco $14.890. Mide 2,00 m de alto y el plano pide 2,10"
+  "nota": "Puerta $40.990 más marco $14.890. Mide 2,00 m de alto y el plano pide 2,10",
+  "opcion_de": [
+   "puerta-enchapada"
+  ],
+  "corto": "Sinfonia HDF blanca, con marco"
  },
  {
   "id": "manilla",
@@ -267,7 +281,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110289381",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "$21.990 kit + $40.990 hoja (/147204936). Hoja queda angosta para vanos de 1,00 y 1,04."
+  "nota": "$21.990 kit + $40.990 hoja (/147204936). Hoja queda angosta para vanos de 1,00 y 1,04.",
+  "opcion_de": [
+   "puerta-corredera-alt"
+  ],
+  "corto": "Kit de riel y puerta HDF de 0,90 m"
  },
  {
   "id": "puerta-corredera-alt",
@@ -282,7 +300,8 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/124214636",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Mejor altura y terminación. Confirmar si incluye riel."
+  "nota": "Mejor altura y terminación. Confirmar si incluye riel.",
+  "corto": "Corredera lisa MDF, 0,91 × 2,13 m"
  },
  {
   "id": "acero-tubular",
@@ -357,7 +376,8 @@
   "url": "https://todoresuelto.com/cl/precios/vidrieria",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Precio típico, ya colocado; no dice el espesor. Cotizar 4 + 4 mm"
+  "nota": "Precio típico, ya colocado; no dice el espesor. Cotizar 4 + 4 mm",
+  "corto": "Vidrio laminado, colocado"
  },
  {
   "id": "policarbonato",
@@ -372,7 +392,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/113285556",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Bronce: normal $123.690, oferta $67.690."
+  "nota": "Sin colocar. Se ve menos limpio y dura menos que el vidrio.",
+  "opcion_de": [
+   "vidrio-techo"
+  ],
+  "corto": "Policarbonato alveolar 10 mm"
  },
  {
   "id": "policarbonato-alt",
@@ -387,7 +411,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/113338619",
   "tipo": "buscador",
   "fecha": "2026-12-23",
-  "nota": "Dura más y resiste granizo. Precio normal visto en listado; oferta $242.390."
+  "nota": "Sin colocar. Resiste mejor el granizo. Precio normal; en oferta $242.390.",
+  "opcion_de": [
+   "vidrio-techo"
+  ],
+  "corto": "Policarbonato compacto 4 mm"
  },
  {
   "id": "perfil-policarbonato",
@@ -477,7 +505,11 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/153756868",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Antideslizante R11, exterior. Necesita radier y adhesivo."
+  "nota": "Antideslizante R11, exterior. Necesita radier y adhesivo.",
+  "opcion_de": [
+   "pavimento-terraza",
+   "porcelanato-bano"
+  ]
  },
  {
   "id": "gravilla",

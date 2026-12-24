@@ -1,0 +1,1581 @@
+[
+ {
+  "id": "tabla-construmart",
+  "opcion_de": [
+   "tabla-interior"
+  ],
+  "corto": "Machihembrada de 3/4 × 5\"",
+  "producto": "Machihembrada de 3/4 × 5\"",
+  "marca": "",
+  "formato": "tabla de 3,20 m",
+  "precio": 3690,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Construmart",
+  "url": "https://www.construmart.cl/pino-seco-machihembrado-34-x-5-32-m-13012",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tabla-tinglado",
+  "opcion_de": [
+   "tabla-interior"
+  ],
+  "corto": "Tinglado de 3/4 × 5\", traslapado",
+  "producto": "Tinglado de 3/4 × 5\", traslapado",
+  "marca": "",
+  "formato": "tabla de 3,20 m",
+  "precio": 3080,
+  "iva_incluido": true,
+  "rinde": 0.944,
+  "unidad": "un",
+  "tienda": "Maderas Chocalán, Melipilla",
+  "url": "https://www.chocalan.cl/p/tabla-tinglado-seco-34-x-5-x-320-mts",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Se ve con sombra entre tablas. Avanza 102 mm en vez de 108: se compran más."
+ },
+ {
+  "id": "tabla-1x6",
+  "opcion_de": [
+   "tabla-interior"
+  ],
+  "corto": "Cepillada de 1 × 6\", sin encaje",
+  "producto": "Cepillada de 1 × 6\", sin encaje",
+  "marca": "",
+  "formato": "tabla de 3,20 m",
+  "precio": 4080,
+  "iva_incluido": true,
+  "rinde": 1.278,
+  "unidad": "un",
+  "tienda": "Maderas Chocalán, Melipilla",
+  "url": "https://www.chocalan.cl/c/1/maderas",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Van una junto a otra: la junta se abre al secarse. Cubre 138 mm."
+ },
+ {
+  "id": "piso-encino",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Klipen Maderato Encino, 20 × 120 cm",
+  "producto": "Klipen Maderato Encino, 20 × 120 cm",
+  "marca": "",
+  "formato": "caja 1,4 m2",
+  "precio": 19586,
+  "iva_incluido": true,
+  "rinde": 1.4,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/kpg101196-porcelanatos-klipen-maderato/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Precio de hoy. $13.990 el m²; el normal es $31.690."
+ },
+ {
+  "id": "piso-caoba",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Klipen Maderato Caoba, 20 × 120 cm",
+  "producto": "Klipen Maderato Caoba, 20 × 120 cm",
+  "marca": "",
+  "formato": "caja 1,4 m2",
+  "precio": 19586,
+  "iva_incluido": true,
+  "rinde": 1.4,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/kpg101195-porcelanatos-klipen-maderato/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Precio de hoy. $13.990 el m²; el normal es $31.690."
+ },
+ {
+  "id": "piso-mori",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Klipen Mori Beige, 20 × 120 cm",
+  "producto": "Klipen Mori Beige, 20 × 120 cm",
+  "marca": "",
+  "formato": "caja 1,44 m2",
+  "precio": 28800,
+  "iva_incluido": true,
+  "rinde": 1.44,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/kpg101165-porcelanatos-klipen-mori/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Precio de hoy. $20.000 el m²; el normal es $38.290."
+ },
+ {
+  "id": "piso-spc",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Vinílico SPC Pelican, 5 mm",
+  "producto": "Vinílico SPC Pelican, 5 mm",
+  "marca": "",
+  "formato": "caja 1,74 m2",
+  "precio": 38217,
+  "iva_incluido": true,
+  "rinde": 1.74,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/123343889/spc-piso-vinilico-5-mm-22-8x152-4-cm-pelican-gray-beige-1-74-m2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Va flotante: se descuentan el adhesivo y el fragüe.",
+  "flotante": true
+ },
+ {
+  "id": "piso-laminado",
+  "opcion_de": [
+   "piso-maderato"
+  ],
+  "corto": "Laminado Munste, 8 mm",
+  "producto": "Laminado Munste, 8 mm",
+  "marca": "",
+  "formato": "caja 1,97 m2",
+  "precio": 22216,
+  "iva_incluido": true,
+  "rinde": 1.97,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143308416/piso-laminado-8-mm-munste-cafe-1-97-m2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Va flotante: se descuentan el adhesivo y el fragüe. Falta la espuma de base. El agua lo hincha.",
+  "flotante": true
+ },
+ {
+  "id": "guardapolvo-pvc",
+  "opcion_de": [
+   "guardapolvo"
+  ],
+  "corto": "PVC blanco de 9 cm",
+  "producto": "PVC blanco de 9 cm",
+  "marca": "",
+  "formato": "tira 2 m",
+  "precio": 8490,
+  "iva_incluido": true,
+  "rinde": 2,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/139614343/guardapolvo-pvc-2mt-x-90mm-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "guardapolvo-pino",
+  "opcion_de": [
+   "guardapolvo"
+  ],
+  "corto": "Pino blanco de 8 cm",
+  "producto": "Pino blanco de 8 cm",
+  "marca": "",
+  "formato": "tira 3 m",
+  "precio": 9490,
+  "iva_incluido": true,
+  "rinde": 3,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/136595559/guardapolvo-pino-finger-blanco-13-5-mm-8-17x300-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "pintura-passol",
+  "opcion_de": [
+   "pintura-muro"
+  ],
+  "corto": "Esmalte al agua mate Passol",
+  "producto": "Esmalte al agua mate Passol",
+  "marca": "",
+  "formato": "4 galones",
+  "precio": 56962,
+  "iva_incluido": true,
+  "rinde": 80,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110516712/esmalte-al-agua-tineta-4-galones-mate-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "pintura-lanco",
+  "opcion_de": [
+   "pintura-muro"
+  ],
+  "corto": "Esmalte al agua satinado Lanco",
+  "producto": "Esmalte al agua satinado Lanco",
+  "marca": "",
+  "formato": "4 galones",
+  "precio": 106362,
+  "iva_incluido": true,
+  "rinde": 80,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/123353516/esmalte-al-agua-tineta-4-galones-satinado-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "pintura-kolor",
+  "opcion_de": [
+   "pintura-muro"
+  ],
+  "corto": "Esmalte al agua mate Kolor",
+  "producto": "Esmalte al agua mate Kolor",
+  "marca": "",
+  "formato": "4 galones",
+  "precio": 133038,
+  "iva_incluido": true,
+  "rinde": 80,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/115579408/esmalte-al-agua-tineta-4-galones-mate-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "pintura-ceresita",
+  "opcion_de": [
+   "pintura-muro"
+  ],
+  "corto": "Esmalte al agua semisatín Ceresita",
+  "producto": "Esmalte al agua semisatín Ceresita",
+  "marca": "",
+  "formato": "4 galones",
+  "precio": 201362,
+  "iva_incluido": true,
+  "rinde": 80,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/149360818/esmalte-al-agua-4-galones-semisatin-blanco-invictus",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ceramica-quadrato",
+  "opcion_de": [
+   "ceramica-muro"
+  ],
+  "corto": "Holztek Quadrato blanco, 30 × 60 cm",
+  "producto": "Holztek Quadrato blanco, 30 × 60 cm",
+  "marca": "",
+  "formato": "caja 1,62 m2",
+  "precio": 11324,
+  "iva_incluido": true,
+  "rinde": 1.62,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143230337/ceramica-30x60-cm-quadrato-blanco-1-62-m2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ceramica-brick",
+  "opcion_de": [
+   "ceramica-muro"
+  ],
+  "corto": "Holztek Brick blanco, 30 × 60 cm",
+  "producto": "Holztek Brick blanco, 30 × 60 cm",
+  "marca": "",
+  "formato": "caja 1,8 m2",
+  "precio": 12582,
+  "iva_incluido": true,
+  "rinde": 1.8,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/149835647/ceramica-x-1-8-m2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ceramica-mate",
+  "opcion_de": [
+   "ceramica-muro"
+  ],
+  "corto": "Holztek blanca mate, 30 × 60 cm",
+  "producto": "Holztek blanca mate, 30 × 60 cm",
+  "marca": "",
+  "formato": "caja 1,8 m2",
+  "precio": 13388,
+  "iva_incluido": true,
+  "rinde": 1.8,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143230885/ceramica-30x60-cm-blanca-mate-blanco-1-8-m2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "wc-riva",
+  "opcion_de": [
+   "wc"
+  ],
+  "corto": "Sensi Dacqua Riva, one piece",
+  "producto": "Sensi Dacqua Riva, one piece",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 49990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/147318959/one-piece-one-piece-a-piso-30-5-cm-6-litros-riva-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "6 litros."
+ },
+ {
+  "id": "wc-eros",
+  "opcion_de": [
+   "wc"
+  ],
+  "corto": "Stretto Eros, one piece",
+  "producto": "Stretto Eros, one piece",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 200990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/130730655/sanitario-wc-one-piece-eros",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $129.990."
+ },
+ {
+  "id": "vanitorio-doble-domsa",
+  "opcion_de": [
+   "vanitorio-doble"
+  ],
+  "corto": "Domsa doble de 1,20 m, color madera",
+  "producto": "Domsa doble de 1,20 m, color madera",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 158990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/124791185/Mueble-vanitorio-doble-120-cm-wood-(sin-cubierta)",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sin cubierta ni lavamanos."
+ },
+ {
+  "id": "vanitorio-dos",
+  "opcion_de": [
+   "vanitorio-doble"
+  ],
+  "corto": "Dos vanitorios CIC de 60 cm",
+  "producto": "Dos vanitorios CIC de 60 cm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 132990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/123325895/combo-2-vanitorios-patas-blanco-60x67x41-5-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $99.990."
+ },
+ {
+  "id": "vanitorio-kit105",
+  "opcion_de": [
+   "vanitorio-120"
+  ],
+  "corto": "Sensi Dacqua de 1,05 m",
+  "producto": "Sensi Dacqua de 1,05 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 219990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110179873/kit-vanitorio-105x51x86-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "vanitorio-lagoa",
+  "opcion_de": [
+   "vanitorio-120"
+  ],
+  "corto": "Sensi Dacqua Lagoa de 1,20 m",
+  "producto": "Sensi Dacqua Lagoa de 1,20 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 229990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110173572/vanitorio-lagoa-120x50x46-cm-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "vanitorio-domsa",
+  "opcion_de": [
+   "vanitorio-120"
+  ],
+  "corto": "Domsa de 1,20 m, gris",
+  "producto": "Domsa de 1,20 m, gris",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 184990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/124791445/Mueble-vanitorio-deluxe-120-cm-gris-(sin-cubierta)",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sin cubierta ni lavamanos."
+ },
+ {
+  "id": "tina-mylos",
+  "opcion_de": [
+   "tina-180"
+  ],
+  "corto": "Norglas Mylos de 1,80 m con hidromasaje, 6 jets",
+  "producto": "Norglas Mylos de 1,80 m con hidromasaje, 6 jets",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 656990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110173314/tina-180cm-x-80cm-hidromasaje-mylos-6-jets-izquierda-norglas",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tina-cube-jets",
+  "opcion_de": [
+   "tina-180"
+  ],
+  "corto": "Norglas Cube de 1,80 m con hidromasaje, 7 jets",
+  "producto": "Norglas Cube de 1,80 m con hidromasaje, 7 jets",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 699990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110185398/tina-180cm-x-80cm-hidromasaje-cube-7-jets-izquierda-norglas",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tina-byb",
+  "opcion_de": [
+   "tina-180"
+  ],
+  "corto": "Buck y Buck de 1,80 m con hidromasaje",
+  "producto": "Buck y Buck de 1,80 m con hidromasaje",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 719990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/157937112/tina-hidromasaje-80x180-cm-n-a-jets-ma15b-i-izquierda",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "shower-160",
+  "opcion_de": [
+   "shower-door"
+  ],
+  "corto": "Corredera Duschy de 1,60 m, 5 mm",
+  "producto": "Corredera Duschy de 1,60 m, 5 mm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 219990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/157398982/mampara-de-ducha-corredera-deslizante-160x190-cm-vidrio-templado-5-mm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La ducha mide 2,02 m: falta un vidrio fijo para el resto. En oferta por internet: $199.990."
+ },
+ {
+  "id": "shower-180",
+  "opcion_de": [
+   "shower-door"
+  ],
+  "corto": "Corredera Dell Orto de 1,70 a 1,80 m",
+  "producto": "Corredera Dell Orto de 1,70 a 1,80 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 657990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143257054/Shower-door-corredera-vidrio-templado-ancho-ajustable-170-180x190-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La más ancha que encontré. La ducha mide 2,02 m: falta un vidrio fijo para el resto. En oferta por internet: $419.990."
+ },
+ {
+  "id": "receptaculo-140",
+  "opcion_de": [
+   "receptaculo"
+  ],
+  "corto": "Sensi Dacqua de 1,40 × 0,72 m",
+  "producto": "Sensi Dacqua de 1,40 × 0,72 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 124990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110169689/receptaculo-rectangular-acrilico-140x72x7cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "receptaculo-150",
+  "opcion_de": [
+   "receptaculo"
+  ],
+  "corto": "Klipen de 1,50 × 0,80 m, reforzado",
+  "producto": "Klipen de 1,50 × 0,80 m, reforzado",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 350990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110496630/Receptaculo-Acrilico-Reforzado-en-Fibra-de-Vidrio-150x80-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "receptaculo-180",
+  "opcion_de": [
+   "receptaculo"
+  ],
+  "corto": "Klipen de 1,80 × 0,80 m, con desagüe",
+  "producto": "Klipen de 1,80 × 0,80 m, con desagüe",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 397990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110496193/Receptaculo-c-desague-800x1800mm-incluye-panel-de-registro-a-16-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El que más llena el espacio de 2,02 × 0,90 m."
+ },
+ {
+  "id": "grif-stretto",
+  "opcion_de": [
+   "griferia-lavamanos"
+  ],
+  "corto": "Stretto negro",
+  "producto": "Stretto negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 29990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/153779864/monomando-lavamanos-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "grif-lucca",
+  "opcion_de": [
+   "griferia-lavamanos"
+  ],
+  "corto": "Sensi Dacqua Lucca negro",
+  "producto": "Sensi Dacqua Lucca negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 39990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/147667875/monomando-lavamano-lucca-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "grif-tabor",
+  "opcion_de": [
+   "griferia-lavamanos"
+  ],
+  "corto": "Sensi Dacqua Tabor negro",
+  "producto": "Sensi Dacqua Tabor negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 69990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/147667883/monomando-lavamano-tabor-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ducha-stella",
+  "opcion_de": [
+   "griferia-ducha"
+  ],
+  "corto": "Columna Stretto Stella, cromo",
+  "producto": "Columna Stretto Stella, cromo",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 79990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/125194811/columna-ducha-stella-monomando-ducha-cromo",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ducha-negra",
+  "opcion_de": [
+   "griferia-ducha"
+  ],
+  "corto": "Columna Sensi Dacqua, negra",
+  "producto": "Columna Sensi Dacqua, negra",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 109990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110630910/columna-monomando-ducha-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "ducha-tabor",
+  "opcion_de": [
+   "griferia-ducha"
+  ],
+  "corto": "Columna Sensi Dacqua Tabor, acero",
+  "producto": "Columna Sensi Dacqua Tabor, acero",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 149990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/147667804/columna-monomando-ducha-acero-tabor",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tina-milan",
+  "opcion_de": [
+   "griferia-tina"
+  ],
+  "corto": "Sensi Dacqua Milán, cromo",
+  "producto": "Sensi Dacqua Milán, cromo",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 44990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110156265/monomando-tina-ducha-milan-plateado",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tina-verceli",
+  "opcion_de": [
+   "griferia-tina"
+  ],
+  "corto": "Stretto Verceli, negro",
+  "producto": "Stretto Verceli, negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 69990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/127142756/monomando-tina-ducha-verceli-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "tina-muzio",
+  "opcion_de": [
+   "griferia-tina"
+  ],
+  "corto": "Stretto Muzio, cromo",
+  "producto": "Stretto Muzio, cromo",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 83890,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110379041/monomando-tina-ducha-muzio-cromado",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "espejo-bisel",
+  "opcion_de": [
+   "espejo"
+  ],
+  "corto": "Doble bisel de 60 × 120 cm, sin luz",
+  "producto": "Doble bisel de 60 × 120 cm, sin luz",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 39990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110310847/espejo-decorativo-doble-bisel-60x120-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "espejo-berlin",
+  "opcion_de": [
+   "espejo"
+  ],
+  "corto": "Sensi Dacqua Berlin de 100 × 70 cm, con luz",
+  "producto": "Sensi Dacqua Berlin de 100 × 70 cm, con luz",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 99990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110313472/espejo-berlin-con-luz-led-touch-100x70-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "extractor-fanaloza",
+  "opcion_de": [
+   "extractor"
+  ],
+  "corto": "Fanaloza de 4\"",
+  "producto": "Fanaloza de 4\"",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 15990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/113220869/extractor-aire-techo-pared-4",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sin sensor de humedad."
+ },
+ {
+  "id": "extractor-bosch",
+  "opcion_de": [
+   "extractor"
+  ],
+  "corto": "Bosch Fan 1500 DH",
+  "producto": "Bosch Fan 1500 DH",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 46990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/151313829/extractor-de-aire-bosch-fan-1500-dh-w",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "encimera-teka-vitro",
+  "opcion_de": [
+   "encimera"
+  ],
+  "corto": "Teka vitrocerámica, 4 platos",
+  "producto": "Teka vitrocerámica, 4 platos",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 299990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/146693377/encimera-vitroceramica-4-platos-negro-tri-64910-tc3",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "No es inducción. En oferta por internet: $249.990."
+ },
+ {
+  "id": "encimera-sindelen",
+  "opcion_de": [
+   "encimera"
+  ],
+  "corto": "Sindelen inducción, 4 platos",
+  "producto": "Sindelen inducción, 4 platos",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 329990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/126126929/encimera-induccion-4-platos-cei-4602ng",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $209.990."
+ },
+ {
+  "id": "encimera-teka",
+  "opcion_de": [
+   "encimera"
+  ],
+  "corto": "Teka inducción, 4 platos",
+  "producto": "Teka inducción, 4 platos",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 599990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110356910/cocina-induccion-4-platos-negro-ibc-64010-mss",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $549.990."
+ },
+ {
+  "id": "horno-midea",
+  "opcion_de": [
+   "horno"
+  ],
+  "corto": "Midea de 67 litros, blanco",
+  "producto": "Midea de 67 litros, blanco",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 199990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/139825461/horno-electrico-empotrado-67-litros-mbog1tam-40ecbs",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $179.990."
+ },
+ {
+  "id": "horno-sindelen",
+  "opcion_de": [
+   "horno"
+  ],
+  "corto": "Sindelen de 59 litros, negro",
+  "producto": "Sindelen de 59 litros, negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 219990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143428701/horno-electrico-empotrado-59-litros-he-7000ng",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $134.990."
+ },
+ {
+  "id": "horno-teka",
+  "opcion_de": [
+   "horno"
+  ],
+  "corto": "Teka de 70 litros",
+  "producto": "Teka de 70 litros",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 799990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110006785/horno-electrico-empotrado-70-litros-hlb-8400-bk",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $589.990."
+ },
+ {
+  "id": "campana-sindelen",
+  "opcion_de": [
+   "campana-cocina"
+  ],
+  "corto": "Sindelen de 90 cm",
+  "producto": "Sindelen de 90 cm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 119990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/132186223/Campana-Convencional-90-cm-Inox-CA-900IN",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $89.990."
+ },
+ {
+  "id": "campana-fdv",
+  "opcion_de": [
+   "campana-cocina"
+  ],
+  "corto": "FDV Class de 90 cm",
+  "producto": "FDV Class de 90 cm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 159990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110004533/Campana-de-cocina-class-90",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $129.990."
+ },
+ {
+  "id": "campana-trotter",
+  "opcion_de": [
+   "campana-cocina"
+  ],
+  "corto": "Albin Trotter Bogen de 90 cm",
+  "producto": "Albin Trotter Bogen de 90 cm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 319990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110005205/campana-decorativa-90-cm-inox-at-md-bogen-n19-90",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $169.990."
+ },
+ {
+  "id": "lavaplatos-barcelo",
+  "opcion_de": [
+   "lavaplatos"
+  ],
+  "corto": "Barceló de una cubeta, bajo cubierta",
+  "producto": "Barceló de una cubeta, bajo cubierta",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 27590,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/138635924/Lavaplatos-de-Empotrar-o-Bajo-Cubierta-sin-Perforacion-1-Cubeta(s)-40x15x40-cm-Acero-inoxidable",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Mide 40 × 40 cm."
+ },
+ {
+  "id": "lavaplatos-tebisa",
+  "opcion_de": [
+   "lavaplatos"
+  ],
+  "corto": "Tebisa de una cubeta",
+  "producto": "Tebisa de una cubeta",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 94990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/124660985/lavaplatos-de-empotrar-forma-rinon-1-cubetas-50x21x21-cm-acero-inoxidable",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "cocina-pipa",
+  "opcion_de": [
+   "griferia-cocina"
+  ],
+  "corto": "Sensi Dacqua Pipa, negro",
+  "producto": "Sensi Dacqua Pipa, negro",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 24990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/121000490/monomando-para-lavaplatos-pipa-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "cocina-extensible",
+  "opcion_de": [
+   "griferia-cocina"
+  ],
+  "corto": "Fanaloza Barcelona, extensible",
+  "producto": "Fanaloza Barcelona, extensible",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 31990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/129571518/Monomando-Lavaplatos-Extensible-New-Barcelona-Cepillado",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "cocina-teka",
+  "opcion_de": [
+   "griferia-cocina"
+  ],
+  "corto": "Teka gris",
+  "producto": "Teka gris",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 109990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110165732/Monomando-para-Lavaplatos-Gris",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "cubierta-postf-cocina",
+  "opcion_de": [
+   "cubierta-cuarzo"
+  ],
+  "corto": "Postformada Quarsite de 62 cm",
+  "producto": "Postformada Quarsite de 62 cm",
+  "marca": "",
+  "formato": "pieza 0,62 × 2,40 m",
+  "precio": 164990,
+  "iva_incluido": true,
+  "rinde": 1.49,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/122769573/cubierta-postformada-62x240-cm-de-melamina-quarsite",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sin instalar. No cubre el ancho de la isla en una pieza."
+ },
+ {
+  "id": "cubierta-madera",
+  "opcion_de": [
+   "cubierta-cuarzo"
+  ],
+  "corto": "Madera maciza de 3 cm",
+  "producto": "Madera maciza de 3 cm",
+  "marca": "",
+  "formato": "pieza 0,70 × 1,40 m",
+  "precio": 39790,
+  "iva_incluido": true,
+  "rinde": 0.84,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/152800503/cubierta-madera-3-cm-70x140-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sin instalar. Necesita aceite o sellador, y se marca con el agua."
+ },
+ {
+  "id": "split9-ecomaster",
+  "opcion_de": [
+   "split-9"
+  ],
+  "corto": "Midea EcoMaster",
+  "producto": "Midea EcoMaster",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 399990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/157936427/aire-acondicionado-split-inverter-ecomaster-9000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $347.690."
+ },
+ {
+  "id": "split9-comfee",
+  "opcion_de": [
+   "split-9"
+  ],
+  "corto": "Midea Comfee",
+  "producto": "Midea Comfee",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 499990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/152207481/aire-acondicionado-split-inverter-comfee-9000-btuh",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $329.990."
+ },
+ {
+  "id": "split9-breeze",
+  "opcion_de": [
+   "split-9"
+  ],
+  "corto": "Midea Breezeless con wifi",
+  "producto": "Midea Breezeless con wifi",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 649990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/133595552/aire-acondicionado-split-inverter-9000-btu-breezeless-wifi",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $459.990."
+ },
+ {
+  "id": "split18-ecomaster",
+  "opcion_de": [
+   "split-18"
+  ],
+  "corto": "Midea EcoMaster",
+  "producto": "Midea EcoMaster",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 629990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/157937250/aire-acondicionado-split-inverter-ecomaster-18000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $559.990."
+ },
+ {
+  "id": "split18-comfee",
+  "opcion_de": [
+   "split-18"
+  ],
+  "corto": "Midea Comfee",
+  "producto": "Midea Comfee",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 799990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/152207480/aire-acondicionado-split-inverter-comfee-18000-btuh",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $479.990."
+ },
+ {
+  "id": "split18-lg",
+  "opcion_de": [
+   "split-18"
+  ],
+  "corto": "LG Dualcool con wifi",
+  "producto": "LG Dualcool con wifi",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 859990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/139812830/aire-acondicionado-split-dualcool-inverter-18-000-btu-wifi-frio-calor",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "En oferta por internet: $569.990."
+ },
+ {
+  "id": "entrada-oregon",
+  "opcion_de": [
+   "puerta-entrada"
+  ],
+  "corto": "Pino oregón modelo 103, 0,80 × 2,00 m",
+  "producto": "Pino oregón modelo 103, 0,80 × 2,00 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 262990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/129236048/puerta-exterior-madera-pino-oregon-80x200-cm-modelo-103-natural",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Más angosta que el vano de 1,12 × 2,20 m: se completa con un paño."
+ },
+ {
+  "id": "entrada-oregon108",
+  "opcion_de": [
+   "puerta-entrada"
+  ],
+  "corto": "Pino oregón modelo 108, 0,80 × 2,00 m",
+  "producto": "Pino oregón modelo 108, 0,80 × 2,00 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 357990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/129187625/Puerta-Exterior-Madera-pino-oregon-80x200-cm-Modelo-108-Natural",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Más angosta que el vano de 1,12 × 2,20 m: se completa con un paño."
+ },
+ {
+  "id": "entrada-acero",
+  "opcion_de": [
+   "puerta-entrada"
+  ],
+  "corto": "Seguridad de acero precolgada, 0,86 × 2,05 m",
+  "producto": "Seguridad de acero precolgada, 0,86 × 2,05 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 429990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110310461/puerta-de-seguridad-acero-86x205-cm-cafe",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Más angosta que el vano de 1,12 × 2,20 m: se completa con un paño."
+ },
+ {
+  "id": "logia-blanca",
+  "opcion_de": [
+   "puerta-logia-alt"
+  ],
+  "corto": "Seguridad precolgada blanca, 0,86 × 2,05 m",
+  "producto": "Seguridad precolgada blanca, 0,86 × 2,05 m",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 379990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110288129/puerta-de-seguridad-acero-86x205-cm-izquierda-blanca",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "puerta-mamba",
+  "opcion_de": [
+   "puerta-enchapada"
+  ],
+  "corto": "Mamba chapa natural, con marco",
+  "producto": "Mamba chapa natural, con marco",
+  "marca": "",
+  "formato": "puerta + marco",
+  "precio": 150880,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/148201031/Puerta-MDF-90x200-cm-Mamba-Chapa-Natural",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Puerta $135.990 más marco $14.890. Mide 2,00 m de alto y el plano pide 2,10."
+ },
+ {
+  "id": "manilla-fixser",
+  "opcion_de": [
+   "manilla"
+  ],
+  "corto": "Fixser negra, con bisagras",
+  "producto": "Fixser negra, con bisagras",
+  "marca": "",
+  "formato": "manilla + 3 bisagras",
+  "precio": 18980,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/149777966/manija",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Manilla $15.990 más bisagras $2.990."
+ },
+ {
+  "id": "manilla-scanavini",
+  "opcion_de": [
+   "manilla"
+  ],
+  "corto": "Scanavini negra, con bisagras",
+  "producto": "Scanavini negra, con bisagras",
+  "marca": "",
+  "formato": "manilla + 3 bisagras",
+  "precio": 46980,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110315702/Cerradura-de-manilla-1084-935L-L-para-interior-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Manilla $43.990 más bisagras $2.990."
+ },
+ {
+  "id": "cerradura-poli",
+  "opcion_de": [
+   "cerradura-ext"
+  ],
+  "corto": "Poli 400 digital",
+  "producto": "Poli 400 digital",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 49990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/150220554/cerradura-digital-poli-400-con-manilla-ne-cj",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "cerradura-odis",
+  "opcion_de": [
+   "cerradura-ext"
+  ],
+  "corto": "Odis 6600 digital, negra",
+  "producto": "Odis 6600 digital, negra",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 89990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110319626/cerradura-digital-odis-6600-negro-man",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "lana-topex",
+  "opcion_de": [
+   "lana-50"
+  ],
+  "corto": "Lana de vidrio Topex",
+  "producto": "Lana de vidrio Topex",
+  "marca": "",
+  "formato": "rollo 28,8 m2",
+  "precio": 55752,
+  "iva_incluido": true,
+  "rinde": 28.8,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/147012015/Lana-Vidrio-50mm-R139-1,2X24-Metros",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "lana-aislanglass",
+  "opcion_de": [
+   "lana-50"
+  ],
+  "corto": "Lana de vidrio Aislanglass",
+  "producto": "Lana de vidrio Aislanglass",
+  "marca": "",
+  "formato": "rollo 28,8 m2",
+  "precio": 67990,
+  "iva_incluido": true,
+  "rinde": 28.8,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110279441/lana-de-vidrio-r122-libre-50mm-1-2x24m-1-rollo",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "lana-aislan",
+  "opcion_de": [
+   "lana-rigida-50"
+  ],
+  "corto": "Lana Aislan R122, paneles de 0,50 × 1,20 m",
+  "producto": "Lana Aislan R122, paneles de 0,50 × 1,20 m",
+  "marca": "",
+  "formato": "paquete 12 m2",
+  "precio": 57112,
+  "iva_incluido": true,
+  "rinde": 12,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110321950/lana-mineral-40-mm-0-5x1-2-m-r122",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La tienda la llama mineral en el título y de vidrio en la ficha: confirmar."
+ },
+ {
+  "id": "pastelon-50",
+  "opcion_de": [
+   "pavimento-terraza"
+  ],
+  "corto": "Pastelón Grau de 50 × 50 cm",
+  "producto": "Pastelón Grau de 50 × 50 cm",
+  "marca": "",
+  "formato": "1 un (0,25 m2)",
+  "precio": 3590,
+  "iva_incluido": true,
+  "rinde": 0.25,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110276673/Pastelon-gris-50x50x4-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Solo material."
+ },
+ {
+  "id": "pastelon-serena",
+  "opcion_de": [
+   "pavimento-terraza"
+  ],
+  "corto": "Pastelón San Carlos Piedra Serena, 50 × 50 cm",
+  "producto": "Pastelón San Carlos Piedra Serena, 50 × 50 cm",
+  "marca": "",
+  "formato": "1 un (0,25 m2)",
+  "precio": 4990,
+  "iva_incluido": true,
+  "rinde": 0.25,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/131922564/pastelon-50x50-piedra-serena",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Solo material."
+ },
+ {
+  "id": "lavadero-khor",
+  "opcion_de": [
+   "lavadero"
+  ],
+  "corto": "Khor de 47 × 39 cm, blanco",
+  "producto": "Khor de 47 × 39 cm, blanco",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 34990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110168599/mueble-lavadero-blanco-47x85x39-cm",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "lavadero-kit",
+  "opcion_de": [
+   "lavadero"
+  ],
+  "corto": "Khor de 15 litros con cubierta",
+  "producto": "Khor de 15 litros con cubierta",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 59990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/156340842/kit-mueble-logia-lavadero-15-lt-cubierta-blanco",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ }
+]

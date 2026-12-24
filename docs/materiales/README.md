@@ -4,6 +4,8 @@ Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SD
 
 - `cantidades.mjs`: cuánto se necesita de cada cosa. Sale del modelo; lo que no está dibujado dice «estimado».
 - `tablas.mjs`: cuenta las tablas de las paredes fila por fila, con lo que avanza cada una (ficha de Arauco) y los retazos aprovechados en la misma pieza.
+- **Opciones y «Elegido»** (Andrés, 24-dic-2026): en cada material se compara producto y proveedor, el total se recalcula y se marca el elegido. Una alternativa es un precio con `opcion_de: ["id"]` (las nuevas, en `precios/opciones.json`), `corto` para el nombre y la misma unidad de medida que el original; `flotante` es un piso sin adhesivo ni fragüe; `elegido: true` es lo que Andrés ya decidió en el chat.
+  Lo que él marca queda en la base de la página, colección `elecciones` (id = id del precio de partida): **leerla antes de cambiar precios o decir un total**. No cambiar ni reciclar ids.
 - `precios/*.json`: un precio por material, con tienda, link y fecha. `tipo`: `pagina` (leído en la tienda), `buscador` (visto sin abrir la página) o `estimado` (la nota dice de dónde sale). `propios.json` son estimaciones nuestras. `rinde` es cuánto cubre un envase. `iva_incluido: false` suma 19 %, menos en la mano de obra (`mo-…`), que se paga con boleta.
 - `armar.mjs`: une las dos cosas y arma la página desde `pagina.html`. `PRECIOS=<carpeta>` prueba con otros precios.
 
