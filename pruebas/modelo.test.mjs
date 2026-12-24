@@ -789,6 +789,24 @@ test('V33: Alicia gana lugar para jugar y el dormitorio 3 sigue funcionando', ()
   const fuera = (m) => m.muebles.filter(({ rect: [a, b, c, d] }) => !(a >= 4.2 && c <= 10.8 && b >= 4.5 && d <= 9)); assert.deepEqual(fuera(v33), fuera(v32), 'el resto de la casa queda igual');
 });
 
+/* ---------- V34: clósets en obra ---------- */
+test('V34: los clósets son parte de los muros, de piso a cielo, y guardan más que antes', () => {
+  const v33 = leer('v33.json'), v34 = leer('v34.json'), closets = (m) => m.muebles.filter((q) => q.tipo === 'closet'), muros = v34.muros.map((w) => { const t = tramo(w), e = t.esp / 2; return t.h ? [t.ini - e, t.fijo - e, t.fin + e, t.fijo + e] : [t.fijo - e, t.ini - e, t.fijo + e, t.fin + e]; });
+  assert.equal(closets(v34).length, 4);
+  for (const q of closets(v34)) {
+    const [a, b, c, d] = q.rect, [caja] = cajas(q), x = q.espalda === 'N'; assert.ok(q.obra); cerca(caja.z1, v34.alturas.cielo, 'llega al cielo');
+    // Por atrás y por los dos costados toca un muro: no queda ningún lado a la vista.
+    const toca = ([e, f, g, h]) => muros.some(([i, j, k, l]) => i <= e + 0.011 && k >= g - 0.011 && j <= f + 0.011 && l >= h - 0.011);
+    const lados = x ? [[a, b, c, b], [a, b, a, d], [c, b, c, d]] : [[a, b, a, d], [a, b, c, b], [a, d, c, d]]; lados.forEach((l, i) => assert.ok(toca(l), `clóset ${q.rect}: lado ${i} a la vista`));
+  }
+  const volumen = (m) => closets(m).reduce((s, q) => { const l = [q.rect[2] - q.rect[0], q.rect[3] - q.rect[1]]; return s + Math.max(...l) * cajas(q)[0].z1; }, 0); assert.ok(volumen(v34) > 1.08 * volumen(v33), `${volumen(v33).toFixed(1)} → ${volumen(v34).toFixed(1)}`);
+  // Los muros nuevos no tapan marcos de puertas ni muebles.
+  const nuevos = v34.muros.filter((w) => /^closet-/.test(w.id)); assert.equal(nuevos.length, 5);
+  for (const v of v34.muros.find((w) => w.id === 'pasillo-frente').vanos) for (const w of nuevos.filter((n) => n.de[1] === 4.48)) assert.ok(w.de[0] - w.esp / 2 >= v.a + 0.07 || w.de[0] + w.esp / 2 <= v.de - 0.07, `${w.id} topa con el marco de ${v.recinto}`);
+  for (const w of nuevos) { const r = muros[v34.muros.indexOf(w)]; for (const q of v34.muebles) assert.ok(!(Math.min(q.rect[2], r[2]) - Math.max(q.rect[0], r[0]) > 0.041 && Math.min(q.rect[3], r[3]) - Math.max(q.rect[1], r[1]) > 0.005), `${w.id} choca con ${q.tipo}`); }
+  const otros = (m) => m.muebles.filter((q) => q.tipo !== 'closet'); assert.deepEqual(otros(v34), otros(v33), 'lo demás no se mueve');
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');

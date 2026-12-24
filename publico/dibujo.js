@@ -33,6 +33,10 @@ function mueblePlanta(q) {
     }
     s += alla ? linea(c - 0.47, b, c - 0.47, d, 'mueble') : lx ? linea(a + 0.47, b, a + 0.47, d, 'mueble') : linea(a, b + 0.47, c, b + 0.47, 'mueble');
   }
+  if (q.tipo === 'closet' && q.obra) { // un hueco entre muros: la barra en trazos y las puertas al frente
+    const x = q.espalda === 'N' || q.espalda === 'S', f = { N: d, S: b, O: c, E: a }[q.espalda] + (q.espalda === 'N' || q.espalda === 'O' ? -0.03 : 0.03), k = q.espalda === 'N' || q.espalda === 'O' ? 0.3 : -0.3, eje = { N: b, S: d, O: a, E: c }[q.espalda] + k;
+    s = rect(a, b, c, d, 'mueble mat-blanco') + (x ? linea(a + 0.05, eje, c - 0.05, eje, 'barra') + linea(a, f, c, f, 'mueble') : linea(eje, b + 0.05, eje, d - 0.05, 'barra') + linea(f, b, f, d, 'mueble'));
+  }
   if (q.tipo === 'alfombra') s = rect(a, b, c, d, 'mueble alfombra');
   if (q.tipo === 'divan') s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda];
   if (q.tipo === 'lavaplatos') s += `<circle class="mueble" cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" r=".05"/>`;

@@ -167,7 +167,7 @@ export function lista(m) {
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
   abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
-  r('closet-medida', 'Clósets a medida con puertas', `Vestidor, tres dormitorios y estudio: ${closets.length} muebles, instalados`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  r('closet-medida', 'Clósets a medida con puertas', `Vestidor, dormitorios y estudio: ${closets.length}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
   const luces = k.focos + 20, fuera = 7, enchufes = 43, puntos = luces + fuera + enchufes;

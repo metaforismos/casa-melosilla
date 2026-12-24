@@ -119,7 +119,11 @@ export function taller({ M, malla, caja }) {
   const grifo = (u, v, z, largo = 0.13, alto = 0.16) => [cil(u, v, z, z + 0.03, 0.022, M.cromo), cano([[u, v, z], [u, v, z + alto * 0.7], [u, v + 0.02, z + alto], [u, v + largo - 0.02, z + alto], [u, v + largo, z + alto - 0.035]], 0.011), caja(u + 0.012, v - 0.006, z + 0.05, u + 0.062, v + 0.006, z + 0.062, M.cromo)];
 
   const HACE = {
-    closet: (L, F, l, { alto }) => { l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto'); },
+    closet: (L, F, l, { alto, q }) => {
+      // En obra: puertas con la misma tabla de la pared, de piso a cielo y a ras de sus muros. Abren con un toque, sin tirador.
+      if (q.obra) { l.push(caja(0, 0, 0, L, F - 0.026, alto, M.interiorMueble), caja(0, F - 0.026, 0, L, F - 0.022, alto, M.marco)); frentes(l, 0, L, F, 0.008, alto - 0.004, Math.max(1, Math.round(L / 0.5)), '', M.pared); return; }
+      l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto');
+    },
     vanitorio(L, F, l, { q, zona }) {
       const n = L > 1.35 ? 2 : 1, bw = 0.46, bf = 0.3, hoyos = Array.from({ length: n }, (_, i) => { const u = (L * (i + 0.5)) / n; return [u - bw / 2, F / 2 - bf / 2 + 0.03, u + bw / 2, F / 2 + bf / 2 + 0.03]; });
       l.push(caja(0, 0, 0.1, L, F - 0.022, 0.68, M.interiorMueble), caja(0.03, 0, 0, L - 0.03, F - 0.06, 0.1, M.marco), alza(rect(0, 0, L, F - 0.022, 0), 0.68, 0.8, M.interiorMueble, hoyos.map((h) => rect(...h, 0.06))));

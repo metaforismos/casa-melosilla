@@ -119,7 +119,7 @@ export function cajas(q) {
         return x ? caja(a + u, p, 0.48, a + v, s, 0.84, 'textil') : caja(p, b + u, 0.48, s, b + v, 0.84, 'textil');
       })];
     }
-    case 'closet': return [caja(a, b, 0, c, d, 2.3, 'madera')];
+    case 'closet': return [q.obra ? caja(a, b, 0, c, d, q.alto, 'blanco') : caja(a, b, 0, c, d, 2.3, 'madera')]; // `obra`: entre muros y hasta el cielo
     case 'velador': return [caja(a, b, 0, c, d, 0.5, 'madera')];
     case 'repisa': return [caja(a, b, 0, c, d, 0.56, 'loza')]; // a la altura del borde de la tina
     case 'juguetero': return [caja(a, b, 0, c, d, 0.75, 'madera')]; // repisa baja, al alcance de Alicia

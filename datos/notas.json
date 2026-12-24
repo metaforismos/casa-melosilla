@@ -147,7 +147,7 @@
     },
     "x": 11,
     "y": 5.4,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
@@ -211,7 +211,7 @@
     },
     "x": 11,
     "y": -1.2,
-    "estado": "abierta",
+    "estado": "resuelta",
     "mensajes": [
       {
         "de": "Claude",
