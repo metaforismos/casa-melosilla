@@ -10,6 +10,7 @@ export async function abrir({ url = 'http://localhost:4400/', ancho = 1280, alto
   const perfil = mkdtempSync(`${tmpdir()}/melosilla-`), puerto = 9300 + Math.floor(Math.random() * 600);
   const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${puerto}`, `--user-data-dir=${perfil}`, '--no-first-run', '--use-angle=metal', '--enable-gpu', 'about:blank'], { stdio: 'ignore' });
   const cerrar = async () => { chrome.kill(); await dormir(400); rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
+  for (const s of ['SIGALRM', 'SIGTERM', 'SIGINT']) process.once(s, () => { chrome.kill(); process.exit(1); }); // si cortan el script, Chrome no queda abierto
   try {
     let pagina;
     for (let i = 0; i < 60 && !pagina; i++) { await dormir(250); pagina = await fetch(`http://127.0.0.1:${puerto}/json`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => null); }
