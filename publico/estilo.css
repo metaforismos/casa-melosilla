@@ -107,6 +107,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .ext-patio, .ext-jardin { fill: var(--pasto); } .ext-terraza { fill: #ece3d0; stroke: #b9a27c; stroke-width: .8px; } .ext-acceso { fill: var(--huella); } .ext-autos { fill: #f0f3f2; stroke: #a9b8b2; stroke-dasharray: 5 4; }
 .mueble { stroke: #6f827b; stroke-width: .8px; fill: #fff; }
 .mat-madera, .mat-piedra { fill: var(--madera); } .mat-textil { fill: var(--textil); } .mat-tapiz { fill: var(--tapiz); } .mat-loza, .mat-auto { fill: var(--loza); } .mat-oscuro { fill: var(--techo); }
+.alfombra { fill: var(--tapiz); fill-opacity: .4; stroke-dasharray: 3 3; }
 .vano { fill: #fff; } .vidrio-p { stroke: var(--vidrio-linea); stroke-width: 2px; } .jamba { stroke: var(--tinta); stroke-width: .8px; fill: none; }
 .hoja { stroke: var(--marca); stroke-width: 1.8px; } .giro { stroke: var(--marca); stroke-width: .9px; fill: none; }
 .cota line { stroke: #7d9089; stroke-width: .8px; } .cota text { fill: var(--suave); } .cota.clave line { stroke: var(--marca); } .cota.clave text { fill: var(--marca); font-weight: 620; }

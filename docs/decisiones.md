@@ -44,7 +44,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
 7. **Paredes interiores de tablas horizontales de 5 pulgadas pintadas blancas** (V31). Los cielos siguen lisos. Propuesta mía, por confirmar: cerámica en vez de tabla en la ducha, la tina y el muro del mesón, y el yeso-cartón se mantiene detrás por el fuego y el ruido.
 8. **Puertas lisas** (V31): «no se distinguen bien al tener muchas lineas de madera». Hoja de madera sin tablas, marco y manilla negra.
-9. **El dormitorio 2 es el dormitorio de Alicia** (V32): cama de 1,05 × 2,00 m con el respaldo hacia el living y un escritorio. Al abrir la puerta, la cama no se ve atravesada; feng shui «en lo posible».
+9. **El dormitorio 2 es el dormitorio de Alicia** (V32): cama de 1,05 × 2,00 m con el respaldo hacia el living y un escritorio. Al abrir la puerta, la cama no se ve atravesada; feng shui «en lo posible». **Es más grande que el dormitorio 3** (V33): «es importante que alicia tenga más espacio, juguetes, etc.».
 10. **Estudio** (V32): cama con el respaldo hacia el pasillo y sin rincones perdidos.
 11. **Cocina en L** (V32): otra ala de mesón en vez del mueble de almacenamiento.
 12. **Entrada sin clóset** (V32): una pared para colgar y un mueble para las llaves.
@@ -100,3 +100,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V30 | Igual a la V29, con una hoja abatible por dormitorio para salir en una emergencia y la ventana central del living de un solo paño fijo. Las dos ventanas de los lados de la TV pasan de 0,60 a 0,70 m. |
 | V31 | La planta de la V30, con las paredes interiores de tabla horizontal de 5 pulgadas pintada blanca y las puertas lisas. El 3D para en todos los espacios y dibuja los baños, la cocina, la logia y los clósets. |
 | V32 | Dormitorio de Alicia y estudio con otra distribución, cocina en L con ventana al quincho, ventanas de la cocina a 1,40 m del piso, percheros y recibidor en vez del clóset de abrigos, tina de 1,80 m, ventana sobre el espejo de la suite y ventana más grande en el baño 2. |
+| V33 | La V32 con el muro entre el dormitorio de Alicia y el 3 corrido 56 cm: ella queda con 3,76 m de ancho, lugar para jugar y clóset de 2,50 m; el 3, con 2,64 m. |

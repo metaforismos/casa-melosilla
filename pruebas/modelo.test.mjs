@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, aLaObra, dentroDe, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { cajas, techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, aLaObra, dentroDe, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 import { plantar, ESPECIES } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { sol, momento, claridad, haciaElSol, repartir } from '../publico/dia.js';
@@ -767,6 +767,26 @@ test('V32: lo que Andrés no pidió cambiar sigue igual', () => {
   assert.deepEqual(v32.recintos.map((r) => r.rects), v31.recintos.map((r) => r.rects)); assert.deepEqual(logia(v32), logia(v31), 'la logia');
   const vidrio = (m) => m.muros.filter((w) => w.id === 'norte').flatMap((w) => w.vanos).filter((v) => v.recinto !== 'Baño 2' && v.recinto !== 'Cocina'); assert.deepEqual(vidrio(v32), vidrio(v31));
   assert.ok(!v32.muros.filter((w) => w.ext === 'S').flatMap((w) => w.vanos).some((v) => esAlta(v) && /Alicia|3/.test(v.recinto)), 'las ventanas altas de las piezas no están decididas');
+});
+
+/* ---------- V33: el dormitorio de Alicia crece y el 3 se achica ---------- */
+test('V33: Alicia gana lugar para jugar y el dormitorio 3 sigue funcionando', () => {
+  const v33 = leer('v33.json'), pieza = (m, id) => m.recintos.find((r) => r.id === id).rects[0], area = ([a, b, c, d]) => (c - a) * (d - b), en = (id) => { const [a, b, c, d] = pieza(v33, id); return v33.muebles.filter(({ rect: [e, f, g, h] }) => e >= a && f >= b && g <= c && h <= d); };
+  const vano = (id, recinto) => v33.muros.find((w) => w.id === id).vanos.find((v) => v.recinto === recinto), A = pieza(v33, 'dorm-2'), T = pieza(v33, 'dorm-3'), suyos = en('dorm-2'), otros = en('dorm-3'), de = (l, tipo) => l.find((q) => q.tipo === tipo).rect;
+  assert.ok(area(A) > 1.15 * area(pieza(v32, 'dorm-2')) && area(A) > area(T) + 4); cerca(area(A) + area(T), area(pieza(v32, 'dorm-2')) + area(pieza(v32, 'dorm-3')), 'solo se corre el muro entre los dos');
+  // Alicia: cama con respaldo al living, fuera de la línea de la puerta, y piso libre para jugar frente a la ventana.
+  const cama = de(suyos, 'cama'), puerta = vano('pasillo-frente', 'Dormitorio Alicia'), ventana = vano('frente', 'Dormitorio Alicia'), juegos = de(suyos, 'alfombra'), repisa = de(suyos, 'juguetero');
+  cerca(cama[2] - cama[0], 2, 'largo de la cama'); cerca(cama[3] - cama[1], 1.05, 'ancho de la cama'); assert.ok(A[2] - cama[2] < 0.1 && cama[0] >= puerta.a + 0.6, 'la cama queda fuera de la línea de la puerta');
+  assert.ok(cama[0] - repisa[2] >= 1.2, 'paso entre la repisa y la cama'); assert.ok(area(juegos) > 2 && juegos[3] <= A[3]); cerca(cajas(suyos.find((q) => q.tipo === 'juguetero'))[0].z1, 0.75, 'repisa a la altura de Alicia');
+  // Dormitorio 3: cama de dos plazas con 60 cm a los pies.
+  const doble = de(otros, 'cama'); assert.ok(T[2] - doble[2] >= 0.595 && doble[1] - de(otros, 'closet')[3] >= 0.85 && T[3] - doble[3] >= 1.2);
+  // En los dos: la puerta abre sin topar, la salida queda despejada y la ventana cabe entre los muros.
+  for (const [l, r, nombre] of [[suyos, A, 'Dormitorio Alicia'], [otros, T, 'Dormitorio 3']]) {
+    const p = vano('pasillo-frente', nombre), v = vano('frente', nombre); assert.ok(v.de - r[0] >= 0.35 && r[2] - v.a >= 0.35, `ventana de ${nombre}`); assert.ok(v.hoja.a - v.hoja.de >= 0.69);
+    for (const q of l.filter((x) => x.tipo !== 'alfombra')) assert.ok(!seTopan(q.rect, [p.de, r[1], p.a, r[1] + p.a - p.de]) && !seTopan(q.rect, [v.hoja.de, 8.1, v.hoja.a, 8.9]), `${nombre}: ${q.tipo}`);
+  }
+  for (const k of ['huella', 'cuerpos', 'vigas', 'alturas', 'techoAutos', 'quincho', 'interior', 'exterior']) assert.deepEqual(v33[k], v32[k], k);
+  const fuera = (m) => m.muebles.filter(({ rect: [a, b, c, d] }) => !(a >= 4.2 && c <= 10.8 && b >= 4.5 && d <= 9)); assert.deepEqual(fuera(v33), fuera(v32), 'el resto de la casa queda igual');
 });
 
 test('La ficha de la casa está al día con la última versión y cuadra', () => {

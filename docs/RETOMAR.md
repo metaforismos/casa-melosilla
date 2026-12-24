@@ -3,13 +3,14 @@
 Punto de partida para seguir otro día. Al 24-dic-2026.
 
 ## Dónde quedó
-- **V32** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
+- **V33** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
 - **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida. La V31 no cambia la planta: paredes interiores de tabla blanca de 5", puertas lisas y una parada del 3D en cada espacio, con baños, cocina y logia dibujados.
 - La V32 trae lo que pidió el 24-dic: dormitorio de Alicia, estudio, cocina en L, recibidor, tina de 1,80 m y más ventana en los baños. Se van la despensa y el clóset de abrigos, unos 5,6 m³ de guardado; el ala de mesón y los clósets nuevos devuelven cerca de 1,4 m³. Si hace falta más, caben muebles altos en la cocina.
+- La V33 agranda el dormitorio de Alicia (16,4 m²) y achica el 3 (11,5 m²). El 3 no puede ceder más con cama de dos plazas: quedan 60 cm a los pies.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V32 (cerca de $193 M) está en la página de materiales.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V33 (cerca de $193 M) está en la página de materiales.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
 ## Qué mostró el terreno
@@ -21,7 +22,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. No está en la V32: no dibujarlo sin su OK.
+1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. No está dibujado: no hacerlo sin su OK.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
@@ -37,7 +38,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida la planta de la V32 y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+1. Andrés valida la planta de la V33 y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
 
@@ -49,7 +50,7 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
 | Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
-| Materiales, precios y cotizaciones de la V32 | Página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
+| Materiales, precios y cotizaciones de la V33 | Página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |

@@ -192,6 +192,17 @@ export function taller({ M, malla, caja }) {
     frentes(l, 0.03, L - 0.03, F - 0.008, 0.65, 0.825, 1, 'filo');
     l.push(alza(rect(0.12, 0.09, 0.4, 0.26, 0.03), 0.86, 0.885, M.marco, [rect(0.13, 0.1, 0.39, 0.25, 0.025)]), alza(rect(0.12, 0.09, 0.4, 0.26, 0.03), 0.86, 0.866, M.marco), cil(0.22, 0.17, 0.866, 0.872, 0.018, M.cromo), caja(0.235, 0.165, 0.866, 0.3, 0.175, 0.871, M.cromo));
   };
+  // Repisa baja y abierta para juguetes, con cajones de tela en la fila de abajo y libros y cosas sueltas arriba.
+  HACE.juguetero = (L, F, l) => {
+    const n = Math.max(2, Math.round(L / 0.42)), w = (L - 0.025) / n;
+    l.push(caja(0, 0, 0.725, L, F, 0.75, M.mueble), caja(0, 0, 0.05, L, F, 0.075, M.mueble), caja(0, 0, 0.39, L, F, 0.41, M.mueble), caja(0, 0, 0.05, L, 0.012, 0.73, M.interiorMueble));
+    for (let i = 0; i <= n; i++) l.push(caja(i * w, 0, 0, i * w + 0.025, F, 0.73, M.mueble));
+    for (let i = 0; i < n; i++) {
+      const u = i * w + 0.045, v = (i + 1) * w - 0.02;
+      l.push(caja(u, 0.03, 0.078, v, F - 0.02, 0.33, i % 2 ? M.tapiz : M.textil));
+      if (i % 2) l.push(caja(u + 0.03, 0.06, 0.41, u + 0.17, F - 0.1, 0.53, M.textil)); else for (let k = 0; k < 5; k++) l.push(caja(u + k * 0.034, 0.05, 0.41, u + k * 0.034 + 0.028, F - 0.08 - (k % 3) * 0.02, 0.6 + (k * 7 % 4) * 0.02, [M.tapiz, M.textil, M.mueble][k % 3]));
+    }
+  };
   // Dos tablas con colgadores: la de arriba para los grandes y la de abajo para Alicia. Las prendas son de referencia.
   HACE.perchero = (L, F, l) => {
     for (const [z, cada] of [[1.62, 0.16], [1.06, 0.2]]) {

@@ -122,6 +122,8 @@ export function cajas(q) {
     case 'closet': return [caja(a, b, 0, c, d, 2.3, 'madera')];
     case 'velador': return [caja(a, b, 0, c, d, 0.5, 'madera')];
     case 'repisa': return [caja(a, b, 0, c, d, 0.56, 'loza')]; // a la altura del borde de la tina
+    case 'juguetero': return [caja(a, b, 0, c, d, 0.75, 'madera')]; // repisa baja, al alcance de Alicia
+    case 'alfombra': return [caja(a, b, 0, c, d, 0.012, 'tapiz')];
     case 'recibidor': return [caja(a, b, 0, c, d, 0.85, 'madera')];
     case 'perchero': return [1.62, 1.06].map((z) => borde(q.espalda, 0.025, z, z + 0.12, 'madera')); // el de abajo, a la altura de Alicia
     case 'despensa': return [caja(a, b, 0, c, d, 2.1, 'madera')];
