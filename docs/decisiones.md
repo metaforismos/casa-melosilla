@@ -49,6 +49,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 11. **Cocina en L** (V32): otra ala de mesón en vez del mueble de almacenamiento.
 12. **Entrada sin clóset** (V32): una pared para colgar y un mueble para las llaves.
 13. La logia queda como está: «muy bien pensada» (V32).
+14. **El dormitorio 3 es para las visitas y lleva cama de dos plazas** (V33). Por eso mide 2,64 m de ancho y no cede más.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
