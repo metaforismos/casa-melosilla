@@ -1,6 +1,6 @@
 // Dibuja la planta, las fachadas y los cortes de una versión en dos imágenes, para mirarlas sin abrir la página.
 // Uso: node herramientas/laminas.mjs v25 <carpeta de salida>
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fachada, corte, planta, terreno } from '../publico/dibujo.js';
@@ -16,6 +16,7 @@ const hojas = { planta: [pagina([['', planta(m)]], '1fr', 1180), 1250], ...(m.cl
 await Promise.all(Object.entries(hojas).map(async ([nombre, [html, alto]]) => {
   const base = `${sal}/${version}-${nombre}`, antes = Date.now();
   writeFileSync(`${base}.html`, html);
+  rmSync(`${base}.png`, { force: true }); // si queda la imagen anterior, se da por lista antes de dibujar la nueva
   const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${sal}/.chrome-${nombre}`, `--window-size=1700,${alto}`, `--screenshot=${base}.png`, `file://${base}.html`], { stdio: 'ignore' });
   while (Date.now() - antes < 30000 && !existsSync(`${base}.png`)) await new Promise((r) => setTimeout(r, 500)); // Chrome no siempre se cierra solo
   await new Promise((r) => setTimeout(r, 1000));

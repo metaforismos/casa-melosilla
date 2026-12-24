@@ -411,7 +411,9 @@ export function proyectar(m, vista) {
   const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }));
   for (const { l0, l1, raso } of cielos) if (raso) { const z = (l) => altoCieloRaso(m, eje === 'x' ? l : pos); entretecho.push({ clase: 'entretecho', pts: P([[l0, z(l0)], [l1, z(l1)], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }); }
   // Focos embutidos: su borde, a ras del cielo. Mirando al frente el cielo sube y no se ven.
-  if (cielos.some((c) => c.raso)) for (const [x, y] of m.cieloRaso.focos) {
+  // Solo los focos de las piezas que cruza el corte: los de otra quedan detrás de un muro.
+  const cruzado = ([x, y]) => m.recintos.some((r) => m.cieloRaso.recintos.includes(r.id) && r.rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d) && r.rects.some(([a, b, c, d]) => (eje === 'x' ? pos > a && pos < c : pos > b && pos < d)));
+  if (cielos.some((c) => c.raso)) for (const [x, y] of m.cieloRaso.focos.filter(cruzado)) {
     const [p, l] = eje === 'x' ? [x, y] : [y, x], z = altoCieloRaso(m, y);
     if (hondo(p) >= 0 && (eje === 'x' || hacia < 0) && cielos.some((c) => c.raso && l > c.l0 && l < c.l1)) entretecho.push({ clase: 'foco', pts: rectP(l - 0.06, l + 0.06, z - 0.02, z + 0.03) });
   }

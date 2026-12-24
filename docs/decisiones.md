@@ -30,7 +30,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23).
 
 ## Interiores
-1. Living, comedor y cocina **sin vigas a la vista**: cielo liso que sigue la pendiente, con focos embutidos (V25). Reemplaza las vigas a la vista de la V11. El dormitorio principal las mantiene: él no las mencionó.
+1. **Ninguna parte de la casa lleva vigas a la vista** (V28). Living, comedor y cocina (V25) y dormitorio principal (V28) van con cielo liso que sigue la pendiente y focos embutidos.
 2. Logia con ventana, una lavadora, secadora y puerta de acceso (V10).
 3. Baño de la suite con puerta normal que abre hacia adentro, no corredera (V10).
 4. Tina en el baño de la suite y shower door en el otro (V27).
@@ -48,6 +48,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 3. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.
 
 ## Descartado
+- Vigas a la vista (living, V11 a V24; dormitorio principal, V11 a V27).
 - Terraza en el patio interior y pantalla de tablillas (V18).
 - Autos lejos de la casa (V19).
 - Techo de la terraza en «V» (V20, V21).
@@ -79,3 +80,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V25 | Un muro de madera separa la terraza de los autos. Una sola ventana fija da a la terraza, se elimina la puerta antigua del patio y el living, comedor y cocina llevan cielo liso con focos embutidos. |
 | V26 | La casa de la V25 sobre el terreno medido con las fotos de la visita: claro, árboles, cerro y entrada real de los autos. Sale la piscina hasta validar el terreno. |
 | V27 | De la U a un rectángulo de 19 × 9 m, 6 m más corto. Pasillo de 1,20 m corrido hacia el cerro: logia, estudio y baño a un lado, habitaciones más grandes al otro. Tina en la suite y puerta de vidrio en la otra ducha. |
+| V28 | Igual a la V27, con cielo liso inclinado y focos embutidos también en el dormitorio principal. Sin vigas a la vista en ninguna parte. |

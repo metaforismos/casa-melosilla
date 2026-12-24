@@ -622,3 +622,29 @@ test('V27: el terreno es el mismo, corrido con el árbol, y se excava menos de l
   const { huellas: [h], ancho } = v27.claro, obra = [...v27.cuerpos, ...v27.exterior.filter((e) => e.tipo === 'terraza')];
   for (let i = 1; i < h.length; i++) for (let t = 0; t <= 1; t += 0.1) { const p = [0, 1].map((k) => h[i - 1][k] + (h[i][k] - h[i - 1][k]) * t); assert.ok(obra.every((o) => lejosDe(o.rect, p) > ancho / 2), `la huella roza la obra en ${p}`); }
 });
+
+test('Desde la V28 ninguna viga queda a la vista y el dormitorio principal lleva cielo liso con focos', () => {
+  for (const f of readdirSync(new URL('../modelo/', import.meta.url)).filter((x) => /^v\d+\.json$/.test(x) && +x.slice(1, -5) >= 28)) {
+    const n = leer(f), d1 = n.recintos.find((r) => r.id === 'dorm-1').rects;
+    assert.ok(n.vigas.tramos.length && n.vigas.tramos.every((v) => vigaOculta(n, v)), `${f}: viga a la vista`);
+    assert.ok(n.cieloRaso.bajo > n.vigas.alto && n.cieloInclinado.includes('dorm-1'), `${f}: el cielo tapa las vigas y sigue la pendiente`);
+    for (const w of n.muros.filter((q) => q.ext)) for (const v of w.vanos.filter(esAlta)) { const t = tramo(w); for (const l of [v.de, v.a]) assert.ok(altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l) - altoVano(v, l) >= 0.1, `${f}: ${v.recinto} topa el cielo`); }
+    const suyos = n.cieloRaso.focos.filter(([x, y]) => d1.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)), cama = n.muebles.find((q) => q.tipo === 'cama' && d1.some(([a, b, c, d]) => q.rect[0] >= a && q.rect[2] <= c && q.rect[1] >= b && q.rect[3] <= d)).rect;
+    assert.ok(suyos.length >= 4, `${f}: focos del dormitorio principal`);
+    for (const [x, y] of suyos) {
+      assert.ok(d1.some(([a, b, c, d]) => x - a >= 0.3 && c - x >= 0.3 && y - b >= 0.3 && d - y >= 0.3), `foco ${x}, ${y} pegado a un muro`);
+      assert.ok(!(x > cama[0] && x < cama[2] && y > cama[1] && y < cama[3]), `foco ${x}, ${y} sobre la cama`);
+      for (const [g, y0, y1] of n.vigas.tramos) assert.ok(y < y0 || y > y1 || Math.abs(x - g) >= n.vigas.ancho / 2 + 0.07, `foco ${x}, ${y} bajo una viga`);
+    }
+  }
+});
+
+test('V28: fuera del cielo del dormitorio, la casa es la V27', () => {
+  const n = leer('v28.json');
+  const sinRotulo = (m) => m.recintos.map((r) => ({ ...r, rotulo: null }));
+  for (const k of Object.keys(v27).filter((x) => !['id', 'nombre', 'fecha', 'resumen', 'fuente', 'supuestos', 'cieloRaso', 'recintos'].includes(x))) assert.deepEqual(n[k], v27[k], k);
+  assert.deepEqual(sinRotulo(n), sinRotulo(v27));
+  // El corte de la cocina no muestra los focos del dormitorio, que están detrás de un muro; el de la suite, sí.
+  const focos = (m, id) => proyectar(m, m.cortes.find((c) => c.id === id)).piezas.filter((q) => q.clase === 'foco').length;
+  assert.equal(focos(n, 'C'), focos(v27, 'C')); assert.ok(focos(v27, 'B') === 0 && focos(n, 'B') > 0);
+});
