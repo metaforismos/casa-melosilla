@@ -87,6 +87,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - `publico/geometria.js` (cálculo, sin pantalla) → `dibujo.js` (SVG) y `tresd.js` (three.js). `app.js`: página.
 - **Moverse en el 3D** (Andrés, 23-dic: con el MacBook costaba navegar). `paseo.js` calcula qué frena el paso y a dónde lleva un clic; `tresd.js` lee los gestos. Dos dedos en el trackpad (o arrastrar) miran alrededor, separarlos avanza,
   un clic camina hasta ahí y las flechas o WASD también. Las paradas con `de` a más de 3 m de alto (de costado, desde el aire) giran alrededor de la casa y un clic baja a ese lugar. Los muros frenan; las puertas se abren al acercarse.
+  **Un clic en una puerta** (Andrés, 24-dic) la cruza por el centro a paso de caminata (2,2 m/s) y termina mirando el lugar, nunca de vuelta hacia atrás (`entrada` y `ruta` en `paseo.js`).
   Una puerta o un mueble alto nuevo funciona solo si está en el modelo. Pruebas en `pruebas/paseo.test.mjs`: se cruza cada puerta de cada versión y desde los autos se llega a todas las piezas.
 - **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
   frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra; `tras` dice detrás de cuál va, también para mover una que ya existe (V24), y `quita: true` la saca (V27, el patio).

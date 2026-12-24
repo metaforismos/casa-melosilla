@@ -5,7 +5,7 @@ import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
 import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
-import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, esRueda } from './paseo.js';
+import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, ruta, esRueda } from './paseo.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
@@ -144,13 +144,15 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   function caminar() { if (!caminado) { caminado = true; alCaminar(); } }
 
   /** Va a un punto de la planta. De un clic se llega caminando; desde el plano, de una vez. */
-  function irA(p, { deUna = false, giro } = {}) {
+  function irA(p, { deUna = false, giro, inclina, por } = {}) {
     const [x, y] = librar(fijos, p), a = { x, y, z: nivel(modelo, x, y) + OJOS, inclina: entre(e.inclina, -0.12, 0.08), giro: e.giro, fov: lente(x, y) };
-    if (deUna || e.aire || giro !== undefined) { a.giro = mirarAbierto(fijos, [x, y], giro ?? e.giro); a.inclina = -0.04; }
+    if (por) { a.giro = giro; a.inclina = inclina; } // por una puerta se llega mirando el lugar
+    else if (deUna || e.aire || giro !== undefined) { a.giro = mirarAbierto(fijos, [x, y], giro ?? e.giro); a.inclina = -0.04; }
     a.giro = e.giro + Math.atan2(Math.sin(a.giro - e.giro), Math.cos(a.giro - e.giro));
-    const largo = Math.hypot(x - e.x, y - e.y, a.z - e.z);
+    const largo = Math.hypot(x - e.x, y - e.y, a.z - e.z), camino = por && ruta([[e.x, e.y], ...por, [x, y]]);
     empuje = 0; teclas.clear(); e.aire = false; caminar();
-    if (deUna || calmo) { viaje = null; Object.assign(e, a); abrir(0); mirar(); pintar(); } else { viaje = { t: 0, dura: entre(largo / 7, 0.45, 1.6), de: { ...e }, a }; pedir(); }
+    if (deUna || calmo) { viaje = null; Object.assign(e, a); abrir(0); mirar(); pintar(); } else { viaje = { t: 0, dura: camino ? entre(camino.largo / 2.2, 1.5, 4) : entre(largo / 7, 0.45, 1.6), de: { ...e }, a, camino }; // una puerta se cruza a paso de caminata
+      pedir(); }
   }
   const lente = (x, y) => abrirLente(bajoTecho(modelo, x, y) ? 74 : 62, 52);
 
@@ -159,7 +161,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     let cerca = null, d = 1.5, mueve = false;
     if (caminado && !e.aire) for (const h of hojas) { const k = Math.hypot(e.x - h.centro[0], e.y - h.centro[1]); if (k < d) { d = k; cerca = h; } }
     for (const h of hojas) {
-      const meta = +(h === cerca || (!caminado && h.clave === deja) || (dia ? dia.abiertas && h.interior : h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
+      const meta = +(h === cerca || (!caminado && h.clave === deja) || (dia ? dia.abiertas && h.interior : !!h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
       if (!falta) continue;
       if (Math.abs(falta) < 0.003 || !dt) h.k = meta; else { h.k += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
       h.poner(h.k);
@@ -175,6 +177,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     if (viaje) {
       const { de, a } = viaje, u = Math.min(1, (viaje.t += dt / viaje.dura)), k = u * u * (3 - 2 * u);
       for (const q of ['x', 'y', 'z', 'giro', 'inclina', 'fov']) e[q] = de[q] + (a[q] - de[q]) * k;
+      if (viaje.camino) [e.x, e.y] = viaje.camino.en(k);
       if (u === 1) viaje = null; else sigue = true;
     } else {
       const va = (...l) => l.some((t) => teclas.has(t)), avance = va('ArrowUp', 'KeyW') - va('ArrowDown', 'KeyS'), lado = va('KeyD') - va('KeyA'), giro = va('ArrowRight') - va('ArrowLeft');

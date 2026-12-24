@@ -66,14 +66,39 @@ export function nivel(m, x, y) {
 }
 export const bajoTecho = (m, x, y) => m.cuerpos.some((c) => enRect(c.rect, x, y));
 
+/**
+ * Dónde se queda y qué se mira al cruzar una puerta: el medio de la pared del fondo o, en un pasillo, su lado más largo. Nunca hacia atrás.
+ * En una pieza chica se entra apenas, para alcanzar a verla.
+ */
+function entrada(m, s, p, lado) {
+  const k = p.h ? 1 : 0, o = 1 - k, c = [...p.centro], v = [0, 0];
+  c[k] = lado > 0 ? p.rect[k + 2] + 0.1 : p.rect[k] - 0.1;
+  const r = m.recintos.flatMap((q) => q.rects ?? []).find((q) => enRect(q, ...c)), fondo = r ? Math.abs((lado > 0 ? r[k + 2] : r[k]) - p.fijo) : 9;
+  c[k] = p.fijo + lado * Math.min(0.9, Math.max(0.36, fondo * 0.36));
+  const en = librar(s, c); v[k] = lado * 4;
+  if (r) {
+    const menos = en[o] - r[o], mas = r[o + 2] - en[o];
+    if (fondo < 1.7 && r[o + 2] - r[o] > 3 * fondo) { v[k] = 0; v[o] = mas > menos ? mas : -menos; }
+    else { const hay = Math.max(0.3, Math.abs((lado > 0 ? r[k + 2] : r[k]) - en[k])); v[k] = lado * hay; v[o] = Math.max(-1.7 * hay, Math.min(1.7 * hay, (mas - menos) / 2)); }
+  }
+  return { en, giro: Math.atan2(v[1], v[0]), inclina: -Math.min(0.42, Math.atan(0.4 / Math.hypot(...v))) };
+}
+
+/** Camino por varios puntos, con las esquinas redondeadas: `en(k)` da el lugar en la fracción `k` del recorrido. */
+export function ruta(puntos) {
+  const l = [0]; for (let i = 1; i < puntos.length; i++) l.push(l[i - 1] + Math.hypot(puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]));
+  const largo = l.at(-1), punto = (d) => { let i = 1; while (i < l.length - 1 && d > l[i]) i++; const f = (d - l[i - 1]) / (l[i] - l[i - 1] || 1); return [0, 1].map((j) => puntos[i - 1][j] + (puntos[i][j] - puntos[i - 1][j]) * f); };
+  return { largo, en(k) { const d = k * largo, w = Math.min(0.35, d, largo - d), q = [-1, -0.5, 0, 0.5, 1].map((x) => punto(d + x * w)); return [0, 1].map((j) => q.reduce((a, b) => a + b[j], 0) / 5); } };
+}
+
 /** A dónde se camina al hacer clic en [x, y, z]: al piso, al otro lado de una puerta o cerca de lo que se tocó. */
 export function destino(m, s, desde, [x, y, z]) {
   const alto = z - nivel(m, x, y), lleva = (p, piso) => ({ en: librar(s, p), piso });
   const p = puertas(m).find((q) => alto < q.dintel + 0.05 && enRect(q.rect, x, y, 0.06));
   if (p) {
-    const k = p.h ? 1 : 0, lado = desde[k] < p.fijo ? 1 : -1, c = [...p.centro];
-    c[k] = p.fijo + lado * 0.9;
-    return { ...lleva(c, false), giro: p.h ? (lado * Math.PI) / 2 : lado > 0 ? 0 : Math.PI }; // se entra mirando hacia adentro
+    const k = p.h ? 1 : 0, lado = desde[k] < p.fijo ? 1 : -1, antes = [...p.centro];
+    antes[k] = p.fijo - lado * Math.min(0.7, Math.abs(desde[k] - p.fijo));
+    return { ...entrada(m, s, p, lado), piso: false, por: [antes] };
   }
   if (alto < 0.2) return Math.hypot(x - desde[0], y - desde[1]) < 60 ? lleva([x, y], true) : null;
   const d = Math.hypot(x - desde[0], y - desde[1]);

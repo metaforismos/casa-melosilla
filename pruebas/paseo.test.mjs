@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { RADIO, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, despejado, esRueda } from '../publico/paseo.js';
+import { RADIO, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, despejado, esRueda, ruta } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
 
 const versiones = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url))));
@@ -57,12 +57,30 @@ test('Un clic en el piso lleva ahí; en una puerta, al otro lado mirando hacia a
   assert.deepEqual(destino(v25, s, afuera, [27, 5.2, -0.02]), { en: [27, 5.2], piso: true });
   const p = puertas(v25).find((q) => !q.h && Math.abs(q.centro[1] - 4.36) < 0.01), [x, y] = p.centro;
   const d = destino(v25, s, afuera, [x + 0.05, y, 1.2]);
-  assert.ok(d.en[0] < x - 0.8 && Math.abs(d.giro) === Math.PI, JSON.stringify(d));
+  assert.ok(d.en[0] < x - 0.8 && Math.cos(d.giro) < -0.8, JSON.stringify(d));
   const vuelta = destino(v25, s, d.en, [x, y, 1.2]);
   assert.ok(vuelta.en[0] > x + 0.8 && vuelta.giro === 0);
   const muro = destino(v25, s, [28.5, 6], [x + 0.1, 6, 1.5]);
   assert.ok(muro.en[0] > x + 0.7 && !muro.piso);
   assert.equal(destino(v25, s, [21, 5], [21.5, 6, 3.3]), null); // el cielo no lleva a ninguna parte
+});
+
+test('Al cruzar una puerta se pasa por su centro y se llega mirando el lugar, nunca hacia atrás', () => {
+  const v = versiones.at(-1), s = solidos(v), pieza = ([x, y]) => v.recintos.find((r) => r.rects?.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d));
+  let cruces = 0;
+  for (const p of puertas(v)) for (const lado of [1, -1]) for (const corrido of [-0.8, 0, 0.8]) {
+    const k = p.h ? 1 : 0, desde = [...p.centro]; desde[k] -= lado * 1.6; desde[1 - k] += corrido;
+    const d = destino(v, s, desde, [...p.centro, 1.2]), nombre = `${p.centro} hacia ${lado}`, va = [Math.cos(d.giro), Math.sin(d.giro)];
+    assert.ok((d.en[k] - p.fijo) * lado > 0.3, `${nombre}: queda al otro lado`);
+    assert.ok(va[k] * lado > -1e-6, `${nombre}: no se da vuelta`);
+    const r = pieza(d.en), [a, b, c, e] = r?.rects.find(([a, b, c, e]) => d.en[0] >= a && d.en[0] <= c && d.en[1] >= b && d.en[1] <= e) ?? [];
+    if (r) { const x = d.en[0] + va[0] * 0.5, y = d.en[1] + va[1] * 0.5; assert.ok(x > a && x < c && y > b && y < e, `${nombre}: mira hacia ${r.id}`); }
+    // El camino cruza el muro por el hueco, con 25 cm a cada lado.
+    const q = ruta([desde, ...d.por, d.en]); let antes = desde;
+    for (let i = 1; i <= 200; i++) { const ya = q.en(i / 200); if ((antes[k] - p.fijo) * (ya[k] - p.fijo) <= 0) assert.ok(Math.abs(ya[1 - k] - p.centro[1 - k]) < (p.rect[3 - k] - p.rect[1 - k]) / 2 - 0.25, `${nombre}: pasa por el hueco`); antes = ya; }
+    assert.ok(Math.hypot(antes[0] - d.en[0], antes[1] - d.en[1]) < 1e-6); cruces++;
+  }
+  assert.ok(cruces >= 60);
 });
 
 test('Desde el aire se baja a lo que se tocó: adentro si es el techo, y mirando el muro si es un muro', () => {
