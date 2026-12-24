@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, techos, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, techos, vidriosDe, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -171,7 +171,7 @@ export function planta(m) {
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('') + (t.abierto ? rect(...t.abierto, 'proyeccion') + texto((t.abierto[0] + t.abierto[2]) / 2, t.abierto[1] - 0.2, 'Techo abierto', 't-m t-suave halo') : '')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
   const vigas = (m.vigas?.tramos ?? []).filter((v) => !vigaOculta(m, v)).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
   const divisor = m.divisor ? rect(...m.divisor.rect, 'divisor-planta') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
@@ -256,7 +256,7 @@ export function agua(m) {
   /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
   const corre = (p, cl) => p.slice(1).map((q, i) => { const a = p[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 1.5) return ''; const f = (t) => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]; return Array.from({ length: Math.max(1, Math.round(l / 6)) }, (_, j) => { const t = (j + 0.6) / Math.max(1, Math.round(l / 6)); return flecha(f(t - 0.3 / l), f(t), cl, 0.17); }).join(''); }).join('');
   const caida = Array.from({ length: 5 }, (_, i) => { const x = tr.rect[0] + ((tr.rect[2] - tr.rect[0]) * (i + 0.5)) / 5; return flecha([x, 7.1], [x, 4.9], 'cae'); }).join('') + [1.5, 4.5].map((y) => flecha([T.rect[0] + 7.2, y], [T.rect[0] + 9.6, y], 'cae')).join('');
-  const techo = rect(...tr.rect, 'cae-techo') + rect(...T.rect, 'cae-techo'), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
+  const techo = rect(...tr.rect, 'cae-techo') + vidriosDe(T).map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
   const nota = (x, y, t, c = 'n-agua', extra) => texto(x, y, t, `${extra === undefined ? 't-m ' : ''}halo ${c}`, extra), [a, b, c, d] = g;
   const filas = [['agua-canal', 'Canaleta'], ['agua-tubo', 'Agua del techo, por un tubo cerrado'], ['agua-dren', 'Dren de grava: junta el agua que se filtra del cerro'], ['agua-corona', 'Zanja sobre el talud: desvía el agua que baja del cerro'], ['gas-linea', 'Cañería de gas, por fuera']];
   return {

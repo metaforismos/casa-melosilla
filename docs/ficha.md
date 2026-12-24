@@ -1,6 +1,6 @@
-# Ficha de la casa, V44
+# Ficha de la casa, V45
 
-Sale del modelo `modelo/v44.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v45.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -124,7 +124,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 3. Losa de 15 cm sobre una plataforma plana; donde la casa entra en el cerro el terreno se corta, plano hasta 1 m de los muros y con un talud de 45°. La forma de sostenerlo la define el cálculo
 4. Luz del pasillo: no tiene ventana propia. Le llega desde el living, que queda abierto, y desde el fondo si la puerta de la suite está abierta
 5. Techo de la casa: un solo plano con la misma pendiente de antes. Parte en 2,95 m hacia el cerro y llega a 4,03 m al frente, 29 cm menos que en la U porque la casa es menos profunda
-6. Techo de la terraza y los autos: uno solo, de 11,9 × 6 m, que baja 5 % desde la casa hasta el final de los autos. Parte a 2,87 m, bajo el borde del techo de la casa, y deja 2,13 m libres al final: con más caída no se podría pasar. Una canaleta al final, con su bajada en la esquina del frente; pilares al medio y al borde. Sobre la mesa es de vidrio y no da sombra: en verano necesita un toldo o cañas, que no están dibujados
+6. Techo de la terraza y los autos: uno solo, de 11,9 × 6 m, que baja 5 % desde la casa hasta el final de los autos. Parte a 2,87 m, bajo el borde del techo de la casa, y deja 2,13 m libres al final: con más caída no se podría pasar. Una canaleta al final, con su bajada en la esquina del frente; pilares al medio y al borde. Sobre el fuego del quincho va abierto y sobre la mesa es de vidrio y no da sombra: en verano necesita un toldo o cañas, que no están dibujados
 7. Living, comedor, cocina, hall y dormitorio principal: cielo raso liso que sigue la pendiente del techo. En la cocina parte en 2,42 m; en el dormitorio principal, en 2,95 m; los dos llegan a 3,48 m al frente. El resto, con cielo plano a 2,55 m. Ninguna viga queda a la vista
 8. Vigas de 12 × 28 cm, de referencia: van del cerro al frente, ocultas sobre el cielo. Las cinco del living que miden 8,80 m necesitan un apoyo al medio o más altura: lo define el cálculo
 9. Vidrios altos del frente: de 2,60 a 3,34 m, los tres a la misma altura. Quedan 14 cm de muro entre el vidrio y el cielo, y 40 cm sobre las ventanas de abajo
@@ -141,7 +141,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 20. Dormitorio 3: 2,64 × 4,36 m (11,5 m²). Conserva la cama de dos plazas, de 1,40 × 2,00 m, con 60 cm de paso a los pies: por eso el muro no se corre más. Su clóset queda de 1,34 m
 21. Estudio: escritorio de muro a muro de 3,18 m y cama de 2,00 × 0,92 m a lo largo del pasillo, con el respaldo contra ese muro. Quedan 1,38 m libres entre la cama y el escritorio
 22. Zinc negro sobre cámara ventilada, por el calor
-23. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo vidrio y el resto a cielo abierto. De un material que no se queme
+23. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo vidrio, salvo el paño abierto sobre el fuego, y el resto a cielo abierto. De un material que no se queme
 24. Puerta de entrada: 1,12 m de ancho, en el muro de la terraza y bajo techo, casi en línea con el pasillo. Abre hacia adentro y hacia el living, así al entrar quedan a mano los percheros. Es también la salida a la terraza
 25. Autos: dos, uno al lado del otro, al costado de la terraza y a nivel con ella, sin escalón
 26. Paso de los autos a la puerta: 6 m en línea recta y bajo techo, de 1,53 m de ancho. La mesa de la terraza se acerca al quincho y deja 1,50 m frente al fuego. Las visitas cruzan la terraza y hacen el último tramo bajo techo
@@ -159,9 +159,9 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 38. Baño 2, agua en un solo muro: ducha, WC y lavamanos van contra el vestidor, en ese orden desde el cerro. El eje del WC queda a 40 cm de la ducha y a 46 cm del mueble del lavamanos, que conserva su 1,08 m. Al otro lado quedan 1,45 m libres frente al WC
 39. Luz de los baños (cálculo propio, 21 de junio y 21 de diciembre, con cielo despejado): el de la suite recibe cerca del doble que en la V31 y el baño 2, dos veces y media. Puede errar al doble en cada cifra; la comparación entre versiones es más firme
 40. Entrada: muro de 1,60 m de largo y 2,10 m de alto, abierto por arriba, con 80 cm de percheros a dos alturas (la de abajo para Alicia) y un recibidor de 70 × 35 cm para llaves y zapatos. Reemplaza el clóset cerrado de abrigos. Medidas de propuesta
-41. Quincho fijo al fondo de la terraza: 3,40 × 0,80 m, de albañilería, sin campana (Andrés). El fuego va al medio, de 1,40 m, con un ala de 1,00 m a cada lado: la nueva mide lo mismo que la que ya había. Tres muros de 1,35 m de alto protegen el fuego por atrás y los costados; ese alto es propuesta. El paño de techo sobre el fuego es de plancha y no de vidrio
+41. Quincho fijo al fondo de la terraza: 3,40 × 0,80 m, de albañilería, sin campana (Andrés). El fuego va al medio, de 1,40 m, con un ala de 1,00 m a cada lado: la nueva mide lo mismo que la que ya había. Tres muros de 1,35 m de alto protegen el fuego por atrás y los costados; ese alto es propuesta. El paño de techo sobre el fuego va abierto
 42. Largo total con terraza y autos: 31 m, 6 m menos que la casa en U. En el plano de venta las parcelas miden de ancho unos 70 m (33), 58 m (32) y 60 m (31). Faltan las distancias a los vecinos que exija la comunidad
-43. Humo del quincho: sin campana ni ducto se junta bajo el techo, que está a unos 2,70 m. Como el techo sube hacia la casa, el humo sin viento corre hacia ella y sale por los bordes. Lo resuelve dejar abierto el paño de plancha sobre el fuego, a costa de que ahí llueva. Por definir
+43. Humo del quincho: sale por un paño abierto del techo, de 3,10 × 1,20 m, justo sobre el fuego (Andrés). Va entre dos vigas y se alarga 1,30 m hacia la casa, porque el techo sube hacia allá y el humo corre pegado a él. Con viento igual puede entrar algo a la terraza: se ve en el lugar
 44. Fuego y bosque: ninguna rama a menos de 5 m del fuego y nada de leña guardada junto al quincho. Obliga a podar o sacar los árboles que caigan en ese círculo. No se encontró una norma chilena de distancia para una parrilla de casa: la guía de preparación (Biobío, 2023) aconseja 5 m
 45. Paneles solares: 15 de 1,72 × 1,13 m sobre los autos, medida de referencia; con unos 440 W cada uno suman 6,6 kW. Los que hagan falta dependen del consumo. Bajo ellos el vidrio no da luz, así que esa parte puede ser de plancha. La estructura se calcula con su peso
 46. Paneles casi planos: si la derecha de la casa queda al norte, la caída los inclina hacia el sol y rinden entre 3 y 7 % menos que en su mejor ángulo (cálculo propio, sin la sombra del cerro ni de los árboles). Con 5 % de caída juntan más polvo
@@ -200,3 +200,4 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 79. Agua del cerro: una zanja sobre el talud la desvía antes de llegar, y un dren de grava al pie recoge la que se filtra. Las bajadas van por un tubo cerrado en la misma zanja, aparte del dren, para no mojar la tierra junto a la casa. Todo sale por los dos costados hacia el frente, a pozos de infiltración lejos de la fosa. Trazado de propuesta: niveles y tamaños dependen del topógrafo y del estudio de suelo
 80. Frente a los balones el dren va cerrado y tapado: el gas pesa más que el aire y no debe encontrar por dónde bajar
 81. Pellet: mueble de madera de 1,56 × 0,60 × 1,40 m bajo el techo de la terraza, junto a la puerta de entrada, separado del piso y ventilado. Caben unos 40 sacos de 15 kg, cerca de lo que gasta la estufa en un año (cálculo propio, con sacos de 38 × 52 × 12 cm). Queda a unos 2,40 m del fuego del quincho y de los balones. En la logia no: es chica y la humedad echa a perder el pellet
+82. Lluvia por el paño abierto: moja el fuego, el ala del lado de la casa y 40 cm de la otra; la mesa, el pellet y la entrada quedan secos. El borde del paño lleva un forro que desvía el agua del techo. El mesón va sellado, el fuego con tapa y el piso de ahí cae hacia atrás, al dren. Forro, tapa y caída son propuesta

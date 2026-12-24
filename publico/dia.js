@@ -130,12 +130,12 @@ function entreHojas(C, x, y, z, dx, dy, dz) {
   }
   return pasa;
 }
-/** Techo de la terraza y los autos: el vidrio deja pasar casi toda la luz; la plancha y los paneles, nada. */
+/** Techo de la terraza y los autos: el vidrio deja pasar casi toda la luz; la plancha y los paneles, nada; el paño abierto, toda. */
 function bajoElAlero(m, x, y, z, dx, dy, dz) {
   const t = m.techoAutos; if (!t || dz <= 0) return 1;
   const u = (altoAutos(t, x) - z) / (dz + t.pendiente * dx); if (u < 0) return 1;
   const X = x + dx * u, Y = y + dy * u, en = ([a, b, c, d]) => X > a && X < c && Y > b && Y < d;
-  if (!en(t.rect)) return 1;
+  if (!en(t.rect) || (t.abierto && en(t.abierto))) return 1;
   return !t.modulos || (t.placa && en(t.placa)) || paneles(t).some(([a, b, c, d]) => en([a, b, c, d])) ? 0 : 0.72;
 }
 

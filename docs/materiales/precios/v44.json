@@ -254,5 +254,20 @@
   "tipo": "estimado",
   "fecha": "2026-12-24",
   "nota": "Precio supuesto. El tamaño sale del estudio de suelo"
+ },
+ {
+  "id": "tapa-fuego",
+  "producto": "Tapa de acero a medida para el fuego del quincho, 1,16 × 0,64 m",
+  "marca": "",
+  "formato": "1 un",
+  "precio": 70000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Precio supuesto, hecha por un hojalatero"
  }
 ]

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { altoTecho, esAlta, piezasAfuera, techosCostado } from '../publico/geometria.js';
+import { altoTecho, area, centroFuego, esAlta, paneles, perfiles, piezasAfuera, proyectar, techosCostado, vidriosDe } from '../publico/geometria.js';
 import { agua, planta } from '../publico/dibujo.js';
 import { circuitos } from '../publico/electrico.js';
 import { solidos } from '../publico/paseo.js';
@@ -78,3 +78,18 @@ for (const n of [...new Set(['v44', ultima()])]) {
 }
 
 test('Las versiones sin gas no cambian: nada pegado por fuera', () => { for (const v of ['v08', 'v27', 'v43']) assert.equal(piezasAfuera(leer(v)).length, 0); assert.ok(esAlta({ ante: 2.6 })); });
+
+test('V45: el techo se abre sobre el fuego y solo ahí', () => {
+  const v44 = leer('v44'), m = leer('v45'), t = m.techoAutos, [a, b, c, d] = t.abierto, q = m.quincho, [x, y] = centroFuego(q);
+  assert.ok(!t.placa && a <= q.fuego[0] - 0.4 && c >= q.fuego[1] + 0.4 && b <= q.rect[1] && d >= q.rect[3] + 0.3, 'cubre el fuego con holgura');
+  assert.ok(x - a > c - x, 'se alarga hacia donde sube el techo'); assert.ok([b, d].every((k) => perfiles(t, 'x').some((p) => Math.abs(p - k) < 1e-9)), 'de viga a viga');
+  // El vidrio que queda más el paño suman el techo, y ningún vidrio va sobre el fuego.
+  assert.ok(Math.abs(area(vidriosDe(t)) + area([t.abierto]) - area([t.rect])) < 1e-9); for (const [e, f, g, h] of vidriosDe(t)) assert.ok(!(x > e && x < g && y > f && y < h));
+  for (const p of paneles(t)) assert.ok(lejos(p, t.abierto) >= 1, 'panel solar');
+  const seco = (r, k, que) => assert.ok(lejos(r, t.abierto) >= k, `${que} se moja`); for (const z of m.muebles.filter((k) => k.fuera && ['mesa', 'silla'].includes(k.tipo))) seco(z.rect, 0.9, z.tipo); seco(muebles(m, 'bodega')[0].rect, 0.7, 'pellet'); seco([19.1, 3.8, 20.3, 4.92], 2, 'la entrada');
+  // El foco cuelga de la viga, no del aire.
+  const [f] = m.electrico.luces.find((l) => l.id === 'quincho').focos; assert.ok(perfiles(t, 'x').some((p) => Math.abs(p - f[1]) < 0.01));
+  // En los cortes que pasan por ahí, el vidrio se interrumpe; en los demás, no.
+  const cortes = (n, eje, pos) => proyectar(n, { eje, pos, hacia: eje === 'y' ? -1 : 1 }).piezas.filter((k) => k.clase === 'vidrio-cortado').length; assert.equal(cortes(m, 'y', 0.6), cortes(v44, 'y', 0.6) + 1); assert.equal(cortes(m, 'y', 3), cortes(v44, 'y', 3)); assert.equal(cortes(m, 'x', 24.4), cortes(v44, 'x', 24.4));
+  for (const k of ['muros', 'recintos', 'muebles', 'quincho', 'gas', 'lluvia', 'divisor', 'vigas']) assert.deepEqual(m[k], v44[k], k);
+});

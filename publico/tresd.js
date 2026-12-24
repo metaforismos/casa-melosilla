@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, vidriosDe, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -629,7 +629,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
       if (!t.modulos) plano(a, b, c, d, 0, g, M.cubierta);
       else {
         const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
-        plano(a, b, c, d, 0, v, M.vidrio, false);
+        for (const p of vidriosDe(t)) plano(...p, 0, v, M.vidrio, false);
+        if (t.abierto) for (const x of [t.abierto[0], t.abierto[2]]) techo.add(caja(x - 0.025, t.abierto[1], H(x) - pg, x + 0.025, t.abierto[3], H(x) + 0.04, M.marco)); // borde del paño abierto
         techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
         for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
       }

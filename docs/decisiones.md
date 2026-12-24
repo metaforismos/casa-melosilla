@@ -35,7 +35,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. De los autos se llega a la casa bajo techo (V20).
 2. La entrada es por la terraza (V24). La puerta antigua del patio se elimina (V25).
 3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25).
-4. Quincho al fondo de la terraza (V22), **sin campana y con un ala a cada lado del fuego** (V44, Andrés); la parrilla del frente se sacó (V21). Sin campana el humo queda bajo el techo: falta decidir si se deja abierto el paño sobre el fuego.
+4. Quincho al fondo de la terraza (V22), **sin campana y con un ala a cada lado del fuego** (V44, Andrés); la parrilla del frente se sacó (V21). **El techo va abierto sobre el fuego para que salga el humo** (V45, Andrés: «Sí, déjalo abierto»), sabiendo que ahí llueve. Tamaño, forro, tapa del fuego y caída del piso son propuesta mía.
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
 
 ## Energía y obra
@@ -146,3 +146,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V42 | La V41 con las dos ventanas del frente del living comedor a 0,80 m del piso, en línea con la del costado, y el plano eléctrico: enchufes, luces, interruptores, circuitos, tablero y qué sigue andando si se corta la luz. |
 | V43 | La V42 con la ventana del dormitorio principal también a 0,80 m: todas las de abajo del frente, en una sola línea. |
 | V44 | Calefont en la logia y dos balones de 45 kg detrás de la cocina; canaletas, bajadas y dren en la vista nueva «Agua y gas»; quincho sin campana y con dos alas; estufa a pellet con salida por el muro y mueble para el pellet junto a la entrada. |
+| V45 | La V44 con el techo de la terraza abierto sobre el fuego del quincho: un paño de 3,10 × 1,20 m. |

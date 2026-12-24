@@ -309,18 +309,19 @@ export function lista(m) {
     mo('inst-gas', 'Red de gas y declaración TC6', 'Incluye el radier del gabinete', 1, EST);
   }
 
-  const T = k.techoF, tm2 = area([T.rect]), placa = area([T.placa]), autos = k.ext.autos;
+  const T = k.techoF, tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = k.ext.autos;
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: 'Vidrio solo sobre la terraza. Bajo los paneles solares va plancha: ahí el panel ya tapa la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
-  r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa, 5, PLANO);
+  r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa - abierto, 5, PLANO);
   r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
-  r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : 'Bajo los paneles y sobre el fuego del quincho', autos + placa, 20, PLANO);
+  r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : placa ? 'Bajo los paneles y sobre el fuego del quincho' : 'Bajo los paneles', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);
   if (ll) r('bajada-110', 'Bajada de 110 mm', 'En la esquina del frente', ll.canaletas[1].z[0] + m.alturas.losa, 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22, EST);
+  if (abierto) r('hojalateria', 'Forro del paño abierto', 'Su borde, sobre el fuego del quincho', 2 * (T.abierto[2] - T.abierto[0] + T.abierto[3] - T.abierto[1]), 10, PLANO);
   mo('mo-plancha', 'Poner la plancha', '', autos + placa, PLANO);
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
@@ -345,6 +346,7 @@ export function lista(m) {
   if (m.quincho.campana) r('campana-quincho', 'Campana de acero', '1,40 m de ancho', 1, 0, PLANO);
   if (m.quincho.ducto) r('ducto-quincho', 'Ducto de acero', `Sale por el techo hasta ${fmt(m.quincho.ducto.alto)} m`, m.quincho.ducto.alto - m.quincho.campana.a, 10, PLANO);
   if (m.quincho.ducto) r('gorro-quincho', 'Gorro y malla contra chispas', '', 1, 0, PLANO);
+  if (abierto) r('tapa-fuego', 'Tapa de acero para el fuego', 'Queda bajo la lluvia', 1, 0, EST);
   mo('mo-quincho', 'Construir el quincho', '', 1, EST);
 
   abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. Marca y modelo los define Franklin: el inversor y las baterías tienen que ser compatibles y estar autorizados por la SEC.` });

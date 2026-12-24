@@ -54,6 +54,14 @@ export function piezasAfuera(m) {
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
 
+/** Lo que queda de un tramo [p, q] al sacarle el hueco [e, f]. */
+export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
+/** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45). */
+export function vidriosDe({ rect: [a, b, c, d], abierto }) {
+  if (!abierto) return [[a, b, c, d]];
+  const [e, f, g, h] = abierto; return [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
+}
+
 /** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
 /** Líneas de apoyo de un techo de vidrio: corren según su caída y se reparten parejas en el otro sentido. */
@@ -356,7 +364,8 @@ export function proyectar(m, vista) {
     if (eje !== caida) {
       lejos.push({ clase: 'perfil', hondo: h, pts: P([[s0, H(s0) - pg], [s1, H(s1) - pg], [s1, H(s1)], [s0, H(s0)]]) });
       (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'perfil', hondo: h, pts: rectP(s1 - ba, s1, H(s1) - bg, H(s1)) });
-      if (corta) cortado.push({ clase: 'vidrio-cortado', linea: P([[s0, H(s0)], [s1, H(s1)]]) });
+      const o = t.abierto && [t.abierto[caida === 'x' ? 0 : 1], t.abierto[caida === 'x' ? 2 : 3], t.abierto[caida === 'x' ? 1 : 0], t.abierto[caida === 'x' ? 3 : 2]];
+      if (corta) for (const [u, v] of o && pos > o[2] && pos < o[3] ? sinHueco(s0, s1, o[0], o[1]) : [[s0, s1]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(u)], [v, H(v)]]) });
       return;
     }
     const cercano = corta ? pos : hacia > 0 ? s0 : s1, lejano = hacia > 0 ? s1 : s0, z = Math.min(H(cercano), H(lejano)), zl = Math.max(H(cercano), H(lejano));
@@ -364,7 +373,8 @@ export function proyectar(m, vista) {
     lejos.push({ clase: 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
     for (const x of perfiles(t, caida)) lejos.push({ clase: 'perfil', hondo: h, pts: rectP(...barra(x), z, zl) });
     if (corta) {
-      cortado.push({ clase: 'vidrio-cortado', linea: P([[k0, H(pos)], [k1, H(pos)]]) });
+      const o = t.abierto && [t.abierto[caida === 'x' ? 0 : 1], t.abierto[caida === 'x' ? 2 : 3], t.abierto[caida === 'x' ? 1 : 0], t.abierto[caida === 'x' ? 3 : 2]];
+      for (const [u, v] of o && pos > o[0] && pos < o[1] ? sinHueco(k0, k1, o[2], o[3]) : [[k0, k1]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(pos)], [v, H(pos)]]) });
       for (const x of perfiles(t, caida)) cortado.push({ clase: 'techo-cortado', pts: rectP(...barra(x), H(pos) - pg, H(pos)) });
     }
     if (hondo(s1) > 0) lejos.push({ clase: 'perfil', hondo: hondo(s1), pts: rectP(k0, k1, H(s1) - bg, H(s1)) });
