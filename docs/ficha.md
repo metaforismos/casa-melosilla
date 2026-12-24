@@ -1,6 +1,6 @@
-# Ficha de la casa, V34
+# Ficha de la casa, V35
 
-Sale del modelo `modelo/v34.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v35.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -82,7 +82,7 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 |---|---|
 | Losa | 176,64 m² |
 | Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 128,70 m² sin ellos |
-| Tabiques | 56,36 m de largo · 155,85 m² con vanos · 141,44 m² sin ellos |
+| Tabiques | 55,00 m de largo · 152,38 m² con vanos · 137,97 m² sin ellos |
 | Techo de la casa | 177,91 m², sin aleros |
 | Vidrio | 48,86 m²: 39,66 fijo y 9,20 que se abre |
 | Focos embutidos | 30 |
@@ -106,10 +106,10 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 13. Distribución: del lado del cerro, de la cocina hacia la suite, van la logia, el estudio, el baño, el vestidor y el baño de la suite, todos de 3,00 m de fondo. Del lado del frente van las tres habitaciones, de 4,36 m de fondo. Andrés dio el pasillo de 1,20 m, los 3 m de la logia y que las habitaciones fueran más grandes; los anchos de cada pieza son propuesta
 14. Logia: 2,84 × 3,00 m, con puerta de corredera a la cocina y puerta y ventana hacia el cerro. L lavadora, S secadora, C congelador, contra el pasillo; mesón bajo la ventana
 15. Cocina en L: el ala nueva mide 2,78 × 0,66 m y reemplaza la despensa. Sobre ella, ventana fija de 1,90 × 0,80 m hacia el quincho, a 2,70 m del fuego. Las dos ventanas de la cocina parten a 1,40 m del piso (en la V31, a 1,10): quedan 50 cm de muro con cerámica sobre el mesón. Bajo el ala cabe cerca de la cuarta parte de lo que guardaba la despensa
-16. Clósets en obra (vestidor, Alicia, dormitorio 3 y estudio): cada uno cierra con un muro corto a ras de sus puertas y llega al cielo, a 2,55 m. Puertas con la misma tabla blanca, con las líneas de corrido, y sin tirador: abren con un toque. Con los 25 cm de más arriba guardan cerca de 12 % más que los muebles de la V33
+16. Clósets en obra (vestidor, Alicia y dormitorio 3; el estudio no lleva): cada uno cierra con un muro corto a ras de sus puertas y llega al cielo, a 2,55 m. Puertas con la misma tabla blanca, con las líneas de corrido, y sin tirador: abren con un toque. Con los 25 cm de más arriba guardan cerca de 14 % más que los mismos clósets en la V33
 17. Dormitorio Alicia: 3,76 × 4,36 m (16,4 m²; en la V32, 14,0). Cama de 1,05 × 2,00 m con el respaldo hacia el living, clóset de 2,52 m, escritorio con la luz por la izquierda, repisa de 1,68 m de largo y 75 cm de alto para juguetes y una alfombra de 1,80 × 1,30 m frente a la ventana, que marca el lugar para jugar. La repisa y la alfombra son propuesta
 18. Dormitorio 3: 2,64 × 4,36 m (11,5 m²). Conserva la cama de dos plazas, de 1,40 × 2,00 m, con 60 cm de paso a los pies: por eso el muro no se corre más. Su clóset queda de 1,34 m
-19. Estudio: escritorio de muro a muro de 3,18 m, clóset de 1,22 m, más alto que antes y cama de 2,00 × 0,92 m a lo largo del pasillo, con el respaldo contra ese muro. Quedan 1,38 m libres entre la cama y el escritorio
+19. Estudio: escritorio de muro a muro de 3,18 m y cama de 2,00 × 0,92 m a lo largo del pasillo, con el respaldo contra ese muro. Quedan 1,38 m libres entre la cama y el escritorio
 20. Zinc negro sobre cámara ventilada, por el calor
 21. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo vidrio y el resto a cielo abierto. De un material que no se queme
 22. Puerta de entrada: 1,12 m de ancho, en el muro de la terraza y bajo techo, casi en línea con el pasillo. Abre hacia adentro y hacia el living, así al entrar quedan a mano los percheros. Es también la salida a la terraza

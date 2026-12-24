@@ -807,6 +807,13 @@ test('V34: los clósets son parte de los muros, de piso a cielo, y guardan más 
   const otros = (m) => m.muebles.filter((q) => q.tipo !== 'closet'); assert.deepEqual(otros(v34), otros(v33), 'lo demás no se mueve');
 });
 
+test('V35: el estudio queda sin clóset y con el piso libre; lo demás es la V34', () => {
+  const v34 = leer('v34.json'), v35 = leer('v35.json'), [a, b, c, d] = v35.recintos.find((r) => r.id === 'estudio').rects[0], en = ({ rect: [e, f, g, h] }) => e >= a - 0.01 && f >= b && g <= c && h <= d;
+  assert.deepEqual(v35.muebles.filter(en).map((q) => q.tipo).sort(), ['divan', 'escritorio', 'silla']); assert.ok(!v35.muros.some((w) => /^closet-estudio/.test(w.id)));
+  const mesa = v35.muebles.find((q) => en(q) && q.tipo === 'escritorio').rect, cama = v35.muebles.find((q) => q.tipo === 'divan').rect; assert.ok(cama[1] - mesa[3] >= 1.3, 'piso libre de lado a lado');
+  assert.deepEqual(v35.muebles, v34.muebles.filter((q) => !(q.tipo === 'closet' && en(q)))); assert.deepEqual(v35.muros, v34.muros.filter((w) => !/^closet-estudio/.test(w.id)));
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');
