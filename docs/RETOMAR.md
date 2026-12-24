@@ -13,7 +13,8 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V41 (cerca de $190 M con imprevistos) está en la página de materiales.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V41 (cerca de $194 M con imprevistos, con inversor híbrido y dos baterías) está en la página de materiales.
+- Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
 ## Qué mostró el terreno
@@ -28,7 +29,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. No está dibujado: no hacerlo sin su OK.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
-4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
+4. Construye **Franklin** (decidido el 24-dic). Falta su precio por la mano de obra y si Andrés compra los materiales, como supone hoy la página de costos.
 5. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
 6. Hoja de salida también en el estudio, que tiene una cama y hoy solo una proyectante. Ya se le preguntó: no repetir.
 7. **Convención de ventanas** (la pidió el 24-dic; propuesta contada en el chat, sin respuesta, no repetir la pregunta). Todas terminan a 2,20 m. Parten a 0,40 en living y comedor, 0,80 en dormitorios, paso de la suite y estudio, y 1,40 en cocina, logia y baños; la del espejo, a 1,80. Cambios sobre la V40 (revisar con las medidas de la V41): living a la terraza 2,20 × 1,80; frente del dormitorio principal 2,90 × 1,40 de un paño; paso de la suite 0,70 × 1,40; estudio 2,20; cocina al quincho 1,80; logia 1,20 × 0,80 entera; baño 2 1,80 × 0,80 con hoja de 0,90; tina 1,20 × 0,80; espejo 1,80 × 0,40. Probada en una copia: 48,9 → 48,2 m² de vidrio, living 7,1 renovaciones, luz de la logia −33 % y del baño 2 −14 %.

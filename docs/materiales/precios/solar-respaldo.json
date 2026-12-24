@@ -1,0 +1,145 @@
+[
+ {
+  "id": "inversor-hibrido",
+  "producto": "Inversor híbrido monofásico 6 kW GoodWe GW6000-ES-20 G2",
+  "marca": "GoodWe",
+  "formato": "1 un",
+  "precio": 1737400,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solares.cl",
+  "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-6kw-goodwe-gw6000-es-20-g2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Pasa a las baterías en menos de 10 ms. Con stock el 24-dic",
+  "corto": "GoodWe ES G2"
+ },
+ {
+  "id": "hibrido-deye",
+  "producto": "Inversor híbrido monofásico 6 kW 48 V Deye SUN-6K-SG04LP1-EU-SM2",
+  "marca": "Deye",
+  "formato": "1 un",
+  "precio": 1633156,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solares.cl",
+  "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-6-kw-48v-deye-sun-6k-sg04lp1-eu-sm2",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Con stock el 24-dic. Confirmar autorización SEC",
+  "corto": "Deye SUN-6K",
+  "opcion_de": [
+   "inversor-hibrido"
+  ]
+ },
+ {
+  "id": "hibrido-solplanet",
+  "producto": "Inversor híbrido monofásico 6 kW 48 V Solplanet",
+  "marca": "Solplanet",
+  "formato": "1 un",
+  "precio": 1488690,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solares.cl",
+  "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-6kw-48v-solplanet",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La salida de respaldo es de 5.000 VA. Con stock el 24-dic. Confirmar autorización SEC",
+  "corto": "Solplanet",
+  "opcion_de": [
+   "inversor-hibrido"
+  ]
+ },
+ {
+  "id": "bateria-5",
+  "producto": "Batería de litio Pylontech Fidus 5,12 kWh 48 V",
+  "marca": "Pylontech",
+  "formato": "1 un",
+  "precio": 1099990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "DMU",
+  "url": "https://dmu.cl/bateria-litio-5kwh-anticorrosion-fidus-pylontech",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La tienda pide cotizar antes de comprar. El cable al inversor se compra aparte",
+  "corto": "Dos Pylontech Fidus de 5 kWh"
+ },
+ {
+  "id": "bateria-felicity",
+  "producto": "Batería de litio Felicity Solar FLA48100-EU 5,1 kWh",
+  "marca": "Felicity Solar",
+  "formato": "1 un",
+  "precio": 992251,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solares.cl",
+  "url": "https://www.solares.cl/tienda/baterias-de-litio/bateria-de-litio-51-2v-100ah-fla48100-eu-felicity-solar",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Con stock el 24-dic. Confirmar que converse con el inversor",
+  "corto": "Dos Felicity de 5 kWh",
+  "opcion_de": [
+   "bateria-5"
+  ]
+ },
+ {
+  "id": "bateria-goodwe",
+  "producto": "Batería GoodWe LX U5.0-30 5 kWh 48 V",
+  "marca": "GoodWe",
+  "formato": "1 un",
+  "precio": 2177700,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solares.cl",
+  "url": "https://www.solares.cl/tienda/baterias-de-litio/goodwe-lx-u5-0-30-bateria-litio-lfp-lynx-u-g3-para-48v-5kwh",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La misma marca del inversor. Con stock el 24-dic",
+  "corto": "Dos GoodWe de 5 kWh",
+  "opcion_de": [
+   "bateria-5"
+  ]
+ },
+ {
+  "id": "bateria-16",
+  "producto": "Batería de litio Pylontech Fidus Plus Pro 16 kWh 48 V",
+  "marca": "Pylontech",
+  "formato": "1 batería de 16 kWh",
+  "precio": 2519000,
+  "iva_incluido": true,
+  "rinde": 2,
+  "unidad": "un",
+  "tienda": "DMU",
+  "url": "https://dmu.cl/bateria-litio-16kwh-fidus-l16-pro-pylontech",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Una sola en vez de dos: guarda 60 % más. La tienda la declara compatible con GoodWe ES y Deye y pide cotizar antes de comprar",
+  "corto": "Una Pylontech de 16 kWh",
+  "opcion_de": [
+   "bateria-5"
+  ]
+ },
+ {
+  "id": "mo-respaldo",
+  "producto": "Tablero de respaldo, cables, protecciones y conexión de baterías",
+  "marca": "",
+  "formato": "1 sistema",
+  "precio": 400000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "gl",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Precio supuesto: lo cotiza Franklin",
+  "corto": "Tablero y conexión"
+ }
+]

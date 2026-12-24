@@ -37,6 +37,10 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 4. Quincho con campana al fondo de la terraza (V22); la parrilla del frente se sacó (V21).
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
 
+## Energía y obra
+1. **Construye Franklin**, vecino de Andrés y experto en sistemas fotovoltaicos (Andrés, 24-dic). Es quien fue a medir el terreno.
+2. **Inversor híbrido y dos baterías «para partir»** (Andrés, 24-dic), para que la estufa y lo básico sigan andando si se corta la luz. Es el tipo de sistema que Franklin ya tiene. Reemplaza el «sin baterías al principio» del informe fotovoltaico. Propuesta mía: baterías de 5 kWh, marca por definir con Franklin.
+
 ## Interiores
 1. **Ninguna parte de la casa lleva vigas a la vista** (V28). Living, comedor y cocina (V25) y dormitorio principal (V28) van con cielo liso que sigue la pendiente y focos embutidos.
 2. Logia con ventana, una lavadora, secadora y puerta de acceso (V10).
