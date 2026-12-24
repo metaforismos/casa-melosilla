@@ -7,7 +7,7 @@ Punto de partida para seguir otro día. Al 23-dic-2026.
 - **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U: los costos y las etapas hay que rehacerlos.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Los costos y las etapas hay que rehacerlos.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
 ## Qué mostró el terreno
@@ -24,6 +24,7 @@ Punto de partida para seguir otro día. Al 23-dic-2026.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
 5. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
+6. Hoja de salida también en el estudio, que tiene una cama y hoy solo una proyectante. Ya se le preguntó: no repetir.
 
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
@@ -45,6 +46,7 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 | Qué | Dónde |
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
+| Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |
@@ -56,6 +58,9 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 
 ## Herramientas
 - `npm test`: medidas, vanos, muebles y vistas.
+- `node herramientas/ficha.mjs`: escribe `docs/ficha.md` desde la última versión. `npm test` falla si quedó atrás.
+- `node herramientas/capturas3d.mjs v30 <carpeta> 'Dormitorio 2,El claro'`: imágenes del 3D por parada. Con `todas` carga cada versión y cuenta los errores.
+- `node herramientas/fluidez.mjs v30`: cuadros por segundo, como el MacBook o como un teléfono.
 - `node herramientas/laminas.mjs v30 <carpeta>`: planta, terreno, fachadas y cortes en imágenes.
 - `node herramientas/huella.mjs`: una huella por versión. Antes y después de tocar el código deben ser iguales.
 - `python3 herramientas/formato.py modelo/vNN.json`: ordena un modelo nuevo.

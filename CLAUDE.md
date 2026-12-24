@@ -3,7 +3,7 @@
 Proyecto personal de Andrés: comprar un terreno en **Melosilla (Casablanca, no es Chiloé)** y construir la casa de
 Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página donde se itera el diseño.
 
-**Para retomar, partir por `docs/RETOMAR.md`** (dónde quedó, qué falta y dónde está cada cosa). Lo ya decidido está en `docs/decisiones.md`: no volver a preguntarlo. Al cerrar una sesión, poner los dos al día.
+**Para retomar, partir por `docs/RETOMAR.md`** (dónde quedó, qué falta y dónde está cada cosa). Lo ya decidido está en `docs/decisiones.md`: no volver a preguntarlo. Al cerrar una sesión, poner los dos al día. Las medidas de la última versión están en `docs/ficha.md`, que se genera (`node herramientas/ficha.mjs`).
 
 **Estado (2026-12-23):** V30, por validar (la V27 sin vigas a la vista, con la mayoría de las ventanas fijas y una hoja de salida por dormitorio): **rectángulo de 19 × 9 m** con pasillo de 1,20 m corrido hacia el cerro (Andrés, después de medir con Franklin). Ya no hay forma en U, galería ni patio interior. **Sin piscina** hasta que Andrés valide el terreno. V08 a V29 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, **sin clave** desde el 23-dic (Andrés): variable `ABIERTA=1` en Railway. Para volver a pedirla, borrar `ABIERTA`: la clave sigue en `CLAVE` y en `local/publicada.json`.
@@ -20,8 +20,8 @@ Los archivos de `local/` no se suben.
    deja cada lectura (se versiona al cerrar la sesión): no editarla a mano.
 3. Un cambio de diseño es una **versión nueva**: copiar el último `modelo/vNN.json` al número siguiente (con su `id`, `nombre`, `fecha`,
    `resumen`) y editar esa. Las anteriores no se tocan. Los errores de copia de la lámina sí se corrigen en la misma.
-4. `npm test` antes de dar por listo: medidas, vanos, muebles y todas las vistas. Si cambió el código, `node herramientas/huella.mjs` antes y después: las versiones anteriores no deben cambiar.
-5. Mirar las láminas (`herramientas/laminas.mjs`) y el 3D; tras el push, `herramientas/verificar_publicada.py`.
+4. Con una versión nueva, `node herramientas/ficha.mjs`. `npm test` antes de dar por listo: medidas, vanos, muebles y todas las vistas. Si cambió el código, `node herramientas/huella.mjs` antes y después: las versiones anteriores no deben cambiar.
+5. Mirar las láminas (`herramientas/laminas.mjs`) y el 3D (`herramientas/capturas3d.mjs`); tras el push, `herramientas/verificar_publicada.py`.
 
 Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración en `~/proyectos/.claude/launch.json`).
 
@@ -95,13 +95,13 @@ mira · los renders anteriores se descartaron por errores.
 - `docs/fuentes/Casa-U-V08.pdf`: láminas V08 (dicen «Chiloé» por error). `local/` (no se versiona): traspaso del 21-dic,
   presentación de Bosques de Melosilla y plano de venta de las parcelas 31, 32 y 33, que trae RUT de terceros.
 - La planilla «Cubicación Casa Melosilla V17» (artifact `Rokz7yzAM3dJ26f4qug9Yx`) es de **otra casa**: sobre 17 pilares
-  de acero, 128,8 m² interiores. No usar sus cantidades para la casa en U.
+  de acero, 128,8 m² interiores. No usar sus cantidades: las de hoy están en `docs/ficha.md`.
 - **Terreno** (plano de venta, jun-2026, vectorial): el norte está arriba de la hoja; en la vista grande 250 m = 864,5 pt del PDF;
   curvas cada 2 m (duplicadas en el PDF) con cotas escritas como trazos cada 10 m. El cerro sube hacia el poniente: ≈ 360 m
   junto al camino de abajo (oriente) y más de 420 m arriba. Ancho de norte a sur: 33, 70 m; 32, 58 m; 31, 60 m. En las tres parcelas lo más plano está en los primeros 60 m
   desde ese camino (menos de 4 m de desnivel bajo una casa de 31 × 12 m). Es lectura del plano, no levantamiento.
 - Si la casa da la espalda al poniente, su derecha (los autos) queda al norte.
-- **Costos y etapas son de la casa en U: no usarlos para la V27** (revisión de cinco expertos, 23-dic): `docs/revision-expertos.md`; informes y cálculos en `docs/revision/`. La V25 cambia la entrada de la primera etapa (ahí se explica). Propuesta por validar: partir por los dormitorios (x 4,20–18,40; 77 m², $60 M sin la parcela)
+- **Costos y etapas de los expertos son de la casa en U: no usarlos para el rectángulo** (revisión de cinco expertos, 23-dic): `docs/revision-expertos.md`; informes y cálculos en `docs/revision/`. La V25 cambia la entrada de la primera etapa (ahí se explica). Propuesta por validar: partir por los dormitorios (x 4,20–18,40; 77 m², $60 M sin la parcela)
   y crecer hacia el living y después la suite. Los cortes de etapa son x = 4,20 y x = 18,40: ningún vano ni mueble fijo los cruza. Los precios no están cotizados.
 - Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y cotizaciones de obra.
 - En Mando: `personales/casa-melosilla`. Terreno y obra no están en el plan de deudas ni en la meta de patrimonio.

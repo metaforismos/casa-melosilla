@@ -3,7 +3,26 @@
 23-dic-2026, sobre la V23 (el arquitecto ya contó la puerta de la V24). Cinco expertos, agentes de IA: constructor civil, calefacción y energía, interiores, fotovoltaico y arquitecto. Informes completos y cálculos en `revision/`.
 **Es una propuesta: falta que Andrés decida.** Nada de esto va en la página, que está abierta.
 
-**Ojo: todo esto es sobre la casa en U (V23 a V25).** La V27 es un rectángulo de 171 m² (la U tenía 192), con otras piezas y otros muros. Los costos, los cortes de etapa (x = 4,20 y 18,40), las vigas, la ventilación y el sol hay que rehacerlos. Siguen valiendo los permisos, la compra por partes y las preguntas.
+**Ojo: todo esto es sobre la casa en U (V23 a V25).** Desde la V27 la casa es un rectángulo de 171 m² (la U tenía 192), con otras piezas y otros muros.
+
+## Qué sigue valiendo para el rectángulo (V30)
+
+| Tema | Hoy |
+|---|---|
+| Permisos, compra de la parcela y plan regulador | **Vale.** DFL 2 tiene tope de 140 m²: la casa completa no califica |
+| Resistencia al fuego de 30 minutos sobre 140 m² | **Vale** |
+| Muro SIP con lana por fuera, aislar bajo el radier, splits sin piso radiante | **Vale** |
+| Control solar en los vidrios al sol de la tarde | **Vale**; falta recalcular cuánto, con las ventanas de la V30 |
+| Paneles: 9, o 13 con auto eléctrico | **Vale**; hay 15 dibujados |
+| Zanja con dren entre el cerro y la casa | **Vale**: toda el agua del techo cae ahí |
+| Girar el frente 15° hacia el norte | **Vale**; se decide con la parcela |
+| Vigas largas del living | **Cambió:** son cinco de 8,80 m, ocultas, y necesitan un apoyo al medio o más altura. Lo define el calculista |
+| Muros contra sismo en el frente del living | **Sigue abierto:** de 8,2 m, 6,6 son ventana |
+| Distancia al cerro | **Sigue abierto:** el arquitecto pedía 3 m y hoy queda 1 m plano antes del talud |
+| Hojas que se abren | **Resuelto:** 11, no 18 (`calculos/energia/aire_rectangulo.py`) |
+| Tina, shower door, clóset de llegada y despensa | **Resuelto:** dibujados desde la V27 |
+| Galería, patio, viga cruzada en y = 5,40, cortes en x = 4,20 y 18,40, entrada de la E1 | **Ya no aplica** |
+| Costos y etapas | **Rehacer** |
 
 ## Qué cambia con la V25
 Los informes no la conocían. Los costos de abajo no están recalculados.

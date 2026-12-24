@@ -1,0 +1,132 @@
+# Ficha de la casa, V30
+
+Sale del modelo `modelo/v30.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+
+## Medidas generales
+
+| Qué | Medida |
+|---|---|
+| Largo × fondo, entre ejes de muros | 19,00 × 9,00 · 171,00 m² |
+| Largo × fondo, por fuera | 19,20 × 9,20 · 176,64 m² |
+| Superficie útil, sin muros | 159,45 m² |
+| Alto del techo, por fuera | 2,95 hacia el cerro y 4,03 al frente, 12 % de pendiente |
+| Cielo inclinado (living, comedor, cocina, hall y dormitorio principal) | sube hacia el frente y llega a 3,48; en el muro del cerro, 2,42 |
+| Cielo plano (lo demás) | 2,55 |
+| Muros exteriores y tabiques | 0,20 y 0,12 de espesor |
+| Terraza | 5,90 × 9,10 · 53,69 m² |
+| Autos | 6,00 × 6,00 · 36,00 m² |
+| Techo de la terraza y los autos | 11,90 × 6,00, baja 5 % hacia afuera, con 15 paneles de 1,72 × 1,13 |
+
+## Recintos
+
+| Recinto | Medida libre | m² | Vidrio m² | Vidrio / piso | Se abre m² |
+|---|---|---|---|---|---|
+| Pasillo | 6,64 × 1,20 | 7,97 | – | – | – |
+| Baño suite | 2,26 × 3,00 | 6,78 | 0,84 | 12 % | 0,84 |
+| Vestidor | 1,62 × 3,12 | 5,05 | – | – | – |
+| Paso de la suite | en L | 4,94 | 0,95 | 19 % | 0,00 |
+| Dormitorio principal | 4,00 × 4,36 | 17,44 | 8,89 | 51 % | 1,96 |
+| Dormitorio 2 | 3,20 × 4,36 | 13,95 | 3,36 | 24 % | 0,98 |
+| Dormitorio 3 | 3,20 × 4,36 | 13,95 | 3,36 | 24 % | 0,98 |
+| Baño 2 | 2,10 × 3,00 | 6,30 | 0,72 | 11 % | 0,72 |
+| Estudio | 3,26 × 3,00 | 9,78 | 3,36 | 34 % | 0,84 |
+| Hall, cocina, comedor y living | en L | 64,76 | 23,57 | 36 % | 2,67 |
+| Logia | 2,84 × 3,00 | 8,52 | 1,32 | 15 % | 0,66 |
+
+## Ventanas
+
+18 ventanas, 46,37 m² de vidrio. Se abren 11 hojas, 9,65 m². Numeradas por lado, del cerro en adelante.
+
+| N° | Dónde | Lado | Ancho × alto | Desde el piso | Cómo es | m² |
+|---|---|---|---|---|---|---|
+| V1 | Baño suite | Cerro | 1,20 × 0,70 | 1,50 | Proyectante, vidrio translúcido | 0,84 |
+| V2 | Baño 2 | Cerro | 1,20 × 0,60 | 1,60 | Proyectante, vidrio translúcido | 0,72 |
+| V3 | Estudio | Cerro | 2,40 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,60 × 1,40 | 3,36 |
+| V4 | Logia | Cerro | 1,20 × 1,10 | 1,10 | Fija, con hoja proyectante de 0,60 × 1,10 | 1,32 |
+| V5 | Cocina | Cerro | 1,80 × 1,10 | 1,10 | Fija, con hoja proyectante de 0,90 × 1,10 | 1,98 |
+| V6 | Living, a la terraza | Terraza | 2,20 × 1,40 | 0,80 | Fija | 3,08 |
+| V7 | Living, vidrio alto | Terraza | 2,20 × 0,46 a 0,72 | 2,60 | Fija | 1,30 |
+| V8 | Dormitorio principal | Frente | 2,90 × 1,65 | 0,55 | Fija | 4,79 |
+| V9 | Dormitorio principal, vidrio alto | Frente | 2,90 × 0,74 | 2,60 | Fija | 2,15 |
+| V10 | Dormitorio 2 | Frente | 2,40 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 3,36 |
+| V11 | Dormitorio 3 | Frente | 2,40 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 3,36 |
+| V12 | Comedor | Frente | 2,20 × 1,80 | 0,40 | Fija, con hoja proyectante de 0,60 × 1,40 | 3,96 |
+| V13 | Living | Frente | 2,20 × 1,80 | 0,40 | Fija | 3,96 |
+| V14 | Living | Frente | 2,20 × 1,80 | 0,40 | Fija, con hoja proyectante de 0,60 × 1,40 | 3,96 |
+| V15 | Living y comedor, vidrio alto | Frente | 7,20 × 0,74 | 2,60 | Fija | 5,33 |
+| V16 | Paso de la suite | Costado de la suite | 0,86 × 1,10 | 1,10 | Fija | 0,95 |
+| V17 | Dormitorio principal | Costado de la suite | 0,70 × 1,40 | 0,80 | Proyectante | 0,98 |
+| V18 | Dormitorio principal | Costado de la suite | 0,70 × 1,40 | 0,80 | Abatible (salida de emergencia) | 0,98 |
+
+## Puertas
+
+| N° | A dónde da | Ancho × alto | Cómo es |
+|---|---|---|---|
+| P1 | Logia | 0,90 × 2,20 | Gira, exterior |
+| P2 | Entrada | 1,12 × 2,20 | Gira, exterior |
+| P3 | Baño suite | 0,92 × 2,10 | Gira |
+| P4 | Suite | 1,04 × 2,10 | Gira |
+| P5 | Baño 2 | 1,00 × 2,10 | Corredera |
+| P6 | Estudio | 0,90 × 2,10 | Gira |
+| P7 | Dormitorio 2 | 0,98 × 2,10 | Gira |
+| P8 | Dormitorio 3 | 0,98 × 2,10 | Gira |
+| P9 | Logia | 1,04 × 2,10 | Corredera |
+
+## Cantidades de referencia
+
+Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, no reemplazan una cubicación.
+
+| Qué | Cantidad |
+|---|---|
+| Losa | 176,64 m² |
+| Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 131,19 m² sin ellos |
+| Tabiques | 51,16 m de largo · 143,35 m² con vanos · 128,95 m² sin ellos |
+| Techo de la casa | 177,91 m², sin aleros |
+| Vidrio | 46,37 m²: 36,72 fijo y 9,65 que se abre |
+| Focos embutidos | 30 |
+
+## Lo que está supuesto
+
+Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
+
+1. Altura de puertas interiores: 2,10 m
+2. Alturas de muebles, salvo cama y clóset, que vienen del corte A–A
+3. Losa de 15 cm sobre una plataforma plana; donde la casa entra en el cerro el terreno se corta, plano hasta 1 m de los muros y con un talud de 45°. La forma de sostenerlo la define el cálculo
+4. Luz del pasillo: no tiene ventana propia. Le llega desde el living, que queda abierto, y desde el fondo si la puerta de la suite está abierta
+5. Techo de la casa: un solo plano con la misma pendiente de antes. Parte en 2,95 m hacia el cerro y llega a 4,03 m al frente, 29 cm menos que en la U porque la casa es menos profunda
+6. Techo de la terraza y los autos: uno solo, de 11,9 × 6 m, que baja 5 % desde la casa hasta el final de los autos. Parte a 2,87 m, bajo el borde del techo de la casa, y deja 2,13 m libres al final: con más caída no se podría pasar. Una canaleta al final; pilares al medio y al borde. Sobre la mesa es de vidrio y no da sombra: en verano necesita un toldo o cañas, que no están dibujados
+7. Living, comedor, cocina, hall y dormitorio principal: cielo raso liso que sigue la pendiente del techo. En la cocina parte en 2,42 m; en el dormitorio principal, en 2,95 m; los dos llegan a 3,48 m al frente. El resto, con cielo plano a 2,55 m. Ninguna viga queda a la vista
+8. Vigas de 12 × 28 cm, de referencia: van del cerro al frente, ocultas sobre el cielo. Las cinco del living que miden 8,80 m necesitan un apoyo al medio o más altura: lo define el cálculo
+9. Vidrios altos del frente: de 2,60 a 3,34 m, los dos a la misma altura. Quedan 14 cm de muro entre el vidrio y el cielo, y 40 cm sobre las ventanas de abajo
+10. Ventana alta del costado: 2,20 m de ancho, alineada con la ventana de abajo. Arriba sigue la pendiente del techo y mide de 46 a 72 cm de alto
+11. TV del dormitorio principal: 75 pulgadas (1,66 × 0,93 m), centrada frente a la cama, con el centro de la pantalla a 1,30 m
+12. Ventanas a los lados de la TV: 0,70 × 1,40 m, de 0,80 a 2,20 m, con 2,50 m libres entre ellas y 42 cm hasta la pantalla. La más cercana al frente se abre de lado y es la salida de emergencia; la otra es proyectante. La cama y la TV quedan al centro del dormitorio, 1,28 m libres a cada lado de la cama
+13. Distribución: del lado del cerro, de la cocina hacia la suite, van la logia, el estudio, el baño, el vestidor y el baño de la suite, todos de 3,00 m de fondo. Del lado del frente van las tres habitaciones, de 4,36 m de fondo. Andrés dio el pasillo de 1,20 m, los 3 m de la logia y que las habitaciones fueran más grandes; los anchos de cada pieza son propuesta
+14. Logia: 2,84 × 3,00 m, con puerta de corredera a la cocina y puerta y ventana hacia el cerro. L lavadora, S secadora, C congelador, contra el pasillo; mesón bajo la ventana
+15. Zinc negro sobre cámara ventilada, por el calor
+16. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo vidrio y el resto a cielo abierto. De un material que no se queme
+17. Puerta de entrada: 1,12 m de ancho, en el muro de la terraza y bajo techo, casi en línea con el pasillo. Abre hacia adentro, contra el clóset de abrigos. Es también la salida a la terraza
+18. Autos: dos, uno al lado del otro, al costado de la terraza y a nivel con ella, sin escalón
+19. Paso de los autos a la puerta: 6 m en línea recta y bajo techo, de 1,53 m de ancho. La mesa de la terraza se acerca al quincho y deja 1,50 m frente al fuego. Las visitas cruzan la terraza y hacen el último tramo bajo techo
+20. Muro de madera entre la terraza y los autos: 4,23 m de largo y 10 cm de espesor, del piso a la viga del techo (2,31 m). Deja libre el paso de 1,53 m a la puerta. Parte a 5 cm del piso para que no se moje y va tratado contra la humedad y el fuego: el quincho queda a 1,69 m. En invierno quita cerca de una hora de sol a la terraza, si ese costado mira al norte (cálculo propio)
+21. Ventana del living a la terraza: una sola hoja fija de 2,20 × 1,40 m, desde 80 cm del piso. Entre la puerta de entrada y ella quedan 1,36 m de muro entero
+22. Ventanas: 7 son fijas enteras, 7 son fijas con una hoja que se abre y 4 se abren completas (los dos baños y los costados de la TV). Se abren 10 de 46 m² de vidrio
+23. Ventana central del living: un solo paño fijo de 2,20 × 1,80 m, sin perfil al medio. En termopanel de dos vidrios de 5 mm pesa unos 100 kg: confirmar con quien haga las ventanas
+24. Hojas que se abren: once. Ocho proyectantes (los dos baños, estudio, logia, cocina, comedor, living y un lado de la TV) y tres abatibles, una por dormitorio. En el comedor y el living parten a 80 cm del piso, con vidrio fijo abajo
+25. Aire que cruza (cálculo propio, meta de 6 renovaciones por hora): living 7 con la puerta de la logia abierta y 5 con ella cerrada; con una sola hoja al frente serían 5 y 4. Dormitorios 2 y 3, 5 con la puerta cerrada y casi 20 abierta. Dormitorio principal, 6 y 15. Supone las hojas abiertas 25 cm y un viento de 1,7 m/s detrás del cerro, que hay que medir en el terreno
+26. Vidrios altos fijos: abrirlos sumaría aire en las noches sin viento, pero necesitan varilla o motor
+27. Salida de emergencia: en cada dormitorio, una hoja de 0,70 × 1,40 m a 80 cm del piso que se abre de lado hacia afuera, sin llave. Con un marco de 6 cm deja unos 0,53 × 1,28 m de paso; la norma de Estados Unidos (IRC R310) pide 0,51 m de ancho y 0,53 m². No encontré una exigencia chilena para casas: que la confirme el arquitecto
+28. Baños: además de la ventana, extractor
+29. Llegada: clóset de abrigos de 1,56 m junto a la puerta y despensa de 2,76 m en la cocina. Reemplazan la banca con percheros
+30. Quincho fijo al fondo de la terraza: 2,40 × 0,80 m, de albañilería, con mesón y fuego entre tres muros. Campana desde 1,80 m y ducto metálico hasta 4,63 m, 60 cm más alto que toda la casa, con rejilla contra chispas. El paño de techo que cruza el ducto es de plancha y no de vidrio
+31. Largo total con terraza y autos: 31 m, 6 m menos que la casa en U. En el plano de venta las parcelas miden de ancho unos 70 m (33), 58 m (32) y 60 m (31). Faltan las distancias a los vecinos que exija la comunidad
+32. Humo: con viento por sobre la casa puede bajar igual, porque detrás de ella se forma un remolino. El alto final del ducto se define con el viento medido en el terreno
+33. Fuego y bosque: ninguna rama a menos de 5 m del ducto y nada de leña guardada junto al quincho. Obliga a podar o sacar los árboles que caigan en ese círculo. No se encontró una norma chilena de distancia para una parrilla de casa: la guía de preparación (Biobío, 2023) aconseja 5 m
+34. Paneles solares: 15 de 1,72 × 1,13 m sobre los autos, medida de referencia; con unos 440 W cada uno suman 6,6 kW. Los que hagan falta dependen del consumo. Bajo ellos el vidrio no da luz, así que esa parte puede ser de plancha. La estructura se calcula con su peso
+35. Paneles casi planos: si la derecha de la casa queda al norte, la caída los inclina hacia el sol y rinden entre 3 y 7 % menos que en su mejor ángulo (cálculo propio, sin la sombra del cerro ni de los árboles). Con 5 % de caída juntan más polvo
+36. Focos: 30 embutidos de luz cálida, de referencia: 14 entre cocina, hall y llegada, dos sobre el comedor, ocho en el living y seis en el dormitorio principal, tres a cada lado de la cama. Van en el espacio de las vigas, sin perforar el panel del techo
+37. Terreno: medido cruzando 10 fotos con las distancias que anotó Andrés. Cerca de la casa el error es de ±1 m y al final del pasillo llega a ±3 m. Sirve para diseñar, no reemplaza a un topógrafo
+38. Lugar de la casa: el árbol que se conserva queda frente al living, a 2,80 m del muro, como dijo Andrés. Como la casa es menos profunda, queda 1,20 m más adelante que en la V26 y entra menos en el cerro. Todo lo demás se mide desde ese árbol
+39. Cerro: en las fotos sube cerca de 35 % detrás de la casa; el plano de venta da 24 % de promedio para la parcela 32. El claro se dibuja plano, aunque en las fotos tiene lomas de hasta medio metro
+40. Bosque: la orilla del claro y los árboles con nombre salen de las fotos; los demás árboles son de relleno, con las especies y alturas que se ven
+41. Árbol gris: su tronco queda a 1,20 m del costado de la suite, con un error de ±1 m, y su copa pasa sobre el techo. Está marcado como que choca; se define al replantear la casa en el terreno

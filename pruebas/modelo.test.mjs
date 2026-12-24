@@ -6,6 +6,7 @@ import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTech
 import { plantar, ESPECIES } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { terreno, excavacion, guia } from '../publico/dibujo.js';
+import { ficha, ultima } from '../herramientas/ficha.mjs';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
 const m = leer('v08.json');
@@ -685,4 +686,13 @@ test('V30: cada dormitorio tiene una hoja que se abre de lado y deja salir', () 
   cerca(q.de - p.a, 2.5, 'entre las ventanas de la TV'); cerca(p.a - p.de, q.a - q.de, 'iguales'); cerca((tv[1] + tv[3]) / 2, (p.de + q.a) / 2, 'TV al medio');
   for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas', 'exterior']) assert.deepEqual(n[k], v29[k], k);
   for (const id of ['norte', 'autos']) assert.deepEqual(n.muros.find((w) => w.id === id), v29.muros.find((w) => w.id === id), id);
+});
+
+test('La ficha de la casa está al día con la última versión y cuadra', () => {
+  const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
+  assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');
+  // El vidrio repartido por recinto suma lo mismo que la lista de ventanas.
+  const num = (s) => Number(s.replace(',', '.')) || 0, filas = (titulo) => texto.split(`## ${titulo}`)[1].split('\n## ')[0].split('\n').filter((l) => /^\| /.test(l)).slice(1).map((l) => l.split('|').map((c) => c.trim()));
+  const porRecinto = filas('Recintos').reduce((s, f) => s + num(f[4]), 0), lista = filas('Ventanas').reduce((s, f) => s + num(f[7]), 0);
+  assert.ok(Math.abs(porRecinto - lista) < 0.06, `${porRecinto} contra ${lista}`);
 });

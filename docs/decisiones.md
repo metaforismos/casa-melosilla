@@ -20,9 +20,10 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. Vidrios altos en el living (V10) y el dormitorio principal (V11). «Las ventanas superiores jamas deben tocar las vigas» (V15).
 2. La ventana alta del costado sigue la pendiente y tiene el mismo ancho que la de abajo (V14).
 3. A la terraza, **una sola ventana fija y no a piso** (V25): «así optimizamos recursos».
-4. En el dormitorio principal, dos ventanas proyectantes con 2,50 m o más entre ellas y la TV al medio (V17).
+4. En el dormitorio principal, dos ventanas con 2,50 m o más entre ellas y la TV al medio (V17). Desde la V30 una es proyectante y la otra abre de lado.
 5. **La mayoría de las ventanas, de hoja fija; proyectantes «lo justo y necesario para la ventilación cruzada»** (V29), para optimizar recursos.
 6. **Una hoja por dormitorio se abre de lado y sirve de salida de emergencia** (V30). Mide 0,70 m porque con 0,60 el paso libre no llega a los 0,51 m que pide la norma de Estados Unidos (IRC R310); no encontré una exigencia chilena para casas.
+   **Por qué de lado y no proyectante:** la proyectante cuelga de arriba y sus brazos la dejan abrir unos 25 cm abajo, con la hoja atravesada en el paso: no se puede salir por ella. La que abre de lado deja libre todo el vano (0,53 × 1,28 m). A cambio, abierta con lluvia deja entrar agua y necesita un limitador contra el viento. Por eso son solo tres; las otras ocho hojas siguen proyectantes.
 7. **La ventana central del living es fija, de un solo paño** (V30).
 
 ## Entrada, terraza y autos
@@ -30,7 +31,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 2. La entrada es por la terraza (V24). La puerta antigua del patio se elimina (V25).
 3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25).
 4. Quincho con campana al fondo de la terraza (V22); la parrilla del frente se sacó (V21).
-5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23).
+5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
 
 ## Interiores
 1. **Ninguna parte de la casa lleva vigas a la vista** (V28). Living, comedor y cocina (V25) y dormitorio principal (V28) van con cielo liso que sigue la pendiente y focos embutidos.
