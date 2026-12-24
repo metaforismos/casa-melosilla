@@ -130,6 +130,15 @@ async function estatico(archivo) {
   return n;
 }
 
+/** La portada pide el código en una carpeta con el sello de lo publicado (`c/<sello>/tresd.js`), y todo lo que ese código importa sale
+ *  de ahí. Un iPhone reusó archivos del 3D de una versión anterior sin preguntar si habían cambiado y la página no abrió (24-dic).
+ *  `vendor/` va sin sello porque no cambia: si se actualiza three.js, cambiarle el nombre. */
+const SELLADO = /^\/c\/[\w.-]+\//;
+async function portada(archivo) {
+  const crudo = Buffer.from((await readFile(archivo, 'utf8')).replace(/(href|src)="([\w-]+\.js)"/g, `$1="c/${await codigo()}/$2"`));
+  return { crudo, chico: await comprimir(crudo), etag: `"${huella(crudo).toString('hex').slice(0, 20)}"` };
+}
+
 async function api(req, ruta) {
   if (req.method === 'GET' && ruta === '/api/versiones') return versiones();
   if (req.method === 'GET' && ruta.startsWith('/api/modelo/')) {
@@ -211,9 +220,9 @@ const servidor = createServer(async (req, res) => {
       const r = await api(req, ruta);
       return r === null ? json(404, { error: 'No existe' }) : json(200, r);
     }
-    const archivo = normalize(join(publico, ruta === '/' ? 'index.html' : ruta));
+    const archivo = normalize(join(publico, ruta === '/' ? 'index.html' : ruta.replace(SELLADO, '/')));
     if (!archivo.startsWith(publico + sep)) return json(404, { error: 'No existe' });
-    const { crudo, chico, etag } = await estatico(archivo);
+    const { crudo, chico, etag } = await (archivo === join(publico, 'index.html') ? portada : estatico)(archivo);
     const cabeceras = { 'content-type': tipos[extname(archivo)] || 'application/octet-stream', 'cache-control': 'private, no-cache', etag, vary: 'accept-encoding' };
     if (String(req.headers['if-none-match']).includes(etag)) { res.writeHead(304, cabeceras); return res.end(); }
     const va = chico && /\bgzip\b/.test(req.headers['accept-encoding']) ? chico : crudo;

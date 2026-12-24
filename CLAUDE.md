@@ -113,7 +113,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
   frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra; `tras` dice detrás de cuál va, también para mover una que ya existe (V24), y `quita: true` la saca (V27, el patio).
 - `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin disco fijo ni sin `CLAVE` o `ABIERTA=1`. Abierta, acepta 30 notas y 200 marcas de material por dirección cada 15 minutos. Diez claves malas
-  bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código.
+  bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código. La portada pide el código en `c/<sello>/` (`portada`): sin eso, un iPhone mezcló archivos guardados de la V42 con la V48 y el 3D quedó en gris. Dentro de `publico/`, un archivo llama a otro solo como `./archivo.js` (hay prueba).
 - Railway: proyecto `casa-melosilla`, servicio `web`, volumen en `/data` (notas). Cada deploy corta la página unos segundos. Cambiar la clave: variable
   `CLAVE` + redeploy + `local/publicada.json`; cierra las sesiones abiertas.
 

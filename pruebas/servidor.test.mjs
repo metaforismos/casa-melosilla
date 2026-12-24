@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +45,16 @@ test('con la clave se entra y la sesión queda guardada', async () => {
   sesion = galleta.split(';')[0];
   const { createHmac } = await import('node:crypto');
   for (const c of [createHmac('sha256', CLAVE).update('casa-melosilla'), createHmac('sha256', '').update(CLAVE)]) assert.equal((await fetch(url + '/', { headers: { cookie: 'casa=' + c.digest('hex') } })).status, 401, 'la sesión no se fabrica con la clave');
+});
+
+test('la portada pide el código con el sello de lo publicado, así un teléfono no mezcla dos versiones', async () => {
+  const p = await (await fetch(url + '/', { headers: { ...html, cookie: sesion } })).text(), pedidos = [...p.matchAll(/(?:href|src)="([^"]+\.js)"/g)].map((m) => m[1]), propios = pedidos.filter((f) => !f.startsWith('vendor/'));
+  assert.ok(propios.length >= 6 && propios.some((f) => f.endsWith('/app.js')) && propios.some((f) => f.endsWith('/tresd.js')));
+  assert.equal(new Set(propios.map((f) => f.match(/^c\/([\w.-]+)\/[\w-]+\.js$/)?.[1])).size, 1, 'un solo sello'); assert.ok(propios[0].startsWith('c/'));
+  for (const f of pedidos) assert.equal(await (await fetch(`${url}/${f}`, { headers: { cookie: sesion } })).text(), await readFile(join(raiz, 'publico', f.replace(/^c\/[^/]+\//, '')), 'utf8'), f);
+  assert.equal((await fetch(`${url}/${propios[0]}`)).status, 401, 'con sello también pide la clave');
+  // El código se llama entre sí por su nombre corto: así todo sale de la misma carpeta, también el cálculo de la luz.
+  for (const f of (await readdir(join(raiz, 'publico'))).filter((x) => x.endsWith('.js'))) for (const [, de] of (await readFile(join(raiz, 'publico', f), 'utf8')).matchAll(/(?:from|import\(|new URL\()\s*'([^']+\.js)'/g)) assert.match(de, /^\.\/[\w-]+\.js$/, `${f} llama a ${de}`);
 });
 
 test('las notas parten del repositorio, se guardan en el disco fijo y no se pisan al reiniciar', async () => {
