@@ -12,7 +12,10 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/110166683/panel-led-embutido-cuadrado-12w-calido/110166689",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": ""
+  "nota": "",
+  "opcion_de": [
+   "foco-eglo"
+  ]
  },
  {
   "id": "foco-led-alt",
@@ -29,7 +32,8 @@
   "fecha": "2026-12-23",
   "nota": "Más barato; sobre el rango de potencia pedido.",
   "opcion_de": [
-   "foco-led"
+   "foco-led",
+   "foco-eglo"
   ]
  },
  {

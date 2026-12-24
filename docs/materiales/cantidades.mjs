@@ -218,12 +218,23 @@ export function lista(m) {
   function electricidad() {
     const e = m.electrico, c = circuitos(m), de = (...t) => e.puntos.filter((p) => t.includes(p.tipo)), dentro = e.luces.filter((l) => l.circuito !== 19), focos = (l, t) => l.filter((q) => (q.tipo ?? 'foco') === t).reduce((s, q) => s + focosDe(m, q).length, 0);
     const cielo = focos(dentro, 'foco'), muro = focos(dentro, 'aplique'), tiras = focos(dentro, 'barra'), fuera = e.luces.filter((l) => l.circuito === 19).reduce((s, l) => s + focosDe(m, l).length, 0), luces = cielo + muro + tiras;
-    const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), comunes = enchufes.length - cocina.length - lluvia.length - piso.length, red = de('red').length, fijas = de('fija').length, puntos = luces + fuera + enchufes.length + fijas + red, dif = new Set(c.map((q) => q.dif)).size;
+    const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), comunes = enchufes.length - cocina.length - lluvia.length - piso.length, red = de('red').length, fijas = de('fija').length, sensores = e.luces.filter((l) => Array.isArray(l.sensor)).length, puntos = luces + fuera + sensores + enchufes.length + fijas + red, dif = new Set(c.map((q) => q.dif)).size;
     abre('electricidad', 'casa', 'Electricidad', { pie: `Cantidades del plano eléctrico: ${c.length} circuitos, ${enchufes.length} enchufes y ${luces + fuera} luces. Los metros de cable y de tubo son estimados. El tablero de respaldo va con los paneles solares. El empalme está cotizado en monofásico de 40 A y la casa pide más: falta el precio del trifásico.` });
-    r('foco-led', 'Focos LED embutidos', 'Cielos de toda la casa. En las duchas, uno sellado contra el agua', cielo, 0, PLANO);
-    r('aplique-lectura', 'Luces de lectura', 'A los lados de las camas', muro, 0, PLANO);
-    r('tira-led', 'Tiras de luz', 'Espejos de los baños y mueble aéreo de la cocina', tiras, 0, PLANO);
-    r('lampara-exterior', 'Luces de exterior', 'Entrada, terraza, quincho, autos y logia', fuera, 0, PLANO);
+    if (e.foco) {   // desde la V47, lámparas elegidas en EGLO
+      const sellados = dentro.filter((l) => !l.tipo && l.ip).reduce((s, l) => s + focosDe(m, l).length, 0), espejos = dentro.filter((l) => l.tipo === 'barra' && l.ip).length;
+      r('foco-eglo', 'Focos embutidos', 'Cielos de toda la casa, menos los baños', cielo - sellados, 0, PLANO);
+      r('foco-sellado-eglo', 'Focos sellados', 'Los tres baños', sellados, 0, PLANO);
+      r('lectura-eglo', 'Luces de lectura', 'A los lados de las camas', muro, 0, PLANO);
+      r('luz-mueble-eglo', 'Luz bajo el mueble aéreo', 'Mesón de la cocina', tiras - espejos, 0, PLANO);
+      r('luz-espejo-eglo', 'Luz de los espejos', 'Baño de la suite y baño 2', espejos, 0, PLANO);
+      r('luz-afuera-eglo', 'Luces de afuera', 'Repartidas en el cielo: garage, terraza y quincho. Una más en la puerta de la logia', fuera, 0, PLANO);
+      r('sensor-eglo', 'Sensor de movimiento', 'Prende juntas las luces del garage', sensores, 0, PLANO);
+    } else {
+      r('foco-led', 'Focos LED embutidos', 'Cielos de toda la casa. En las duchas, uno sellado contra el agua', cielo, 0, PLANO);
+      r('aplique-lectura', 'Luces de lectura', 'A los lados de las camas', muro, 0, PLANO);
+      r('tira-led', 'Tiras de luz', 'Espejos de los baños y mueble aéreo de la cocina', tiras, 0, PLANO);
+      r('lampara-exterior', 'Luces de exterior', 'Entrada, terraza, quincho, autos y logia', fuera, 0, PLANO);
+    }
     r('enchufe', 'Enchufes dobles', '', comunes, 0, PLANO);
     r('enchufe-16', 'Enchufes dobles de 16 A', 'Cocina, logia y baños', cocina.length, 0, PLANO);
     r('enchufe-exterior', 'Enchufes con tapa contra la lluvia', 'Terraza, quincho, autos y frente', lluvia.length, 0, PLANO);
@@ -309,15 +320,16 @@ export function lista(m) {
     mo('inst-gas', 'Red de gas y declaración TC6', 'Incluye el radier del gabinete', 1, EST);
   }
 
-  const T = k.techoF, tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = k.ext.autos;
-  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: 'Vidrio solo sobre la terraza. Bajo los paneles solares va plancha: ahí el panel ya tapa la luz.' });
+  const T = k.techoF, tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos;
+  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
   r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa - abierto, 5, PLANO);
   r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
-  r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : placa ? 'Bajo los paneles y sobre el fuego del quincho' : 'Bajo los paneles', autos + placa, 20, PLANO);
+  if (T.plancha) r('zinc-negro', 'Plancha prepintada negra', 'Sobre los autos, la misma de la casa', autos, 20, PLANO);
+  else r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : placa ? 'Bajo los paneles y sobre el fuego del quincho' : 'Bajo los paneles', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);
   if (ll) r('bajada-110', 'Bajada de 110 mm', 'En la esquina del frente', ll.canaletas[1].z[0] + m.alturas.losa, 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22, EST);

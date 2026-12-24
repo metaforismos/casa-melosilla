@@ -493,8 +493,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   }
 
   /** Tubo que llena una caja: corre por su lado más largo. */
-  function redondo({ r0: [a, b, c, d], z0, z1, mat }) {
-    const lados = [c - a, z1 - z0, d - b], eje = lados.indexOf(Math.max(...lados)), r = Math.min(...lados) / 2, x = malla(new THREE.CylinderGeometry(r, r, lados[eje], 20), M[mat]);
+  function redondo({ r0: [a, b, c, d], z0, z1, mat, tubo }) {
+    const lados = [c - a, z1 - z0, d - b], disco = { z: 1, y: 2 }[tubo], eje = disco ?? lados.indexOf(Math.max(...lados)), r = (disco ? c - a : Math.min(...lados)) / 2, x = malla(new THREE.CylinderGeometry(r, r, lados[eje], 20), M[mat]);
     if (eje === 0) x.rotation.z = Math.PI / 2; if (eje === 2) x.rotation.x = Math.PI / 2;
     x.position.set((a + c) / 2, (z0 + z1) / 2, (b + d) / 2); return x;
   }
@@ -514,8 +514,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     obrero.postMessage({ m, copas: copas(m, plantar(m, paradas(m).filter((q) => q.ancho)), ESPECIES, (y, x) => altoTerreno(m, y, x) - m.alturas.losa) });
   }
   const piezaDe = (x, y) => modelo.recintos.find((r) => r.rects.some(([a, b, c, d]) => x > a - 0.07 && x < c + 0.07 && y > b - 0.07 && y < d + 0.07));
-  /** Las luces de una pieza, o las de toda la casa: plafones de 1.300 lúmenes y focos embutidos de 450. */
-  const lamparasDe = (r) => [...plafones(modelo).map(([x, y]) => [x, y, modelo.alturas.cielo - 0.06, 1300]), ...(modelo.cieloRaso?.focos ?? []).map(([x, y]) => [x, y, altoCieloRaso(modelo, y) - 0.04, 450])].filter(([x, y]) => !r || piezaDe(x, y) === r);
+  /** Las luces de una pieza, o las de toda la casa: plafones de 1.300 lúmenes y focos embutidos de 450, o lo que diga la ficha del foco elegido. */
+  const lamparasDe = (r) => [...plafones(modelo).map(([x, y, lm = 1300]) => [x, y, modelo.alturas.cielo - 0.06, lm]), ...(modelo.cieloRaso?.focos ?? []).map(([x, y]) => [x, y, altoCieloRaso(modelo, y) - 0.04, modelo.electrico?.foco?.lumen ?? 450])].filter(([x, y]) => !r || piezaDe(x, y) === r);
   /** Dónde está la atención: lo que uno tiene delante, o el lugar donde está. */
   const lugarDe = () => (e.aire ? null : adelante(dia.casa, e.x, e.y, e.giro));
   /** Pide el reparto de luz si cambió la hora, una puerta o, de noche, la pieza donde se está. */
@@ -633,6 +633,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
       else {
         const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
         for (const p of vidriosDe(t)) plano(...p, 0, v, M.vidrio, false);
+        if (t.plancha) plano(...t.plancha, 0, v, M.zinc); // zinc sobre los autos (V47)
         if (t.abierto) for (const x of [t.abierto[0], t.abierto[2]]) techo.add(caja(x - 0.025, t.abierto[1], H(x) - pg, x + 0.025, t.abierto[3], H(x) + 0.04, M.marco)); // borde del paño abierto
         techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
         for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
@@ -659,11 +660,12 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], m.cieloRaso?.recintos.includes(r.id) ? (y) => altoCieloRaso(m, y) + 0.02 : bajo, 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
     if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos.filter((v) => !vigaOculta(m, v))) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y) - 0.01, m.vigas.alto, M.madera));
     // Focos embutidos: aro del color del marco y luz, a ras del cielo inclinado.
-    for (const [x, y] of m.cieloRaso?.focos ?? []) for (const [r, h, mat] of [[0.065, 0.006, M.loza], [0.05, 0.01, M.foco]]) {
+    const ficha = m.electrico?.foco, aro = ficha ? [[ficha.d / 2, 0.006, M.loza], [ficha.d / 2 - 0.018, 0.01, M.foco]] : null;
+    for (const [x, y] of m.cieloRaso?.focos ?? []) for (const [r, h, mat] of aro ?? [[0.065, 0.006, M.loza], [0.05, 0.01, M.foco]]) {
       const f = malla(new THREE.CylinderGeometry(r, r, h, 24), mat, false);
       f.position.set(x, altoCieloRaso(m, y) - h / 2, y); f.rotation.x = Math.atan(m.alturas.pendiente); techo.add(f);
     }
-    if (m.interior) for (const [x, y] of plafones(m)) for (const [r, h, mat] of [[0.11, 0.022, M.loza], [0.095, 0.026, M.foco]]) { const f = malla(new THREE.CylinderGeometry(r, r, h, 32), mat, false); f.position.set(x, cielo - h / 2, y); techo.add(f); }
+    if (m.interior) for (const [x, y] of plafones(m)) for (const [r, h, mat] of aro ?? [[0.11, 0.022, M.loza], [0.095, 0.026, M.foco]]) { const f = malla(new THREE.CylinderGeometry(r, r, h, 32), mat, false); f.position.set(x, cielo - h / 2, y); techo.add(f); }
     verTecho();
     casa.add(techo); escena.add(casa);
     if (dia) { if (m.interior) { llevarCasa(); verTecho(); } else luzDelDia(null); }

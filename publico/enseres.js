@@ -62,8 +62,10 @@ function porPieza(m, l, g) {
 }
 const dentro = (e, q) => e.rect[0] > q.rect[0] - 0.01 && e.rect[2] < q.rect[2] + 0.01 && e.rect[1] > q.rect[1] - 0.01 && e.rect[3] < q.rect[3] + 0.01;
 
-/** Luces de techo de las piezas con cielo plano: una cada 1,8 m a lo largo de la pieza. */
+/** Luces de techo de las piezas con cielo plano, `[x, y, lúmenes]`: las del plano eléctrico si dice qué foco se usa (V47); si no, una cada 1,8 m a lo largo de la pieza. */
 export function plafones(m) {
+  const e = m.electrico, plano = m.recintos.filter((r) => !m.cieloInclinado?.includes(r.id)).flatMap((r) => r.rects);
+  if (e?.foco) return e.luces.filter((l) => !l.tipo && l.focos).flatMap((l) => l.focos.map((f) => [...f, (l.ip ? e.sellado : e.foco).lumen])).filter(([x, y]) => plano.some(([a, b, c, d]) => x > a && x < c && y > b && y < d));
   return m.recintos.filter((r) => !m.cieloInclinado?.includes(r.id)).flatMap((r) => {
     const [a, b, c, d] = r.rects[0], enX = c - a >= d - b, largo = enX ? c - a : d - b, n = Math.max(1, Math.round(largo / 1.8));
     return Array.from({ length: n }, (_, i) => { const u = (enX ? a : b) + (largo * (i + 0.5)) / n; return enX ? [u, (b + d) / 2] : [(a + c) / 2, u]; });

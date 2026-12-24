@@ -14,7 +14,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 ## Techos
 1. El techo de la casa baja hacia el bosque (V09).
 2. Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera (V22). Hacia adentro es «absurdo».
-3. Techo de vidrio sobre los autos (V14) y la terraza (V19), con paneles solares encima (V22).
+3. Techo de vidrio sobre la terraza (V19) y **de zinc negro sobre los autos** (V47, Andrés: «no quedaríamos con zinc para mayor firmeza?»), con los paneles solares encima (V22). Antes el de los autos también era transparente (V14).
 
 ## Ventanas
 1. Vidrios altos en el living (V10) y el dormitorio principal (V11). «Las ventanas superiores jamas deben tocar las vigas» (V15).
@@ -42,6 +42,9 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. **Construye Franklin**, vecino de Andrés y experto en sistemas fotovoltaicos (Andrés, 24-dic). Es quien fue a medir el terreno.
 2. **Inversor híbrido y dos baterías «para partir»** (Andrés, 24-dic), para que la estufa y lo básico sigan andando si se corta la luz. Es el tipo de sistema que Franklin ya tiene. Reemplaza el «sin baterías al principio» del informe fotovoltaico. Propuesta mía: baterías de 5 kWh, marca por definir con Franklin.
 3. **Plano eléctrico** (pedido por Andrés, V42). La ubicación de cada punto es propuesta mía, con las reglas de la SEC (RIC 03, 10 y 11). Con batería: luces de adentro, refrigerador, congelador, estufa, internet, computador y bomba de agua. Tablero en el pasillo, porque la norma no lo deja en la logia; inversor y baterías en el muro de la terraza, del lado de los autos y sobre fibrocemento (V46). La ubicación cumple la RGR 06/2024 de la SEC: 60 cm a puertas, ventanas y otros aparatos, inversor entre 0,60 y 2,00 m del piso, 15 cm libres por lado. Lo calcula y firma (TE1) un instalador autorizado.
+    - **Menos focos** (V47, Andrés: «proyectaste demasiados focos»): 26 en vez de 58, con el IDUN-E de EGLO que eligió. Las luces se compran a precio colaborador, también las de afuera.
+    - **Terraza y garage con luz pareja desde el cielo**, varias fuentes suaves y no una sola fuerte (V47, Andrés). En el garage las prende un sensor de movimiento.
+    - **Baños con focos IP44** (V47, Andrés): FUEVA 6. No seguir buscando el modelo de las cabañas de Chiloé: «olvidate de las cabañas».
 4. **El agua se calienta con calefont, con dos balones de 45 kg afuera** (V44, Andrés). Reemplaza la bomba de calor que habían propuesto los expertos. Propuesta mía, con el D.S. 66/2007: balones en un gabinete detrás de la cocina, el único tramo de muro del cerro con 1 m libre a las ventanas de los dos lados; calefont de 13 litros en la logia. Más litros pueden pedir cuatro balones.
 5. **Agua lluvia** (V44; Andrés preguntó si había canaletas). Antes solo estaban en la lista de materiales. Propuesta mía: canaleta y tres bajadas de 110 mm en el muro del cerro, otra al final del techo de los autos, dren al pie del talud, zanja arriba y dos pozos. Niveles y tamaños dependen del topógrafo y del estudio de suelo.
 
@@ -149,3 +152,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V44 | Calefont en la logia y dos balones de 45 kg detrás de la cocina; canaletas, bajadas y dren en la vista nueva «Agua y gas»; quincho sin campana y con dos alas; estufa a pellet con salida por el muro y mueble para el pellet junto a la entrada. |
 | V45 | La V44 con el techo de la terraza abierto sobre el fuego del quincho: un paño de 3,10 × 1,20 m. |
 | V46 | Pellet bajo el mesón de la logia. Inversor y dos baterías dibujados en el muro de los autos, con fibrocemento de ese lado. Tubo de la estufa plateado, vidrio alto del dormitorio principal en un solo paño y cama de plaza y media en el dormitorio 3. |
+| V47 | 26 focos embutidos en vez de 58, con más luz en casi todas las piezas; IP44 en los baños. 12 lámparas repartidas en el cielo de la terraza, el quincho y el garage, con sensor en este último. Zinc negro sobre los autos y vidrio solo sobre la terraza. |

@@ -51,6 +51,10 @@ export function piezasAfuera(m) {
     const y0 = Math.min(...aparatos.map((q) => q.de)), y1 = Math.max(...aparatos.map((q) => (q.tipo === 'caja' ? q.a : 0))); // la canaleta que junta los cables
     const caja = aparatos.find((q) => q.tipo === 'caja'); if (caja) { pieza([a, y0 + 0.15, a + 0.04, y1 - 0.1], caja.z[0] + 0.1, caja.z[0] + 0.14, 'bloque'); for (const q of aparatos) if (q !== caja) pieza([a, (q.de + q.a) / 2 - 0.02, a + 0.04, (q.de + q.a) / 2 + 0.02], caja.z[0] + 0.14, q.z[0], 'bloque'); }
   }
+  if (m.electrico?.afuera) { // luces de afuera (V47): bajo las vigas del techo o en el muro
+    const { d, fondo } = m.electrico.afuera, t = m.techoAutos, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z' }); };
+    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, altoAutos(t, x) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y' }); } }
+  }
   for (const q of m.muebles) {
     if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
       const { en: [x], alto } = q.ducto, y = fondoCasa(m) + (m.muros.find((w) => w.ext)?.esp ?? 0) / 2, k = 0.04;
@@ -71,8 +75,9 @@ export function lugarPellet(m) {
 
 /** Lo que queda de un tramo [p, q] al sacarle el hueco [e, f]. */
 export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
-/** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45). */
-export function vidriosDe({ rect: [a, b, c, d], abierto }) {
+/** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45) y llega hasta la `plancha` de los autos (V47). */
+export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha }) {
+  const c = plancha ? plancha[0] : borde;
   if (!abierto) return [[a, b, c, d]];
   const [e, f, g, h] = abierto; return [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
 }
@@ -380,16 +385,19 @@ export function proyectar(m, vista) {
       lejos.push({ clase: 'perfil', hondo: h, pts: P([[s0, H(s0) - pg], [s1, H(s1) - pg], [s1, H(s1)], [s0, H(s0)]]) });
       (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'perfil', hondo: h, pts: rectP(s1 - ba, s1, H(s1) - bg, H(s1)) });
       const o = t.abierto && [t.abierto[caida === 'x' ? 0 : 1], t.abierto[caida === 'x' ? 2 : 3], t.abierto[caida === 'x' ? 1 : 0], t.abierto[caida === 'x' ? 3 : 2]];
-      if (corta) for (const [u, v] of o && pos > o[2] && pos < o[3] ? sinHueco(s0, s1, o[0], o[1]) : [[s0, s1]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(u)], [v, H(v)]]) });
+      const sv = t.plancha ? t.plancha[0] : s1; // hasta dónde llega el vidrio
+      if (corta) for (const [u, v] of o && pos > o[2] && pos < o[3] ? sinHueco(s0, sv, o[0], o[1]) : [[s0, sv]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(u)], [v, H(v)]]) });
+      if (corta && t.plancha) cortado.push({ clase: 'techo-cortado', pts: P([[sv, H(sv) - 0.03], [s1, H(s1) - 0.03], [s1, H(s1)], [sv, H(sv)]]) });
       return;
     }
     const cercano = corta ? pos : hacia > 0 ? s0 : s1, lejano = hacia > 0 ? s1 : s0, z = Math.min(H(cercano), H(lejano)), zl = Math.max(H(cercano), H(lejano));
     const barra = (x) => [Math.max(k0, x - pa / 2), Math.min(k1, x + pa / 2)];
     lejos.push({ clase: 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
     for (const x of perfiles(t, caida)) lejos.push({ clase: 'perfil', hondo: h, pts: rectP(...barra(x), z, zl) });
+    const chapa = t.plancha && pos > t.plancha[0]; if (chapa && hacia < 0) lejos.push({ clase: 'cubierta', hondo: h, pts: rectP(k0, k1, H(cercano), H(t.plancha[0])) });
     if (corta) {
       const o = t.abierto && [t.abierto[caida === 'x' ? 0 : 1], t.abierto[caida === 'x' ? 2 : 3], t.abierto[caida === 'x' ? 1 : 0], t.abierto[caida === 'x' ? 3 : 2]];
-      for (const [u, v] of o && pos > o[0] && pos < o[1] ? sinHueco(k0, k1, o[2], o[3]) : [[k0, k1]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(pos)], [v, H(pos)]]) });
+      for (const [u, v] of o && pos > o[0] && pos < o[1] ? sinHueco(k0, k1, o[2], o[3]) : [[k0, k1]]) cortado.push(chapa ? { clase: 'techo-cortado', pts: rectP(u, v, H(pos) - 0.03, H(pos)) } : { clase: 'vidrio-cortado', linea: P([[u, H(pos)], [v, H(pos)]]) });
       for (const x of perfiles(t, caida)) cortado.push({ clase: 'techo-cortado', pts: rectP(...barra(x), H(pos) - pg, H(pos)) });
     }
     if (hondo(s1) > 0) lejos.push({ clase: 'perfil', hondo: hondo(s1), pts: rectP(k0, k1, H(s1) - bg, H(s1)) });

@@ -171,7 +171,7 @@ export function planta(m) {
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('') + (t.abierto ? rect(...t.abierto, 'proyeccion') + texto((t.abierto[0] + t.abierto[2]) / 2, t.abierto[1] - 0.2, 'Techo abierto', 't-m t-suave halo') : '')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('') + (t.abierto ? rect(...t.abierto, 'proyeccion') + texto((t.abierto[0] + t.abierto[2]) / 2, t.abierto[1] - 0.2, 'Techo abierto', 't-m t-suave halo') : '') + (t.plancha ? texto((t.plancha[0] + t.plancha[2]) / 2, t.plancha[1] - 0.2, 'Techo de zinc', 't-m t-suave halo') : '')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
   const vigas = (m.vigas?.tramos ?? []).filter((v) => !vigaOculta(m, v)).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
   const sol = m.electrico?.equipos.find((q) => q.aparatos), vertical = (x, y, t) => texto(x, y, t, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(x)} ${n(y)})"`);
@@ -189,7 +189,7 @@ export function planta(m) {
 /* ---------- Plano eléctrico (V42) ---------- */
 /** Hacia adentro de la pieza desde el muro donde va. */
 const NORMAL = { N: [0, 1], S: [0, -1], O: [1, 0], E: [-1, 0] };
-const CAPAS = { todo: null, enchufes: ['enchufe', 'fija', 'split', 'tablero'], luces: ['foco', 'aplique', 'barra', 'extractor', 'interruptor'], respaldo: null, red: ['red', 'humo', 'tablero', 'solar', 'ducto'] };
+const CAPAS = { todo: null, enchufes: ['enchufe', 'fija', 'split', 'tablero'], luces: ['foco', 'aplique', 'barra', 'extractor', 'interruptor', 'sensor'], respaldo: null, red: ['red', 'humo', 'tablero', 'solar', 'ducto'] };
 /** Símbolo de una pieza, apoyado en su muro. `corre` lo separa del muro cuando otro ya ocupa ese lugar. */
 function simbolo({ clase, en: [x, y], espalda, rect: r, piso }, corre = 0) {
   const [u, v] = NORMAL[espalda] ?? [0, 0], P = (l, a) => [x + u * (a + corre) - v * l, y + v * (a + corre) + u * l], circ = (cx, cy, k, c = '') => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${k}"${c && ` class="${c}"`}/>`;
@@ -204,6 +204,7 @@ function simbolo({ clase, en: [x, y], espalda, rect: r, piso }, corre = 0) {
   if (clase === 'barra') return espalda ? pol([-0.4, 0], [0.4, 0], [0.4, 0.08], [-0.4, 0.08]) : rect(x - 0.6, y - 0.04, x + 0.6, y + 0.04, '');
   if (clase === 'extractor') return rect(x - 0.14, y - 0.14, x + 0.14, y + 0.14, 'hueco') + cruz(0.14);
   if (clase === 'split') return pol([-0.4, 0], [0.4, 0], [0.4, 0.17], [-0.4, 0.17]) + linea(...P(-0.32, 0.11), ...P(0.32, 0.11));
+  if (clase === 'sensor') return `<polygon points="${n(x)},${n(y - 0.17)} ${n(x + 0.17)},${n(y)} ${n(x)},${n(y + 0.17)} ${n(x - 0.17)},${n(y)}"/>` + circ(x, y, 0.045);
   if (clase === 'humo') return circ(x, y, 0.13, 'hueco') + circ(x, y, 0.045);
   return espalda ? pol([-0.12, 0], [0.12, 0], [0, 0.2]) : `<polygon points="${n(x)},${n(y - 0.13)} ${n(x + 0.13)},${n(y + 0.1)} ${n(x - 0.13)},${n(y + 0.1)}"/>`;
 }
@@ -221,7 +222,7 @@ function separar(l) {
 function trazoLuz(m, l) {
   const lejos = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), arco = ([a, b], [c, d]) => { const k = 0.14; return `M${n(a)} ${n(b)}Q${n((a + c) / 2 + (d - b) * k)} ${n((b + d) / 2 - (c - a) * k)} ${n(c)} ${n(d)}`; };
   const focos = focosDe(m, l), cerca = (p, q) => q.reduce((a, b) => (lejos(b, p) < lejos(a, p) ? b : a));
-  let d = mandosDe(m, l).map((i) => arco(i.en, cerca(i.en, focos))).join(''); const resto = focos.slice(1), puestos = focos.slice(0, 1);
+  let d = [...mandosDe(m, l).map((i) => i.en), ...(Array.isArray(l.sensor) ? [l.sensor] : [])].map((i) => arco(i, cerca(i, focos))).join(''); const resto = focos.slice(1), puestos = focos.slice(0, 1);
   while (resto.length) { const q = resto.reduce((a, b) => (lejos(b, cerca(b, puestos)) < lejos(a, cerca(a, puestos)) ? b : a)); d += arco(cerca(q, puestos), q); puestos.push(q); resto.splice(resto.indexOf(q), 1); }
   return `<path class="trazo-luz" d="${d}"/>`;
 }
@@ -237,7 +238,7 @@ export function electrico(m, { capa = 'todo', circuito = null } = {}) {
   // El nombre de la pieza se corre a donde no lo tape ningún símbolo.
   const libre = ([x, y], t, rects) => { const w = t.length * 0.092 + 0.05, tapa = ([u, v]) => ver.filter((q) => Math.abs(q.en[0] - u) < w && Math.abs(q.en[1] - v) < 0.32).length; const caben = [[0, 0], [0, 0.45], [0, -0.45], [0, 0.8], [0, -0.8], [-0.4, 0.45], [-0.4, -0.45], [1.25, 0], [-1.25, 0]].map(([u, v]) => [x + u, y + v]).filter(([u, v], i) => !i || rects.some(([a, b, e, f]) => u - w > a && u + w < e && v > b + 0.14 && v < f - 0.14)); return caben.reduce((a, b) => (tapa(b) < tapa(a) ? b : a)); };
   const nombres = m.recintos.filter((r) => r.rotulo).map((r) => texto(...libre(r.rotulo, r.nombre, r.rects), r.nombre, 't-m t-suave halo', 'dy=".35em"')).join('') + m.electrico.equipos.filter((q) => q.nombre && ver.some((p) => p.rect === q.rect)).map((q) => (q.tipo === 'tablero' ? texto((q.rect[0] + q.rect[2]) / 2, q.rect[3] + 0.42, q.nombre, 't-m t-marca halo') : texto(q.rect[2] + 0.15, (q.rect[1] + q.rect[3]) / 2, q.nombre, 't-marca halo', 'dy=".35em"'))).join('');
-  const leyenda = clases.map((c, i) => { const [x, y] = [0.2 + (i % 5) * 6.4, 10.2 + Math.floor(i / 5) * 0.8]; return `<g class="pe pe-${c}">${c === 'tablero' ? rect(x - 0.2, y - 0.06, x + 0.2, y + 0.06, 'cuerpo') : simbolo({ clase: c, en: ['foco', 'extractor', 'humo'].includes(c) ? [x, y] : [x, y - 0.1], espalda: ['foco', 'extractor', 'humo'].includes(c) ? undefined : 'N' })}</g>` + texto(x + 0.55, y, NOMBRES[c], '', 'dy=".35em"'); }).join('');
+  const leyenda = clases.map((c, i) => { const [x, y] = [0.2 + (i % 5) * 6.4, 10.2 + Math.floor(i / 5) * 0.8]; return `<g class="pe pe-${c}">${c === 'tablero' ? rect(x - 0.2, y - 0.06, x + 0.2, y + 0.06, 'cuerpo') : simbolo({ clase: c, en: ['foco', 'extractor', 'humo', 'sensor'].includes(c) ? [x, y] : [x, y - 0.1], espalda: ['foco', 'extractor', 'humo', 'sensor'].includes(c) ? undefined : 'N' })}</g>` + texto(x + 0.55, y, NOMBRES[c], '', 'dy=".35em"'); }).join('');
   const techado = techadoTenue(m);
   return {
     caja: [-0.9, -0.9, 33.4, 13.2],
@@ -258,7 +259,7 @@ export function agua(m) {
   /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
   const corre = (p, cl) => p.slice(1).map((q, i) => { const a = p[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 1.5) return ''; const f = (t) => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]; return Array.from({ length: Math.max(1, Math.round(l / 6)) }, (_, j) => { const t = (j + 0.6) / Math.max(1, Math.round(l / 6)); return flecha(f(t - 0.3 / l), f(t), cl, 0.17); }).join(''); }).join('');
   const caida = Array.from({ length: 5 }, (_, i) => { const x = tr.rect[0] + ((tr.rect[2] - tr.rect[0]) * (i + 0.5)) / 5; return flecha([x, 7.1], [x, 4.9], 'cae'); }).join('') + [1.5, 4.5].map((y) => flecha([T.rect[0] + 7.2, y], [T.rect[0] + 9.6, y], 'cae')).join('');
-  const techo = rect(...tr.rect, 'cae-techo') + vidriosDe(T).map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
+  const techo = rect(...tr.rect, 'cae-techo') + [...vidriosDe(T), ...(T.plancha ? [T.plancha] : [])].map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
   const nota = (x, y, t, c = 'n-agua', extra) => texto(x, y, t, `${extra === undefined ? 't-m ' : ''}halo ${c}`, extra), [a, b, c, d] = g;
   const filas = [['agua-canal', 'Canaleta'], ['agua-tubo', 'Agua del techo, por un tubo cerrado'], ['agua-dren', 'Dren de grava: junta el agua que se filtra del cerro'], ['agua-corona', 'Zanja sobre el talud: desvía el agua que baja del cerro'], ['gas-linea', 'Cañería de gas, por fuera']];
   return {
