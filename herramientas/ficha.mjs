@@ -1,9 +1,25 @@
 // Escribe la ficha de la casa (medidas, recintos, ventanas, puertas, cantidades y supuestos) desde el modelo, para que nunca diga otra cosa que el dibujo.
 // Uso: node herramientas/ficha.mjs [v30]   → docs/ficha.md
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { circuitos, demanda, focosDe } from '../publico/electrico.js';
 import { area, altoTecho, altoCieloRaso, altoMuro, esAlta, fmt, fondoCasa, largoCasa, paneles, tramo } from '../publico/geometria.js';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
+
+/** Los circuitos, para entregárselos al instalador. */
+function electricidad(m) {
+  const kw = (x) => x.toFixed(1).replace('.', ','), d = demanda(m), n = (tipo) => m.electrico.puntos.filter((p) => p.tipo === tipo).length;
+  return `## Circuitos eléctricos
+
+Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. ${n('enchufe')} enchufes, ${n('fija')} conexiones fijas y ${m.electrico.interruptores.length} interruptores. Con las reglas del RIC 03 la casa pide ${kw(d.pedida)} kW; lo que va con batería, ${kw(d.respaldo)} kW.
+
+| N° | Circuito | Automático | Cable | Diferencial | Carga | Con batería |
+|---|---|---|---|---|---|---|
+${circuitos(m).map((c) => `| ${c.id} | ${c.nombre} | ${c.amp} A | ${String(c.cable).replace('.', ',')} mm² | ${c.dif} | ${kw(c.w / 1000)} kW | ${c.respaldo ? 'Sí' : '–'} |`).join('\n')}
+
+`;
+}
+
 export const ultima = () => readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)).map((f) => f.slice(0, -5)).sort((a, b) => a.slice(1) - b.slice(1)).at(-1);
 const tabla = (cabeza, filas) => [`| ${cabeza.join(' | ')} |`, `|${cabeza.map(() => '---').join('|')}|`, ...filas.map((f) => `| ${f.join(' | ')} |`)].join('\n');
 const LADO = { N: 'Cerro', S: 'Frente', O: 'Costado de la suite', E: 'Terraza' }, COMUN = /^(Cocina|Comedor|Living)/;
@@ -65,10 +81,10 @@ ${tabla(['Qué', 'Cantidad'], [
     ['Tabiques', `${fmt(largo(dentro))} m de largo · ${fmt(suma(dentro))} m² con vanos · ${fmt(suma(dentro) - vanos(dentro))} m² sin ellos`],
     ['Techo de la casa', `${fmt(techo)} m², sin aleros`],
     ['Vidrio', `${fmt(total)} m²: ${fmt(total - seAbre)} fijo y ${fmt(seAbre)} que se abre`],
-    ['Focos embutidos', m.cieloRaso.focos.length],
+    ['Focos embutidos', m.electrico ? m.electrico.luces.filter((l) => !l.tipo && l.circuito !== 19).reduce((s, l) => s + focosDe(m, l).length, 0) : m.cieloRaso.focos.length],
   ])}
 
-## Lo que está supuesto
+${m.electrico ? electricidad(m) : ''}## Lo que está supuesto
 
 Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 

@@ -141,9 +141,21 @@ svg * { vector-effect: non-scaling-stroke; }
 .medida-terreno line { stroke: var(--vidrio-linea); stroke-width: 1.3px; } .medida-terreno text { fill: #0f5a6b; font-weight: 620; }
 .cerro { fill: #e6d9c6; } .cerro-hoy { fill: none; stroke: #8a6a44; stroke-width: 1.4px; stroke-dasharray: 6 4; }
 
+/* Plano eléctrico */
+.tenue { opacity: .34; } .tenue .hoja, .tenue .giro { stroke: var(--tinta); }
+.pe * { stroke: var(--tinta); stroke-width: 1.3px; fill: none; stroke-linecap: round; } .pe .hueco { fill: #fff; } .pe text { stroke: none; }
+.pe-enchufe path, .pe-enchufe circle { fill: #177589; stroke: #177589; } .pe-enchufe .hueco { stroke: #177589; } .pe-fija polygon { fill: var(--marca); stroke: var(--marca); }
+.pe-foco circle, .pe-aplique circle, .pe-barra * { fill: #ffd766; } .pe-interruptor circle { fill: var(--tinta); } .pe-red polygon { fill: #6b4fa0; stroke: #6b4fa0; } .pe-split polygon { fill: #d5ebf0; }
+.pe-humo circle:last-of-type { fill: var(--tinta); } .pe .cuerpo { fill: var(--marca); stroke: var(--marca); } .pe-solar .cuerpo { fill: #26384f; stroke: #26384f; } .pe-ducto .cuerpo { fill: #fff; }
+.lejos .pe * { stroke-width: .6px; } .apagada { opacity: .16; } .trazo-luz { fill: none; stroke: #b98a12; stroke-width: 1.1px; stroke-dasharray: 5 3; } .pe .n-circ { font-size: .17px; font-weight: 640; fill: var(--texto); text-anchor: middle; display: none; } .cerca .n-circ { display: inline; }
+#punto { position: absolute; left: 24px; bottom: 66px; margin: 0; padding: 8px 12px; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; max-width: min(520px, calc(100% - 48px)); }
+#circuitos { margin: -4px 0 20px; } #circuitos p { margin: 4px 0 10px; color: var(--suave); } #circuitos ol { list-style: none; margin: 0; padding: 0; }
+#circuitos button { display: grid; grid-template-columns: 26px 1fr; gap: 0 6px; width: 100%; padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--linea); } #circuitos button:hover { background: var(--velo); } #circuitos button[aria-pressed="true"] { background: var(--marca-velo); }
+#circuitos b { font-weight: 640; font-variant-numeric: tabular-nums; } #circuitos small { grid-column: 2; font-size: 13px; color: var(--suave); }
+
 @media (max-width: 900px) {
   html, body { height: auto; }
-  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 12px; }
+  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 8px; }
   main { display: block; }
   #mesa { height: calc(100svh - 104px); min-height: 460px; }
   /* Una sola fila que se desliza: con una parada por espacio, el menú no le quita alto al 3D. */
@@ -152,7 +164,7 @@ svg * { vector-effect: non-scaling-stroke; }
   #luz { padding: 6px 14px 8px; background: rgb(255 255 255 / .88); } #luz input { height: 24px; } #luz p { margin-top: 2px; } .fila-luz button { padding: 6px 0; }
   #recorrido { flex-wrap: wrap; padding: 12px 16px; } #recorrido p { flex: 1 0 100%; min-height: 3em; } #recorrido button { padding: 0 8px; } #recorrido #despues { flex: 1; }
   #mapa { display: none; }
-  #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #guia { padding: 8px 16px; }
+  #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #punto { left: 16px; max-width: calc(100% - 32px); } #guia { padding: 8px 16px; }
   aside { border-left: 0; border-top: 1px solid var(--linea); padding: 16px; overflow: visible; }
   #nueva { margin: -16px -16px 16px; padding: 16px; }
 }

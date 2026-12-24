@@ -1,6 +1,6 @@
-# Ficha de la casa, V41
+# Ficha de la casa, V42
 
-Sale del modelo `modelo/v41.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v42.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -30,13 +30,13 @@ Sale del modelo `modelo/v41.json` con `node herramientas/ficha.mjs`: no editarla
 | Dormitorio 3 | 2,64 × 4,36 | 11,51 | 2,52 | 22 % | 0,98 |
 | Baño 2 | 2,10 × 3,00 | 6,30 | 1,62 | 26 % | 0,54 |
 | Estudio | 3,26 × 3,00 | 9,78 | 3,36 | 34 % | 0,84 |
-| Hall, cocina, comedor y living | en L | 64,76 | 19,37 | 30 % | 2,40 |
+| Hall, cocina, comedor y living | en L | 64,76 | 17,45 | 27 % | 2,40 |
 | Logia | en L | 6,76 | 1,32 | 20 % | 0,66 |
 | Baño de visitas | 1,45 × 1,00 | 1,45 | – | – | – |
 
 ## Ventanas
 
-20 ventanas, 43,68 m² de vidrio. Se abren 11 hojas, 9,20 m². Numeradas por lado, del cerro en adelante.
+20 ventanas, 41,76 m² de vidrio. Se abren 11 hojas, 9,20 m². Numeradas por lado, del cerro en adelante.
 
 | N° | Dónde | Lado | Ancho × alto | Desde el piso | Cómo es | m² |
 |---|---|---|---|---|---|---|
@@ -52,8 +52,8 @@ Sale del modelo `modelo/v41.json` con `node herramientas/ficha.mjs`: no editarla
 | V10 | Dormitorio principal, vidrio alto | Frente | 2,90 × 0,74 | 2,60 | Fija | 2,15 |
 | V11 | Dormitorio Alicia | Frente | 2,90 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 4,06 |
 | V12 | Dormitorio 3 | Frente | 1,80 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 2,52 |
-| V13 | Living | Frente | 2,40 × 1,80 | 0,40 | Fija, con hoja proyectante de 0,60 × 1,40 | 4,32 |
-| V14 | Comedor | Frente | 2,40 × 1,80 | 0,40 | Fija, con hoja proyectante de 0,60 × 1,40 | 4,32 |
+| V13 | Living | Frente | 2,40 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,60 × 1,40 | 3,36 |
+| V14 | Comedor | Frente | 2,40 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,60 × 1,40 | 3,36 |
 | V15 | Living, vidrio alto | Frente | 2,40 × 0,74 | 2,60 | Fija | 1,78 |
 | V16 | Comedor, vidrio alto | Frente | 2,40 × 0,74 | 2,60 | Fija | 1,78 |
 | V17 | Baño suite, sobre el espejo, vidrio alto | Costado de la suite | 1,50 × 0,50 | 1,90 | Fija | 0,75 |
@@ -83,11 +83,37 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 | Qué | Cantidad |
 |---|---|
 | Losa | 176,64 m² |
-| Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 133,87 m² sin ellos |
+| Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 135,79 m² sin ellos |
 | Tabiques | 57,75 m de largo · 159,39 m² con vanos · 143,41 m² sin ellos |
 | Techo de la casa | 177,91 m², sin aleros |
-| Vidrio | 43,68 m²: 34,48 fijo y 9,20 que se abre |
-| Focos embutidos | 32 |
+| Vidrio | 41,76 m²: 32,56 fijo y 9,20 que se abre |
+| Focos embutidos | 58 |
+
+## Circuitos eléctricos
+
+Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. 43 enchufes, 4 conexiones fijas y 19 interruptores. Con las reglas del RIC 03 la casa pide 20,0 kW; lo que va con batería, 3,2 kW.
+
+| N° | Circuito | Automático | Cable | Diferencial | Carga | Con batería |
+|---|---|---|---|---|---|---|
+| 1 | Luces de living, comedor, cocina y logia | 10 A | 1,5 mm² | 1 | 0,3 kW | Sí |
+| 2 | Luces de dormitorios, estudio, pasillo y baños | 10 A | 1,5 mm² | 2 | 0,5 kW | Sí |
+| 3 | Refrigerador y congelador | 16 A | 2,5 mm² | 2 | 0,5 kW | Sí |
+| 4 | Estufa a pellet, internet y computador | 16 A | 2,5 mm² | 1 | 0,8 kW | Sí |
+| 5 | Bomba de agua | 16 A | 2,5 mm² | 3 | 1,1 kW | Sí |
+| 6 | Enchufes de living, comedor y entrada | 16 A | 2,5 mm² | 4 | 1,8 kW | – |
+| 7 | Enchufes de los tres dormitorios | 16 A | 2,5 mm² | 4 | 3,0 kW | – |
+| 8 | Enchufes de estudio y pasillo, y toalleros | 16 A | 2,5 mm² | 4 | 2,0 kW | – |
+| 9 | Enchufes de los baños | 16 A | 2,5 mm² | 5 | 3,0 kW | – |
+| 10 | Mesón de la cocina, lado de la logia, e isla | 16 A | 2,5 mm² | 6 | 3,0 kW | – |
+| 11 | Mesón de la cocina, lado de la terraza, y campana | 16 A | 2,5 mm² | 6 | 2,1 kW | – |
+| 12 | Lavavajillas | 16 A | 2,5 mm² | 5 | 2,0 kW | – |
+| 13 | Horno | 20 A | 4 mm² | 6 | 3,0 kW | – |
+| 14 | Encimera | 40 A | 10 mm² | 7 | 7,2 kW | – |
+| 15 | Lavadora | 16 A | 2,5 mm² | 8 | 2,1 kW | – |
+| 16 | Secadora y mesón de la logia | 16 A | 2,5 mm² | 8 | 2,6 kW | – |
+| 17 | Agua caliente | 16 A | 2,5 mm² | 8 | 2,0 kW | – |
+| 18 | Aire acondicionado de los dormitorios | 16 A | 2,5 mm² | 5 | 2,7 kW | – |
+| 19 | Afuera: luces y enchufes | 16 A | 2,5 mm² | 9 | 1,1 kW | – |
 
 ## Lo que está supuesto
 
@@ -139,7 +165,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 44. Fuego y bosque: ninguna rama a menos de 5 m del ducto y nada de leña guardada junto al quincho. Obliga a podar o sacar los árboles que caigan en ese círculo. No se encontró una norma chilena de distancia para una parrilla de casa: la guía de preparación (Biobío, 2023) aconseja 5 m
 45. Paneles solares: 15 de 1,72 × 1,13 m sobre los autos, medida de referencia; con unos 440 W cada uno suman 6,6 kW. Los que hagan falta dependen del consumo. Bajo ellos el vidrio no da luz, así que esa parte puede ser de plancha. La estructura se calcula con su peso
 46. Paneles casi planos: si la derecha de la casa queda al norte, la caída los inclina hacia el sol y rinden entre 3 y 7 % menos que en su mejor ángulo (cálculo propio, sin la sombra del cerro ni de los árboles). Con 5 % de caída juntan más polvo
-47. Focos: 32 embutidos de luz cálida, de referencia: 14 entre cocina, hall y llegada, doce entre el living y el comedor, dos de ellos sobre la mesa, y seis en el dormitorio principal, tres a cada lado de la cama. Van en el espacio de las vigas, sin perforar el panel del techo
+47. Focos: 32 embutidos de luz cálida, de referencia: 14 entre cocina, hall y llegada, doce entre el living y el comedor, dos de ellos sobre la mesa, y seis en el dormitorio principal, tres a cada lado de la cama. Van en el espacio de las vigas, sin perforar el panel del techo. El plano eléctrico suma los del resto de la casa
 48. Terreno: medido cruzando 10 fotos con las distancias que anotó Andrés. Cerca de la casa el error es de ±1 m y al final del pasillo llega a ±3 m. Sirve para diseñar, no reemplaza a un topógrafo
 49. Lugar de la casa: el árbol que se conserva queda frente al living comedor, a 2,80 m del muro, como dijo Andrés; hoy, frente a la ventana del comedor. Como la casa es menos profunda, queda 1,20 m más adelante que en la V26 y entra menos en el cerro. Todo lo demás se mide desde ese árbol
 50. Cerro: en las fotos sube cerca de 35 % detrás de la casa; el plano de venta da 24 % de promedio para la parcela 32. El claro se dibuja plano, aunque en las fotos tiene lomas de hasta medio metro
@@ -158,3 +184,11 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 63. Ducto de la estufa: 80 mm, sube derecho por dentro entre dos vigas y sale 60 cm más arriba que el punto más alto del techo. Donde cruza el cielo y el panel del techo lleva un paso aislado, porque el poliestireno del panel no resiste el calor, y una bota que lo selle contra la lluvia
 64. Ducto y árbol: la salida queda a unos 3,5 m del tronco que se conserva y su copa mide cerca de 5 m. Hay que podar las ramas de ese lado y poner un sombrerete con malla contra chispas. California pide 3 m (10 pies) sin ramas alrededor de un ducto; no encontré una regla chilena para casas
 65. Ventanas: solo termopanel, sin marco ni PVC, apretado contra rodones de madera (Andrés). Por dentro, rodón de pino natural; por fuera, madera cubierta con forro negro, porque al frente no hay alero. El vidrio se apoya en calzos de goma, con 5 mm libres por lado y una salida para el agua abajo: si queda en agua, el termopanel se empaña. Las once hojas que se abren sí llevan un bastidor de madera de 5 cm. En los paños que parten a menos de 80 cm del piso, vidrio templado. La ventana del baño 2 queda dentro de la ducha y la de la suite sobre la tina: ahí la madera se moja a diario y conviene un rodón de aluminio o cerámica hasta el vidrio
+66. Plano eléctrico: es un anteproyecto para cotizar y conversar. Lo tiene que revisar, calcular y declarar ante la SEC (trámite TE1) un instalador autorizado. Sigue los pliegos RIC 03, 10 y 11 de la SEC; la ubicación de cada punto es propuesta
+67. Altura de los puntos: interruptores a 1,10 m y, los que se usan desde la cama, a 0,85 m; enchufes a 0,30 m, sobre los veladores a 0,65 m, sobre escritorios a 0,90 m y sobre los mesones a 1,10 m
+68. Baños: ningún enchufe ni interruptor queda a menos de 60 cm de la tina o la ducha, ni a menos de 30 cm del lavamanos a baja altura. En la norma el vidrio de la ducha no cuenta como separación. El baño de visitas va sin enchufe
+69. Antes de hormigonar el piso hay que dejar los tubos del enchufe de la isla, del que va detrás del sofá, de la terraza y de los autos: después hay que romper
+70. Si se corta la luz siguen andando los circuitos 1 a 5: luces de adentro, refrigerador, congelador, estufa a pellet, internet, el computador del estudio y la bomba de agua. No siguen la encimera, el horno, el aire acondicionado, el agua caliente ni los demás enchufes
+71. Potencia de los equipos: valores típicos (encimera 7,2 kW, horno 3 kW, lavadora 2,1 kW, secadora 2,4 kW, lavavajillas 2 kW, agua caliente 2 kW). Mandan las placas de los equipos que se compren
+72. Con todos los circuitos sumados según la norma, la casa pide cerca de 20 kW. En monofásico serían unos 90 A, más de lo que da un empalme común: conviene pedir empalme trifásico, o poner límite de potencia a la encimera. Lo calcula el instalador
+73. Sin lugar todavía en el plano: el equipo de agua caliente de 200 litros, la bomba de agua, el medidor y las máquinas de afuera del aire acondicionado

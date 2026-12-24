@@ -18,6 +18,7 @@
     <button type="button" data-vista="3d">3D</button>
     <button type="button" data-vista="terreno" hidden>Terreno</button>
     <button type="button" data-vista="planta">Planta</button>
+    <button type="button" data-vista="electrico" hidden>Eléctrico</button>
     <button type="button" data-vista="fachada">Fachadas</button>
     <button type="button" data-vista="corte">Cortes</button>
   </nav>
@@ -55,6 +56,7 @@
         <button type="button" id="mas" aria-label="Acercar">+</button>
         <button type="button" id="ajustar">Ver todo</button>
       </div>
+      <p id="punto" role="status" hidden></p>
       <p id="aviso" role="status" hidden></p>
     </div>
     <div id="recorrido" hidden>
@@ -70,6 +72,7 @@
       <textarea id="nueva-texto" rows="3" placeholder="Ej.: agrandar esta ventana hasta el piso"></textarea>
       <div class="fila"><button class="principal" type="submit">Guardar nota</button><button type="button" id="nueva-no">Cancelar</button></div>
     </form>
+    <section id="circuitos" hidden><h2>Circuitos</h2><p></p><ol></ol></section>
     <h2>Notas <span id="cuenta"></span></h2>
     <ol id="notas"></ol>
     <details id="resueltas" hidden><summary></summary><ol></ol></details>

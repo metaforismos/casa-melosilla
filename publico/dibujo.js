@@ -1,5 +1,6 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
 import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, largoCasa, fondoCasa } from './geometria.js';
+import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
@@ -175,6 +176,66 @@ export function planta(m) {
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
     svg: (m.claro ? camino(m) : '') + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter((a) => !a.choca).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+  };
+}
+
+/* ---------- Plano eléctrico (V42) ---------- */
+/** Hacia adentro de la pieza desde el muro donde va. */
+const NORMAL = { N: [0, 1], S: [0, -1], O: [1, 0], E: [-1, 0] };
+const CAPAS = { todo: null, enchufes: ['enchufe', 'fija', 'split', 'tablero'], luces: ['foco', 'aplique', 'barra', 'extractor', 'interruptor'], respaldo: null, red: ['red', 'humo', 'tablero', 'solar', 'ducto'] };
+/** Símbolo de una pieza, apoyado en su muro. `corre` lo separa del muro cuando otro ya ocupa ese lugar. */
+function simbolo({ clase, en: [x, y], espalda, rect: r, piso }, corre = 0) {
+  const [u, v] = NORMAL[espalda] ?? [0, 0], P = (l, a) => [x + u * (a + corre) - v * l, y + v * (a + corre) + u * l], circ = (cx, cy, k, c = '') => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${k}"${c && ` class="${c}"`}/>`;
+  const pol = (...p) => `<polygon points="${p.map(([l, a]) => P(l, a).map(n).join()).join(' ')}"/>`, cruz = (k) => linea(x - k, y - k, x + k, y + k) + linea(x - k, y + k, x + k, y - k);
+  if (r) return rect(...r, 'cuerpo');
+  if (clase === 'enchufe' && !piso) { const [a, b] = [P(-0.12, 0), P(0.12, 0)]; return `<path d="M${a.map(n).join(' ')}A.12 .12 0 0 1 ${b.map(n).join(' ')}Z"/>`; }
+  if (clase === 'enchufe') return rect(x - 0.12, y - 0.12, x + 0.12, y + 0.12, 'hueco') + circ(x, y, 0.07);
+  if (clase === 'fija') return pol([-0.11, 0], [0.11, 0], [0.11, 0.2], [-0.11, 0.2]);
+  if (clase === 'interruptor') { const [a, b, c] = [P(0, 0.07), P(0.16, 0.25), P(0.24, 0.17)]; return linea(...a, ...b) + linea(...b, ...c) + circ(...a, 0.065); }
+  if (clase === 'foco') return circ(x, y, 0.11) + cruz(0.078);
+  if (clase === 'aplique') { const [cx, cy] = P(0, 0.11); return circ(cx, cy, 0.11) + linea(...P(-0.11, 0.11), ...P(0.11, 0.11)) + linea(...P(0, 0), ...P(0, 0.22)); }
+  if (clase === 'barra') return espalda ? pol([-0.4, 0], [0.4, 0], [0.4, 0.08], [-0.4, 0.08]) : rect(x - 0.6, y - 0.04, x + 0.6, y + 0.04, '');
+  if (clase === 'extractor') return rect(x - 0.14, y - 0.14, x + 0.14, y + 0.14, 'hueco') + cruz(0.14);
+  if (clase === 'split') return pol([-0.4, 0], [0.4, 0], [0.4, 0.17], [-0.4, 0.17]) + linea(...P(-0.32, 0.11), ...P(0.32, 0.11));
+  if (clase === 'humo') return circ(x, y, 0.13, 'hueco') + circ(x, y, 0.045);
+  return espalda ? pol([-0.12, 0], [0.12, 0], [0, 0.2]) : `<polygon points="${n(x)},${n(y - 0.13)} ${n(x + 0.13)},${n(y + 0.1)} ${n(x - 0.13)},${n(y + 0.1)}"/>`;
+}
+/** Cuánto se separa cada pieza de su muro para no taparse con la de al lado: velador, luz de lectura e interruptor van casi en el mismo punto, a distinta altura. */
+function separar(l) {
+  const ancho = (q) => (['split', 'barra'].includes(q.clase) ? 0.42 : 0.13), hondo = (q) => (q.clase === 'interruptor' ? 0.3 : q.clase === 'split' ? 0.2 : q.clase === 'barra' ? 0.1 : 0.25), puestas = [], corre = new Map();
+  for (const q of l.filter((x) => x.espalda && !x.rect).sort((a, b) => ancho(b) - ancho(a) || (a.clase === 'interruptor') - (b.clase === 'interruptor'))) {
+    const enX = q.espalda === 'N' || q.espalda === 'S', [eje, lado] = enX ? [q.en[0], q.en[1]] : [q.en[1], q.en[0]]; let k = 0;
+    for (const p of puestas.filter((x) => x.espalda === q.espalda && Math.abs(x.lado - lado) < 0.05 && Math.abs(x.eje - eje) < x.ancho + ancho(q)).sort((a, b) => a.k - b.k)) if (p.k < k + hondo(q) && k < p.k + p.hondo) k = p.k + p.hondo;
+    puestas.push({ espalda: q.espalda, eje, lado, ancho: ancho(q), hondo: hondo(q), k }); corre.set(q, k);
+  }
+  return corre;
+}
+/** Del interruptor a la primera luz de su grupo, y de esa a las demás, siempre a la más cercana. */
+function trazoLuz(m, l) {
+  const lejos = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), arco = ([a, b], [c, d]) => { const k = 0.14; return `M${n(a)} ${n(b)}Q${n((a + c) / 2 + (d - b) * k)} ${n((b + d) / 2 - (c - a) * k)} ${n(c)} ${n(d)}`; };
+  const focos = focosDe(m, l), cerca = (p, q) => q.reduce((a, b) => (lejos(b, p) < lejos(a, p) ? b : a));
+  let d = mandosDe(m, l).map((i) => arco(i.en, cerca(i.en, focos))).join(''); const resto = focos.slice(1), puestos = focos.slice(0, 1);
+  while (resto.length) { const q = resto.reduce((a, b) => (lejos(b, cerca(b, puestos)) < lejos(a, cerca(a, puestos)) ? b : a)); d += arco(cerca(q, puestos), q); puestos.push(q); resto.splice(resto.indexOf(q), 1); }
+  return `<path class="trazo-luz" d="${d}"/>`;
+}
+/** Planta con los puntos eléctricos encima. `capa` elige qué se ve y `circuito` destaca uno. */
+export function electrico(m, { capa = 'todo', circuito = null } = {}) {
+  const todas = piezas(m), ve = CAPAS[capa], respaldo = new Set(m.electrico.circuitos.filter((c) => c.respaldo).map((c) => c.id));
+  const vivo = (q) => (circuito ? q.circuitos.includes(circuito) : capa !== 'respaldo' || q.circuitos.some((c) => respaldo.has(c)));
+  const ver = todas.filter((q) => (circuito ? vivo(q) || q.clase === 'tablero' : !ve || ve.includes(q.clase))), corre = separar(ver), grupos = new Set();
+  const numero = (q) => { if (!q.circuitos.length || q.clase === 'interruptor' || grupos.has(q.grupo)) return ''; if (q.grupo) grupos.add(q.grupo); /* una vez por grupo de luces */ const [u, v] = NORMAL[q.espalda] ?? [1, 0], k = (corre.get(q) ?? 0) + 0.31; return `<text class="n-circ" x="${n(q.en[0] + u * k)}" y="${n(q.en[1] + v * k)}" dy=".35em">${q.circuitos[0]}</text>`; };
+  const pieza = (q) => `<g class="pe pe-${q.clase}${vivo(q) || ['tablero', 'solar'].includes(q.clase) ? '' : ' apagada'}"><title>${esc(q.dice)}</title>${simbolo(q, corre.get(q) ?? 0)}${numero(q)}</g>`;
+  const trazos = capa === 'luces' || circuito ? m.electrico.luces.filter((l) => !l.propio && (circuito ? l.circuito === circuito : true)).map((l) => trazoLuz(m, l)).join('') : '';
+  const clases = Object.keys(NOMBRES).filter((c) => !['solar', 'ducto'].includes(c) && ver.some((q) => q.clase === c && (vivo(q) || c === 'tablero')));
+  // El nombre de la pieza se corre a donde no lo tape ningún símbolo.
+  const libre = ([x, y], t, rects) => { const w = t.length * 0.092 + 0.05, tapa = ([u, v]) => ver.filter((q) => Math.abs(q.en[0] - u) < w && Math.abs(q.en[1] - v) < 0.32).length; const caben = [[0, 0], [0, 0.45], [0, -0.45], [0, 0.8], [0, -0.8], [-0.4, 0.45], [-0.4, -0.45], [1.25, 0], [-1.25, 0]].map(([u, v]) => [x + u, y + v]).filter(([u, v], i) => !i || rects.some(([a, b, e, f]) => u - w > a && u + w < e && v > b + 0.14 && v < f - 0.14)); return caben.reduce((a, b) => (tapa(b) < tapa(a) ? b : a)); };
+  const nombres = m.recintos.filter((r) => r.rotulo).map((r) => texto(...libre(r.rotulo, r.nombre, r.rects), r.nombre, 't-m t-suave halo', 'dy=".35em"')).join('') + m.electrico.equipos.filter((q) => q.nombre && ver.some((p) => p.rect === q.rect)).map((q) => (q.tipo === 'tablero' ? texto((q.rect[0] + q.rect[2]) / 2, q.rect[3] + 0.42, q.nombre, 't-m t-marca halo') : texto(q.rect[2] + 0.15, (q.rect[1] + q.rect[3]) / 2, q.nombre, 't-marca halo', 'dy=".35em"'))).join('');
+  const leyenda = clases.map((c, i) => { const [x, y] = [0.2 + (i % 5) * 6.4, 10.2 + Math.floor(i / 5) * 0.8]; return `<g class="pe pe-${c}">${c === 'tablero' ? rect(x - 0.2, y - 0.06, x + 0.2, y + 0.06, 'cuerpo') : simbolo({ clase: c, en: ['foco', 'extractor', 'humo'].includes(c) ? [x, y] : [x, y - 0.1], espalda: ['foco', 'extractor', 'humo'].includes(c) ? undefined : 'N' })}</g>` + texto(x + 0.55, y, NOMBRES[c], '', 'dy=".35em"'); }).join('');
+  const techado = techosCostado(m).map((t) => t.pilares.map((p) => rect(...p, 'poche')).join('')).join('') + (m.quincho ? rect(...m.quincho.rect, 'mueble mat-bloque') : '') + (m.divisor ? rect(...m.divisor.rect, 'divisor-planta') : '');
+  return {
+    caja: [-0.9, -0.9, 33.4, 13.2],
+    svg: `<g class="tenue">${m.exterior.filter((q) => ['terraza', 'autos'].includes(q.tipo)).map((q) => rect(...q.rect, 'mueble')).join('')}${pisos(m)}${m.muebles.filter((q) => !['auto', 'alfombra'].includes(q.tipo)).map((q) => mueblePlanta({ ...q, nombre: undefined })).join('')}${techado}${murosPlanta(m)}${alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('')}</g>${nombres}${trazos}${ver.map(pieza).join('')}${leyenda}`,
+    piezas: ver, circuitos: circuitos(m),
   };
 }
 

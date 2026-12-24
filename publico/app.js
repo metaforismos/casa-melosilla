@@ -1,5 +1,6 @@
 import { area, fmt, guias } from './geometria.js';
-import { planta, terreno, fachada, corte, guia } from './dibujo.js';
+import { planta, terreno, fachada, corte, electrico, guia } from './dibujo.js';
+import { circuitos, demanda } from './electrico.js';
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; return e; };
@@ -10,7 +11,7 @@ const pedir = async (ruta, datos) => {
   return j;
 };
 
-const est = { m: null, vista: '3d', fachada: 'F1', corte: null, herramienta: null, medida: [], cursor: null, punto: null, activa: null, notas: [], sello: null };
+const est = { m: null, capa: 'todo', circuito: null, piezas: [], vista: '3d', fachada: 'F1', corte: null, herramienta: null, medida: [], cursor: null, punto: null, activa: null, notas: [], sello: null };
 const svg = $('lienzo'), mini = $('mini');
 let caja = [0, 0, 10, 10], base = caja, escena = null, montando = null;
 
@@ -22,6 +23,7 @@ function encuadrar(c) {
   if (!r.width) return;
   const mPorPx = Math.max(c[2] / r.width, c[3] / r.height);
   // La letra se mantiene legible: cerca de 12 px en pantalla, con tope para que no tape el dibujo.
+  svg.classList.toggle('cerca', mPorPx < 1 / 62); svg.classList.toggle('lejos', mPorPx > 1 / 22); // el número de circuito, solo cuando se alcanza a leer
   svg.style.setProperty('--letra', Math.min(0.46, Math.max(0.05, 12.5 * mPorPx)) + 'px');
   pintarEncima();
 }
@@ -68,7 +70,7 @@ new ResizeObserver(() => encuadrar(caja)).observe(svg);
 /* ---------- Medir y anotar ---------- */
 function pegar([x, y]) {
   let q = [x, y];
-  if (est.vista === 'planta') {
+  if (est.vista === 'planta' || est.vista === 'electrico') {
     const g = guias(est.m, q), tope = Math.min(0.3, 9 / svg.getScreenCTM().a);
     const cerca = (v, l) => { const c = l.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), Infinity); return Math.abs(c - v) < tope ? c : v; };
     q = [cerca(x, g.xs), cerca(y, g.ys)];
@@ -90,8 +92,14 @@ function tocar(p) {
     $('nueva').hidden = false;
     avisar(null);
     $('nueva-texto').focus();
-  } else est.activa = null;
+  } else { est.activa = null; decirPunto(p); }
   pintarEncima(); pintarNotas();
+}
+/* Tocar un punto eléctrico dice qué es, a qué alto va y de qué circuito sale. */
+function decirPunto(p) {
+  const lejos = ({ en, rect: r }) => (r ? Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[2]), Math.max(r[1] - p[1], 0, p[1] - r[3])) : Math.hypot(en[0] - p[0], en[1] - p[1])), q = p && est.vista === 'electrico' && [...est.piezas].sort((a, b) => lejos(a) - lejos(b))[0];
+  const cerca = q && lejos(q) < Math.max(0.35, 16 / svg.getScreenCTM().a);
+  $('punto').hidden = !cerca; if (cerca) $('punto').textContent = q.dice;
 }
 function usar(h) {
   est.herramienta = est.herramienta === h ? null : h;
@@ -163,7 +171,8 @@ function opciones() {
     if (m.interior) { const par = crear('span', 'accion'); o.lastChild.className = ''; par.append(boton('Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)), o.lastChild); o.append(par); }
     $('luz').hidden = !m.interior || !luz.puesta;
     recorrido();
-  } else o.replaceChildren();
+  } else if (est.vista === 'electrico') o.replaceChildren(...[['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']].map(([id, t]) => boton(t, !est.circuito && est.capa === id, () => { est.capa = id; est.circuito = null; decirPunto(); dibujar(); })));
+  else o.replaceChildren();
   // En el teléfono el menú es una fila que se desliza: la opción elegida queda al medio.
   const b = o.querySelector('[aria-pressed=true]'); if (b) o.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - o.getBoundingClientRect().left - o.clientWidth / 2;
 }
@@ -236,6 +245,9 @@ async function dibujar(ajustar) {
   const m = est.m;
   $('vistas').querySelector('[data-vista=terreno]').hidden = !m.claro;
   if (est.vista === 'terreno' && !m.claro) est.vista = 'planta'; // las versiones anteriores no tienen el lugar medido
+  $('vistas').querySelector('[data-vista=electrico]').hidden = !m.electrico;
+  if (est.vista === 'electrico' && !m.electrico) est.vista = 'planta';
+  $('circuitos').hidden = est.vista !== 'electrico'; if (est.vista !== 'electrico') decirPunto(); else pintarCircuitos();
   const es3d = est.vista === '3d';
   for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d; $('recorrido').hidden = !es3d || !escena;
@@ -254,9 +266,9 @@ async function dibujar(ajustar) {
     return;
   }
   const f = m.fachadas.find((x) => x.id === est.fachada);
-  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
-  svg.innerHTML = d.svg + '<g id="encima"></g>';
-  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
+  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
+  svg.innerHTML = d.svg + '<g id="encima"></g>'; est.piezas = d.piezas ?? [];
+  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
   const cambia = base.some((x, i) => x !== d.caja[i]);
   base = d.caja;
   encuadrar(ajustar || cambia ? base : caja);
@@ -293,6 +305,7 @@ function donde(n) {
   const v = n.vista;
   if (v.tipo === 'planta') return 'Planta';
   if (v.tipo === 'terreno') return 'Terreno';
+  if (v.tipo === 'electrico') return 'Plano eléctrico';
   if (v.tipo === 'fachada') return 'Fachada, ' + (est.m.fachadas.find((f) => f.id === v.id)?.nombre.toLowerCase() ?? v.id);
   return v.eje === 'x' ? `Corte a ${fmt(v.pos)} m de la suite` : `Corte a ${fmt(v.pos)} m del bosque`;
 }
@@ -322,6 +335,12 @@ function pintarNotas() {
   $('resueltas').querySelector('summary').textContent = `Resueltas (${re.length})`;
   $('resueltas').querySelector('ol').replaceChildren(...re.map(tarjeta));
 }
+/* Los circuitos del tablero: tocar uno muestra solo lo suyo. */
+function pintarCircuitos() {
+  const d = demanda(est.m), kw = (x) => `${x.toLocaleString('es-CL', { maximumFractionDigits: x < 10 ? 1 : 0 })} kW`;
+  $('circuitos').querySelector('p').textContent = `Toca uno para ver solo sus puntos. Toda la casa pide cerca de ${kw(d.pedida)}; lo que va con batería, ${kw(d.respaldo)}.`;
+  $('circuitos').querySelector('ol').replaceChildren(...circuitos(est.m).map((c) => { const li = crear('li'), b = boton('', est.circuito === c.id, () => { est.circuito = est.circuito === c.id ? null : c.id; decirPunto(); dibujar(); }); b.append(crear('b', '', c.id), crear('span', '', c.nombre), crear('small', '', `${c.amp} A${c.respaldo ? ', con batería' : ''}`)); li.append(b); return li; }));
+}
 function pintarFicha() {
   const m = est.m, t = $('superficies').querySelector('table'), m2 = (x) => `${fmt(x)} m²`;
   const fila = (a, b, c) => { const tr = crear('tr', c); tr.append(crear('td', '', a), crear('td', '', b)); return tr; };
@@ -341,7 +360,7 @@ async function listar(elegida) {
   sel.value = ids.includes(elegida) ? elegida : ids[0];
   return sel.value;
 }
-$('version').onchange = async (e) => { e.target.blur(); await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D
+$('version').onchange = async (e) => { e.target.blur(); est.circuito = null; await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D
 async function latido() {
   try {
     const s = await pedir('/api/sello'), a = est.sello;
@@ -365,7 +384,7 @@ async function latido() {
 await cargarVersion(await listar());
 est.notas = await pedir('/api/notas');
 const inicial = location.hash.slice(1);
-if (['planta', 'terreno', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
+if (['planta', 'terreno', 'electrico', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
 await dibujar(true);
 pintarNotas();
 await latido();

@@ -2,6 +2,7 @@
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
 import { altoMuro, area, esAlta, fmt, fondoCasa, largoCasa, techosCostado, tramo } from '../../publico/geometria.js';
+import { circuitos, focosDe } from '../../publico/electrico.js';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { tablas } from './tablas.mjs';
 
@@ -103,7 +104,7 @@ export function lista(m) {
     abre('ventanas', 'casa', 'Ventanas', { pie: `Solo termopanel, sin marco ni PVC, entre rodones de madera. Cotizar el vidrio de las ${k.vent.length} juntas y con las medidas tomadas en obra. El precio del m² es el típico publicado, que va de $65.000 a $120.000. Solo las ${k.hojas.length} hojas que se abren llevan bastidor de madera.`, pedido: ['Solo el termopanel, cortado a medida y con el canto sellado, sin marco. Precio con y sin colocación, con control solar en las del frente y templado en las que parten a menos de 80 cm del piso.', ...k.vent.map(lin)] });
     r('termopanel-m2', 'Termopanel solo, sin marco', `${g.fijos.length} paños fijos y ${k.hojas.length} hojas; el más grande, de ${fmt(g.mayor.w)} × ${fmt(g.mayor.z)} m`, k.vidrio, 0, PLANO);
     r('recargo-control-solar', 'Vidrio con control solar', 'Solo las ventanas del frente', frente, 0, PLANO);
-    r('recargo-templado', 'Vidrio templado', 'Las que parten a menos de 80 cm del piso: living, comedor y dormitorio principal', bajas, 0, PLANO);
+    r('recargo-templado', 'Vidrio templado', `Las que parten a menos de 80 cm del piso: ${[...new Set(k.vent.filter((v) => v.ante < 0.8).map((v) => v.recinto.split(',')[0]))].join(' y ')}`, bajas, 0, PLANO);
     r('cerco-ventana', 'Pino cepillado de 2 × 6"', 'Forra cada vano y separa los paños', g.cerco + g.pies, 15, CALC);
     r('rodon-ventana', 'Rodón de madera de 20 mm', 'Por dentro y por fuera de cada paño', 2 * g.contorno, 12, CALC);
     r('sello-ventana', 'Silicona neutra y calzos', 'Por las dos caras del vidrio', 2 * g.contorno, 10, CALC);
@@ -211,24 +212,59 @@ export function lista(m) {
   if (m.interior?.tirador === 'madera') r('tirador-closet', 'Tiradores redondos de madera', 'Uno por puerta de clóset, con el mismo tono de los pomos', closets.reduce((s, c) => s + Math.max(1, Math.round(k.frente(c) / 0.5)), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
-  const luces = k.focos + 20 + visitas, fuera = 7, enchufes = 43 + visitas, puntos = luces + fuera + enchufes;
-  abre('electricidad', 'casa', 'Electricidad', { pie: `El plano solo trae los ${k.focos} focos del living y el dormitorio principal. Lo demás es una estimación hasta tener el proyecto eléctrico.` });
-  r('foco-led', 'Focos LED embutidos', `${k.focos} del plano y ${20 + visitas} estimados para el resto`, luces, 0, EST);
-  r('lampara-exterior', 'Luces de exterior', 'Entrada, logia, terraza y autos', fuera, 0, EST);
-  r('enchufe', 'Enchufes dobles', '', enchufes, 0, EST);
-  r('interruptor', 'Interruptores', '', 20, 0, EST);
-  r('cable-15', 'Cable de 1,5 mm²', 'Luces', (luces + fuera) * 12, 5, EST);
-  r('cable-25', 'Cable de 2,5 mm²', 'Enchufes', enchufes * 18, 5, EST);
-  r('cable-6', 'Cable de 6 mm²', 'Encimera, horno y alimentador', 150, 5, EST);
-  r('conduit', 'Tubo para cables', '', puntos * 5, 5, EST);
-  r('caja-derivacion', 'Cajas', '', 95, 0, EST);
-  r('tablero', 'Tablero', '', 1, 0, EST);
-  r('automatico', 'Automáticos', '', 14, 0, EST);
-  r('diferencial', 'Diferenciales', '', 4, 0, EST);
-  r('tierra', 'Puesta a tierra', '', 1, 0, EST);
-  r('detector-humo', 'Detectores de humo', 'Dormitorios y pasillo', 4, 0, EST);
-  mo('mo-punto-electrico', 'Instalar los puntos', 'Luces y enchufes', puntos, EST);
-  mo('te1', 'Declaración TE1 ante la SEC', 'Obligatoria para conectar la luz', 1, EST);
+  // Desde la V42 los puntos salen del plano eléctrico, uno por uno.
+  function electricidad() {
+    const e = m.electrico, c = circuitos(m), de = (...t) => e.puntos.filter((p) => t.includes(p.tipo)), dentro = e.luces.filter((l) => l.circuito !== 19), focos = (l, t) => l.filter((q) => (q.tipo ?? 'foco') === t).reduce((s, q) => s + focosDe(m, q).length, 0);
+    const cielo = focos(dentro, 'foco'), muro = focos(dentro, 'aplique'), tiras = focos(dentro, 'barra'), fuera = e.luces.filter((l) => l.circuito === 19).reduce((s, l) => s + focosDe(m, l).length, 0), luces = cielo + muro + tiras;
+    const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), comunes = enchufes.length - cocina.length - lluvia.length - piso.length, red = de('red').length, fijas = de('fija').length, puntos = luces + fuera + enchufes.length + fijas + red, dif = new Set(c.map((q) => q.dif)).size;
+    abre('electricidad', 'casa', 'Electricidad', { pie: `Cantidades del plano eléctrico: ${c.length} circuitos, ${enchufes.length} enchufes y ${luces + fuera} luces. Los metros de cable y de tubo son estimados. El tablero de respaldo va con los paneles solares. El empalme está cotizado en monofásico de 40 A y la casa pide más: falta el precio del trifásico.` });
+    r('foco-led', 'Focos LED embutidos', 'Cielos de toda la casa. En las duchas, uno sellado contra el agua', cielo, 0, PLANO);
+    r('aplique-lectura', 'Luces de lectura', 'A los lados de las camas', muro, 0, PLANO);
+    r('tira-led', 'Tiras de luz', 'Espejos de los baños y mueble aéreo de la cocina', tiras, 0, PLANO);
+    r('lampara-exterior', 'Luces de exterior', 'Entrada, terraza, quincho, autos y logia', fuera, 0, PLANO);
+    r('enchufe', 'Enchufes dobles', '', comunes, 0, PLANO);
+    r('enchufe-16', 'Enchufes dobles de 16 A', 'Cocina, logia y baños', cocina.length, 0, PLANO);
+    r('enchufe-exterior', 'Enchufes con tapa contra la lluvia', 'Terraza, quincho, autos y frente', lluvia.length, 0, PLANO);
+    r('enchufe-piso', 'Enchufe en el piso', 'Detrás del sofá', piso.length, 0, PLANO);
+    r('interruptor', 'Interruptores', '', e.interruptores.length, 0, PLANO);
+    r('toma-red', 'Puntos de red', 'Router, wifi del pasillo, dos TV y el escritorio de Alicia', red, 0, PLANO);
+    r('cable-15', 'Cable de 1,5 mm²', 'Luces', luces * 12, 5, EST);
+    r('cable-25', 'Cable de 2,5 mm²', 'Enchufes, luces de afuera y equipos', (enchufes.length + fuera + fijas + de('split').length) * 18, 5, EST);
+    r('cable-4', 'Cable de 4 mm²', 'Horno', 48, 5, EST);
+    r('cable-6', 'Cable de 6 mm²', 'Del medidor al tablero, 20 m supuestos en trifásico', 100, 5, EST);
+    r('cable-10', 'Cable de 10 mm²', 'Encimera', 51, 5, EST);
+    r('cable-red', 'Cable de red', '', red * 20, 5, EST);
+    r('conduit', 'Tubo para cables', '', puntos * 5, 5, EST);
+    r('caja-derivacion', 'Cajas', '', puntos + e.interruptores.length - cielo, 0, EST);
+    r('tablero-36', 'Tablero general', 'Con espacio para crecer', 1, 0, PLANO);
+    r('automatico', 'Automáticos', 'Uno por circuito y el general', c.length + 1, 0, PLANO);
+    r('diferencial-40', 'Diferenciales de 40 A', 'Hasta tres circuitos en cada uno', dif, 0, PLANO);
+    r('tierra', 'Puesta a tierra', '', 1, 0, EST);
+    r('detector-humo', 'Detectores de humo', 'Dormitorios y pasillo', de('humo').length, 0, PLANO);
+    mo('mo-punto-electrico', 'Instalar los puntos', 'Luces, enchufes, equipos y red', puntos, PLANO);
+    mo('te1', 'Declaración TE1 ante la SEC', 'Obligatoria para conectar la luz', 1, EST);
+  }
+  if (m.electrico) electricidad();
+  else {
+    const luces = k.focos + 20 + visitas, fuera = 7, enchufes = 43 + visitas, puntos = luces + fuera + enchufes;
+    abre('electricidad', 'casa', 'Electricidad', { pie: `El plano solo trae los ${k.focos} focos del living y el dormitorio principal. Lo demás es una estimación hasta tener el proyecto eléctrico.` });
+    r('foco-led', 'Focos LED embutidos', `${k.focos} del plano y ${20 + visitas} estimados para el resto`, luces, 0, EST);
+    r('lampara-exterior', 'Luces de exterior', 'Entrada, logia, terraza y autos', fuera, 0, EST);
+    r('enchufe', 'Enchufes dobles', '', enchufes, 0, EST);
+    r('interruptor', 'Interruptores', '', 20, 0, EST);
+    r('cable-15', 'Cable de 1,5 mm²', 'Luces', (luces + fuera) * 12, 5, EST);
+    r('cable-25', 'Cable de 2,5 mm²', 'Enchufes', enchufes * 18, 5, EST);
+    r('cable-6', 'Cable de 6 mm²', 'Encimera, horno y alimentador', 150, 5, EST);
+    r('conduit', 'Tubo para cables', '', puntos * 5, 5, EST);
+    r('caja-derivacion', 'Cajas', '', 95, 0, EST);
+    r('tablero', 'Tablero', '', 1, 0, EST);
+    r('automatico', 'Automáticos', '', 14, 0, EST);
+    r('diferencial', 'Diferenciales', '', 4, 0, EST);
+    r('tierra', 'Puesta a tierra', '', 1, 0, EST);
+    r('detector-humo', 'Detectores de humo', 'Dormitorios y pasillo', 4, 0, EST);
+    mo('mo-punto-electrico', 'Instalar los puntos', 'Luces y enchufes', puntos, EST);
+    mo('te1', 'Declaración TE1 ante la SEC', 'Obligatoria para conectar la luz', 1, EST);
+  }
 
   abre('agua', 'casa', 'Agua y alcantarillado');
   r('ppr-20', 'Cañería de agua fría y caliente', 'Cocina, logia y baños están en línea contra el cerro', 90 + 8 * visitas, 8, EST);
