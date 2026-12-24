@@ -11,7 +11,7 @@ const PIEL = 0.03; // tablas por fuera, blanco por dentro
 
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 /** Tablas de `paso` metros con su veta, su nudo y su propio tono; con `veta` en cero, planchas lisas de zinc. La textura va en metros. */
-function tablas(base, junta, paso = 0.18, veta = 1) {
+function tablas(base, junta, paso = 0.18, veta = 1, largo = 0) { // `largo`: tablas de ese largo, con su junta corrida al azar
   const n = 8, l = 1024, c = document.createElement('canvas'), r = azar(Math.round(paso * 1000) + 7);
   c.width = c.height = l;
   const g = c.getContext('2d'), w = l / n;
@@ -25,9 +25,10 @@ function tablas(base, junta, paso = 0.18, veta = 1) {
     g.restore();
     if (veta) { g.fillStyle = junta; g.fillRect(x, 0, 5, l); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 5, 0, 2, l); } else { g.fillStyle = junta; g.fillRect(x, 0, 11, l); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 11, 0, 5, l); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 16, 0, 9, l); }
   }
+  if (largo) { g.fillStyle = junta; for (let i = 0; i < n; i++) g.fillRect(i * w, r() * (l - 4), w, 3); }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1 / (paso * n), 1 / (paso * n)); t.userData.metros = true;
+  t.repeat.set(1 / (paso * n), 1 / (largo || paso * n)); t.userData.metros = true;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
@@ -94,7 +95,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#444c4f', '#1f2527', 0.2, 0), roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), blanco: mate('#f3f0ea'), cubierta: mate('#55625f', { side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, ...brilla(0.7) }),
-    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#ffffff', { map: tablas('#b99a72', '#4e3a26', 0.14) }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
+    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#ffffff', { map: tablas('#a3907a', '#6f604e', 0.2, 1, 1.2), roughness: 0.6, ...brilla(0.3) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#ffffff', { map: tablas('#b99a72', '#4e3a26', 0.14) }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.06, ...brilla(1.1) }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#14202f', { roughness: 0.12, metalness: 0.6, ...brilla(1) }), marco: mate('#2b3230', { roughness: 0.45, metalness: 0.4, ...brilla(0.6) }), puerta: mate('#ffffff', { map: tablas('#b98a55', '#7c5429', 0.12) }), vidrio: mate('#2c3f3d', { transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false, ...brilla(5) }), traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#ffffff', { map: tablas('#c69d68', '#a87f4d', 0.3), roughness: 0.6 }), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#fafafa', { roughness: 0.2, ...brilla(0.6) }), oscuro: mate('#23302d'), auto: mate('#9aa4a7', { roughness: 0.28, metalness: 0.6, ...brilla(1) }), autoVidrio: mate('#1d2426', { roughness: 0.06, ...brilla(1.2) }),
     canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
@@ -519,8 +520,9 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     }
     for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0 } })) casa.add(caja(a + 0.004, b + 0.004, -losa, c - 0.004, d - 0.004, -0.004, M.losa, false));
     const piso = (rects, mat, z) => rects.forEach(([a, b, c, d]) => casa.add(caja(a, b, z - 0.004, c, d, z, mat, false)));
-    piso(m.cuerpos.map((c) => c.rect), M.piso, 0);
-    for (const q of m.recintos) if (q.piso) piso(q.rects, m.interior && q.piso === 'humedo' ? M.banoPiso : M[q.piso], 0.004);
+    const elegido = M[m.interior?.piso]; // el piso elegido va en toda la casa menos baños y logia
+    piso(m.cuerpos.map((c) => c.rect), elegido ?? M.piso, 0);
+    for (const q of m.recintos) if (q.piso) piso(q.rects, m.interior && q.piso === 'humedo' ? M.banoPiso : (q.piso !== 'humedo' && elegido) || M[q.piso], 0.004);
     if (m.interior && M.pared.userData.paso !== m.interior.tabla) { M.pared.map?.dispose(); M.pared.map = tablaPintada(m.interior.tabla); M.pared.userData.paso = m.interior.tabla; M.pared.needsUpdate = true; }
     const pared = m.interior ? M.pared : M.blanco;
     const piel = m.revestimiento === 'zinc' ? M.zinc : M.tabla;

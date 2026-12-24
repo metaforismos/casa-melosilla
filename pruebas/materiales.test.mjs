@@ -12,7 +12,7 @@ test('Materiales: las cantidades cuadran con el plano', () => {
   cerca(r('ventanas', 'vent-fija-m2').q + r('ventanas', 'vent-fija-chica').q + k.abre, k.vidrio, 'vidrio fijo más el que se abre');
   assert.equal(r('ventanas', 'vent-proyectante').q + r('ventanas', 'vent-abatible').q + r('ventanas', 'vent-bano').q, k.hojas.length, 'una hoja por renglón');
   assert.equal(P.find((p) => p.id === 'ventanas').pedido.length, k.vent.length + 1, 'el pedido lleva todas las ventanas');
-  cerca(r('pisos', 'porcelanato-madera-alt').q + r('pisos', 'porcelanato-bano').q, k.util, 'piso');
+  cerca(r('pisos', m.interior?.piso === 'maderato' ? 'piso-maderato' : 'porcelanato-madera-alt').q + r('pisos', 'porcelanato-bano').q, k.util, 'piso');
   assert.equal(r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior').q + r('puertas', 'puerta-corredera-alt').q + 2, k.puertas.length, 'puertas');
 });
 

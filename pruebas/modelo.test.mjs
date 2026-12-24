@@ -834,6 +834,20 @@ test('V37: en el baño 2 el WC y el lavamanos van en la misma pared y el otro la
   assert.deepEqual(v37.muros, v36.muros); assert.deepEqual(v37.muebles.filter((q) => !en(q)), v36.muebles.filter((q) => !en(q)), 'lo demás no se mueve');
 });
 
+test('V38: baño de visitas con la puerta al hall, y la logia conserva sus dos puertas, el mesón y los equipos', () => {
+  const v37 = leer('v37.json'), v38 = leer('v38.json'), rec = (m, id) => m.recintos.find((r) => r.id === id), m2 = (r) => r.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0), muro = (id) => v38.muros.find((w) => w.id === id);
+  const [a, b, c, d] = rec(v38, 'visitas').rects[0], de = (t) => v38.muebles.find((q) => q.tipo === t && q.rect[0] >= a && q.rect[1] >= b && q.rect[2] <= c && q.rect[3] <= d), wc = de('wc').rect, lava = de('lavamanos').rect, eje = (wc[1] + wc[3]) / 2;
+  assert.ok(eje - b >= 0.4 && d - eje >= 0.4 && wc[0] - lava[2] >= 0.55 - 1e-9, 'espacio para usar los dos');
+  // La puerta va en el muro del hall y antes del pasillo: nadie entra a la zona privada para usarlo. Da al espacio entre los dos artefactos.
+  const w = muro('t-logia-hall'), p = w.vanos.find((v) => v.recinto === 'Baño de visitas'); assert.ok(p.de >= rec(v38, 'pasillo').rects[0][2] + 0.4, 'fuera del pasillo'); assert.ok(p.a - p.de >= 0.7 - 1e-9 && p.a <= wc[0], 'se entra derecho');
+  assert.ok(p.cara === 1 && p.guarda[1] <= w.a[0], 'la hoja corre por el hall y cabe en el muro');
+  assert.ok(m2(rec(v37, 'logia')) - m2(rec(v38, 'logia')) < 1.75, 'le quita lo mínimo a la logia');
+  const enLogia = (m, t) => m.muebles.find((q) => q.tipo === t && rec(m, 'logia').rects.some(([e, f, g, h]) => q.rect[0] >= e && q.rect[1] >= f && q.rect[2] <= g && q.rect[3] <= h)); assert.ok(enLogia(v38, 'torre') && enLogia(v38, 'congelador'));
+  assert.deepEqual(enLogia(v38, 'meson'), enLogia(v37, 'meson')); assert.ok(muro('t-visitas-logia').de[1] - 0.06 - enLogia(v38, 'meson').rect[3] >= 1.3, 'paso de la cocina al cerro');
+  const coc = muro('t-logia-cocina').vanos[0], refri = v38.muebles.find((q) => q.tipo === 'refrigerador').rect; assert.ok(coc.cara === 1 && coc.guarda[0] >= refri[3] + 0.3, 'la hoja de la cocina no topa con el refrigerador'); cerca(coc.a - coc.de, 1.04, 'la puerta no se achica');
+  const quedan = (m) => m.muebles.filter((q) => !['lavadora', 'torre', 'congelador', 'lavamanos'].includes(q.tipo) && q !== de('wc')); assert.deepEqual(quedan(v38), quedan(v37), 'lo demás no se mueve'); assert.deepEqual(v38.muros.filter((x) => x.ext), v37.muros.filter((x) => x.ext), 'ninguna fachada cambia');
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');

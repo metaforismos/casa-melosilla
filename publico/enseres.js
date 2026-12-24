@@ -163,6 +163,16 @@ export function taller({ M, malla, caja }) {
       const aro = (r0, g, mat, z = 0.42) => { const x = malla(new THREE.CylinderGeometry(r0, r0, g, 48), mat); x.rotation.x = Math.PI / 2; x.position.set(L / 2, z, F - 0.012 + g / 2); return x; };
       l.push(aro(0.215, 0.018, M.cromo), aro(0.175, 0.026, M.oscuro)); const p = aro(0.026, 0.03, M.cromo, 0.778); p.position.x = q.nombre === 'S' ? L - 0.1 : 0.1; l.push(p);
     },
+    torre(L, F, l) { // la secadora va sobre la lavadora
+      const arriba = []; HACE.lavadora(L, F, l, { q: { nombre: 'L' } }); HACE.lavadora(L, F, arriba, { q: { nombre: 'S' } });
+      for (const x of arriba) { x.position.y += 0.87; l.push(x); }
+    },
+    lavamanos(L, F, l, { zona }) { // chico y colgado del muro, sin mueble
+      const h = rect(0.05, 0.075, L - 0.05, F - 0.035, 0.05);
+      l.push(alza(rect(0, 0, L, F, 0.04), 0.71, 0.85, M.loza, [h], 0.008), alza(h, 0.72, 0.735, M.loza), cil(L / 2, F / 2, 0.735, 0.739, 0.018, M.cromo), cil(L / 2, 0.09, 0.42, 0.71, 0.018, M.cromo), ...grifo(L / 2, 0.045, 0.85));
+      const w = L - 0.02, x = espejo(w, 0.8, zona); x.position.set(L / 2, 1.5, 0.004);
+      l.push(x, caja(0.0, -0.02, 1.09, L, 0, 1.91, M.marco));
+    },
     congelador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo)); },
     refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
     meson(L, F, l, { m, q, aLocal }) {

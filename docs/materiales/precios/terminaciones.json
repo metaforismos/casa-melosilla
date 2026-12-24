@@ -15,6 +15,21 @@
   "nota": "Símil madera, alto tráfico residencial/comercial. PEI y antideslizante no publicados; espesor 6 mm, confirmar para perro."
  },
  {
+  "id": "piso-maderato",
+  "producto": "Gres porcelánico Klipen Maderato Almendro mate 20x120 cm (KPG-10-1197)",
+  "marca": "Klipen",
+  "formato": "caja 1,4 m2",
+  "precio": 19586,
+  "iva_incluido": true,
+  "rinde": 1.4,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/kpg101197-porcelanatos-klipen-maderato/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Elegido por Andrés. $13.990 el m2 en oferta; precio normal $31.690 el m2 ($44.366 la caja). Outlet, 804 m2 en stock. 10 mm, tráfico comercial leve, no antideslizante, junta mínima 3 mm."
+ },
+ {
   "id": "porcelanato-madera-alt",
   "producto": "Porcelanato Portofino Nature 20x120 cm 1.68 m2",
   "marca": "",
@@ -238,6 +253,21 @@
   "tipo": "pagina",
   "fecha": "2026-12-23",
   "nota": "Mide 1,20 m (sobra en mueble de 1,50). Incluye lavabo. Oferta 199.990."
+ },
+ {
+  "id": "lavamanos-muro",
+  "producto": "Lavamanos Klipen Amantia a muro, rectangular, blanco, 45 cm",
+  "marca": "Klipen",
+  "formato": "1 unidad",
+  "precio": 65870,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/lav300070-lavamanos-klipen-amantia/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "45 cm de ancho, sin rebalse. Confirmar el fondo: el plano supone 28 cm."
  },
  {
   "id": "griferia-lavamanos",

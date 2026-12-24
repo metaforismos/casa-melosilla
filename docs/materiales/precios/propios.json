@@ -152,5 +152,33 @@
   "tipo": "estimado",
   "fecha": "2026-12-24",
   "nota": "Cálculo propio: 0,70 m de mueble bajo al precio del clóset por metro, más las dos tablas con colgadores. Sin cotizar"
+ },
+ {
+  "id": "mo-gasfiter-visitas",
+  "producto": "Mano de obra, agua y desagüe de un baño chico",
+  "formato": "1 baño",
+  "precio": 500000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Un quinto de la gasfitería de la casa, que cubre dos baños, cocina y logia"
+ },
+ {
+  "id": "ducto-extractor",
+  "producto": "Ducto de 4 pulgadas con salida al techo",
+  "formato": "1 un",
+  "precio": 60000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Cerca de 3 m de ducto, codos, sombrerete y sello del techo"
  }
 ]

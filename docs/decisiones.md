@@ -48,12 +48,14 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 10. **Estudio** (V32): cama con el respaldo hacia el pasillo y sin rincones perdidos.
 11. **Cocina en L** (V32): otra ala de mesón en vez del mueble de almacenamiento.
 12. **Entrada sin clóset** (V32): una pared para colgar y un mueble para las llaves.
-13. La logia queda como está: «muy bien pensada» (V32).
+13. La logia queda como está: «muy bien pensada» (V32). Desde la V38 cede una esquina al baño de visitas (punto 19).
 14. **El dormitorio 3 es para las visitas y lleva cama de dos plazas** (V33). Por eso mide 2,64 m de ancho y no cede más.
 15. **Clósets «en obra»** (V34): «que no se perciban como un mueble independiente del dormitorio sino integrado». Entre muros, de piso a cielo. Propuesta mía: puertas a ras con la misma tabla blanca de la pared y sin tirador; con puertas lisas se notaban más.
 16. **El estudio va sin clóset** (V35): «esta muy mal situado, elimínalo».
 17. **Dormitorio principal con cama súper king de 200 × 200 cm y veladores de 50 de ancho por 40 de fondo** (V36), «para ir viendo dimensiones reales».
 18. **Baño 2 con el WC en la misma pared del lavamanos** (V37): «así toda la línea de agua va en la misma pared… y de paso el espacio de tránsito queda libre».
+19. **Baño de visitas** (V38): «muy simple y pequeño, que tenga un WC y un lavamanos, debe estar fuera de la zona privada que comienza con el pasillo», quitándole lo mínimo a la logia.
+20. **Piso de la casa: Klipen Maderato Almendro mate, 20 × 120 cm, de MK** (KPG-10-1197, V38). Baños y logia van con otro, antideslizante: este no lo es (propuesta).
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -110,3 +112,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V35 | La V34 sin el clóset del estudio: escritorio de muro a muro, cama contra el pasillo y piso libre. |
 | V36 | La V35 con la cama de 200 × 200 cm y dos veladores de 50 × 40 cm en el dormitorio principal. |
 | V37 | La V36 con el WC del baño 2 en la misma pared del lavamanos y de la ducha. |
+| V38 | La V37 con un baño de visitas de 1,45 × 0,90 m en la esquina de la logia, con puerta al hall. La secadora va sobre la lavadora. Piso Klipen Maderato. |

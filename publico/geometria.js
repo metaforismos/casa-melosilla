@@ -136,6 +136,8 @@ export function cajas(q) {
     case 'lavaplatos': return [caja(a, b, 0.9, c, d, 0.91, 'loza')];
     case 'encimera': return [caja(a, b, 0.9, c, d, 0.915, 'oscuro')];
     case 'lavadora': return [caja(a, b, 0, c, d, 0.85, 'loza')];
+    case 'torre': return [caja(a, b, 0, c, d, 0.85, 'loza'), caja(a, b, 0.87, c, d, 1.72, 'loza')]; // secadora sobre lavadora
+    case 'lavamanos': return [caja(a, b, 0.7, c, d, 0.85, 'loza')]; // chico, colgado del muro
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
     case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera'), ...(q.cajoneras ?? []).map(([u, v]) => (c - a > d - b ? caja(u, b, 0, v, d - 0.03, 0.71, 'madera') : caja(a, u, 0, c - 0.03, v, 0.71, 'madera')))]; // `cajoneras`: de dónde a dónde, a lo largo

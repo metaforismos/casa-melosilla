@@ -39,7 +39,8 @@ export function lista(m) {
   const mo = (precio, que, para, q, de, o) => r(precio, que, para, q, 0, de, { mo: true, ...o });
   const cimiento = k.contorno, central = 9.5, chicas = k.hojas.filter((h) => h.v.traslucido), proy = k.hojas.filter((h) => !h.v.traslucido && h.abre !== 'abatible'), abat = k.hojas.filter((h) => h.abre === 'abatible');
   const fijo = k.vent.map((v) => ({ v, q: k.m2(v) - k.hojas.filter((h) => h.v === v).reduce((s, h) => s + k.m2(h), 0) })).filter((f) => f.q > 0.01), grande = fijo.filter((f) => f.q > 1.2).reduce((s, f) => s + f.q, 0), chico = fijo.filter((f) => f.q <= 1.2).reduce((s, f) => s + f.q, 0), frente = k.vent.filter((v) => v.lado === 'S').reduce((s, v) => s + k.m2(v), 0);
-  const banos = k.rec['bano-suite'] + k.rec['bano-2'], humedo = banos + k.rec.logia, seco = k.util - humedo;
+  const visitas = k.mueble('lavamanos').length; // el baño de visitas: solo WC y lavamanos
+  const banos = k.rec['bano-suite'] + k.rec['bano-2'], humedo = banos + k.rec.logia + (k.rec.visitas ?? 0), seco = k.util - humedo;
 
   abre('fundacion', 'casa', 'Fundación y radier', { pie: 'El dibujo muestra una losa de 15 cm. Aquí va radier de 10 cm sobre cimiento, que cuesta menos. Lo confirma el calculista con el estudio de suelo.' });
   r('hormigon-g20', 'Hormigón G20', `Cimiento de 40 × 40 cm bajo los muros (${fmt(cimiento)} m) y bajo el tabique central`, cimiento * 0.16 + central * 0.09, SOBRA.hormigon, CALC);
@@ -103,7 +104,7 @@ export function lista(m) {
   r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
   mo('colocar-puerta', 'Poner las puertas', 'Marco, hoja y cerradura', k.puertas.length, PLANO, { fijo: 'puerta' });
 
-  const rh = (2.26 + 3 + 3 + 2.1 + 3) * m.alturas.cielo;
+  const rh = (2.26 + 3 + 3 + 2.1 + 3 + (visitas ? 4.7 : 0)) * m.alturas.cielo;
   abre('tabiques', 'casa', 'Tabiques, cielos y yeso-cartón', { pie: 'Yeso-cartón contra fuego (RF) en muros exteriores y cielos: sobre 140 m² la estructura debe resistir 30 minutos.' });
   r('pino-2x3', 'Pino seco de 2 × 3"', 'Tabiques, un pie cada 40 cm', k.tabiques * 3.5, 8, CALC);
   r('lana-50', 'Lana de vidrio o mineral, 5 cm', 'Dentro de los tabiques, por el ruido', k.tabiques, 5, PLANO);
@@ -116,8 +117,9 @@ export function lista(m) {
   mo('mo-yeso-muro', 'Forrar muros y cielos', 'Muros exteriores por dentro y cielos', k.muros + k.inclinado + k.plano, PLANO);
 
   const ducha = k.mueble('ducha')[0].rect, tina = k.mueble('tina')[0].rect, meson = k.mueble('meson').slice(1).reduce((s, q) => s + k.frente(q), 0), dDucha = ducha[2] - ducha[0] + 2 * (ducha[3] - ducha[1]), dTina = tina[2] - tina[0] + 2 * (tina[3] - tina[1]), ceramica = (dDucha + dTina) * 2.1 + meson * (m.interior?.salpicadero ?? 0.6) + 1.3, pisos = seco + humedo;
-  abre('pisos', 'casa', 'Pisos, cerámicas y pintura', { pie: 'Porcelanato por el perro, el barro y los 25 años. Pedir tránsito alto (PEI IV) y antideslizante en baños y logia.' });
-  r('porcelanato-madera-alt', 'Porcelanato símil madera', 'Toda la casa menos baños y logia', seco, SOBRA.piso, PLANO);
+  const maderato = m.interior?.piso === 'maderato';
+  abre('pisos', 'casa', 'Pisos, cerámicas y pintura', { pie: maderato ? 'El Maderato no es antideslizante: por eso baños y logia llevan otro. Está en oferta de outlet; conviene comprarlo todo junto y del mismo lote.' : 'Porcelanato por el perro, el barro y los 25 años. Pedir tránsito alto (PEI IV) y antideslizante en baños y logia.' });
+  r(maderato ? 'piso-maderato' : 'porcelanato-madera-alt', maderato ? 'Piso Klipen Maderato Almendro' : 'Porcelanato símil madera', maderato ? 'Elegido. 20 × 120 cm, toda la casa menos baños y logia' : 'Toda la casa menos baños y logia', seco, SOBRA.piso, PLANO);
   r('porcelanato-bano', 'Porcelanato antideslizante', 'Baños y logia', humedo, SOBRA.piso, PLANO);
   r('ceramica-muro', 'Cerámica de muro', 'Ducha y tina hasta 2,10 m, y muro de la cocina', ceramica, 10, CALC);
   r('adhesivo', 'Adhesivo', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO);
@@ -139,19 +141,21 @@ export function lista(m) {
   }
 
   abre('banos', 'casa', 'Baños');
-  r('wc', 'WC de doble descarga', 'Los dos baños', 2, 0, PLANO);
+  r('wc', 'WC de doble descarga', visitas ? 'Los dos baños y el de visitas' : 'Los dos baños', 2 + visitas, 0, PLANO);
   r('vanitorio-doble', 'Vanitorio de 1,50 m, dos lavamanos', 'Suite', 1, 0, PLANO);
   r('vanitorio-120', 'Vanitorio de 1,08 m', 'Baño 2', 1, 0, PLANO);
-  r('griferia-lavamanos', 'Grifería de lavamanos', '', 3, 0, PLANO);
+  if (visitas) r('lavamanos-muro', 'Lavamanos chico, colgado del muro', 'Baño de visitas', visitas, 0, PLANO);
+  r('griferia-lavamanos', 'Grifería de lavamanos', '', 3 + visitas, 0, PLANO);
   r('tina-180', 'Tina de 1,80 m', 'Suite, sin hidromasaje', 1, 0, PLANO);
   r('griferia-tina', 'Grifería de tina con ducha teléfono', 'Suite', 1, 0, PLANO);
   r('receptaculo', 'Receptáculo de ducha', 'Baño 2, espacio de 2,02 × 0,90 m', 1, 0, PLANO);
   r('shower-door', 'Shower door', 'Baño 2', 1, 0, PLANO);
   r('griferia-ducha', 'Grifería de ducha', 'Baño 2', 1, 0, PLANO);
-  r('espejo', 'Espejos', '', 2, 0, EST);
-  r('accesorios-bano', 'Juego de accesorios', '', 2, 0, EST);
-  r('extractor', 'Extractor con sensor', '', 2, 0, PLANO);
-  mo('mo-bano', 'Instalar los artefactos', 'Por baño', 2, PLANO);
+  r('espejo', 'Espejos', '', 2 + visitas, 0, EST);
+  r('accesorios-bano', 'Juego de accesorios', '', 2 + visitas, 0, EST);
+  r('extractor', 'Extractor con sensor', '', 2 + visitas, 0, PLANO);
+  if (visitas) r('ducto-extractor', 'Ducto al techo para el extractor', 'Baño de visitas, que no tiene ventana', visitas, 0, EST);
+  mo('mo-bano', 'Instalar los artefactos', 'Por baño', 2 + visitas, PLANO);
 
   const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
   abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavadora ni secadora.' });
@@ -170,9 +174,9 @@ export function lista(m) {
   r('closet-medida', 'Clósets a medida con puertas', `Vestidor${closets.length > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
-  const luces = k.focos + 20, fuera = 7, enchufes = 43, puntos = luces + fuera + enchufes;
+  const luces = k.focos + 20 + visitas, fuera = 7, enchufes = 43 + visitas, puntos = luces + fuera + enchufes;
   abre('electricidad', 'casa', 'Electricidad', { pie: 'El plano solo trae los 30 focos del living y el dormitorio principal. Lo demás es una estimación hasta tener el proyecto eléctrico.' });
-  r('foco-led', 'Focos LED embutidos', `${k.focos} del plano y 20 estimados para el resto`, luces, 0, EST);
+  r('foco-led', 'Focos LED embutidos', `${k.focos} del plano y ${20 + visitas} estimados para el resto`, luces, 0, EST);
   r('lampara-exterior', 'Luces de exterior', 'Entrada, logia, terraza y autos', fuera, 0, EST);
   r('enchufe', 'Enchufes dobles', '', enchufes, 0, EST);
   r('interruptor', 'Interruptores', '', 20, 0, EST);
@@ -190,13 +194,14 @@ export function lista(m) {
   mo('te1', 'Declaración TE1 ante la SEC', 'Obligatoria para conectar la luz', 1, EST);
 
   abre('agua', 'casa', 'Agua y alcantarillado');
-  r('ppr-20', 'Cañería de agua fría y caliente', 'Cocina, logia y baños están en línea contra el cerro', 90, 8, EST);
+  r('ppr-20', 'Cañería de agua fría y caliente', 'Cocina, logia y baños están en línea contra el cerro', 90 + 8 * visitas, 8, EST);
   r('llave-paso', 'Llaves de paso', '', 10, 0, EST);
-  r('pvc-110', 'Tubo sanitario de 110 mm', 'Colector detrás de la casa', 22, 8, EST);
-  r('pvc-50', 'Tubo sanitario de 50 mm', 'Lavamanos, ducha, tina, cocina y logia', 22, 8, EST);
+  r('pvc-110', 'Tubo sanitario de 110 mm', 'Colector detrás de la casa', 22 + 4 * visitas, 8, EST);
+  r('pvc-50', 'Tubo sanitario de 50 mm', 'Lavamanos, ducha, tina, cocina y logia', 22 + 3 * visitas, 8, EST);
   r('camara', 'Cámaras de inspección', '', 3, 0, EST);
   r('desgrasadora', 'Cámara desgrasadora', 'Cocina', 1, 0, EST);
   mo('mo-gasfiter', 'Gasfitería completa', 'Dos baños, cocina y logia', 1, EST);
+  if (visitas) mo('mo-gasfiter-visitas', 'Gasfitería del baño de visitas', 'Agua fría y caliente, y desagüe de WC y lavamanos', visitas, EST);
 
   abre('clima', 'casa', 'Calefacción y agua caliente', { pie: 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
   r('split-18', 'Split de 18.000 BTU', 'Living, comedor y cocina', 1, 0, EST);
