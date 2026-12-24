@@ -4,9 +4,12 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 
 ## Idea de la casa
 1. Es en Melosilla, Casablanca, para los tres y por 25 años. Un piso, integrada a la ladera, sin escalones.
-2. «Quiero que la casa se abra y se proyecte» (V19). Nada de entablillados ni cierros en el patio interior.
-3. La galería debe sentirse dentro del bosque, y el bosque se toca lo mínimo.
-4. Por etapas: habitable con 60 millones y después avanzar.
+2. «Quiero que la casa se abra y se proyecte» (V19). Nada de entablillados ni cierros.
+3. El bosque se toca lo mínimo.
+4. **Un rectángulo, ya no una C** (V27), decidido al medir en el terreno con Franklin: «esto permite reducir el largo total de la casa».
+5. **Pasillo de 1,20 m en vez de galería**, corrido hacia el cerro, «privilegiando que las habitaciones sean proporcionalmente más grandes que los espacios que van hacia el cerro» (V27).
+6. Del lado del cerro, a la izquierda de la cocina: logia de 3 m de fondo, estudio y baño. Al otro lado del pasillo, las habitaciones (V27).
+7. Por etapas: habitable con 60 millones y después avanzar.
 
 ## Techos
 1. El techo de la casa baja hacia el bosque (V09).
@@ -30,7 +33,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. Living, comedor y cocina **sin vigas a la vista**: cielo liso que sigue la pendiente, con focos embutidos (V25). Reemplaza las vigas a la vista de la V11. El dormitorio principal las mantiene: él no las mencionó.
 2. Logia con ventana, una lavadora, secadora y puerta de acceso (V10).
 3. Baño de la suite con puerta normal que abre hacia adentro, no corredera (V10).
-4. Tina en el baño de la suite y shower door en el otro. Todavía no está dibujado.
+4. Tina en el baño de la suite y shower door en el otro (V27).
 5. Zinc negro por fuera (V10).
 6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
 
@@ -50,6 +53,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 - Techo de la terraza en «V» (V20, V21).
 - Techo de vidrio sobre el patio (V12 a V23): sobra desde que se entra por la terraza.
 - Correderas a la terraza (V18 a V24).
+- Casa en U, galería al bosque y patio interior (V08 a V26).
 
 ## Versiones
 
@@ -74,3 +78,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V24 | La puerta de entrada pasa al costado de la terraza, bajo techo y en línea con los autos. El patio interior queda solo para la casa. |
 | V25 | Un muro de madera separa la terraza de los autos. Una sola ventana fija da a la terraza, se elimina la puerta antigua del patio y el living, comedor y cocina llevan cielo liso con focos embutidos. |
 | V26 | La casa de la V25 sobre el terreno medido con las fotos de la visita: claro, árboles, cerro y entrada real de los autos. Sale la piscina hasta validar el terreno. |
+| V27 | De la U a un rectángulo de 19 × 9 m, 6 m más corto. Pasillo de 1,20 m corrido hacia el cerro: logia, estudio y baño a un lado, habitaciones más grandes al otro. Tina en la suite y puerta de vidrio en la otra ducha. |

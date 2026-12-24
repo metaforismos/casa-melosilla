@@ -571,3 +571,54 @@ test('El terreno se dibuja solo en las versiones que lo tienen medido', () => {
   assert.ok(!/NaN|undefined/.test(t.svg));
   assert.ok(!guia(leer('v25.json'), null, 'paseo').svg.includes('claro') && guia(v26, null, 'paseo').svg.includes('claro'));
 });
+
+/* ---------- V27: un rectángulo con pasillo ---------- */
+const v27 = leer('v27.json'), pieza = (id) => v27.recintos.find((r) => r.id === id).rects[0];
+
+test('V27: la casa es un rectángulo más corto, sin galería ni patio interior', () => {
+  assert.equal(v27.cuerpos.length, 1);
+  assert.deepEqual(v27.huella, [[0, 0], [19, 0], [19, 9], [0, 9]]);
+  assert.ok(v27.exterior.every((e) => !['jardin', 'patio'].includes(e.tipo)));
+  assert.ok(!v27.recintos.some((r) => /galer/i.test(r.nombre)) && !paradas(v27).some((p) => p.id === 'patio'));
+  assert.ok(!/galería|patio/i.test(JSON.stringify([v27.miradas.filter((q) => !q.quita), v27.cortes, v27.fachadas, v27.muros])));
+});
+
+test('V27: pasillo de 1,20 m corrido hacia el cerro y habitaciones más profundas que lo del otro lado', () => {
+  const [, b, , d] = pieza('pasillo'), cerro = ['logia', 'estudio', 'bano-2'].map(pieza), camas = ['dorm-1', 'dorm-2', 'dorm-3'].map(pieza);
+  cerca(d - b, 1.2, 'ancho del pasillo');
+  assert.ok((b + d) / 2 < 4.5 - 0.5, 'queda más cerca del cerro que del frente');
+  for (const r of cerro) { cerca(r[3] - r[1], 3, 'fondo hacia el cerro'); assert.ok(r[3] < b); }
+  for (const r of camas) { assert.ok(r[3] - r[1] >= 4.3 && r[1] > d); assert.ok(cerro.every((q) => area([r]) > area([q]) * 1.35), 'habitación más grande'); }
+  // Desde la cocina hacia la suite: logia, estudio y baño.
+  const cocina = v27.muebles.find((q) => q.tipo === 'refrigerador').rect[0];
+  assert.ok(cocina > cerro[0][2] && cerro[0][0] > cerro[1][2] && cerro[1][0] > cerro[2][2]);
+  for (const q of v27.muebles.filter((x) => !x.fuera)) assert.ok(!(q.rect[1] < d && q.rect[3] > b && q.rect[0] < 10.8 && q.rect[2] > 4.2), `${q.tipo} en el pasillo`);
+});
+
+test('V27: se mantiene lo ya decidido', () => {
+  const autos = v27.muros.find((w) => w.id === 'autos').vanos, [ventana, ...otras] = autos.filter((v) => v.tipo === 'ventana' && !esAlta(v)), alta = autos.find(esAlta), entrada = autos.find((v) => v.tipo === 'puerta');
+  assert.ok(!otras.length && ventana.hojas === 1 && !ventana.abre && alta.de === ventana.de && alta.a === ventana.a, 'una ventana fija a la terraza y el vidrio alto de su ancho');
+  const [p, q] = v27.muros.find((w) => w.id === 'costado').vanos.filter((v) => v.abre === 'proyectante'), tv = v27.muebles.find((x) => x.tipo === 'tv').rect, cama = v27.muebles.find((x) => x.tipo === 'cama').rect;
+  cerca(q.de - p.a, 2.5, 'entre ventanas'); cerca((tv[1] + tv[3]) / 2, (p.de + q.a) / 2, 'TV al medio'); cerca((tv[1] + tv[3]) / 2, (cama[1] + cama[3]) / 2, 'TV frente a la cama');
+  assert.equal(v27.muebles.filter((x) => x.tipo === 'tina').length, 1);
+  assert.ok(v27.muebles.some((x) => x.tipo === 'ducha' && x.puerta), 'el otro baño, con puerta de vidrio');
+  const logia = v27.muros.find((w) => w.id === 'norte').vanos.filter((v) => v.recinto === 'Logia').map((v) => v.tipo);
+  assert.deepEqual(logia.sort(), ['puerta', 'ventana']);
+  // Paso recto y techado desde los autos hasta la puerta, y vidrios altos que no tocan el cielo.
+  const t = v27.techoAutos, y0 = Math.max(...v27.muebles.filter((x) => x.fuera).map((x) => x.rect[3]), v27.divisor.rect[3]);
+  assert.ok(t.pilares[1][1] - y0 >= 1.5 && entrada.a - y0 >= 0.5);
+  const alto = v27.muros.find((w) => w.id === 'frente').vanos.filter(esAlta).at(-1);
+  assert.ok(altoCieloRaso(v27, 8.9) - alto.dintel >= 0.1 && altoCieloRaso(v27, alta.de) - alta.dintel >= 0.1);
+  assert.equal(v27.cieloRaso.focos.length, 24);
+  for (const [x, y] of v27.cieloRaso.focos) for (const [g, a, b] of v27.vigas.tramos) assert.ok(y < a || y > b || Math.abs(x - g) >= 0.13, `foco ${x}, ${y} bajo una viga`);
+  const techo = Math.max(...v27.cuerpos.map((c) => altoTecho(v27, c.rect[3]))); assert.ok(v27.quincho.ducto.alto >= techo + 0.6 - 1e-9, 'el humo sale sobre la casa');
+});
+
+test('V27: el terreno es el mismo, corrido con el árbol, y se excava menos de la mitad', () => {
+  const corrido = (p, q) => { cerca(q[0] - p[0], -6, 'x'); cerca(q[1] - p[1], -1.2, 'y'); };
+  v26.claro.borde.forEach((p, i) => corrido(p, v27.claro.borde[i])); v26.arboles.forEach((a, i) => corrido(a.en, v27.arboles[i].en));
+  cerca(v27.arboles[0].en[1] - 9, 2.8, 'del living al árbol'); assert.ok(v27.arboles[0].en[0] > 10.8 && v27.arboles[0].en[0] < 19, 'frente al living y comedor');
+  assert.ok(excavacion(v27).volumen < excavacion(v26).volumen / 2);
+  const { huellas: [h], ancho } = v27.claro, obra = [...v27.cuerpos, ...v27.exterior.filter((e) => e.tipo === 'terraza')];
+  for (let i = 1; i < h.length; i++) for (let t = 0; t <= 1; t += 0.1) { const p = [0, 1].map((k) => h[i - 1][k] + (h[i][k] - h[i - 1][k]) * t); assert.ok(obra.every((o) => lejosDe(o.rect, p) > ancho / 2), `la huella roza la obra en ${p}`); }
+});

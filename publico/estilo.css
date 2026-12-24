@@ -108,7 +108,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .techo-borde, .pilar { fill: var(--techo); } .proyeccion { fill: none; stroke: var(--techo); stroke-width: 1.4px; stroke-dasharray: 7 4; } .cubierta { fill: url(#emballetado); } .zocalo { fill: var(--tinta); }
 .aire { fill: #fff; } .entretecho { fill: #f1f3f1; } .cielo { stroke: #6f827b; stroke-width: 1.2px; }
 .cortado, .techo-cortado, .losa-cortada { fill: var(--tinta); } .vidrio-cortado { stroke: var(--vidrio-linea); stroke-width: 2.6px; } .hoja-cortada { stroke: var(--marca); stroke-width: 2px; }
-.agua { fill: #a9d3dc; stroke: var(--vidrio-linea); stroke-width: .8px; } .mat-bloque { fill: #cfcdc4; } .panel-solar { fill: #26384f; stroke: #8fa3ba; stroke-width: .5px; } .panel-planta { fill: #26384f; fill-opacity: .07; stroke: #5f7894; stroke-width: .7px; }
+.agua { fill: #a9d3dc; stroke: var(--vidrio-linea); stroke-width: .8px; } .mat-bloque { fill: #cfcdc4; } .mat-vidrio { fill: #a9d3dc; fill-opacity: .3; } .panel-solar { fill: #26384f; stroke: #8fa3ba; stroke-width: .5px; } .panel-planta { fill: #26384f; fill-opacity: .07; stroke: #5f7894; stroke-width: .7px; }
 .vidrio-techo { fill: var(--vidrio); opacity: .6; } .perfil { fill: var(--techo); stroke: #93a39d; stroke-width: .7px; }
 .viga { fill: var(--madera); stroke: #a98d64; stroke-width: .8px; } .viga-cortada { fill: var(--madera); stroke: var(--tinta); stroke-width: 1.4px; } .viga-planta { stroke: #cbb28a; stroke-width: 1px; stroke-dasharray: 9 5; }
 .mata { fill: #a9c08f; fill-opacity: .82; stroke: #6d8655; stroke-width: .8px; } .pantalla { fill: url(#tablillas); stroke: var(--tinta); stroke-width: 1px; } .pantalla-planta { fill: var(--techo); }
@@ -143,5 +143,6 @@ svg * { vector-effect: non-scaling-stroke; }
   #nueva { margin: -16px -16px 16px; padding: 16px; }
 }
 .nota-3d { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 3px 8px; max-width: 70%; border-radius: 6px; background: rgb(255 255 255 / .85); font-size: 13px; color: #33463f; }
-@media (pointer: fine) { #gesto { max-width: min(430px, calc(100% - 340px)); } }
+@media (pointer: fine) and (min-width: 701px) { #gesto { max-width: min(430px, calc(100% - 340px)); } }
+@media (pointer: fine) and (max-width: 700px) { #gesto { bottom: 116px; } .nota-3d { max-width: calc(100% - 172px); } }
 @media (pointer: coarse) { #flechas { display: none; } }

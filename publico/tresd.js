@@ -53,9 +53,9 @@ const MIRADAS = [
   { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca un lugar para bajar hasta ahí, o «Sin techo» para ver los espacios por dentro.' },
 ];
 
-/** Paradas de una versión: `miradas` del modelo cambia las que ya existen o suma otras; `tras` dice detrás de cuál van. */
+/** Paradas de una versión: `miradas` del modelo cambia las que ya existen, saca una (`quita`) o suma otras; `tras` dice detrás de cuál van. */
 export function paradas(m) {
-  const l = MIRADAS.map((q) => ({ ...q, ...m?.miradas?.find((x) => x.id === q.id) }));
+  const l = MIRADAS.map((q) => ({ ...q, ...m?.miradas?.find((x) => x.id === q.id) })).filter((q) => !q.quita);
   for (const q of m?.miradas ?? []) if (q.tras) {
     const i = l.findIndex((x) => x.id === q.id), [p] = i < 0 ? [q] : l.splice(i, 1);
     l.splice(l.findIndex((x) => x.id === q.tras) + 1, 0, p);

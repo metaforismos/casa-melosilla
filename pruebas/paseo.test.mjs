@@ -37,9 +37,9 @@ test('Las paradas a pie parten fuera de los muros', () => {
   for (const m of versiones) for (const p of paradas(m).filter((q) => q.de[2] < 3)) assert.ok(!adentro(solidos(m), p.de), `${m.id}: ${p.id}`);
 });
 
-test('V25: de los autos se entra por la puerta y se llega caminando a cada pieza', () => {
-  const s = solidos(v25), pasos = new Set(), clave = ([x, y]) => `${Math.round(x * 5)},${Math.round(y * 5)}`;
-  let borde = [paradas(v25).find((p) => p.id === 'autos').de.slice(0, 2)];
+for (const id of ['v25', 'v27']) test(`${id}: de los autos se entra por la puerta y se llega caminando a cada pieza`, () => {
+  const v = versiones.find((m) => m.id === id), s = solidos(v), pasos = new Set(), clave = ([x, y]) => `${Math.round(x * 5)},${Math.round(y * 5)}`;
+  let borde = [paradas(v).find((p) => p.id === 'autos').de.slice(0, 2)];
   pasos.add(clave(borde[0]));
   const vistos = [];
   while (borde.length) {
@@ -49,7 +49,7 @@ test('V25: de los autos se entra por la puerta y se llega caminando a cada pieza
       if (!pasos.has(c) && n[0] > -1 && n[0] < 40 && n[1] > -1 && n[1] < 14) { pasos.add(c); borde.push(n); }
     }
   }
-  for (const r of v25.recintos.filter((q) => q.rects?.length)) assert.ok(vistos.some((p) => en(v25, r.id, p)), `no se llega a ${r.nombre ?? r.id}`);
+  for (const r of v.recintos.filter((q) => q.rects?.length)) assert.ok(vistos.some((p) => en(v, r.id, p)), `no se llega a ${r.nombre ?? r.id}`);
 });
 
 test('Un clic en el piso lleva ahí; en una puerta, al otro lado mirando hacia adentro; en un muro, antes de tocarlo', () => {

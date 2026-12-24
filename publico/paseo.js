@@ -19,7 +19,7 @@ export function solidos(m) {
     for (const v of w.vanos.filter(seCruza).sort((p, q) => p.de - q.de)) { hasta(v.de); l = v.a; }
     hasta(t.fin);
   }
-  for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5) s.push([c.x0, c.y0, c.x1, c.y1]);
+  for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || q.tipo === 'tina') s.push([c.x0, c.y0, c.x1, c.y1]);
   if (m.divisor) s.push(m.divisor.rect);
   if (m.quincho) s.push(m.quincho.rect);
   if (m.piscina) s.push(m.piscina.rect);

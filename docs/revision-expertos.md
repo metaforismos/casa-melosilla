@@ -3,6 +3,8 @@
 23-dic-2026, sobre la V23 (el arquitecto ya contó la puerta de la V24). Cinco expertos, agentes de IA: constructor civil, calefacción y energía, interiores, fotovoltaico y arquitecto. Informes completos y cálculos en `revision/`.
 **Es una propuesta: falta que Andrés decida.** Nada de esto va en la página, que está abierta.
 
+**Ojo: todo esto es sobre la casa en U (V23 a V25).** La V27 es un rectángulo de 171 m² (la U tenía 192), con otras piezas y otros muros. Los costos, los cortes de etapa (x = 4,20 y 18,40), las vigas, la ventilación y el sol hay que rehacerlos. Siguen valiendo los permisos, la compra por partes y las preguntas.
+
 ## Qué cambia con la V25
 Los informes no la conocían. Los costos de abajo no están recalculados.
 1. **Entrada de la primera etapa:** era la puerta de vidrio al patio, que la V25 elimina. Si se construye por etapas, esa puerta se deja hasta terminar la E2 y después se cierra.

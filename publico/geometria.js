@@ -48,6 +48,10 @@ export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior].ma
 /** ¿El punto está dentro del polígono? */
 export const dentroDe = (pol, x, y) => pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return (b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a ? !s : s; }, false);
 
+/** Largo (hacia los autos) y fondo (hacia el frente) de la casa, entre ejes. */
+export const largoCasa = (m) => Math.max(...m.huella.map((p) => p[0]));
+export const fondoCasa = (m) => Math.max(...m.huella.map((p) => p[1]));
+
 export const horizontal = (w) => w.de[1] === w.a[1];
 
 /** Muro con sus medidas a lo largo: `fijo` es la coordenada del eje y [ini, fin] su extensión. */
@@ -103,7 +107,7 @@ export function cajas(q) {
       const almohadas = Array.from({ length: n }, (_, i) => {
         const w = ancho / n, u0 = i * w + 0.07, u1 = (i + 1) * w - 0.07;
         return largoX
-          ? caja(a + 0.08, b + u0, 0.53, a + 0.40, b + u1, 0.63, 'textil')
+          ? q.espalda === 'E' ? caja(c - 0.40, b + u0, 0.53, c - 0.08, b + u1, 0.63, 'textil') : caja(a + 0.08, b + u0, 0.53, a + 0.40, b + u1, 0.63, 'textil')
           : caja(a + u0, b + 0.08, 0.53, a + u1, b + 0.40, 0.63, 'textil');
       });
       return [caja(a, b, 0, c, d, 0.36, 'madera'), caja(a, b, 0.36, c, d, 0.53, 'textil'), borde(q.espalda, 0.05, 0, 1, 'madera'), ...almohadas];
@@ -112,7 +116,8 @@ export function cajas(q) {
     case 'despensa': return [caja(a, b, 0, c, d, 2.1, 'madera')];
     case 'meson': case 'isla': return [caja(a, b, 0, c, d, 0.86, 'madera'), caja(a, b, 0.86, c, d, 0.9, 'piedra')];
     case 'vanitorio': return [caja(a, b, 0, c, d, 0.8, 'madera'), caja(a, b, 0.8, c, d, 0.85, 'loza')];
-    case 'ducha': return [caja(a, b, 0, c, d, 0.03, 'loza')];
+    case 'ducha': return [caja(a, b, 0, c, d, 0.03, 'loza'), ...(q.puerta ? [borde(q.puerta, 0.02, 0.03, 2, 'vidrio')] : [])]; // `puerta`: el lado que cierra con vidrio
+    case 'tina': return [caja(a, b, 0, c, d, 0.14, 'loza'), ...['N', 'S', 'O', 'E'].map((l) => borde(l, 0.08, 0.14, 0.56, 'loza'))];
     case 'wc': return [caja(a, b, 0, c, d, 0.42, 'loza'), borde(q.espalda, 0.17, 0.42, 0.8, 'loza')];
     case 'refrigerador': return [caja(a, b, 0.03, c, d, 1.8, 'loza')];
     case 'lavaplatos': return [caja(a, b, 0.9, c, d, 0.91, 'loza')];

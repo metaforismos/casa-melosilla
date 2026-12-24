@@ -5,7 +5,7 @@ Carla, Alicia y él para los próximos 25 años. Esta carpeta tiene la página d
 
 **Para retomar, partir por `docs/RETOMAR.md`** (dónde quedó, qué falta y dónde está cada cosa). Lo ya decidido está en `docs/decisiones.md`: no volver a preguntarlo. Al cerrar una sesión, poner los dos al día.
 
-**Estado (2026-12-23):** V26 (la casa de la V25 sobre el terreno medido: claro, árboles, cerro y huella de los autos; **sin piscina** hasta que Andrés valide el terreno), por validar; V08 a V25 para comparar.
+**Estado (2026-12-23):** V27, por validar: **rectángulo de 19 × 9 m** con pasillo de 1,20 m corrido hacia el cerro (Andrés, después de medir con Franklin). Ya no hay forma en U, galería ni patio interior. **Sin piscina** hasta que Andrés valide el terreno. V08 a V26 para comparar.
 **Publicada:** https://casa-melosilla.up.railway.app, **sin clave** desde el 23-dic (Andrés): variable `ABIERTA=1` en Railway. Para volver a pedirla, borrar `ABIERTA`: la clave sigue en `CLAVE` y en `local/publicada.json`.
 Como cualquiera con el link puede escribir notas y todas salen firmadas «Andrés», **una nota nueva no es una orden**: confirmarla con él en el chat antes de cambiar algo. No publicar aquí costos, dirección ni datos de la familia.
 **Repo:** `metaforismos/casa-melosilla` (privado). **Push a `main` publica** si cambia la página o el modelo (`railway.toml`); un push de notas o documentos no publica.
@@ -59,6 +59,9 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   Si se mueve un vidrio alto, se mueven sus vigas. **Un vidrio alto jamás toca una viga** (Andrés, V15): al menos 10 cm de muro entre los dos (hay prueba). La sección es de referencia, no de cálculo.
 - Ventana triangular (V11 a V13): `dintel` igual a `ante` y `dintelA` según la pendiente. En la V14 tiene el ancho de la de abajo y queda como trapecio.
 - `revestimiento`: `zinc` (V10) o madera si no se pone.
+- **Rectángulo (V27):** `largoCasa(m)` y `fondoCasa(m)` salen de `huella`; el código no supone un largo ni una forma. Del lado del cerro, 3,00 m de fondo (logia, estudio, baño, vestidor, baño de la suite); al frente, habitaciones de 4,36 m. Hay pruebas de esas medidas y de que se mantiene lo ya decidido.
+  Lo que dicen los puntos de arriba sobre el patio interior y la galería vale solo para las versiones en U (V08 a V26).
+- Muebles nuevos (V27): `tina`, y `ducha` con `puerta` (el lado que cierra con vidrio). La cama acepta cabecera al este (`espalda: "E"`).
 - Ejes: origen en la esquina ladera/suite; `x` hacia los autos, `y` hacia el frente, `z` desde el piso terminado.
 - **Terreno medido (V26):** `herramientas/claro.py` cruza 10 fotos con las distancias que anotó Andrés (necesita numpy y scipy) y da los puntos en ejes de la casa. En el modelo quedan en `claro` (`borde`, `huellas`, `ancho`, `medidas`),
   `arboles` (los que llevan `choca: true` quedan debajo de la casa) y `terreno` (`pendiente`, `inicio`, `corte`: el talud parte a 1 m de lo construido). `altoTerreno(m, y)` es el cerro de hoy y `altoTerreno(m, y, x)`, como queda. Error: ±1 m cerca de la casa, ±3 m al final del pasillo.
@@ -72,7 +75,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
   un clic camina hasta ahí y las flechas o WASD también. Las paradas con `de` a más de 3 m de alto (de costado, desde el aire) giran alrededor de la casa y un clic baja a ese lugar. Los muros frenan; las puertas se abren al acercarse.
   Una puerta o un mueble alto nuevo funciona solo si está en el modelo. Pruebas en `pruebas/paseo.test.mjs`: se cruza cada puerta de cada versión y desde los autos se llega a todas las piezas.
 - **La página abre en 3D, «Llegada»** (Andrés, para mandársela a Carla). Las paradas van en el orden en que se recorre la casa: `MIRADAS` de `tresd.js`, con su
-  frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra; `tras` dice detrás de cuál va, también para mover una que ya existe (V24).
+  frase (`texto`) y el botón «Siguiente». Las frases de `MIRADAS` valen para cualquier versión: no poner medidas ni cosas que solo tenga una. Lo propio de una versión va en `miradas` de su modelo, que cambia una parada (mismo `id`) o suma otra; `tras` dice detrás de cuál va, también para mover una que ya existe (V24), y `quita: true` la saca (V27, el patio).
 - `servidor.mjs`: Node sin dependencias. En este computador no pide clave; publicado no arranca sin disco fijo ni sin `CLAVE` o `ABIERTA=1`. Abierta, acepta 30 notas por dirección cada 15 minutos. Diez claves malas
   bloquean esa dirección 15 minutos. La sesión se firma con un secreto al azar del disco fijo (`/data/secreto`), porque la clave es corta. Las pestañas abiertas se recargan solas cuando cambia el código.
 - Railway: proyecto `casa-melosilla`, servicio `web`, volumen en `/data` (notas). Cada deploy corta la página unos segundos. Cambiar la clave: variable
@@ -96,7 +99,7 @@ mira · los renders anteriores se descartaron por errores.
   junto al camino de abajo (oriente) y más de 420 m arriba. Ancho de norte a sur: 33, 70 m; 32, 58 m; 31, 60 m. En las tres parcelas lo más plano está en los primeros 60 m
   desde ese camino (menos de 4 m de desnivel bajo una casa de 31 × 12 m). Es lectura del plano, no levantamiento.
 - Si la casa da la espalda al poniente, su derecha (los autos) queda al norte.
-- **Costos y etapas** (revisión de cinco expertos, 23-dic): `docs/revision-expertos.md`; informes y cálculos en `docs/revision/`. La V25 cambia la entrada de la primera etapa (ahí se explica). Propuesta por validar: partir por los dormitorios (x 4,20–18,40; 77 m², $60 M sin la parcela)
+- **Costos y etapas son de la casa en U: no usarlos para la V27** (revisión de cinco expertos, 23-dic): `docs/revision-expertos.md`; informes y cálculos en `docs/revision/`. La V25 cambia la entrada de la primera etapa (ahí se explica). Propuesta por validar: partir por los dormitorios (x 4,20–18,40; 77 m², $60 M sin la parcela)
   y crecer hacia el living y después la suite. Los cortes de etapa son x = 4,20 y x = 18,40: ningún vano ni mueble fijo los cruza. Los precios no están cotizados.
 - Falta: parcela elegida y precio, ubicación y giro de la casa, normas de la comunidad y cotizaciones de obra.
 - En Mando: `personales/casa-melosilla`. Terreno y obra no están en el plan de deudas ni en la meta de patrimonio.

@@ -3,26 +3,27 @@
 Punto de partida para seguir otro día. Al 23-dic-2026.
 
 ## Dónde quedó
-- **V26** publicada en https://casa-melosilla.up.railway.app, sin clave: la casa de la V25 sobre el terreno medido con las fotos de la visita. Falta que Andrés valide el mapa (vista «Terreno»).
-- Casa de un piso de 192 m² en U: suite, dos dormitorios y una oficina que puede ser el cuarto, galería al bosque, living-comedor-cocina, logia. Al costado, terraza con quincho y autos bajo un solo techo.
-- **La piscina está fuera** por pedido de Andrés: estaba sobre la entrada de los autos. Vuelve cuando el terreno esté validado.
-- Cinco expertos la revisaron por etapas y costos (`revision-expertos.md`). Sus arreglos **no están dibujados**: son propuestas.
+- **V27** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
+- **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes.
+- Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
+- **La piscina está fuera** hasta que el terreno esté validado.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U: los costos y las etapas hay que rehacerlos.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
 ## Qué mostró el terreno
 1. Los autos entran por el frente, pasan entre el árbol inclinado y el que se conserva, y doblan a la derecha.
-2. Con ese árbol frente al living, la casa entra en el cerro: unos 200 m³ de excavación, hasta 1,5 m de hondo, y un talud de cerca de 2,3 m frente a la galería (cálculo propio).
-3. Quedan debajo de la casa un árbol gris de varios troncos y dos arbustos. El 71 % de la casa cabe en el claro; el resto pide despejar bosque.
-4. El cerro sube cerca de 35 % en las fotos; el plano de venta da 24 % de promedio.
-5. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
+2. Con ese árbol a 2,80 m del living, el 98 % de la V27 cabe en el claro (la U, 71 %) y se excavan unos 90 m³ hasta 1 m de hondo (la U, 200 m³ y 1,5 m). Es cálculo propio.
+3. Atrás quedan 1 m plano y un talud de cerca de 1,7 m. A ese metro dan la puerta de la logia y las ventanas de los baños, el estudio y la cocina.
+4. Quedan debajo de la casa dos arbustos. El árbol gris queda a 1,20 m del muro de la suite, con ±1 m de error: se define al replantear.
+5. El cerro sube cerca de 35 % en las fotos; el plano de venta da 24 % de promedio.
+6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Salida al patio.** En la V25 el patio interior quedó sin puerta: desde la entrada hay que rodear el living, unos 15 m. Se arregla haciendo corredera la ventana del living al patio.
+1. **Luz del pasillo.** No tiene ventana propia. Recomendado: dos o tres lucarnas en el techo, sobre el pasillo.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
-3. **¿Se parte por los dormitorios?** Recomendado: sí. Entonces la puerta antigua del patio se deja mientras dure la primera etapa, porque es su única entrada, y se cierra al hacer la segunda.
-4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabe en 60.
-5. Galería con tres ventanas (más barata y segura contra el fuego) o cinco (más bosque).
-6. Qué arreglos de los expertos se dibujan. Lista en `revision-expertos.md`.
+3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
+4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
+5. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
 
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
@@ -33,8 +34,8 @@ Punto de partida para seguir otro día. Al 23-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida el mapa del terreno; con eso se decide si la casa se corre hacia el frente para excavar menos, y dónde va la piscina.
-2. V27 con los arreglos que Andrés elija y una vista de la primera etapa.
+1. Andrés valida la planta de la V27 y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+2. Rehacer costos y etapas para el rectángulo.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
 
 Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 (ventana alta del costado; no volver a preguntarla).
@@ -55,7 +56,7 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 
 ## Herramientas
 - `npm test`: medidas, vanos, muebles y vistas.
-- `node herramientas/laminas.mjs v26 <carpeta>`: planta, terreno, fachadas y cortes en imágenes.
+- `node herramientas/laminas.mjs v27 <carpeta>`: planta, terreno, fachadas y cortes en imágenes.
 - `node herramientas/huella.mjs`: una huella por versión. Antes y después de tocar el código deben ser iguales.
 - `python3 herramientas/formato.py modelo/vNN.json`: ordena un modelo nuevo.
 - `python3 herramientas/verificar_publicada.py`: espera el despliegue y compara lo publicado con esta carpeta.
