@@ -53,7 +53,7 @@ ${tabla(['N°', 'Dónde', 'Lado', 'Ancho × alto', 'Desde el piso', 'Cómo es', 
 
 ## Puertas
 
-${tabla(['N°', 'A dónde da', 'Ancho × alto', 'Cómo es'], puertas.map((v) => [v.id, v.recinto, `${fmt(v.a - v.de)} × ${fmt(v.dintel)}`, `${v.tipo === 'corredera' ? 'Corredera' : 'Gira'}${v.w.ext ? ', exterior' : ''}`]))}
+${tabla(['N°', 'A dónde da', 'Ancho × alto', 'Cómo es'], puertas.map((v) => [v.id, v.recinto, `${fmt(v.a - v.de)} × ${fmt(v.dintel)}`, `${v.tipo === 'corredera' ? 'Corredera' : 'Gira'}${v.w.ext ? ', exterior' : ''}${v.oculta ? ', escondida en la pared' : ''}`]))}
 
 ## Cantidades de referencia
 

@@ -14,7 +14,7 @@ test('Materiales: las cantidades cuadran con el plano', () => {
   assert.equal(r('ventanas', 'vent-proyectante').q + r('ventanas', 'vent-abatible').q + r('ventanas', 'vent-bano').q, k.hojas.length, 'una hoja por renglón');
   assert.equal(P.find((p) => p.id === 'ventanas').pedido.length, k.vent.length + 1, 'el pedido lleva todas las ventanas');
   cerca(r('pisos', m.interior?.piso === 'maderato' ? 'piso-maderato' : 'porcelanato-madera-alt').q + r('pisos', 'porcelanato-bano').q, k.util, 'piso');
-  assert.equal(r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior').q + r('puertas', 'puerta-corredera-alt').q + 2, k.puertas.length, 'puertas');
+  assert.equal(r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior').q + r('puertas', 'puerta-corredera-alt').q + (r('puertas', 'puerta-oculta')?.q ?? 0) + 2, k.puertas.length, 'puertas');
 });
 
 test('Materiales: cada renglón tiene precio, tipo y fuente', () => {
@@ -45,4 +45,10 @@ test('Materiales: cada alternativa reemplaza a un precio en uso y se mide igual'
   for (const r of todos.filter((y) => y.opciones)) assert.equal(r.opciones.find((o) => o.id === r.clave).total, r.total, r.clave);
   assert.ok(todos.find((r) => r.clave === 'piso-maderato').elegido, 'el piso ya lo eligió Andrés');
   const pega = todos.find((r) => r.clave === 'adhesivo' && r.sinPegar); assert.ok(pega.sinPegar.total < pega.total, 'un piso flotante ahorra adhesivo');
+});
+
+test('Materiales: la tabla del muro sigue sobre las puertas escondidas', () => {
+  const v39 = leerModelo('v39'), v40 = leerModelo('v40'), de = (v, id) => tablas(v).lista.find((r) => r.id === id).m2;
+  const gana = 1.04 * 2.1 + 0.7 * 2.1; assert.ok(Math.abs(de(v40, 'comun') - de(v39, 'comun') - gana) < 0.05, 'por el hall y la cocina la pared se cuenta entera');
+  assert.ok(de(v40, 'logia') < de(v39, 'logia'), 'por dentro de la logia siguen siendo un vano');
 });

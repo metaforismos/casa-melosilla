@@ -57,6 +57,9 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 19. **Baño de visitas** (V38): «muy simple y pequeño, que tenga un WC y un lavamanos, debe estar fuera de la zona privada que comienza con el pasillo», quitándole lo mínimo a la logia.
 20. **Piso de la casa: Klipen Maderato Almendro mate, 20 × 120 cm, de MK** (KPG-10-1197, V38). Baños y logia van con otro, antideslizante: este no lo es (propuesta).
 21. **Los baños no van con tabla** (V39): pared lisa pintada, con cerámica en ducha y tina. En el resto, tabla machihembrada de 5 pulgadas.
+22. **Las puertas de la logia y del baño de visitas se esconden en la pared** (V40): «del mismo revestimiento de madera pintada blanca y que solo se puedan percibir como elementos distintos a partir del pomo o tomador», con estética nórdica. Pidió evaluar una pilastra: propuesta, ninguna. Natural o blanca, corta la línea y dibuja la puerta que se quiere esconder; en su lugar, una junta de 4 mm, el canto tapado por la tabla del muro y madera natural solo en el pomo.
+23. **Una puerta no abre hacia un espacio de tránsito** (V40, por el baño de visitas): «debe abrir hacia dentro, si no es posible en la disposición actual hay que moverlo». No hubo que moverlo: 10 cm más de fondo.
+24. **El WC de visitas va contra el muro de la logia, no el de la cocina** (V40, idea de Andrés), con la puerta apoyada al abrir en el muro de la cocina. Con ella abierta el WC se ve desde cerca del 60 % del living (cálculo propio): por eso lleva bisagras con resorte.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -115,3 +118,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V37 | La V36 con el WC del baño 2 en la misma pared del lavamanos y de la ducha. |
 | V38 | La V37 con un baño de visitas de 1,45 × 0,90 m en la esquina de la logia, con puerta al hall. La secadora va sobre la lavadora. Piso Klipen Maderato. |
 | V39 | La V38 con los tres baños de pared lisa y la tabla del resto a su medida real, 10,8 cm a la vista. |
+| V40 | La V39 con las puertas de la logia y del baño de visitas escondidas en la pared. Las dos abren hacia adentro (antes, correderas). El baño gana 10 cm de fondo y se da vuelta: WC contra la logia. |

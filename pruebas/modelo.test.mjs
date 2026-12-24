@@ -857,6 +857,23 @@ test('V39: los tres baños van con pared lisa, sin tabla, y la planta no cambia'
   cerca(v39.interior.tabla, 0.108, 'la tabla deja 108 mm a la vista'); for (const k of ['muros', 'recintos', 'muebles']) assert.deepEqual(v39[k], v38[k], k);
 });
 
+test('V40: las puertas de la logia y del baño de visitas se esconden en la pared y abren hacia adentro', () => {
+  const v39 = leer('v39.json'), v40 = leer('v40.json'), muro = (m, id) => m.muros.find((w) => w.id === id), rec = (m, id) => m.recintos.find((r) => r.id === id).rects, bano = muro(v40, 't-logia-hall').vanos[0], logia = muro(v40, 't-logia-cocina').vanos[0];
+  for (const p of [bano, logia]) {
+    assert.ok(p.tipo === 'puerta' && p.oculta && p.cara === 1 && p.giro === -p.cara, 'a ras del lado que se ve y abre hacia el otro: ni bisagras ni canto a la vista');
+    const filas = p.dintel / v40.interior.tabla; cerca(filas, Math.round(filas), 'la junta de arriba cae entre dos tablas');
+  }
+  // Baño: la hoja cuelga 8 cm adentro del muro y al girar no toca el lavamanos ni el WC; el hall queda libre.
+  const [a, b, c, d] = rec(v40, 'visitas')[0], eje = [bano.a, d + 0.08], radio = bano.a - bano.de, dentro = v40.muebles.filter((q) => ['wc', 'lavamanos'].includes(q.tipo) && q.rect[0] >= a && q.rect[1] >= b && q.rect[2] <= c && q.rect[3] <= d);
+  assert.equal(dentro.length, 2); assert.equal(bano.bisagra, 'a', 'se apoya en el muro de la cocina');
+  for (const q of dentro) { const [e, f, g, h] = q.rect, lejos = Math.hypot(Math.max(e - eje[0], 0, eje[0] - g), Math.max(f - eje[1], 0, eje[1] - h)); assert.ok(lejos >= radio + 0.08, `${q.tipo} queda a ${lejos.toFixed(2)} m de la bisagra`); }
+  const wc = dentro.find((q) => q.tipo === 'wc').rect, lava = dentro.find((q) => q.tipo === 'lavamanos').rect, centro = (wc[1] + wc[3]) / 2; assert.ok(centro - b >= 0.4 && d - centro >= 0.4, 'espacio a los lados del WC'); assert.ok(d - lava[3] >= 0.6, 'espacio para usar el lavamanos'); assert.ok(wc[0] - a < 0.05 && c - wc[2] >= 0.6, 'el WC va contra la logia, con lugar al frente');
+  // Logia: la hoja abierta queda junto al muro del baño, sin topar el mesón, y la puerta no se achica.
+  const suelo = rec(v40, 'logia')[0], meson = v40.muebles.find((q) => q.tipo === 'meson' && q.rect[2] <= suelo[2]).rect; cerca(logia.a - logia.de, 1.04, 'ancho'); assert.ok(logia.bisagra === 'a' && logia.a <= suelo[3] && logia.de >= meson[3] + 0.1, 'gira libre'); assert.ok(suelo[3] - meson[3] >= 1.2, 'paso de la cocina al cerro');
+  const m2 = (m) => rec(m, 'logia').reduce((s, [e, f, g, h]) => s + (g - e) * (h - f), 0); assert.ok(m2(v39) - m2(v40) < 0.2, 'le quita lo mínimo a la logia');
+  const quedan = (m) => m.muebles.filter((q) => !(q.rect[0] >= 11.2 && q.rect[2] <= 12.66 && q.rect[1] > 2)); assert.deepEqual(quedan(v40), quedan(v39), 'lo demás no se mueve'); assert.deepEqual(v40.muros.filter((w) => w.ext), v39.muros.filter((w) => w.ext));
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');

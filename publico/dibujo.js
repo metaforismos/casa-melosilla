@@ -73,10 +73,10 @@ function vanoPlanta(w, v) {
   if (v.abre === 'corredera') { const c = (v.de + v.a) / 2; return s + L(v.de, -0.04, c + 0.05, -0.04, 'vidrio-p') + L(c - 0.05, 0.04, v.a, 0.04, 'vidrio-p') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'giro'); }
   if (v.tipo === 'ventana') return s + L(v.de, 0, v.a, 0, 'vidrio-p') + L(v.de, -t.esp / 2, v.a, -t.esp / 2, 'jamba') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'jamba');
   if (v.tipo === 'puerta') {
-    const largo = v.a - v.de, bis = v[v.bisagra], otro = v.bisagra === 'a' ? v.de : v.a;
-    const punta = P(bis, v.giro * largo), fin = P(otro, 0);
-    const cruz = (P(otro, 0)[0] - P(bis, 0)[0]) * (punta[1] - P(bis, 0)[1]) - (P(otro, 0)[1] - P(bis, 0)[1]) * (punta[0] - P(bis, 0)[0]);
-    return s + L(bis, 0, bis, v.giro * largo, 'hoja') + `<path class="giro" d="M${n(fin[0])} ${n(fin[1])}A${n(largo)} ${n(largo)} 0 0 ${cruz > 0 ? 1 : 0} ${n(punta[0])} ${n(punta[1])}"/>`;
+    const largo = v.a - v.de, bis = v[v.bisagra], otro = v.bisagra === 'a' ? v.de : v.a, a0 = v.oculta ? v.cara * (t.esp / 2 - 0.04) : 0; // la escondida cuelga a ras de su cara
+    const punta = P(bis, a0 + v.giro * largo), fin = P(otro, a0);
+    const cruz = (fin[0] - P(bis, a0)[0]) * (punta[1] - P(bis, a0)[1]) - (fin[1] - P(bis, a0)[1]) * (punta[0] - P(bis, a0)[0]);
+    return s + L(bis, a0, bis, a0 + v.giro * largo, 'hoja') + `<path class="giro" d="M${n(fin[0])} ${n(fin[1])}A${n(largo)} ${n(largo)} 0 0 ${cruz > 0 ? 1 : 0} ${n(punta[0])} ${n(punta[1])}"/>`;
   }
   if (v.tipo === 'corredera') return s + L(v.guarda[0], v.cara * (t.esp / 2 + 0.03), v.guarda[1], v.cara * (t.esp / 2 + 0.03), 'hoja');
   return s;
@@ -207,6 +207,7 @@ function vanoFrente(v, afuera) {
   if (v.tipo === 'puerta') {
     // La manilla va del lado contrario a la bisagra, también al mirar el muro por detrás.
     const espejo = v.pts[0][0] > v.pts[1][0], bisIzq = (v.bisagra === 'de') !== espejo, u = bisIzq ? u1 - 0.1 : u0 + 0.1;
+    if (v.oculta) return R('oculta') + `<circle class="pomo" cx="${n(u)}" cy="-1.03" r=".03"/>`;
     return R(v.vidriada ? 'vidrio' : v.negra ? 'puerta negra' : 'puerta') + linea(u, -0.95, u, -1.12, 'manilla');
   }
   if (v.tipo === 'corredera') return R('corredera');

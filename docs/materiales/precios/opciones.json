@@ -1577,5 +1577,89 @@
   "tipo": "pagina",
   "fecha": "2026-12-24",
   "nota": ""
+ },
+ {
+  "id": "puerta-oculta",
+  "producto": "Hoja lisa a medida, con bastidor y marco embutido",
+  "formato": "1 puerta",
+  "precio": 140000,
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "nota": "Va a medida: una de tienda mide 2,00 m de alto. Parte de una lisa enchapada de $117.990. Pedir precio a un mueblista",
+  "marca": "",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "fecha": "2026-12-24"
+ },
+ {
+  "id": "herraje-oculta",
+  "producto": "Bisagras, picaporte de rodillo y seguro",
+  "formato": "1 juego",
+  "precio": 25000,
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "nota": "La del baño, con bisagras de resorte para que se cierre sola, y seguro por dentro",
+  "marca": "",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "fecha": "2026-12-24"
+ },
+ {
+  "id": "pomo-haya",
+  "corto": "Haya natural, 40 mm",
+  "producto": "Perilla de 40 haya laca natural",
+  "formato": "1 pomo",
+  "precio": 1790,
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110292871/perilla-de-40-haya-laca-natural",
+  "tipo": "pagina",
+  "nota": "La misma medida del dibujo",
+  "marca": "Fixser",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "fecha": "2026-12-24"
+ },
+ {
+  "id": "pomo-haya-30",
+  "opcion_de": [
+   "pomo-haya"
+  ],
+  "corto": "Haya natural, 30 mm",
+  "producto": "Perilla de 30 haya laca natural",
+  "formato": "1 pomo",
+  "precio": 1290,
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110322051/perilla-de-30-haya-laca-natural",
+  "tipo": "pagina",
+  "nota": "Más chico: cuesta más tirar de él",
+  "marca": "Fixser",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "fecha": "2026-12-24"
+ },
+ {
+  "id": "pomo-miel-40",
+  "opcion_de": [
+   "pomo-haya"
+  ],
+  "corto": "Tinte miel, 40 mm",
+  "producto": "Perilla 40 mm madera tinte miel",
+  "formato": "1 pomo",
+  "precio": 3190,
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110278358/perilla-40-mm-madera-tinte-miel-big-valvle",
+  "tipo": "pagina",
+  "nota": "Más oscuro, cerca del tono de las otras puertas",
+  "marca": "Fixser",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "fecha": "2026-12-24"
  }
 ]

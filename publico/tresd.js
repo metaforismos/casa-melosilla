@@ -102,7 +102,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   };
   // Terminaciones de las versiones con `interior`. Las tablas dependen del ancho que diga el modelo.
   Object.assign(M, {
-    pared: mate('#ffffff', { roughness: 0.62 }), hoja: mate('#ffffff', { map: maderaLisa('#8c6a4a', '58,36,18'), roughness: 0.5, ...brilla(0.25) }), cerco: mate('#6e5139', { roughness: 0.55 }), mueble: mate('#ffffff', { map: maderaLisa('#bd9c70', '112,78,44'), roughness: 0.55, ...brilla(0.2) }), interiorMueble: mate('#e9e5dc'),
+    pared: mate('#ffffff', { roughness: 0.62 }), hoja: mate('#ffffff', { map: maderaLisa('#8c6a4a', '58,36,18'), roughness: 0.5, ...brilla(0.25) }), cerco: mate('#6e5139', { roughness: 0.55 }), pomo: mate('#c99a63', { roughness: 0.5 }), junta: mate('#77736b'), mueble: mate('#ffffff', { map: maderaLisa('#bd9c70', '112,78,44'), roughness: 0.55, ...brilla(0.2) }), interiorMueble: mate('#e9e5dc'),
     ceramica: mate('#ffffff', { map: palmetas('#eef1ef', '#a9aeaa', 0.6, 0.3), roughness: 0.22, ...brilla(0.25) }), banoPiso: mate('#ffffff', { map: palmetas('#8f7f6e', '#6c6054', 0.6, 0.3), roughness: 0.6, ...brilla(0.12) }), cromo: mate('#8b9294', { roughness: 0.2, metalness: 0.85, ...brilla(0.9) }), acero: mate('#b9bfc1', { roughness: 0.38, metalness: 0.6, ...brilla(0.9) }),
     cristal: mate('#cfe3de', { transparent: true, opacity: 0.16, roughness: 0.03, depthWrite: false, ...brilla(1) }),
   });
@@ -117,7 +117,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   const e = { aire: false, x: 0, y: 0, z: OJOS, giro: 0, inclina: 0, fov: 50, centro: [0, 0, 0], lejos: 0 };
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, entre = (v, a, b) => Math.min(b, Math.max(a, v));
   const teclas = new Set();
-  let viaje = null, empuje = 0, caminado = false, cuadro = 0, antes = 0;
+  let viaje = null, empuje = 0, caminado = false, deja = null, cuadro = 0, antes = 0;
 
   /** Lente vertical que deja ver al menos `ancho` grados de lado a lado, también en un teléfono parado. */
   const abrirLente = (fov, ancho) => { const g = Math.PI / 360; return Math.min(100, Math.max(fov, Math.atan(Math.tan(ancho * g) / camara.aspect) / g)); };
@@ -159,7 +159,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     let cerca = null, d = 1.5, mueve = false;
     if (caminado && !e.aire) for (const h of hojas) { const k = Math.hypot(e.x - h.centro[0], e.y - h.centro[1]); if (k < d) { d = k; cerca = h; } }
     for (const h of hojas) {
-      const meta = +(h === cerca || (dia ? dia.abiertas && h.interior : h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
+      const meta = +(h === cerca || (!caminado && h.clave === deja) || (dia ? dia.abiertas && h.interior : h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
       if (!falta) continue;
       if (Math.abs(falta) < 0.003 || !dt) h.k = meta; else { h.k += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
       h.poner(h.k);
@@ -363,6 +363,23 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
       const e = 0.09, p = 0.03;
       C(v.de, v.a, -0.006, 0.006, 0.01, v.dintel, M.vidrio, false);
       C(v.de, v.a, -p, p, 0.01, e, M.marco); C(v.de, v.a, -p, p, v.dintel - e, v.dintel, M.marco); C(v.de, v.de + e, -p, p, 0.01, v.dintel, M.marco); C(v.a - e, v.a, -p, p, 0.01, v.dintel, M.marco);
+    } else if (v.oculta) {
+      // Puerta escondida en la pared (V40): la misma tabla del muro, a ras de `cara`, sin marco. Abre hacia el otro lado, así bisagras y canto quedan por dentro.
+      const q = v.cara, f = (q * t.esp) / 2, atras = f - q * 0.04, [bis, s] = v.bisagra === 'a' ? [v.a, -1] : [v.de, 1], junta = 0.004, eje = new THREE.Group();
+      const E = (l0, l1, a, b, b0, b1, mat) => C(l0, l1, Math.min(a, b), Math.max(a, b), b0, b1, mat);
+      for (const [l0, l1, b0] of [[v.de, v.de + junta, 0], [v.a - junta, v.a, 0], [v.de, v.a, v.dintel - 0.003]]) E(l0, l1, f - q * 0.005, f - q * 0.002, b0, v.dintel, M.junta); // la sombra de la junta
+      en = new THREE.Group();
+      E(v.de + junta, v.a - junta, f - q * 0.014, f, 0.008, v.dintel - 0.003, M.pared);
+      E(v.de + 0.001, v.a - 0.001, atras, f - q * 0.014, 0.008, v.dintel, M.blanco);
+      const l = v.bisagra === 'a' ? v.de + 0.07 : v.a - 0.07;
+      for (const [a, k] of [[f, q], [atras, -q]]) for (const [r, d0, d1] of [[0.009, 0, 0.016], [0.02, 0.014, 0.034]]) {
+        const pomo = malla(new THREE.CylinderGeometry(r, r, d1 - d0, 28), M.pomo), a0 = t.fijo + a + (k * (d0 + d1)) / 2;
+        if (t.h) { pomo.rotation.x = Math.PI / 2; pomo.position.set(l, 1.03, a0); } else { pomo.rotation.z = Math.PI / 2; pomo.position.set(a0, 1.03, l); }
+        en.add(pomo);
+      }
+      const [x, y] = t.h ? [bis, t.fijo + atras] : [t.fijo + atras, bis], cruz = (t.h ? s : -s) * v.giro;
+      eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.add(en); g.add(eje);
+      hojas.push({ clave: `${w.id}:${n}`, interior: true, k: 0, poner: (k) => { eje.rotation.y = -cruz * 1.52 * k; }, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
     } else if (v.tipo === 'puerta') {
       // La hoja cuelga de su bisagra para poder abrirse al acercarse.
       const bis = v.bisagra === 'a' ? v.a : v.de, s = v.bisagra === 'a' ? -1 : 1, eje = new THREE.Group();
@@ -381,7 +398,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
       C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, modelo.interior ? M.hoja : M.puerta);
       if (modelo.interior) { const l = Math.abs(v.guarda[1] - v.de) < Math.abs(v.guarda[0] - v.a) ? v.guarda[1] - 0.09 : v.guarda[0] + 0.09, k = c + v.cara * 0.018; C(l - 0.012, l + 0.012, Math.min(k, k + v.cara * 0.025), Math.max(k, k + v.cara * 0.025), 0.9, 1.2, M.marco); en = g; C(Math.min(v.guarda[0], v.de), Math.max(v.guarda[1], v.a), c - 0.012, c + 0.012, v.dintel + 0.05, v.dintel + 0.09, M.marco); }
     }
-    if (modelo.interior && v.tipo !== 'ventana') {
+    if (modelo.interior && v.tipo !== 'ventana' && !v.oculta) {
       // Marco de madera por las dos caras del tabique: dibuja la puerta contra la pared blanca.
       const p = 0.07, e = t.esp / 2; en = g;
       const mat = v.negra ? M.marco : M.cerco, dentro = w.ext === 'N' || w.ext === 'O' ? 1 : -1; // en un muro de afuera, solo por dentro
@@ -596,7 +613,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     const d = q.a.map((v, i) => v - q.de[i]), largo = Math.hypot(...d);
     // Las paradas desde lo alto giran alrededor de la casa; las demás son a pie.
     Object.assign(e, { aire: q.de[2] > 3, x: q.de[0], y: q.de[1], z: q.de[2], giro: Math.atan2(d[1], d[0]), inclina: Math.asin(d[2] / largo), centro: q.a, lejos: largo });
-    viaje = null; empuje = 0; caminado = false; teclas.clear(); aro.visible = false;
+    viaje = null; empuje = 0; caminado = false; deja = q.abre ?? null; teclas.clear(); aro.visible = false;
     encuadre(); abrir(0); mirar(); pintar();
   }
   /** En pantallas angostas se abre el lente para que las vistas de afuera muestren la casa entera. */

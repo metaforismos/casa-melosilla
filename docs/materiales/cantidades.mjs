@@ -95,14 +95,21 @@ export function lista(m) {
   r('recargo-control-solar', 'Vidrio con control solar', 'Solo las ventanas del frente', frente, 0, PLANO);
   mo('inst-ventana', 'Instalar las ventanas', 'Con sellos', k.vidrio, PLANO);
 
-  const giran = k.puertas.filter((p) => !p.ext && p.tipo !== 'corredera'), corren = k.puertas.filter((p) => p.tipo === 'corredera');
-  abre('puertas', 'casa', 'Puertas', { pedido: k.puertas.map((p) => `${p.id} · ${p.recinto}: ${fmt(p.a - p.de)} × ${fmt(p.dintel)} m de vano, ${p.tipo === 'corredera' ? 'corredera' : 'gira'}${p.ext ? ', exterior' : ''}`) });
+  const ocultas = k.puertas.filter((p) => p.oculta), giran = k.puertas.filter((p) => !p.ext && !p.oculta && p.tipo !== 'corredera'), corren = k.puertas.filter((p) => p.tipo === 'corredera');
+  abre('puertas', 'casa', 'Puertas', { pedido: k.puertas.map((p) => `${p.id} · ${p.recinto}: ${fmt(p.a - p.de)} × ${fmt(p.dintel)} m de vano, ${p.tipo === 'corredera' ? 'corredera' : 'gira'}${p.ext ? ', exterior' : ''}${p.oculta ? ', escondida: sin marco, a ras del muro y con su misma tabla' : ''}`) });
   r('puerta-entrada', 'Puerta de entrada', '1,12 × 2,20 m, a la terraza', 1, 0, PLANO);
   r('puerta-logia-alt', 'Puerta de seguridad de la logia', 'Vano de 0,90 × 2,20 m: queda atrás, lejos de la entrada', 1, 0, PLANO);
   r('cerradura-ext', 'Cerraduras de seguridad', 'Puertas exteriores', 2, 0, PLANO);
   r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
   r('manilla', 'Manillas con bisagras', 'Puertas interiores que giran', giran.length, 0, PLANO);
   r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
+  if (ocultas.length) {
+    const donde = ocultas.map((p) => p.recinto.toLowerCase()).join(' y ');
+    r('puerta-oculta', 'Puertas escondidas en la pared', `${donde[0].toUpperCase()}${donde.slice(1)}: ${ocultas.map((p) => fmt(p.a - p.de)).join(' y ')} × ${fmt(ocultas[0].dintel)} m. La tabla de afuera está contada con las paredes`, ocultas.length, 0, PLANO);
+    r('herraje-oculta', 'Bisagras, picaporte de rodillo y seguro', 'Un juego por puerta escondida', ocultas.length, 0, PLANO);
+    r('pomo-haya', 'Pomos de madera natural', 'Puertas escondidas, por los dos lados', 2 * ocultas.length, 0, PLANO);
+    mo('calzar-oculta', 'Calzar las puertas escondidas', 'Cortar la tabla en su lugar para que la línea siga', ocultas.length, PLANO, { fijo: 'puerta' });
+  }
   mo('colocar-puerta', 'Poner las puertas', 'Marco, hoja y cerradura', k.puertas.length, PLANO, { fijo: 'puerta' });
 
   const rh = (2.26 + 3 + 3 + 2.1 + 3 + (visitas ? 4.7 : 0)) * m.alturas.cielo;
