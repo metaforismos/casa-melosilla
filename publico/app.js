@@ -1,5 +1,5 @@
 import { area, fmt, guias } from './geometria.js';
-import { planta, terreno, fachada, corte, electrico, guia } from './dibujo.js';
+import { planta, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
 import { circuitos, demanda } from './electrico.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,7 +70,7 @@ new ResizeObserver(() => encuadrar(caja)).observe(svg);
 /* ---------- Medir y anotar ---------- */
 function pegar([x, y]) {
   let q = [x, y];
-  if (est.vista === 'planta' || est.vista === 'electrico') {
+  if (['planta', 'electrico', 'agua'].includes(est.vista)) {
     const g = guias(est.m, q), tope = Math.min(0.3, 9 / svg.getScreenCTM().a);
     const cerca = (v, l) => { const c = l.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), Infinity); return Math.abs(c - v) < tope ? c : v; };
     q = [cerca(x, g.xs), cerca(y, g.ys)];
@@ -247,9 +247,12 @@ async function dibujar(ajustar) {
   if (est.vista === 'terreno' && !m.claro) est.vista = 'planta'; // las versiones anteriores no tienen el lugar medido
   $('vistas').querySelector('[data-vista=electrico]').hidden = !m.electrico;
   if (est.vista === 'electrico' && !m.electrico) est.vista = 'planta';
+  $('vistas').querySelector('[data-vista=agua]').hidden = !m.lluvia;
+  if (est.vista === 'agua' && !m.lluvia) est.vista = 'planta';
   $('circuitos').hidden = est.vista !== 'electrico'; if (est.vista !== 'electrico') decirPunto(); else pintarCircuitos();
   const es3d = est.vista === '3d';
   for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  const nav = $('vistas'), aqui = nav.querySelector('[aria-current]'); if (aqui && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += aqui.getBoundingClientRect().left + aqui.offsetWidth / 2 - nav.getBoundingClientRect().left - nav.clientWidth / 2; // en el teléfono se desliza
   svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d; $('recorrido').hidden = !es3d || !escena;
   $('guia').hidden = !['fachada', 'corte'].includes(est.vista);
   if (es3d) {
@@ -266,9 +269,9 @@ async function dibujar(ajustar) {
     return;
   }
   const f = m.fachadas.find((x) => x.id === est.fachada);
-  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
+  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
   svg.innerHTML = d.svg + '<g id="encima"></g>'; est.piezas = d.piezas ?? [];
-  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
+  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
   const cambia = base.some((x, i) => x !== d.caja[i]);
   base = d.caja;
   encuadrar(ajustar || cambia ? base : caja);
@@ -306,6 +309,7 @@ function donde(n) {
   if (v.tipo === 'planta') return 'Planta';
   if (v.tipo === 'terreno') return 'Terreno';
   if (v.tipo === 'electrico') return 'Plano eléctrico';
+  if (v.tipo === 'agua') return 'Agua y gas';
   if (v.tipo === 'fachada') return 'Fachada, ' + (est.m.fachadas.find((f) => f.id === v.id)?.nombre.toLowerCase() ?? v.id);
   return v.eje === 'x' ? `Corte a ${fmt(v.pos)} m de la suite` : `Corte a ${fmt(v.pos)} m del bosque`;
 }
@@ -384,7 +388,7 @@ async function latido() {
 await cargarVersion(await listar());
 est.notas = await pedir('/api/notas');
 const inicial = location.hash.slice(1);
-if (['planta', 'terreno', 'electrico', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
+if (['planta', 'terreno', 'electrico', 'agua', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
 await dibujar(true);
 pintarNotas();
 await latido();

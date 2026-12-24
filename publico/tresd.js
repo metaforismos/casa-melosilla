@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
+import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -492,6 +492,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     return malla(g, M[mat]);
   }
 
+  /** Tubo que llena una caja: corre por su lado más largo. */
+  function redondo({ r0: [a, b, c, d], z0, z1, mat }) {
+    const lados = [c - a, z1 - z0, d - b], eje = lados.indexOf(Math.max(...lados)), r = Math.min(...lados) / 2, x = malla(new THREE.CylinderGeometry(r, r, lados[eje], 20), M[mat]);
+    if (eje === 0) x.rotation.z = Math.PI / 2; if (eje === 2) x.rotation.x = Math.PI / 2;
+    x.position.set((a + c) / 2, (z0 + z1) / 2, (b + d) / 2); return x;
+  }
+
   /* ---------- Luz de un momento ----------
      El sol va donde está a esa hora y `dia-obrero.js` calcula cuánta luz llega a cada pieza, según qué puertas estén abiertas. De noche se prende la luz de la pieza. */
   const K = 1 / 20000, INVISIBLE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // K: de lux a la escala del 3D
@@ -609,6 +616,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); }
     if (m.quincho) for (const q of partesQuincho(m.quincho)) casa.add(bloque(q));
+    for (const q of piezasAfuera(m)) casa.add(q.tubo ? redondo(q) : bloque(q));
     if (m.divisor) { const { rect: [a, b, c, d], base, alto } = m.divisor; casa.add(placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], (a - c) / 2, (c - a) / 2, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const t of techosCostado(m)) {

@@ -1,7 +1,7 @@
 // El lugar en el 3D, según las fotos que tomó Andrés el 23-dic-2026: hojarasca, bosque nativo cerrado que sube por el cerro y el árbol frente al living.
 // Las fotos no se publican. Todo se dibuja aquí con sus colores y proporciones, siempre igual (sin azar entre una visita y otra).
 import * as THREE from 'three';
-import { altoTerreno, dentroDe } from './geometria.js';
+import { altoTerreno, centroFuego, dentroDe } from './geometria.js';
 
 const azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -16,20 +16,20 @@ export const ESPECIES = {
 const alSegmento = ([x, y], [a, b], [c, d]) => { const u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - t * u, y - b - t * v); };
 
 /**
- * Lugares de los árboles y las matas. Dejan libre la casa con todo lo de afuera, las vistas de cada parada y 5 m alrededor del ducto del quincho.
+ * Lugares de los árboles y las matas. Dejan libre la casa con todo lo de afuera, las vistas de cada parada y 5 m alrededor del fuego del quincho.
  * `vistas` son las paradas que miran la casa desde afuera (`de`, `a`): ninguna copa se cruza entre ellas y la casa ni les tapa la mirada de cerca.
  */
 export function plantar(m, vistas) {
   const r = azar(7), salen = [], obra = [...m.cuerpos, ...m.exterior, ...(m.piscina ? [m.piscina] : [])].map((q) => q.rect);
   const [x0, x1, y1] = [Math.min(...obra.map((q) => q[0])), Math.max(...obra.map((q) => q[2])), Math.max(...obra.map((q) => q[3]))];
   const borde = Array.from({ length: 13 }, (_, i) => [x0 + ((x1 - x0) * i) / 12, 0]).concat([[x0, y1], [x1, y1], [x0, 6], [x1, 6]]);
-  const claro = m.claro?.borde, huellas = (m.claro?.huellas ?? []).flatMap((l) => l.slice(1).map((q, i) => [l[i], q])), propios = (m.arboles ?? []).filter((a) => !a.choca);
+  const fuego = m.quincho && centroFuego(m.quincho), claro = m.claro?.borde, huellas = (m.claro?.huellas ?? []).flatMap((l) => l.slice(1).map((q, i) => [l[i], q])), propios = (m.arboles ?? []).filter((a) => !a.choca);
   // Con el claro medido, el bosque llega hasta su orilla y solo se despeja la obra, la huella, los árboles con nombre y el lugar exacto donde uno se para.
   const medido = (p, copa) => !dentroDe(claro, ...p) && !claro.some((q, i) => alSegmento(p, q, claro[(i + 1) % claro.length]) < copa * 0.24) && !huellas.some((h) => alSegmento(p, ...h) < m.claro.ancho / 2 + copa * 0.3)
     && !propios.some((a) => Math.hypot(p[0] - a.en[0], p[1] - a.en[1]) < (a.copa + copa) * 0.36) && !vistas.some(({ de }) => de[2] < 14 && Math.hypot(p[0] - de[0], p[1] - de[1]) < copa / 2 + 1.6);
   const libre = (p, copa) => (!claro || medido(p, copa)) && !obra.some(([a, b, c, d]) => Math.hypot(Math.max(a - p[0], 0, p[0] - c), Math.max(b - p[1], 0, p[1] - d)) < copa / 2 + 1)
     && !(!claro && vistas.some(({ de, a }) => borde.some((q) => alSegmento(p, de, q) < copa / 2 + 0.6) || (Math.hypot(p[0] - de[0], p[1] - de[1]) < 24 && (p[0] - de[0]) * (a[0] - de[0]) + (p[1] - de[1]) * (a[1] - de[1]) > -copa * Math.hypot(a[0] - de[0], a[1] - de[1]))))
-    && !(m.quincho && Math.hypot(p[0] - m.quincho.ducto.en[0], p[1] - m.quincho.ducto.en[1]) < 5 + copa / 2);
+    && !(m.quincho && Math.hypot(p[0] - fuego[0], p[1] - fuego[1]) < 5 + copa / 2);
   const poner = (tipo, x, y, e) => { if (libre([x, y], ESPECIES[tipo].copa * e)) salen.push({ tipo, en: [x, y], e, giro: r() * 6.283, tono: r(), lejos: Math.hypot(Math.max(x0 - x, 0, x - x1), Math.min(0, y), Math.max(0, y - y1)) > 26 }); };
   const especie = () => { let k = r(); for (const t of ['oscuro', 'claro']) if ((k -= ESPECIES[t].parte) < 0) return t; return 'alto'; };
   if (claro) {

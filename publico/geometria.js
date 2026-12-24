@@ -15,14 +15,41 @@ export const paneles = ({ paneles: p }) => (!p ? [] : Array.from({ length: p.fil
   return [x, y, x + l, y + w];
 }));
 /** Quincho por partes: cada una va del rectángulo `r0` en `z0` al `r1` en `z1` (la campana se angosta hacia el ducto). */
-export function partesQuincho({ rect: [a, b, c, d], alto, fuego: [e, f], muro: g, campana, ducto }) {
-  const pieza = (r, z0, z1, mat = 'bloque') => ({ r0: r, r1: r, z0, z1, mat }), [x, y] = ducto.en, cuadro = (k) => [x - k, y - k, x + k, y + k], tubo = cuadro(ducto.lado / 2);
-  return [
-    pieza([a, b, c, d], -0.02, alto), pieza([e, b, f, b + g], alto, campana.de), pieza([e, b, e + g, d], alto, campana.de), pieza([f - g, b, f, d], alto, campana.de),
+export function partesQuincho({ rect: [a, b, c, d], alto, fuego: [e, f], muro: g, campana, ducto, muros = campana?.de }) {
+  const pieza = (r, z0, z1, mat = 'bloque') => ({ r0: r, r1: r, z0, z1, mat }), obra = [
+    pieza([a, b, c, d], -0.02, alto), pieza([e, b, f, b + g], alto, muros), pieza([e, b, e + g, d], alto, muros), pieza([f - g, b, f, d], alto, muros),
     pieza([e + g, b + g, f - g, d - 0.04], alto, alto + 0.05, 'oscuro'),
+  ];
+  if (!campana) return obra; // V44: sin campana ni ducto, con los tres muros hasta `muros`
+  const [x, y] = ducto.en, cuadro = (k) => [x - k, y - k, x + k, y + k], tubo = cuadro(ducto.lado / 2);
+  return [
+    ...obra,
     { r0: [e, b, f, campana.hasta], r1: tubo, z0: campana.de, z1: campana.a, mat: 'oscuro' },
     pieza(tubo, campana.a, ducto.alto - 0.25, 'oscuro'), pieza(cuadro(0.09), ducto.alto - 0.25, ducto.alto - 0.12, 'oscuro'), pieza(cuadro(ducto.lado / 2 + 0.08), ducto.alto - 0.12, ducto.alto, 'oscuro'),
   ];
+}
+/** Centro del fuego del quincho: el ducto, o el medio entre sus muros si no lleva. */
+export const centroFuego = (q) => q.ducto?.en ?? [(q.fuego[0] + q.fuego[1]) / 2, (q.rect[1] + q.rect[3]) / 2];
+
+/** Todo lo que va pegado por fuera (V44): el gabinete del gas y su cañería, las canaletas con sus bajadas y las salidas por el muro. `tubo` marca los redondos. */
+export function piezasAfuera(m) {
+  const l = [], pieza = (r, z0, z1, mat = 'oscuro') => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'afuera' });
+  const tubo = ([a, b, e], [c, d, f], k, mat = 'oscuro') => { const x = a === c ? k : 0, y = b === d ? k : 0, z = e === f ? k : 0, r = [Math.min(a, c) - x, Math.min(b, d) - y, Math.max(a, c) + x, Math.max(b, d) + y]; l.push({ r0: r, r1: r, z0: Math.min(e, f) - z, z1: Math.max(e, f) + z, mat, tipo: 'afuera', tubo: true }); };
+  if (m.gas) {
+    const { gabinete: { rect: [a, b, c, d], z: [z0, z1], radier }, caneria } = m.gas, medio = (a + c) / 2;
+    pieza(radier, -m.alturas.losa, z0, 'bloque'); pieza([a, b, c, d], z0, z1 - 0.03); pieza([a - 0.03, b - 0.03, c + 0.03, d], z1 - 0.03, z1);
+    for (const [u, v] of [[a + 0.03, medio - 0.01], [medio + 0.01, c - 0.03]]) for (const [z, y] of [[z0 + 0.12, 0.12], [z1 - 0.3, 0.12], [z0 + 0.32, 0.72]]) pieza([u, b - 0.012, v, b], z, z + y, 'marco'); // dos puertas, cada una con ventilación abajo y arriba
+    caneria.slice(1).forEach((p, i) => tubo(caneria[i], p, 0.011));
+  }
+  for (const { rect: [a, b, c, d], z: [z0, z1], bajadas } of m.lluvia?.canaletas ?? []) { pieza([a, b, c, d], z0, z1); for (const [x, y] of bajadas) tubo([x, y, -m.alturas.losa], [x, y, z0], m.lluvia.bajada / 2); }
+  for (const q of m.muebles) {
+    if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
+      const { en: [x], alto } = q.ducto, y = fondoCasa(m) + (m.muros.find((w) => w.ext)?.esp ?? 0) / 2, k = 0.04;
+      tubo([x, y, alto], [x, y + 0.16, alto], k); tubo([x, y + 0.16, alto], [x, y + 0.22, alto], k + 0.012);
+    }
+    if (q.tipo === 'calefont') { const { en: [x, y], alto } = q.ducto; tubo([x, y, alto], [x, y + 0.22, alto], 0.05, 'loza'); }
+  }
+  return l;
 }
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
@@ -43,7 +70,7 @@ export function altoTerreno(m, y, x) {
   return h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
 }
 /** Metros desde un punto hasta lo construido más cercano: la casa, la terraza o los autos. */
-export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior].map(({ rect: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
+export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ...(m.gas ? [m.gas.gabinete] : [])].map(({ rect: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
 
 /** ¿El punto está dentro del polígono? */
 export const dentroDe = (pol, x, y) => pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return (b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a ? !s : s; }, false);
@@ -136,12 +163,15 @@ export function cajas(q) {
     case 'refrigerador': return [caja(a, b, 0.03, c, d, 1.8, 'loza')];
     case 'lavaplatos': return [caja(a, b, 0.9, c, d, 0.91, 'loza')];
     case 'encimera': return [caja(a, b, 0.9, c, d, 0.915, 'oscuro')];
+    case 'calefont': { const { en: [x], alto } = q.ducto, y = (b + d) / 2, k = 0.05; return [caja(a, b, q.base, c, d, q.alto, 'loza'), caja(x - k, y - k, q.alto, x + k, y + k, alto + k, 'loza'), caja(x - k, b - 0.15, alto - k, x + k, y - k, alto + k, 'loza')]; } // colgado; bota por el muro
+    case 'bodega': return [caja(a, b, 0.08, c, d, q.alto - 0.03, 'madera'), caja(a, b - 0.02, q.alto - 0.03, c + 0.03, d + 0.02, q.alto, 'oscuro')]; // para el pellet, separada del piso
     case 'lavadora': return [caja(a, b, 0, c, d, 0.85, 'loza')];
     case 'torre': return [caja(a, b, 0, c, d, 0.85, 'loza'), caja(a, b, 0.87, c, d, 1.72, 'loza')]; // secadora sobre lavadora
     case 'lavamanos': return [caja(a, b, 0.7, c, d, 0.85, 'loza')]; // chico, colgado del muro
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
-    case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo
+    case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo; con `muro` (V44) sube por dentro hasta `alto` y ahí cruza el muro (`piezasAfuera` pone lo que asoma)
+      if (q.ducto.muro) { const { en: [x, y], alto } = q.ducto, k = 0.04; return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), caja(x - k, d, 0.16, x + k, y - k, 0.24, 'oscuro'), caja(x - k, y - k, 0.12, x + k, y + k, alto + k, 'oscuro'), caja(x - k, y + k, alto - k, x + k, y + 0.14, alto + k, 'oscuro')]; }
       const { en: [x, y], alto } = q.ducto, tubo = (r, z0, z1) => caja(x - r, y - r, z0, x + r, y + r, z1, 'oscuro');
       return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), tubo(0.04, 0.16, alto - 0.5), tubo(0.065, alto - 0.5, alto - 0.12), tubo(0.11, alto - 0.08, alto)];
     }
@@ -277,10 +307,10 @@ export function proyectar(m, vista) {
     }
   }
 
-  for (const { r0, r1, z0, z1, mat } of m.quincho ? partesQuincho(m.quincho) : []) {
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
-    const pieza = { clase: 'mueble', mat, tipo: 'quincho', hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
+    const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
     if (cerca < 0) cortado.push({ ...pieza, clase: 'mueble cortado-mueble' }); else lejos.push(pieza);
   }
 
@@ -481,6 +511,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor, m.gas?.gabinete].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }

@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, techos, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,8 +24,9 @@ function cota({ eje, en, puntos, clave, nota }) {
 
 function mueblePlanta(q) {
   const [a, b, c, d] = q.rect;
+  if (q.tipo === 'calefont') return linea(a, b, a, d, 'proyeccion') + linea(a, d, c, d, 'proyeccion') + linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo') return linea(a, d, c, d, 'proyeccion') + linea(c, b, c, d, 'proyeccion'); // pasa por encima del corte
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', juguetero: 'madera', perchero: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O' || q.espalda === 'E', alla = q.espalda === 'E', w = (lx ? d - b : c - a) / q.plazas;
@@ -41,7 +42,8 @@ function mueblePlanta(q) {
   }
   if (q.tipo === 'alfombra') s = rect(a, b, c, d, 'mueble alfombra');
   if (q.tipo === 'divan') s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda];
-  if (q.tipo === 'estufa') s += `<circle class="mueble" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".06"/>`;
+  if (q.tipo === 'estufa' && q.ducto.muro) s += `<circle class="mueble mat-oscuro" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".05"/>`;
+  else if (q.tipo === 'estufa') s += `<circle class="mueble" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".06"/>`;
   if (q.tipo === 'lavamanos') s += `<circle class="mueble" cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" r=".08"/>`;
   if (q.tipo === 'lavaplatos') s += `<circle class="mueble" cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" r=".05"/>`;
   if (q.tipo === 'encimera') for (const x of [0.27, 0.73]) for (const y of [0.28, 0.72]) s += `<circle class="mueble" cx="${n(a + (c - a) * x)}" cy="${n(b + (d - b) * y)}" r=".09"/>`;
@@ -98,11 +100,14 @@ const pisos = (m) => {
 const ladoDerecho = (m) => { const t = alCostado(m); return t && !m.exterior.some((e) => e.tipo === 'autos' && e.rect[0] >= t.rect[2] && e.rect[1] < t.rect[3]) ? 'Terraza' : 'Autos'; };
 const alCostado = (m) => m.exterior.find((e) => e.tipo === 'terraza' && e.rect[0] >= largoCasa(m));
 
-function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, ducto: { en: [x, y], lado }, nombre, rotulo }) {
-  const k = lado / 2;
+function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, ducto, nombre, rotulo }) {
+  const [x, y] = ducto?.en ?? [], k = ducto?.lado / 2;
   return rect(a, b, c, d, 'mueble mat-bloque') + rect(e + g, b + g, f - g, d - 0.04, 'mueble mat-oscuro') + [[e, b, f, b + g], [e, b, e + g, d], [f - g, b, f, d]].map((r) => rect(...r, 'poche')).join('')
-    + rect(e, b, f, campana.hasta, 'proyeccion') + rect(x - k, y - k, x + k, y + k, 'mueble') + texto(...rotulo, nombre, 't-m t-suave t-fuerte halo-no', 'dy=".35em"');
+    + (campana ? rect(e, b, f, campana.hasta, 'proyeccion') + rect(x - k, y - k, x + k, y + k, 'mueble') : '') + texto(...rotulo, nombre, 't-m t-suave t-fuerte halo-no', 'dy=".35em"');
 }
+
+/** Gabinete del gas con sus dos balones. */
+const gasPlanta = (m) => { const [a, b, c, d] = m.gas.gabinete.rect, y = (b + d) / 2; return rect(a, b, c, d, 'mueble mat-bloque') + [a + (c - a) * 0.27, a + (c - a) * 0.73].map((x) => `<circle class="balon" cx="${n(x)}" cy="${n(y)}" r=".19"/>`).join(''); };
 
 /** Rectángulo de la piscina con su borde. */
 const conBorde = ({ rect: [a, b, c, d], borde: g }) => [a - g, b - g, c + g, d + g];
@@ -166,7 +171,7 @@ export function planta(m) {
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
   const vigas = (m.vigas?.tramos ?? []).filter((v) => !vigaOculta(m, v)).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
   const divisor = m.divisor ? rect(...m.divisor.rect, 'divisor-planta') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
@@ -231,11 +236,40 @@ export function electrico(m, { capa = 'todo', circuito = null } = {}) {
   const libre = ([x, y], t, rects) => { const w = t.length * 0.092 + 0.05, tapa = ([u, v]) => ver.filter((q) => Math.abs(q.en[0] - u) < w && Math.abs(q.en[1] - v) < 0.32).length; const caben = [[0, 0], [0, 0.45], [0, -0.45], [0, 0.8], [0, -0.8], [-0.4, 0.45], [-0.4, -0.45], [1.25, 0], [-1.25, 0]].map(([u, v]) => [x + u, y + v]).filter(([u, v], i) => !i || rects.some(([a, b, e, f]) => u - w > a && u + w < e && v > b + 0.14 && v < f - 0.14)); return caben.reduce((a, b) => (tapa(b) < tapa(a) ? b : a)); };
   const nombres = m.recintos.filter((r) => r.rotulo).map((r) => texto(...libre(r.rotulo, r.nombre, r.rects), r.nombre, 't-m t-suave halo', 'dy=".35em"')).join('') + m.electrico.equipos.filter((q) => q.nombre && ver.some((p) => p.rect === q.rect)).map((q) => (q.tipo === 'tablero' ? texto((q.rect[0] + q.rect[2]) / 2, q.rect[3] + 0.42, q.nombre, 't-m t-marca halo') : texto(q.rect[2] + 0.15, (q.rect[1] + q.rect[3]) / 2, q.nombre, 't-marca halo', 'dy=".35em"'))).join('');
   const leyenda = clases.map((c, i) => { const [x, y] = [0.2 + (i % 5) * 6.4, 10.2 + Math.floor(i / 5) * 0.8]; return `<g class="pe pe-${c}">${c === 'tablero' ? rect(x - 0.2, y - 0.06, x + 0.2, y + 0.06, 'cuerpo') : simbolo({ clase: c, en: ['foco', 'extractor', 'humo'].includes(c) ? [x, y] : [x, y - 0.1], espalda: ['foco', 'extractor', 'humo'].includes(c) ? undefined : 'N' })}</g>` + texto(x + 0.55, y, NOMBRES[c], '', 'dy=".35em"'); }).join('');
-  const techado = techosCostado(m).map((t) => t.pilares.map((p) => rect(...p, 'poche')).join('')).join('') + (m.quincho ? rect(...m.quincho.rect, 'mueble mat-bloque') : '') + (m.divisor ? rect(...m.divisor.rect, 'divisor-planta') : '');
+  const techado = techadoTenue(m);
   return {
     caja: [-0.9, -0.9, 33.4, 13.2],
-    svg: `<g class="tenue">${m.exterior.filter((q) => ['terraza', 'autos'].includes(q.tipo)).map((q) => rect(...q.rect, 'mueble')).join('')}${pisos(m)}${m.muebles.filter((q) => !['auto', 'alfombra'].includes(q.tipo)).map((q) => mueblePlanta({ ...q, nombre: undefined })).join('')}${techado}${murosPlanta(m)}${alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('')}</g>${nombres}${trazos}${ver.map(pieza).join('')}${leyenda}`,
+    svg: `${fondoTenue(m, techado)}${nombres}${trazos}${ver.map(pieza).join('')}${leyenda}`,
     piezas: ver, circuitos: circuitos(m),
+  };
+}
+/** La planta en gris, para poner encima un plano de instalaciones. */
+const techadoTenue = (m) => techosCostado(m).map((t) => t.pilares.map((p) => rect(...p, 'poche')).join('')).join('') + (m.quincho ? rect(...m.quincho.rect, 'mueble mat-bloque') : '') + (m.divisor ? rect(...m.divisor.rect, 'divisor-planta') : '');
+const fondoTenue = (m, techado) => `<g class="tenue">${m.exterior.filter((q) => ['terraza', 'autos'].includes(q.tipo)).map((q) => rect(...q.rect, 'mueble')).join('')}${pisos(m)}${m.muebles.filter((q) => !['auto', 'alfombra'].includes(q.tipo)).map((q) => mueblePlanta({ ...q, nombre: undefined })).join('')}${techado}${murosPlanta(m)}${alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('')}</g>`;
+
+/* ---------- Agua y gas (V44) ---------- */
+/** Por dónde corre el agua lluvia y por dónde el gas. */
+export function agua(m) {
+  const { canaletas, bajada, dren, cerrado, corona, pozos } = m.lluvia, { gabinete: { rect: g }, libre, caneria } = m.gas, [tr] = techos(m), T = m.techoAutos, cf = m.muebles.find((q) => q.tipo === 'calefont'), es = m.muebles.find((q) => q.tipo === 'estufa' && q.ducto.muro), pe = m.muebles.find((q) => q.tipo === 'bodega');
+  const trazo = (p, c) => `<polyline class="${c}" points="${p.map((q) => `${n(q[0])},${n(q[1])}`).join(' ')}"/>`;
+  const flecha = ([a, b], [c, d], cl, k = 0.2) => { const l = Math.hypot(c - a, d - b), u = (c - a) / l, v = (d - b) / l; return linea(a, b, c - u * k, d - v * k, cl) + `<polygon class="${cl} punta" points="${[[c, d], [c - u * k * 1.7 - v * k * 0.75, d - v * k * 1.7 + u * k * 0.75], [c - u * k * 1.7 + v * k * 0.75, d - v * k * 1.7 - u * k * 0.75]].map((q) => q.map(n).join()).join(' ')}"/>`; };
+  /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
+  const corre = (p, cl) => p.slice(1).map((q, i) => { const a = p[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 1.5) return ''; const f = (t) => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]; return Array.from({ length: Math.max(1, Math.round(l / 6)) }, (_, j) => { const t = (j + 0.6) / Math.max(1, Math.round(l / 6)); return flecha(f(t - 0.3 / l), f(t), cl, 0.17); }).join(''); }).join('');
+  const caida = Array.from({ length: 5 }, (_, i) => { const x = tr.rect[0] + ((tr.rect[2] - tr.rect[0]) * (i + 0.5)) / 5; return flecha([x, 7.1], [x, 4.9], 'cae'); }).join('') + [1.5, 4.5].map((y) => flecha([T.rect[0] + 7.2, y], [T.rect[0] + 9.6, y], 'cae')).join('');
+  const techo = rect(...tr.rect, 'cae-techo') + rect(...T.rect, 'cae-techo'), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
+  const nota = (x, y, t, c = 'n-agua', extra) => texto(x, y, t, `${extra === undefined ? 't-m ' : ''}halo ${c}`, extra), [a, b, c, d] = g;
+  const filas = [['agua-canal', 'Canaleta'], ['agua-tubo', 'Agua del techo, por un tubo cerrado'], ['agua-dren', 'Dren de grava: junta el agua que se filtra del cerro'], ['agua-corona', 'Zanja sobre el talud: desvía el agua que baja del cerro'], ['gas-linea', 'Cañería de gas, por fuera']];
+  return {
+    caja: [-5.2, -4.7, 40.4, 20],
+    svg: fondoTenue(m, techadoTenue(m)) + techo + caida
+      + trazo(corona, 'agua-corona') + corre([corona[2], corona[3]], 'agua-corona') + corre([corona[1], corona[0]], 'agua-corona') + dren.map((p) => trazo(p, 'agua-dren')).join('') + linea(cerrado[0], dren[0][0][1], cerrado[1], dren[0][0][1], 'agua-tapado') + dren.map((p) => trazo(p, 'agua-tubo') + corre(p, 'agua-tubo')).join('')
+      + canaletas.map(({ rect: r, bajadas }) => rect(...r, 'agua-canal') + bajadas.map((p) => trazo(pie(p), 'agua-tubo') + `<circle class="bajada" cx="${n(p[0])}" cy="${n(p[1])}" r="${n(bajada * 1.5)}"/>`).join('')).join('')
+      + pozos.map(([x, y]) => `<circle class="pozo" cx="${n(x)}" cy="${n(y)}" r=".6"/>`).join('')
+      + `<rect class="libre" x="${n(a - libre)}" y="${n(b - libre)}" width="${n(c - a + 2 * libre)}" height="${n(d - b + 2 * libre)}" rx="${libre}"/>` + gasPlanta(m) + trazo(caneria, 'gas-linea') + rect(...cf.rect, 'gas-equipo') + linea(cf.ducto.en[0], (cf.rect[1] + cf.rect[3]) / 2, ...cf.ducto.en, 'gas-humo') + linea(es.ducto.en[0], es.rect[1], es.ducto.en[0], fondoCasa(m) + 0.45, 'gas-humo') + rect(...es.rect, 'gas-equipo') + rect(...pe.rect, 'gas-equipo')
+      + nota(tr.rect[2] / 2, 7.65, `El techo cae ${porciento(m.alturas.pendiente)} hacia el cerro`) + nota(T.rect[0] + 8.4, 3.1, `Cae ${porciento(T.pendiente)} hacia afuera`)
+      + nota(6.3, -0.42, 'Tres bajadas') + nota(pozos[0][0] + 0.8, pozos[0][1], 'Pozo que infiltra', 'n-agua', 'dy=".35em"') + nota(pozos[1][0], pozos[1][1] + 1.05, 'Pozo que infiltra')
+      + nota((a + c) / 2, b - libre - 0.2, `Gas: 2 balones de 45 kg, con ${libre} m libre`, 'n-gas') + nota(cf.rect[0] - 0.75, 1.12, 'Calefont', 'n-gas') + nota(es.ducto.en[0], fondoCasa(m) + 1.05, 'La estufa bota por el muro', 'n-gas') + nota(pe.rect[2] + 0.12, (pe.rect[1] + pe.rect[3]) / 2, 'Pellet', 'n-gas', 'dy=".35em"')
+      + filas.map(([k, t], i) => { const x = 3.4 + (i % 2) * 15.5, y = 12.6 + Math.floor(i / 2) * 0.85; return linea(x, y, x + 1.1, y, k) + texto(x + 1.4, y, t, '', 'dy=".35em"'); }).join(''),
   };
 }
 

@@ -141,6 +141,11 @@ export function taller({ M, malla, caja }) {
       for (const [a, b] of [[t, t], [L - t, t], [t, F - 0.09], [L - t, F - 0.09]]) l.push(cil(a, b, 0, 0.03, 0.018, M.estufa));
       l.push(caja(0.03, F - 0.034, 0.06, L - 0.03, F - 0.012, h - 0.06, M.marco), caja(0.07, F - 0.013, 0.24, L - 0.07, F - 0.009, h - 0.12, M.brasero, false), caja(L - 0.062, F - 0.012, 0.32, L - 0.05, F + 0.012, 0.52, M.cromo));
       for (let i = 0; i < 7; i++) { const f = malla(new THREE.ConeGeometry(0.018 + (i % 3) * 0.006, 0.09 + ((i * 5) % 4) * 0.035, 10), M.llama, false); f.scale.z = 0.12; f.position.set(L / 2 + (i - 3) * 0.032, 0.275 + (0.09 + ((i * 5) % 4) * 0.035) / 2, F - 0.0075); l.push(f); }
+      if (q.ducto.muro) { // sube por dentro, delgado, y cruza el muro arriba con su tapa
+        const z = q.ducto.alto, tumbado = (r, v0, v1, h) => { const x = malla(new THREE.CylinderGeometry(r, r, v1 - v0, 24), M.estufa); x.rotation.x = Math.PI / 2; x.position.set(u, h, (v0 + v1) / 2); l.push(x); }, codo = malla(new THREE.SphereGeometry(0.041, 24, 16), M.estufa);
+        tumbado(0.04, v, 0, 0.2); tumbado(0.04, v - 0.16, v, z); tumbado(0.075, v - 0.141, v - 0.133, z); codo.position.set(u, z, v);
+        l.push(cil(u, v, 0.13, z, 0.04, M.estufa), cil(u, v, 0.12, 0.27, 0.046, M.estufa), cil(u, v, 1.24, 1.3, 0.044, M.estufa), codo); return;
+      }
       l.push(malla(new THREE.CylinderGeometry(0.04, 0.04, -v, 20), M.estufa)); l.at(-1).rotation.x = Math.PI / 2; l.at(-1).position.set(u, 0.2, v / 2);
       l.push(cil(u, v, 0.13, alto - 0.5, 0.04, M.estufa), cil(u, v, 0.12, 0.27, 0.046, M.estufa), cil(u, v, alto - 0.5, alto - 0.12, 0.065, M.estufa), cil(u, v, alto - 0.12, alto - 0.08, 0.03, M.estufa), cil(u, v, alto - 0.08, alto, 0.11, M.estufa));
     },
@@ -200,6 +205,13 @@ export function taller({ M, malla, caja }) {
     },
     congelador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo)); },
     refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
+    calefont(L, F, l, { q, aLocal }) { // blanco, con su visor, y el tubo que sube y sale por el muro del cerro
+      const [x, y] = q.ducto.en, k = 0.05, z = q.ducto.alto, [u, v] = aLocal([x, y, x, y]), fin = u + 0.25, largo = L / 2 - fin; // lo de afuera lo pone `piezasAfuera`
+      l.push(alza(rect(0, 0, L, F, 0.03), q.base, q.alto, M.loza, [], 0.008), caja(L / 2 - 0.05, F, q.base + 0.14, L / 2 + 0.05, F + 0.003, q.base + 0.18, M.oscuro), cil(L / 2, v, q.alto, z + k, k, M.loza));
+      const t = malla(new THREE.CylinderGeometry(k, k, largo, 24), M.loza); t.rotation.z = Math.PI / 2; t.position.set((L / 2 + fin) / 2, z, v); l.push(t);
+      for (const du of [-0.09, -0.03, 0.03, 0.09]) l.push(cil(L / 2 + du, 0.035, q.base - 0.22, q.base, 0.008, M.cromo)); // agua y gas
+    },
+    bodega(L, F, l, { q }) { l.push(caja(0, 0, 0.08, L, F - 0.02, q.alto - 0.03, M.canto), caja(0.05, 0.05, 0, L - 0.05, F - 0.08, 0.08, M.marco), caja(-0.02, 0, q.alto - 0.03, L + 0.02, F + 0.03, q.alto, M.marco)); frentes(l, 0, L, F, 0.09, q.alto - 0.04, 3, 'alto', M.divisor); },
     aereo(L, F, l, { q }) { // colgado: misma madera de abajo, y el tirador en el borde de abajo
       const n = Math.max(1, Math.round(L / 0.5)), w = L / n; l.push(caja(0, 0, q.base, L, F - 0.02, q.alto, M.interiorMueble)); frentes(l, 0, L, F, q.base, q.alto, n);
       for (let i = 0; i < n; i++) l.push(caja((i + 0.5) * w - 0.08, F, q.base + 0.033, (i + 0.5) * w + 0.08, F + 0.02, q.base + 0.045, M.marco));

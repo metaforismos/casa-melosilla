@@ -35,13 +35,15 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. De los autos se llega a la casa bajo techo (V20).
 2. La entrada es por la terraza (V24). La puerta antigua del patio se elimina (V25).
 3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25).
-4. Quincho con campana al fondo de la terraza (V22); la parrilla del frente se sacó (V21).
+4. Quincho al fondo de la terraza (V22), **sin campana y con un ala a cada lado del fuego** (V44, Andrés); la parrilla del frente se sacó (V21). Sin campana el humo queda bajo el techo: falta decidir si se deja abierto el paño sobre el fuego.
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
 
 ## Energía y obra
 1. **Construye Franklin**, vecino de Andrés y experto en sistemas fotovoltaicos (Andrés, 24-dic). Es quien fue a medir el terreno.
 2. **Inversor híbrido y dos baterías «para partir»** (Andrés, 24-dic), para que la estufa y lo básico sigan andando si se corta la luz. Es el tipo de sistema que Franklin ya tiene. Reemplaza el «sin baterías al principio» del informe fotovoltaico. Propuesta mía: baterías de 5 kWh, marca por definir con Franklin.
 3. **Plano eléctrico** (pedido por Andrés, V42). La ubicación de cada punto es propuesta mía, con las reglas de la SEC (RIC 03, 10 y 11). Con batería: luces de adentro, refrigerador, congelador, estufa, internet, computador y bomba de agua. Tablero en el pasillo, porque la norma no lo deja en la logia; inversor y baterías en el muro de madera, del lado de los autos. Lo calcula y firma (TE1) un instalador autorizado.
+4. **El agua se calienta con calefont, con dos balones de 45 kg afuera** (V44, Andrés). Reemplaza la bomba de calor que habían propuesto los expertos. Propuesta mía, con el D.S. 66/2007: balones en un gabinete detrás de la cocina, el único tramo de muro del cerro con 1 m libre a las ventanas de los dos lados; calefont de 13 litros en la logia. Más litros pueden pedir cuatro balones.
+5. **Agua lluvia** (V44; Andrés preguntó si había canaletas). Antes solo estaban en la lista de materiales. Propuesta mía: canaleta y tres bajadas de 110 mm en el muro del cerro, otra al final del techo de los autos, dren al pie del talud, zanja arriba y dos pozos. Niveles y tamaños dependen del topógrafo y del estudio de suelo.
 
 ## Interiores
 1. **Ninguna parte de la casa lleva vigas a la vista** (V28). Living, comedor y cocina (V25) y dormitorio principal (V28) van con cielo liso que sigue la pendiente y focos embutidos.
@@ -76,6 +78,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
     - Split: cerca de $350 mil menos y también enfría, pero sin fuego. Queda como agregado si el verano lo pide.
     - Piso radiante: el más caro, y hay que decidirlo antes del radier.
     - Pellet: pide enchufe (sin luz se apaga), cerca de 40 sacos al año y podar el árbol del lado del ducto.
+    - **Sale por el muro, no por el techo** (V44, Andrés; lo permite el manual de la Amesti Italy 6100). **Ningún tubo sube por la fachada**: la primera versión lo llevaba por fuera, entre las dos ventanas, y Andrés la rechazó («que feo queda… arruina todo»). El tubo sube por dentro y al frente asoma una salida de 22 cm (hay prueba).
+    - El pellet se guarda en un mueble de madera bajo el techo de la terraza, junto a la entrada (propuesta mía; Andrés dio a elegir entre logia y bodega exterior). La logia es chica y húmeda.
 29. **El refrigerador va en la esquina de la cocina junto a la terraza, no al lado de la puerta de la logia** (V41, Andrés), «moviendo la ventana hacia la izquierda». Queda pegado al muro del recibidor, a 10 cm para que abra la puerta. La ventana al quincho baja de 1,90 a 1,70 m y el mesón del cerro llega hasta la puerta de la logia: el total de mesón casi no cambia.
 30. **Mueble aéreo en la cocina, a la izquierda de la ventana de la ladera** (V41, Andrés). Propuesta mía: 1,48 × 0,35 m, de 1,40 a 2,20 m, a la misma altura de la ventana y con la madera de abajo.
 
@@ -141,3 +145,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V41 | El comedor junto a la terraza y el living del lado del pasillo, con TV frente al sofá. Dos ventanas y dos vidrios altos al frente, con una estufa a pellet entre los dos espacios. Vidrio sin marco contra rodones de madera, baños enteros con cerámica y tiradores redondos en los clósets. Refrigerador en la esquina de la terraza y mueble aéreo en la cocina. |
 | V42 | La V41 con las dos ventanas del frente del living comedor a 0,80 m del piso, en línea con la del costado, y el plano eléctrico: enchufes, luces, interruptores, circuitos, tablero y qué sigue andando si se corta la luz. |
 | V43 | La V42 con la ventana del dormitorio principal también a 0,80 m: todas las de abajo del frente, en una sola línea. |
+| V44 | Calefont en la logia y dos balones de 45 kg detrás de la cocina; canaletas, bajadas y dren en la vista nueva «Agua y gas»; quincho sin campana y con dos alas; estufa a pellet con salida por el muro y mueble para el pellet junto a la entrada. |

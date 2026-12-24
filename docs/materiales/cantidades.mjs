@@ -93,7 +93,9 @@ export function lista(m) {
   r('zinc-negro', 'Plancha prepintada negra', 'Muros y techo. El techo mide 9,3 m y la plancha 6: pedirla al largo bota menos', k.muros + k.techo, 40, PLANO);
   r('hojalateria', 'Forros, esquineros y remates negros', 'Bordes del techo, esquinas y contorno de ventanas', 2 * (k.largoFuera + k.fondoFuera) + 4 * k.alto + k.bordeVanos, 10, CALC);
   r('canaleta', 'Canaleta', 'Borde del techo hacia el cerro', k.largoFuera, 5, PLANO);
-  r('bajada', 'Bajadas de agua', 'Tres bajadas', 3 * 2.9, 5, EST);
+  const ll = m.lluvia, largoDe = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0); // V44: canaletas, bajadas y dren salen del plano
+  if (ll) { const [c] = ll.canaletas; r('malla-canaleta', 'Malla contra hojas', 'Sobre la canaleta: el bosque la tapa en un invierno', k.largoFuera, 5, PLANO); r('bajada-110', 'Bajadas de 110 mm', `${c.bajadas.length} en el muro del cerro`, c.bajadas.length * (c.z[0] + m.alturas.losa), 5, PLANO); }
+  else r('bajada', 'Bajadas de agua', 'Tres bajadas', 3 * 2.9, 5, EST);
   r('malla-pavesas', 'Malla metálica fina', 'Tapa la cámara de aire contra chispas', (k.contorno * 2 + k.bordeVanos * 0.4) * 0.1, 10, EST);
   r('tornillo-madera', 'Tornillos y clavos', 'Zinc, listones y tabiques', 1, 0, EST, { fijo: 'tornillos' });
   mo('mo-zinc', 'Poner membrana, listones y plancha', 'Muros y techo', k.muros + k.techo, PLANO);
@@ -277,16 +279,35 @@ export function lista(m) {
   if (visitas) mo('mo-gasfiter-visitas', 'Gasfitería del baño de visitas', 'Agua fría y caliente, y desagüe de WC y lavamanos', visitas, EST);
 
   const estufa = k.mueble('estufa').length;
-  abre('clima', 'casa', 'Calefacción y agua caliente', { pie: estufa ? 'La estufa calienta el living, el comedor y la cocina, y un split cada dormitorio: con las puertas cerradas el calor no llega a las piezas. El living queda sin aire frío; si en verano hace falta, se suma un split. La instalación la firma alguien autorizado y la estufa lleva sello SEC.' : 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
+  abre('clima', 'casa', m.gas ? 'Calefacción' : 'Calefacción y agua caliente', { pie: estufa ? 'La estufa calienta el living, el comedor y la cocina, y un split cada dormitorio: con las puertas cerradas el calor no llega a las piezas. El living queda sin aire frío; si en verano hace falta, se suma un split. La instalación la firma alguien autorizado y la estufa lleva sello SEC.' : 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
   if (estufa) {
     r('estufa-pellet', 'Estufa a pellet de 6 kW', 'Living, comedor y cocina', estufa, 0, PLANO);
-    r('ducto-pellet', 'Ducto de 80 mm', 'Sube derecho por dentro y sale por el techo', estufa, 0, PLANO);
-    r('paso-techo', 'Paso aislado y bota de techo', 'Donde el ducto cruza el panel', estufa, 0, EST);
+    if (k.mueble('estufa')[0].ducto.muro) {
+      r('kit-muro-pellet', 'Kit para salir por el muro', 'Ducto de 80 mm con registro, codo y gorro: sube por dentro', estufa, 0, PLANO);
+      r('canon-pellet', 'Cañón extra de 1 m', 'Para que los gases salgan sobre las cabezas', estufa, 0, PLANO);
+      r('paso-muro', 'Paso aislado por el muro', 'Donde el ducto cruza el panel', estufa, 0, EST);
+      r('toma-aire', 'Toma de aire con rejilla', 'La pide el manual: 80 cm² libres', estufa, 0, PLANO);
+    } else {
+      r('ducto-pellet', 'Ducto de 80 mm', 'Sube derecho por dentro y sale por el techo', estufa, 0, PLANO);
+      r('paso-techo', 'Paso aislado y bota de techo', 'Donde el ducto cruza el panel', estufa, 0, EST);
+    }
     mo('inst-estufa', 'Instalar la estufa', '', estufa, PLANO);
   } else r('split-18', 'Split de 18.000 BTU', 'Living, comedor y cocina', 1, 0, EST);
   r('split-9', 'Split de 9.000 BTU', 'Un equipo por dormitorio', 3, 0, EST);
-  r('termo-bc', 'Agua caliente', 'Para toda la casa', 1, 0, EST);
+  if (!m.gas) r('termo-bc', 'Agua caliente', 'Para toda la casa', 1, 0, EST);
   mo('inst-split', 'Instalar los splits', '', estufa ? 3 : 4, EST);
+  if (m.gas) {
+    const tubo = m.gas.caneria, largo = tubo.slice(1).reduce((s, q, i) => s + Math.hypot(...q.map((v, j) => v - tubo[i][j])), 0);
+    abre('gas', 'casa', 'Gas y agua caliente', { pie: 'Lo instala y lo declara (TC6) alguien autorizado por la SEC. Conviene un calefont de cámara estanca, que toma el aire de afuera: no encontré uno de 13 o 14 litros con precio en Chile, así que el de la lista es de tiro forzado. Los balones llenos se compran aparte: cada uno cuesta entre $64.000 y $115.000.' });
+    r('calefont', 'Calefont de 13 a 14 litros', 'En la logia. Con más litros la norma puede pedir más balones', 1, 0, PLANO);
+    r('ducto-calefont', 'Ducto y salida por el muro', 'Bajo la canaleta, a 2,35 m', 1, 0, EST);
+    r('gabinete-gas', 'Gabinete para dos balones', 'Metálico, con ventilación, detrás de la cocina', 1, 0, PLANO);
+    r('envase-gas', 'Balones de 45 kg vacíos', 'Uno en uso y otro de reserva', 2, 0, PLANO);
+    r('regulador-gas', 'Regulador, flexibles y llaves', '', 1, 0, EST);
+    r('cobre-gas', 'Cañería de cobre', 'Por fuera, del gabinete a la logia', largo, 10, PLANO);
+    mo('inst-calefont', 'Instalar el calefont', '', 1, EST);
+    mo('inst-gas', 'Red de gas y declaración TC6', 'Incluye el radier del gabinete', 1, EST);
+  }
 
   const T = k.techoF, tm2 = area([T.rect]), placa = area([T.placa]), autos = k.ext.autos;
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: 'Vidrio solo sobre la terraza. Bajo los paneles solares va plancha: ahí el panel ya tapa la luz.' });
@@ -296,8 +317,9 @@ export function lista(m) {
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
   r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa, 5, PLANO);
   r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
-  r('zinc-terraza', 'Plancha prepintada', 'Bajo los paneles y junto al ducto del quincho', autos + placa, 20, PLANO);
+  r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : 'Bajo los paneles y sobre el fuego del quincho', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);
+  if (ll) r('bajada-110', 'Bajada de 110 mm', 'En la esquina del frente', ll.canaletas[1].z[0] + m.alturas.losa, 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22, EST);
   mo('mo-plancha', 'Poner la plancha', '', autos + placa, PLANO);
 
@@ -312,20 +334,21 @@ export function lista(m) {
   r('protector-madera', 'Protector contra humedad y fuego', 'Galones, las dos caras', 2, 0, EST);
   r('gravilla', 'Gravilla', 'Autos y entrada, 10 cm', (autos + k.ext.acceso) * 0.1, 10, PLANO);
   r('solerilla', 'Solerilla', 'Borde de los autos y la entrada', 28, 5, EST);
+  if (k.mueble('bodega').length) r('bodega-pellet', 'Mueble para el pellet', 'De madera y cerrado, para unos 40 sacos', 1, 0, EST);
   mo('mo-losa', 'Hormigonar la base de la terraza', '', k.ext.terraza, PLANO);
   mo('mo-pavimento', 'Poner el pavimento', '', k.ext.terraza, PLANO);
 
   abre('quincho', 'afuera', 'Quincho');
-  r('bloque-hormigon', 'Bloques de hormigón', 'Tres muros y el mesón', 140, 5, EST);
+  r('bloque-hormigon', 'Bloques de hormigón', m.quincho.campana ? 'Tres muros y el mesón' : 'Mesón de 3,40 m y tres muros bajos', m.quincho.campana ? 140 : 160, 5, EST);
   r('ladrillo-refractario', 'Ladrillo refractario', 'Fuego', 90, 5, EST);
   r('parrilla', 'Parrilla con brasero', '', 1, 0, PLANO);
-  r('campana-quincho', 'Campana de acero', '1,40 m de ancho', 1, 0, PLANO);
-  r('ducto-quincho', 'Ducto de acero', `Sale por el techo hasta ${fmt(m.quincho.ducto.alto)} m`, m.quincho.ducto.alto - m.quincho.campana.a, 10, PLANO);
-  r('gorro-quincho', 'Gorro y malla contra chispas', '', 1, 0, PLANO);
+  if (m.quincho.campana) r('campana-quincho', 'Campana de acero', '1,40 m de ancho', 1, 0, PLANO);
+  if (m.quincho.ducto) r('ducto-quincho', 'Ducto de acero', `Sale por el techo hasta ${fmt(m.quincho.ducto.alto)} m`, m.quincho.ducto.alto - m.quincho.campana.a, 10, PLANO);
+  if (m.quincho.ducto) r('gorro-quincho', 'Gorro y malla contra chispas', '', 1, 0, PLANO);
   mo('mo-quincho', 'Construir el quincho', '', 1, EST);
 
   abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. Marca y modelo los define Franklin: el inversor y las baterías tienen que ser compatibles y estar autorizados por la SEC.` });
-  r('panel-solar', 'Paneles de unos 600 W', 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
+  r('panel-solar', 'Paneles de unos 600 W', m.gas ? 'Con el agua a gas y la estufa a pellet bastarían unos 5; los otros dejan margen para un auto eléctrico' : 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
   r('inversor-hibrido', 'Inversor híbrido de 6 kW', 'Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
   r('bateria-5', 'Baterías de litio de 5 kWh', 'Dos para partir; se pueden sumar más', 2, 0, EST);
   r('estructura-solar', 'Estructura de aluminio', 'Por panel', 10, 0, EST);
@@ -334,7 +357,13 @@ export function lista(m) {
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
   mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa, cálculo propio con las fotos', 90, EST);
-  mo('drenaje', 'Dren detrás de la casa, instalado', 'Recoge el agua del cerro y del techo', 25, EST);
+  if (ll) {
+    const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + Math.abs(este.at(-2)[0] - ll.canaletas[1].bajadas[0][0]);
+    mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);
+    r('pvc-110', 'Tubo cerrado de 110 mm', 'Lleva el agua de las bajadas a los pozos, en la misma zanja', largoDe(oeste) + largoDe(este) + ramal, 8, PLANO);
+    mo('zanja-corona', 'Zanja sobre el talud', 'Desvía el agua que baja del cerro', largoDe(ll.corona), PLANO);
+    mo('pozo-infiltracion', 'Pozos de infiltración', 'Con bolón, uno a cada lado', ll.pozos.length, PLANO);
+  } else mo('drenaje', 'Dren detrás de la casa, instalado', 'Recoge el agua del cerro y del techo', 25, EST);
   r('estanque-agua', 'Estanque de agua', '', 1, 0, EST);
   r('bomba-agua', 'Bomba con presión', '', 1, 0, EST);
   mo('inst-fosa', 'Fosa séptica con drenes, instalada', '', 1, EST);

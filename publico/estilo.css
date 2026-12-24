@@ -141,6 +141,14 @@ svg * { vector-effect: non-scaling-stroke; }
 .medida-terreno line { stroke: var(--vidrio-linea); stroke-width: 1.3px; } .medida-terreno text { fill: #0f5a6b; font-weight: 620; }
 .cerro { fill: #e6d9c6; } .cerro-hoy { fill: none; stroke: #8a6a44; stroke-width: 1.4px; stroke-dasharray: 6 4; }
 
+/* Agua y gas */
+.mat-marco { fill: #55625f; }
+.balon { fill: #e9e4d6; stroke: var(--tinta); stroke-width: 1px; } .cae-techo { fill: #a9d3dc; fill-opacity: .16; stroke: none; } .cae { stroke: #6fb0c0; stroke-width: 1.4px; } .punta { stroke: none !important; } .cae.punta { fill: #6fb0c0; }
+.agua-canal { fill: #177589; stroke: #177589; stroke-width: 1.6px; } .agua-tubo { fill: none; stroke: #177589; stroke-width: 2px; } .agua-tubo.punta { fill: #177589; } .bajada { fill: #fff; stroke: #177589; stroke-width: 2px; } .pozo { fill: #a9d3dc; stroke: #177589; stroke-width: 1.4px; stroke-dasharray: 4 3; }
+.agua-dren { fill: none; stroke: #a9d3dc; stroke-width: 8px; } .agua-tapado { stroke: #cfcdc4; stroke-width: 8px; } .agua-corona { fill: none; stroke: #8a6a44; stroke-width: 1.8px; stroke-dasharray: 7 4; } .agua-corona.punta { fill: #8a6a44; }
+.gas-linea { fill: none; stroke: #c4761b; stroke-width: 2px; } .gas-equipo { fill: #f1c58d; stroke: #c4761b; stroke-width: 1.2px; } .gas-humo { stroke: #c4761b; stroke-width: 1.6px; stroke-dasharray: 2 2; } .libre { fill: #f1c58d; fill-opacity: .18; stroke: #c4761b; stroke-width: 1px; stroke-dasharray: 4 3; }
+.n-agua { fill: #0f5a6b; font-weight: 620; } .n-gas { fill: #8f4f08; font-weight: 620; }
+
 /* Plano eléctrico */
 .tenue { opacity: .34; } .tenue .hoja, .tenue .giro { stroke: var(--tinta); }
 .pe * { stroke: var(--tinta); stroke-width: 1.3px; fill: none; stroke-linecap: round; } .pe .hueco { fill: #fff; } .pe text { stroke: none; }
@@ -155,7 +163,7 @@ svg * { vector-effect: non-scaling-stroke; }
 
 @media (max-width: 900px) {
   html, body { height: auto; }
-  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 8px; }
+  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 14px; overflow-x: auto; scrollbar-width: none; } nav button { white-space: nowrap; flex: none; }
   main { display: block; }
   #mesa { height: calc(100svh - 104px); min-height: 460px; }
   /* Una sola fila que se desliza: con una parada por espacio, el menú no le quita alto al 3D. */
