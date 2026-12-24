@@ -1,5 +1,5 @@
 // Dibuja la planta, las fachadas y los cortes de una versión en dos imágenes, para mirarlas sin abrir la página.
-// Uso: node herramientas/laminas.mjs v25 <carpeta de salida>
+// Uso: node herramientas/laminas.mjs v48 <carpeta de salida>
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';

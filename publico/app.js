@@ -11,9 +11,11 @@ const pedir = async (ruta, datos) => {
   return j;
 };
 
-const est = { m: null, capa: 'todo', circuito: null, piezas: [], vista: '3d', fachada: 'F1', corte: null, herramienta: null, medida: [], cursor: null, punto: null, activa: null, notas: [], sello: null };
+const est = { m: null, capa: 'todo', circuito: null, piezas: [], vista: '3d', fachada: 'F1', corte: null, herramienta: null, medida: [], elegidos: {}, cursor: null, punto: null, activa: null, notas: [], sello: null };
 const svg = $('lienzo'), mini = $('mini');
-let caja = [0, 0, 10, 10], base = caja, escena = null, montando = null;
+/* Teléfono, parado o acostado: el dibujo ocupa toda la pantalla y lo demás se abre en hojas. */
+const chico = matchMedia('(max-width: 900px), (max-height: 500px) and (pointer: coarse)');
+let caja = [0, 0, 10, 10], cerca = null, girado = false, base = caja, escena = null, montando = null;
 
 /* ---------- Lienzo: encuadre, acercar y mover ---------- */
 function encuadrar(c) {
@@ -23,8 +25,8 @@ function encuadrar(c) {
   if (!r.width) return;
   const mPorPx = Math.max(c[2] / r.width, c[3] / r.height);
   // La letra se mantiene legible: cerca de 12 px en pantalla, con tope para que no tape el dibujo.
-  svg.classList.toggle('cerca', mPorPx < 1 / 62); svg.classList.toggle('lejos', mPorPx > 1 / 22); // el número de circuito, solo cuando se alcanza a leer
-  svg.style.setProperty('--letra', Math.min(0.46, Math.max(0.05, 12.5 * mPorPx)) + 'px');
+  svg.classList.toggle('cerca', mPorPx < 1 / 62); svg.classList.toggle('lejos', mPorPx > 1 / 22); svg.classList.toggle('media', mPorPx < 1 / 48); // el número de circuito, solo cuando se alcanza a leer
+  svg.style.setProperty('--letra', Math.min(chico.matches && est.vista === 'terreno' ? 1 : 0.46, Math.max(0.05, 12.5 * mPorPx)) + 'px');
   pintarEncima();
 }
 const enDibujo = (e, s = svg) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
@@ -35,13 +37,17 @@ function acercar(f, [x, y] = [caja[0] + caja[2] / 2, caja[1] + caja[3] / 2]) {
 svg.addEventListener('wheel', (e) => { e.preventDefault(); acercar(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.006), enDibujo(e)); }, { passive: false });
 $('mas').onclick = () => acercar(0.7);
 $('menos').onclick = () => acercar(1 / 0.7);
-$('ajustar').onclick = () => encuadrar(base);
+$('ajustar').onclick = () => { if (!cerca || !entera()) encuadrar(base); else if (cerca.every((x, i) => Math.abs(x - base[i]) < 0.01)) acercar(0.5); else encuadrar(cerca); decirAjustar(); };
+const entera = () => caja.every((x, i) => Math.abs(x - base[i]) < 0.01), decirAjustar = () => { $('ajustar').textContent = cerca && entera() ? 'Acercar' : 'Ver todo'; };
+/** Un punto de la pantalla en metros de la casa, aunque el plano esté girado. */
+const enPlano = (e) => enDibujo(e, svg.querySelector('#plano') ?? svg);
 
 const dedos = new Map();
-let movio = 0, pellizco = 0;
+let movio = 0, pellizco = 0, ultimoToque = 0;
+const temblor = (e) => (e.pointerType === 'touch' ? 12 : 5); // un dedo nunca queda del todo quieto
 svg.addEventListener('pointerdown', (e) => { if (e.target.closest('.pin')) return; svg.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 1) movio = 0; pellizco = 0; });
 svg.addEventListener('pointermove', (e) => {
-  if (est.herramienta === 'medir') { est.cursor = pegar(enDibujo(e)); if (!dedos.size) pintarEncima(); }
+  if (est.herramienta === 'medir') { est.cursor = pegar(enPlano(e)); if (!dedos.size) pintarEncima(); }
   const antes = dedos.get(e.pointerId);
   if (!antes) return;
   dedos.set(e.pointerId, [e.clientX, e.clientY]);
@@ -53,7 +59,7 @@ svg.addEventListener('pointermove', (e) => {
   }
   const dx = e.clientX - antes[0], dy = e.clientY - antes[1];
   movio += Math.abs(dx) + Math.abs(dy);
-  if (movio < 5) return;
+  if (movio < temblor(e)) return;
   svg.classList.add('arrastra');
   const k = 1 / svg.getScreenCTM().a;
   encuadrar([caja[0] - dx * k, caja[1] - dy * k, caja[2], caja[3]]);
@@ -61,7 +67,10 @@ svg.addEventListener('pointermove', (e) => {
 const soltar = (e) => {
   const estaba = dedos.delete(e.pointerId);
   svg.classList.remove('arrastra');
-  if (e.type === 'pointerup' && estaba && movio < 5 && !dedos.size) tocar(enDibujo(e));
+  if (e.type !== 'pointerup' || !estaba || movio >= temblor(e) || dedos.size) return;
+  // Dos toques seguidos acercan a ese punto; otros dos vuelven.
+  if (e.pointerType === 'touch' && !est.herramienta && e.timeStamp - ultimoToque < 320) { ultimoToque = 0; const ini = cerca ?? base; if (caja[2] < ini[2] * 0.75) encuadrar(ini); else acercar(0.45, enDibujo(e)); return decirAjustar(); }
+  ultimoToque = e.timeStamp; tocar(enPlano(e));
 };
 svg.addEventListener('pointerup', soltar);
 svg.addEventListener('pointercancel', soltar);
@@ -89,7 +98,7 @@ function tocar(p) {
     avisar(est.medida.length === 1 ? 'Toca el segundo punto' : null);
   } else if (est.herramienta === 'anotar') {
     est.punto = p;
-    $('nueva').hidden = false;
+    $('nueva').hidden = false; if (chico.matches) abrirHoja('nota');
     avisar(null);
     $('nueva-texto').focus();
   } else { est.activa = null; decirPunto(p); }
@@ -104,7 +113,7 @@ function decirPunto(p) {
 function usar(h) {
   est.herramienta = est.herramienta === h ? null : h;
   est.medida = []; est.cursor = null; est.punto = null;
-  $('nueva').hidden = true;
+  $('nueva').hidden = true; if (hoja() === 'nota') cerrarHoja();
   for (const b of ['medir', 'anotar']) $(b).setAttribute('aria-pressed', est.herramienta === b);
   svg.classList.toggle('apunta', !!est.herramienta);
   avisar({ medir: 'Toca el primer punto', anotar: 'Toca el lugar del dibujo que quieres comentar' }[est.herramienta]);
@@ -114,14 +123,14 @@ function avisar(t) { $('aviso').hidden = !t; $('aviso').textContent = t || ''; }
 $('medir').onclick = () => usar('medir');
 $('anotar').onclick = () => usar('anotar');
 $('nueva-no').onclick = () => usar(null);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && est.herramienta) usar(est.herramienta); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (est.herramienta) usar(est.herramienta); else quitarFicha(); });
 $('nueva').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const n = await pedir('/api/notas', { version: est.m.id, vista: vistaActual(), x: est.punto[0], y: est.punto[1], texto: $('nueva-texto').value });
     $('nueva-texto').value = '';
     est.notas.push(n); est.activa = n.id;
-    usar(null); pintarNotas(); mostrarActiva();
+    usar(null); pintarNotas(); if (chico.matches) avisar('Nota guardada'); else mostrarActiva();
   } catch (err) { avisar(err.message); }
 });
 
@@ -143,13 +152,13 @@ function pintarEncima() {
     s += `<g class="pin${n.id === est.activa ? ' activa' : ''}" data-nota="${n.id}" role="button" tabindex="0" aria-label="Nota ${n.id}"><circle cx="${n.x}" cy="${n.y}" r="${r}"/><text x="${n.x}" y="${n.y}" style="font-size:${r * 1.1}px">${n.id}</text></g>`;
   }
   if (est.punto) s += `<g class="pin nuevo"><circle cx="${est.punto[0]}" cy="${est.punto[1]}" r="${r}"/></g>`;
-  g.innerHTML = s;
+  g.innerHTML = s; if (girado) enderezar(g);
 }
 const abrirPin = (e) => {
   const p = e.target.closest?.('[data-nota]');
   if (!p || (e.type === 'keydown' && e.key !== 'Enter')) return;
   est.activa = Number(p.dataset.nota);
-  pintarEncima(); pintarNotas();
+  pintarEncima(); pintarNotas(); if (chico.matches) abrirHoja('mas');
   mostrarActiva();
 };
 const mostrarActiva = () => document.querySelector('.nota.activa')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -160,24 +169,57 @@ svg.addEventListener('keydown', abrirPin);
 function boton(texto, activo, f, clase = '') { const b = crear('button', clase, texto); b.type = 'button'; b.setAttribute('aria-pressed', activo); b.onclick = f; return b; }
 function opciones() {
   const o = $('opciones'), m = est.m;
-  if (est.vista === 'fachada') o.replaceChildren(...m.fachadas.map((f) => boton(f.nombre, f.id === est.fachada, () => { est.fachada = f.id; dibujar(true); })));
+  if (est.vista === 'fachada') o.replaceChildren(...m.fachadas.map((f) => boton(f.nombre, f.id === est.fachada, () => { cerrarHoja(); est.fachada = f.id; dibujar(true); })));
   else if (est.vista === 'corte') {
     const c = est.corte;
     const igual = (p) => p.eje === c.eje && p.hacia === c.hacia && Math.abs(p.pos - c.pos) < 0.005;
-    const giro = boton('Mirar al otro lado', false, () => { est.corte = { ...c, hacia: -c.hacia }; dibujar(); }, 'accion'); giro.removeAttribute('aria-pressed');
-    o.replaceChildren(...m.cortes.map((p) => boton(`${p.id}. ${p.nombre}`, igual(p), () => { est.corte = { ...p }; dibujar(true); })), giro);
+    const giro = boton('Mirar al otro lado', false, () => { cerrarHoja(); est.corte = { ...c, hacia: -c.hacia }; dibujar(); }, 'accion'); giro.removeAttribute('aria-pressed');
+    o.replaceChildren(...m.cortes.map((p) => boton(`${p.id}. ${p.nombre}`, igual(p), () => { cerrarHoja(); est.corte = { ...p }; dibujar(true); })), giro);
   } else if (est.vista === '3d' && escena) {
-    o.replaceChildren(...escena.miradas.map((c) => boton(c.nombre, c.id === escena.mirada, () => { pararEn(c.id); })), boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); }, 'accion'));
-    if (m.interior) { const par = crear('span', 'accion'); o.lastChild.className = ''; par.append(boton('Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)), o.lastChild); o.append(par); }
+    const parada = (c) => boton(c.nombre, c.id === escena.mirada, () => { cerrarHoja(); pararEn(c.id); }), util = [boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); })];
+    if (m.interior) util.unshift(boton(chico.matches ? 'Luz' : 'Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)));
+    if (hayMateriales()) util.unshift(boton(chico.matches ? 'Materiales' : 'Tocar materiales', escena.tocando, () => tocarMateriales(!escena.tocando)));
+    if (chico.matches) {
+      const adentro = ({ de: [x, y, z] }) => z < 3 && m.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d), l = escena.miradas;
+      o.replaceChildren(crear('h2', '', 'Adentro'), ...l.filter(adentro).map(parada), crear('h2', '', 'Afuera'), ...l.filter((c) => !adentro(c)).map(parada)); $('utiles').replaceChildren(...util);
+    } else { const par = crear('span', 'accion'); par.append(...util); o.replaceChildren(...escena.miradas.map(parada), util.length > 1 ? par : (util[0].className = 'accion', util[0])); }
     $('luz').hidden = !m.interior || !luz.puesta;
     recorrido();
-  } else if (est.vista === 'electrico') o.replaceChildren(...[['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']].map(([id, t]) => boton(t, !est.circuito && est.capa === id, () => { est.capa = id; est.circuito = null; decirPunto(); dibujar(); })));
+  } else if (est.vista === 'electrico') {
+    o.replaceChildren(...CAPAS.map(([id, t]) => boton(t, !est.circuito && est.capa === id, () => { cerrarHoja(); est.capa = id; est.circuito = null; decirPunto(); dibujar(); })));
+    if (chico.matches) o.append(crear('h2', '', 'Circuitos'), ...circuitos(m).map((c) => boton(`${c.id}. ${c.nombre}`, est.circuito === c.id, () => { cerrarHoja(); est.circuito = c.id; decirPunto(); dibujar(); }, 'ancha')));
+  }
   else o.replaceChildren();
-  // En el teléfono el menú es una fila que se desliza: la opción elegida queda al medio.
-  const b = o.querySelector('[aria-pressed=true]'); if (b) o.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - o.getBoundingClientRect().left - o.clientWidth / 2;
+  $('utiles').hidden = !chico.matches || est.vista !== '3d';
+  if (chico.matches) selector();
 }
+const CAPAS = [['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']];
+/* En el teléfono una sola barra dice qué se ve: «‹ Comedor ›». El nombre abre la lista y las flechas pasan al vecino. */
+function selector() {
+  const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
+  const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else est.corte = { ...x }; dibujar(true); } };
+  $('recorrido').hidden = !l && est.vista !== 'electrico';
+  $('lugar').textContent = est.vista === 'electrico' ? (est.circuito ? `Circuito ${est.circuito}` : CAPAS.find(([id]) => id === est.capa)[1]) : l?.[i]?.nombre ?? 'Otro corte';
+  for (const [id, k, t, dice] of [['antes', -1, '‹', 'Anterior'], ['despues', 1, '›', 'Siguiente']]) { const b = $(id); b.hidden = !l; b.style.visibility = ''; b.textContent = t; b.setAttribute('aria-label', dice); if (l) b.onclick = () => va(l[(Math.max(0, i) + k + l.length) % l.length]); }
+}
+$('lugar').onclick = () => (hoja() === 'opciones' ? cerrarHoja() : abrirHoja('opciones'));
+/* Hojas del teléfono: suben desde abajo y se cierran tocando afuera o con «atrás». */
+const hoja = () => document.body.dataset.hoja;
+function abrirHoja(h) { if (!hoja()) history.pushState({ hoja: 1 }, ''); document.body.dataset.hoja = h; $('velo').hidden = h === 'ficha'; const b = h === 'opciones' && $('opciones').querySelector('[aria-pressed=true]'); if (b) b.scrollIntoView({ block: 'nearest' }); }
+function quitarHoja() { const h = hoja(); delete document.body.dataset.hoja; $('velo').hidden = true; return h; }
+function cerrarHoja() { if (quitarHoja()) history.back(); }
+svg.addEventListener('touchend', (e) => { if (est.herramienta) e.preventDefault(); }, { passive: false }); // si no, el mismo toque cierra la hoja recién abierta
+$('velo').onclick = () => { if (hoja() === 'nota') usar(null); else cerrarHoja(); };
+$('mas-vistas').onclick = () => (hoja() === 'mas' ? cerrarHoja() : abrirHoja('mas'));
+for (const b of document.querySelectorAll('[data-ir]')) b.onclick = () => ir({ tipo: b.dataset.ir });
+addEventListener('popstate', () => {
+  const v = location.hash.slice(1) || '3d'; if (quitarHoja() === 'nota') usar(null); quitarFicha();
+  if (v !== est.vista && VISTAS.includes(v)) { if (est.herramienta) usar(null); est.vista = v; dibujar(true); }
+});
 /* Recorrido: una frase por parada y un botón que dice cuál viene. */
 function recorrido() {
+  if (chico.matches) return; // ahí manda `selector`
+  for (const id of ['antes', 'despues']) { $(id).hidden = false; $(id).removeAttribute('aria-label'); } $('antes').textContent = 'Anterior';
   const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
   $('recorrido').querySelector('p').textContent = l[i].texto;
   $('antes').style.visibility = i ? '' : 'hidden';
@@ -185,7 +227,7 @@ function recorrido() {
   $('despues').textContent = sig ? `Siguiente: ${sig.nombre}` : 'Empezar de nuevo';
   $('despues').onclick = () => pararEn((sig ?? l[0]).id);
 }
-function pararEn(id) { escena.ir(id); $('centrar').hidden = true; opciones(); }
+function pararEn(id) { est.anduvo = false; quitarFicha(); if (chico.matches) $('gesto').hidden = true; escena.ir(id); $('centrar').hidden = true; opciones(); }
 /* Luz del día: el sol de esa hora y esa época, o el de ahora, y cuánta luz llega con las puertas abiertas o cerradas. */
 const EPOCAS = [['Ahora'], ['Verano', 12, 21], ['Otoño', 3, 21], ['Invierno', 6, 21], ['Primavera', 9, 21]], luz = { puesta: false, epoca: 0, hora: 10, abiertas: false };
 let reloj = 0;
@@ -213,7 +255,8 @@ function decirLuz() {
   const cielo = q.noche ? `Es de noche: ${q.afuera ? 'están prendidas las luces de la casa' : 'está prendida la luz de esta pieza'}.` : grados < 1 ? 'El sol está en el horizonte.' : q.asoma < 0.5 ? 'El sol ya está detrás del cerro.' : grados > 68 ? 'El sol está casi encima.' : `El sol está a ${grados}° y viene por ${lado}.`;
   const n = q.lux ?? 0, lux = (v) => (v < 10 ? Math.max(1, Math.round(v)) : v < 100 ? Math.round(v / 5) * 5 : v < 1000 ? Math.round(v / 50) * 50 : Math.round(v / 500) * 500).toLocaleString('es-CL');
   const aqui = q.noche || q.lux === undefined ? '' : ` Aquí hay unos ${lux(n)} lux: ${n < 20 ? 'hay que prender la luz' : n < 100 ? 'alcanza para caminar, no para leer' : n < 300 ? 'alcanza para estar' : 'alcanza para leer y cocinar'}.${q.sol > 400 ? ' Le da el sol.' : ''}${q.rincon < n / 4 ? ` En lo más oscuro, ${lux(q.rincon)}.` : ''}`;
-  const texto = cielo + aqui; if ($('luz-dice').textContent !== texto) $('luz-dice').textContent = texto;
+  const corto = q.noche ? 'Es de noche' : q.lux === undefined ? cielo : `${lux(n)} lux: ${n < 20 ? 'hay que prender la luz' : n < 100 ? 'alcanza para caminar' : n < 300 ? 'alcanza para estar' : 'alcanza para leer y cocinar'}`;
+  const texto = chico.matches ? corto : cielo + aqui; if ($('luz-dice').textContent !== texto) $('luz-dice').textContent = texto;
 }
 /* Plano chico sobre el 3D: muestra dónde estás y hacia dónde miras, y lleva al lugar donde se hace clic. */
 function mapa() {
@@ -222,8 +265,13 @@ function mapa() {
   $('mapa').innerHTML = g.svg + '<g id="aqui"><path class="mira" d="M0 0 4.6-3.2A5.6 5.6 0 0 1 4.6 3.2z"/><circle r=".62"/></g>';
   ubicar.caja = [x + 0.8, y + 0.8, x + w - 0.8, y + h - 0.8];
 }
-function ubicar({ x, y, giro }) {
+function ubicar({ x, y, giro, aire }) {
   decirLuz();
+  // Al caminar, la barra del teléfono dice en qué pieza vas.
+  if (est.anduvo && chico.matches && !aire && est.vista === '3d') {
+    const en = ([a, b, c, d]) => x > a && x < c && y > b && y < d, r = est.m.recintos.find((q) => q.rects.some(en)), t = r ? (r.id === 'comun' ? 'Living y cocina' : r.nombre) : est.m.exterior.find((q) => q.nombre && en(q.rect))?.nombre.split(' y ')[0] ?? 'Afuera';
+    if ($('lugar').textContent !== t) $('lugar').textContent = t;
+  }
   const [a, b, c, d] = ubicar.caja ?? [];
   $('aqui')?.setAttribute('transform', `translate(${Math.min(c, Math.max(a, x))} ${Math.min(d, Math.max(b, y))}) rotate(${(giro * 180) / Math.PI})`);
 }
@@ -238,9 +286,9 @@ for (const b of document.querySelectorAll('[data-tecla]')) {
 }
 $('centrar').onclick = () => pararEn(escena.mirada);
 const tactil = matchMedia('(pointer: coarse)').matches;
-$('gesto').textContent = tactil ? 'Arrastra con un dedo para mirar alrededor. Toca un lugar para caminar hasta ahí.' : 'Desliza dos dedos para mirar alrededor. Haz clic en un lugar para caminar hasta ahí, o usa las flechas.';
+$('gesto').textContent = tactil ? 'Arrastra para mirar. Toca el piso para caminar.' : 'Desliza dos dedos para mirar alrededor. Haz clic en un lugar para caminar hasta ahí, o usa las flechas.';
 $('como').onclick = () => { $('gesto').hidden = !$('gesto').hidden; };
-const seMovio = (camino) => { if (camino || tactil) $('gesto').hidden = true; $('centrar').textContent = `Volver a ${escena.miradas.find((c) => c.id === escena.mirada).nombre}`; $('centrar').hidden = false; };
+const seMovio = (camino) => { if (camino) { est.anduvo = true; quitarFicha(); } if (camino || tactil) $('gesto').hidden = true; $('centrar').textContent = `Volver a ${escena.miradas.find((c) => c.id === escena.mirada).nombre}`; $('centrar').hidden = false; };
 async function dibujar(ajustar) {
   const m = est.m;
   $('vistas').querySelector('[data-vista=terreno]').hidden = !m.claro;
@@ -249,32 +297,39 @@ async function dibujar(ajustar) {
   if (est.vista === 'electrico' && !m.electrico) est.vista = 'planta';
   $('vistas').querySelector('[data-vista=agua]').hidden = !m.lluvia;
   if (est.vista === 'agua' && !m.lluvia) est.vista = 'planta';
+  $('vistas').querySelector('[data-vista=materiales]').hidden = $('otras').querySelector('[data-ir=materiales]').hidden = !hayMateriales();
+  $('otras').querySelector('[data-ir=terreno]').hidden = !m.claro;
+  if (est.vista === 'materiales' && !hayMateriales()) est.vista = '3d';
   $('circuitos').hidden = est.vista !== 'electrico'; if (est.vista !== 'electrico') decirPunto(); else pintarCircuitos();
-  const es3d = est.vista === '3d';
-  for (const b of $('vistas').children) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  const es3d = est.vista === '3d', esLista = est.vista === 'materiales';
+  $('mas-vistas').toggleAttribute('aria-current', ['fachada', 'corte', 'terreno', 'materiales'].includes(est.vista)); $('mesa').dataset.vista = est.vista; $('lista').hidden = !esLista; if (!es3d) quitarFicha();
+  for (const b of $('vistas').querySelectorAll('[data-vista]')) b.dataset.vista === est.vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   const nav = $('vistas'), aqui = nav.querySelector('[aria-current]'); if (aqui && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += aqui.getBoundingClientRect().left + aqui.offsetWidth / 2 - nav.getBoundingClientRect().left - nav.clientWidth / 2; // en el teléfono se desliza
-  svg.toggleAttribute('hidden', es3d); $('tresd').hidden = !es3d; $('barra').hidden = es3d; $('recorrido').hidden = !es3d || !escena;
+  svg.toggleAttribute('hidden', es3d || esLista); $('tresd').hidden = !es3d; $('barra').hidden = es3d || esLista; $('recorrido').hidden = !es3d || !escena;
   $('guia').hidden = !['fachada', 'corte'].includes(est.vista);
   if (es3d) {
     if (est.herramienta) usar(est.herramienta);
     if (!escena) {
       avisar('Armando el 3D');
-      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), { alCaminar: () => seMovio(true), alMirar: () => seMovio(false), alPintar: ubicar, alLuz: decirLuz }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
+      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), { alCaminar: () => seMovio(true), alMirar: () => seMovio(false), alPintar: ubicar, alLuz: decirLuz, alTocar: seToco }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
       avisar(null);
       if (est.vista !== '3d') return;
-      $('recorrido').hidden = false;
+      $('recorrido').hidden = false; if (chico.matches) setTimeout(() => { $('gesto').hidden = true; }, 6000);
     }
     if (escena.modelo !== m) { mapa(); escena.cargar(m); }
     escena.medir(); opciones();
     return;
   }
+  if (esLista) { opciones(); return pintarLista(); }
   const f = m.fachadas.find((x) => x.id === est.fachada);
   const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
-  svg.innerHTML = d.svg + '<g id="encima"></g>'; est.piezas = d.piezas ?? [];
+  // Con el teléfono parado, el largo de la casa va a lo alto de la pantalla y los nombres siguen derechos.
+  const parado = chico.matches && innerHeight > innerWidth, giraba = girado; girado = parado && ['planta', 'electrico', 'agua'].includes(est.vista);
+  svg.innerHTML = `<g id="plano"${girado ? ' transform="rotate(90)"' : ''}>${chico.matches && d.leyenda ? d.svg.replace(d.leyenda, '') : d.svg}<g id="encima"></g></g>`; est.piezas = d.piezas ?? [];
   svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
-  const cambia = base.some((x, i) => x !== d.caja[i]);
-  base = d.caja;
-  encuadrar(ajustar || cambia ? base : caja);
+  const gira = ([x, y, w, h]) => (girado ? [-(y + h), x, h, w] : [x, y, w, h]), nueva = gira(chico.matches && d.leyenda ? [d.caja[0], d.caja[1], d.caja[2], est.vista === 'agua' ? 16.6 : 11.4] : d.caja), cambia = giraba !== girado || base.some((x, i) => x !== nueva[i]);
+  base = nueva; cerca = chico.matches ? gira(deCerca(m, d.caja)) : null;
+  encuadrar(ajustar || cambia ? cerca ?? base : caja); decirAjustar(); if (girado) acomodarNombres(m);
   if (!$('guia').hidden) {
     const g = guia(m, est.vista === 'corte' ? est.corte : f, est.vista);
     mini.setAttribute('viewBox', g.caja.join(' ')); mini.innerHTML = g.svg;
@@ -282,13 +337,45 @@ async function dibujar(ajustar) {
   }
   opciones();
 }
-for (const b of $('vistas').children) b.onclick = () => { if (est.vista !== b.dataset.vista) ir({ tipo: b.dataset.vista }); };
+/** Lo primero que se ve en el teléfono: la casa, sin el sitio alrededor. */
+function deCerca(m, [x, y, w, h]) {
+  const largo = Math.max(...m.cuerpos.map((c) => c.rect[2])), fondo = Math.max(...m.cuerpos.map((c) => c.rect[3]));
+  if (est.vista === 'agua') return [-1.6, -4.4, largo + 3.4, fondo + 5.4];
+  if (est.vista === 'terreno') return [-4, -6.5, 41, 33.5];
+  if (['planta', 'electrico'].includes(est.vista)) return [-0.7, -1, largo + 1.2, fondo + 1.8];
+  return [x, y, w, h];
+}
+/** Los nombres de un plano, en grupos: los de varias líneas van juntos. */
+function gruposDe(g) {
+  const l = [...g.querySelectorAll('text')].filter((t) => !t.getAttribute('transform') && !t.closest('.cota') && !t.closest('.pe') && (g.id === 'encima' || !t.closest('#encima'))), n = (t, k) => +t.getAttribute(k), r = [];
+  for (let i = 0; i < l.length;) { let j = i + 1; while (j < l.length && l[j].parentNode === l[i].parentNode && l[j].getAttribute('x') === l[i].getAttribute('x') && Math.abs(n(l[j], 'y') - n(l[j - 1], 'y')) < 0.9) j++; r.push(l.slice(i, j)); i = j; }
+  return r;
+}
+const derecho = (grupo, x, y) => { const m = (+grupo[0].getAttribute('y') + +grupo.at(-1).getAttribute('y')) / 2; for (const t of grupo) { const d = +t.getAttribute('y') - m; t.setAttribute('x', x); t.setAttribute('y', y + d); t.setAttribute('transform', `rotate(-90 ${x} ${y})`); } };
+/** Endereza los números de las notas y las medidas en un plano girado. */
+function enderezar(g) { for (const q of gruposDe(g)) derecho(q, +q[0].getAttribute('x'), (+q[0].getAttribute('y') + +q.at(-1).getAttribute('y')) / 2); }
+/** Con el plano girado, cada nombre queda derecho, dentro de su pieza y sin pisar a otro. Los de afuera de la casa siguen a lo largo del muro. */
+function acomodarNombres(m) {
+  const largo = Math.max(...m.cuerpos.map((c) => c.rect[2])), fondo = Math.max(...m.cuerpos.map((c) => c.rect[3])), alto = parseFloat(svg.style.getPropertyValue('--letra')), puestos = [];
+  const l = gruposDe(svg.querySelector('#plano')).map((q) => ({ q, x: +q[0].getAttribute('x'), y: (+q[0].getAttribute('y') + +q.at(-1).getAttribute('y')) / 2, w: Math.max(...q.map((t) => t.getComputedTextLength())), h: alto * 1.15 * q.length, fuerte: est.vista !== 'planta' || q[0].classList.contains('t-fuerte') })).filter((t) => t.x > 0 && t.x < largo && t.y > 0 && t.y < fondo);
+  for (const t of l.sort((a, b) => b.fuerte - a.fuerte)) {
+    if (!t.fuerte) t.q[0].parentNode && t.q.forEach((e) => e.classList.add('menor'));
+    const lado = t.q[0].classList.contains('t-m') ? 0 : -t.w / 2, caja = m.recintos.flatMap((r) => r.rects).find(([a, b, c, d]) => t.x > a && t.x < c && t.y > b && t.y < d) ?? [0, 0, largo, fondo], [, b, , d] = est.vista === 'agua' ? [0, 0, largo, fondo] : caja;
+    const medio = Math.min(Math.max(t.y + lado, b + t.w / 2 + 0.12), Math.max(d - t.w / 2 - 0.12, (b + d) / 2)), cy = d - b < t.w + 0.24 ? (b + d) / 2 : medio, topa = (x) => puestos.some((p) => Math.abs(p.x - x) < (p.h + t.h) / 2 && Math.abs(p.y - cy) < (p.w + t.w) / 2 + 0.05);
+    const x = [0, 1, -1, 2, -2, 3].map((k) => t.x + k * alto * 1.15).find((v) => !topa(v)) ?? t.x;
+    if (t.fuerte) puestos.push({ x, y: cy, w: t.w, h: t.h });
+    derecho(t.q, x, cy - lado);
+  }
+}
+for (const b of $('vistas').querySelectorAll('[data-vista]')) b.onclick = () => { if (est.vista !== b.dataset.vista) ir({ tipo: b.dataset.vista }); };
+const VISTAS = ['3d', 'planta', 'terreno', 'electrico', 'agua', 'fachada', 'corte', 'materiales'];
 function ir(v) {
   if (est.herramienta) usar(est.herramienta);
-  est.vista = v.tipo;
+  const antes = est.vista; est.vista = v.tipo;
   if (v.tipo === 'fachada' && v.id) est.fachada = v.id;
   if (v.tipo === 'corte' && v.eje) est.corte = { eje: v.eje, pos: v.pos, hacia: v.hacia };
-  location.replace('#' + v.tipo);
+  // En el teléfono, «atrás» vuelve del plano al 3D y no saca de la página.
+  if (chico.matches) history[quitarHoja() || antes !== '3d' ? 'replaceState' : 'pushState'](null, '', '#' + v.tipo); else location.replace('#' + v.tipo);
   dibujar(true);
 }
 
@@ -302,6 +389,60 @@ const llevar = (e) => {
 mini.addEventListener('pointerdown', (e) => { if (est.vista !== 'corte') return; llevando = true; mini.setPointerCapture(e.pointerId); llevar(e); });
 mini.addEventListener('pointermove', (e) => { if (llevando) llevar(e); });
 for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => { llevando = false; });
+
+/* ---------- Materiales ----------
+   La lista sale de docs/materiales y lo elegido se guarda en el servidor: lo que se marca tocando el 3D aparece en la lista, y al revés. */
+let mats = null, fichas = new Map(), abierta = null, prueba = null;
+const hayMateriales = () => !!mats && est.m?.id === mats.version;
+async function leerMateriales() {
+  try { mats = await pedir('/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { /* sin lista, el 3D funciona igual */ }
+}
+async function leerElegidos() { est.elegidos = await pedir('/api/elecciones'); repintarMateriales(); }
+const pesos = (v) => `$${Math.round(v).toLocaleString('es-CL')}`, UNIDAD = { m2: 'm²', m3: 'm³', un: 'unidad', gl: 'global', kg: 'kilo', m: 'm', 'm lineal': 'm' }, cifra = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: v < 10 ? 1 : 0 }), cifra2 = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: 2 });
+/** Lo que vale hoy un material: lo elegido o, si nadie ha elegido, la propuesta. */
+function hoyVa(f) { const e = est.elegidos[f.clave], o = e?.elegido && f.opciones.find((x) => x.id === e.opcion); return { o: o || f.opciones.find((x) => x.id === f.clave) || f.opciones[0], elegido: !!o || (!e && !!f.elegido) }; }
+const cuanto = (f, o) => (o.unidad === 'gl' ? '' : o.entero && o.formato && o.unidad !== 'un' ? `${cifra(f.q)} ${UNIDAD[o.unidad] ?? o.unidad}: se compran ${cifra(Math.ceil(o.cuantos))} a ${pesos(o.un)} (${o.formato.replace(/m2\b/g, 'm²')})` : o.unidad === 'un' ? (o.cuantos > 1 ? `${cifra(Math.ceil(o.cuantos))} a ${pesos(o.un)} cada uno` : '') : `${cifra(o.cuantos)} ${UNIDAD[o.unidad] ?? o.unidad} a ${pesos(o.un)}`);
+function tocarMateriales(si) { escena.tocarMateriales(si); quitarFicha(); $('gesto').hidden = true; avisar(si ? 'Toca el piso, una ventana o un muro' : null); opciones(); }
+function seToco(q, suyo) {
+  avisar(null);
+  if (!q) return quitarFicha();
+  if (typeof q === 'string' && fichas.has(q)) return verFicha(q, null, suyo);
+  verFicha(null, q.nombre ?? 'Esto');
+}
+/** `suyo` es lo propio de la pieza tocada (`loSuyo`); desde la lista no viene y la ficha muestra el total de la casa. */
+function verFicha(clave, nombre, suyo) { abierta = { clave, nombre, suyo }; prueba = null; $('ficha').hidden = false; $('ficha').scrollTop = 0; if (chico.matches) abrirHoja('ficha'); pintarFichaMaterial(); }
+function quitarFicha() { if (!abierta) return; abierta = null; $('ficha').hidden = true; escena?.desmarcar(); if (hoja() === 'ficha') cerrarHoja(); }
+function pintarFichaMaterial() {
+  const c = $('ficha'), no = crear('button', 'cerrar', '×'); no.type = 'button'; no.setAttribute('aria-label', 'Cerrar'); no.onclick = quitarFicha;
+  if (!abierta.clave) return c.replaceChildren(no, crear('h2', '', abierta.nombre), crear('p', '', 'No está en la lista de materiales.'));
+  const f = fichas.get(abierta.clave), { o: hoy, elegido } = hoyVa(f), o = f.opciones.find((x) => x.id === prueba) ?? hoy, es = elegido && o === hoy;
+  const donde = crear('p', 'tienda'); if (o.url) { const a = crear('a', '', `Ver en ${o.tienda || 'la tienda'}`); a.href = o.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; donde.append(a); } else donde.append(o.tienda || 'Sin proveedor todavía');
+  if (o.estimado) donde.append(crear('small', '', 'Precio estimado, sin cotizar'));
+  // Lo que se cuenta por pieza muestra el precio de esa pieza, y el total de la casa aparte (Andrés: «todas las ventanas que toco me da el mismo precio»).
+  const s = abierta.suyo, q = s?.q ?? (s && o.unidad === 'un' && f.q > 1 ? 1 : null), vale = (x) => (q ? (x.unidad === 'un' ? x.un : x.total / f.q) * q : x.total), n = s?.n ?? (o.unidad === 'un' ? Math.round(f.q) : 0), sol = s?.frente && fichas.get('recargo-control-solar');
+  const partes = [no, crear('h2', '', (q && s.nombre) || f.que), crear('p', 'producto', q && s.medida ? `${s.medida}. ${o.nombre}` : o.nombre), crear('p', 'precio', pesos(vale(o))), crear('p', 'cuanto', !q ? cuanto(f, o) : o.unidad === 'un' ? '' : o.entero ? `${cifra(q)} ${UNIDAD[o.unidad] ?? o.unidad}, con sus recortes` : `${cifra2(q)} ${UNIDAD[o.unidad] ?? o.unidad} a ${pesos(o.un)}`), donde];
+  if (sol) partes.splice(5, 0, crear('p', 'cuanto', `Da al frente: con control solar, ${pesos((hoyVa(sol).o.total / sol.q) * s.frente)} más`));
+  if (q) partes.push(crear('p', 'casa', `${n > 1 ? `En la casa van ${n} y suman` : 'En toda la casa suma'} ${pesos(o.total)}.${f.opciones.length > 1 ? ' Lo que elijas vale para toda la casa.' : ''}`));
+  if (f.opciones.length > 1) {
+    const g = crear('fieldset'); g.append(crear('legend', '', 'Alternativas'));
+    for (const x of f.opciones) { const l = crear('label'), r = crear('input'); r.type = 'radio'; r.name = 'alternativa'; r.checked = x === o; r.onchange = () => { prueba = x.id; pintarFichaMaterial(); $('ficha').querySelector('input:checked').focus({ preventScroll: true }); }; const t = crear('span', '', x.nombre); t.append(crear('small', '', x.tienda)); l.append(r, t, crear('b', '', pesos(vale(x)))); g.append(l); }
+    partes.push(g);
+  }
+  const b = crear('button', es ? 'quitar' : 'principal', es ? 'Quitar la marca' : 'Marcar como elegido'); b.type = 'button';
+  b.onclick = async () => { b.disabled = true; try { est.elegidos = await pedir('/api/elecciones', { clave: f.clave, opcion: es ? null : o.id }); prueba = null; repintarMateriales(); } catch (e) { b.disabled = false; avisar(e.message); } };
+  const pie = crear('div', 'pie'); if (es) pie.append(crear('strong', '', '✓ Elegido')); pie.append(b); partes.push(pie);
+  c.replaceChildren(...partes);
+}
+function pintarLista() {
+  const suma = (l) => l.reduce((s, f) => s + hoyVa(f).o.total, 0), todas = [...fichas.values()], n = todas.filter((f) => hoyVa(f).elegido).length, ya = new Set([...$('lista').querySelectorAll('details[open]')].map((d) => d.dataset.partida));
+  const cab = crear('p', 'total'); cab.append(crear('strong', '', pesos(suma(todas))), ` en materiales, sin mano de obra. ${n} ${n === 1 ? 'elegido' : 'elegidos'} de ${todas.length}.`);
+  $('lista').replaceChildren(cab, ...mats.partidas.map((p) => {
+    const d = crear('details'), s = crear('summary'); d.dataset.partida = p.nombre; d.open = ya.has(p.nombre); s.append(crear('span', '', p.nombre), crear('b', '', pesos(suma(p.filas)))); d.append(s);
+    for (const f of p.filas) { const { o, elegido } = hoyVa(f), b = crear('button'), t = crear('span', '', f.que); b.type = 'button'; t.append(crear('small', '', `${elegido ? '✓ ' : ''}${o.nombre}`)); b.append(t, crear('b', '', pesos(o.total))); b.onclick = () => verFicha(f.clave); d.append(b); }
+    return d;
+  }));
+}
+function repintarMateriales() { if (est.vista === 'materiales') pintarLista(); if (abierta) pintarFichaMaterial(); }
 
 /* ---------- Panel ---------- */
 function donde(n) {
@@ -372,7 +513,7 @@ async function latido() {
     if (!a) return;
     // Cambió el código de la página: se recarga, salvo que estés escribiendo.
     if (s.codigo !== a.codigo) {
-      if (![...document.querySelectorAll('textarea')].some((t) => t.value.trim())) return location.reload();
+      if (![...document.querySelectorAll('textarea')].some((t) => t.value.trim())) { sessionStorage.setItem('sigue', JSON.stringify({ vista: est.vista, parada: escena?.mirada })); return location.reload(); } // vuelve a donde estabas
       s.codigo = a.codigo;
     }
     if (s.modelo !== a.modelo || s.versiones !== a.versiones) {
@@ -380,6 +521,7 @@ async function latido() {
       await cargarVersion(await listar(s.versiones > a.versiones ? null : est.m.id));
       dibujar();
     }
+    if (s.elegidos !== a.elegidos) await leerElegidos();
     // Mientras escribes una respuesta no se redibuja la lista: se actualiza en el latido siguiente.
     if (s.notas !== a.notas && document.activeElement?.closest?.('.nota form') && document.activeElement.value) est.sello = { ...s, notas: a.notas };
     else if (s.notas !== a.notas) { est.notas = await pedir('/api/notas'); pintarNotas(); pintarEncima(); }
@@ -387,9 +529,14 @@ async function latido() {
 }
 await cargarVersion(await listar());
 est.notas = await pedir('/api/notas');
-const inicial = location.hash.slice(1);
-if (['planta', 'terreno', 'electrico', 'agua', 'fachada', 'corte'].includes(inicial)) est.vista = inicial;
+await leerMateriales();
+const sigue = JSON.parse(sessionStorage.getItem('sigue') ?? 'null'), inicial = location.hash.slice(1); sessionStorage.removeItem('sigue');
+if (VISTAS.includes(inicial)) est.vista = inicial;
+const acomodar = () => { (chico.matches ? $('otras') : document.querySelector('header')).insertBefore(document.querySelector('.version'), chico.matches ? null : $('vistas')); };
+acomodar(); chico.addEventListener('change', () => { quitarHoja(); acomodar(); dibujar(true); });
+matchMedia('(orientation: portrait)').addEventListener('change', () => { if (chico.matches && est.vista !== '3d') dibujar(true); });
 await dibujar(true);
+if (sigue?.parada && escena?.miradas.some((c) => c.id === sigue.parada)) pararEn(sigue.parada);
 pintarNotas();
 await latido();
 setInterval(() => { if (!document.hidden) latido(); }, 3000);

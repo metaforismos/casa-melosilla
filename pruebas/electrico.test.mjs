@@ -7,28 +7,17 @@ import { electrico } from '../publico/dibujo.js';
 import { ultima } from '../herramientas/ficha.mjs';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}.json`, import.meta.url)));
-const v41 = leer('v41'), v42 = leer('v42'), nueva = leer(ultima()), versiones = [v42, ...(nueva.electrico && nueva.id !== 'v42' ? [nueva] : [])];
+const hoy = leer(ultima()), versiones = [hoy];
 const dentro = ([x, y], [a, b, c, d], g = 0.011) => x >= a - g && x <= c + g && y >= b - g && y <= d + g;
 const recinto = (m, p) => m.recintos.filter((r) => r.rects.some((q) => dentro(p, q))).map((r) => r.id);
 const lejosDe = ([x, y], [a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
 /** Lo que va en un muro: enchufes, interruptores y luces de muro. */
 const enMuro = (m) => [...m.electrico.interruptores, ...m.electrico.puntos, ...m.electrico.luces.filter((l) => l.espalda).flatMap((l) => l.focos.map((en) => ({ ...l, en })))].filter((p) => p.espalda && !p.mueble);
 
-test('V42: las tres ventanas del living y el comedor parten a la misma altura y terminan igual', () => {
-  const de = (m, id) => m.muros.find((w) => w.id === id).vanos, bajas = [...de(v42, 'frente').filter((v) => ['Living', 'Comedor'].includes(v.recinto) && v.ante < 1.9), de(v42, 'autos').find((v) => v.recinto?.startsWith('Comedor') && v.ante < 1.9)];
-  assert.equal(bajas.length, 3); for (const v of bajas) assert.deepEqual([v.ante, v.dintel], [0.8, 2.2], v.recinto);
-  // Nada más cambia en la casa: ni muros, ni muebles, ni las otras ventanas.
-  const sin = (m) => m.muros.map((w) => ({ ...w, vanos: w.vanos.map((v) => (w.id === 'frente' && ['Living', 'Comedor'].includes(v.recinto) ? { ...v, ante: v.ante < 1.9 ? 0 : v.ante } : v)) }));
-  assert.deepEqual(sin(v42), sin(v41)); assert.deepEqual(v42.muebles, v41.muebles);
-});
-
-test('V43: todas las ventanas de abajo del frente van en una sola línea, de 0,80 a 2,20 m', () => {
-  const v43 = leer('v43'), bajas = v43.muros.find((w) => w.id === 'frente').vanos.filter((v) => v.ante < 1.9);
-  assert.deepEqual(bajas.map((v) => v.recinto), ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3', 'Living', 'Comedor']);
+test('Todas las ventanas de abajo del frente, y la del comedor a la terraza, van en una sola línea, de 0,80 a 2,20 m (Andrés)', () => {
+  const de = (id) => hoy.muros.find((w) => w.id === id).vanos.filter((v) => v.tipo === 'ventana' && v.ante < 1.9), bajas = [...de('frente'), de('autos').find((v) => /^Comedor/.test(v.recinto))];
+  assert.deepEqual(bajas.map((v) => v.recinto), ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3', 'Living', 'Comedor', 'Comedor, a la terraza']);
   for (const v of bajas) assert.deepEqual([v.ante, v.dintel], [0.8, 2.2], v.recinto);
-  // Lo único que cambia desde la V42 es esa ventana.
-  const muros = v42.muros.map((w) => ({ ...w, vanos: w.vanos.map((v) => (w.id === 'frente' && v.recinto === 'Dormitorio principal' ? { ...v, ante: 0.8 } : v)) }));
-  assert.deepEqual(v43.muros, muros); assert.deepEqual(v43.muebles, v42.muebles); assert.deepEqual(v43.electrico, v42.electrico);
 });
 
 for (const m of versiones) {

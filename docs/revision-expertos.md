@@ -3,7 +3,7 @@
 23-dic-2026, sobre la V23 (el arquitecto ya contó la puerta de la V24). Cinco expertos, agentes de IA: constructor civil, calefacción y energía, interiores, fotovoltaico y arquitecto. Informes completos y cálculos en `revision/`.
 **Es una propuesta: falta que Andrés decida.** Nada de esto va en la página, que está abierta.
 
-**Ojo: todo esto es sobre la casa en U (V23 a V25).** Desde la V27 la casa es un rectángulo de 171 m² (la U tenía 192), con otras piezas y otros muros.
+**Ojo: todo esto es sobre la casa en U (V23 a V25).** Desde la V27 la casa es un rectángulo de 171 m² (la U tenía 192), con otras piezas y otros muros. Los cálculos de `revision/calculos/` leen la V23 o la V24, que ya no están en `modelo/`: para repetirlos, sacarlas de git (`git show fd95b88:modelo/v23.json`).
 
 ## Qué sigue valiendo para el rectángulo (V30)
 

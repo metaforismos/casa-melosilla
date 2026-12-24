@@ -1,6 +1,6 @@
 # Materiales y cotizaciones
 
-Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. No va en el sitio del plano, que es abierto: aquí hay costos.
+Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Aquí van la mano de obra y el total. El sitio del plano, que es abierto, muestra solo los materiales (`publico/materiales.json`, que escribe el mismo `armar.mjs`).
 
 - `cantidades.mjs`: cuánto se necesita de cada cosa. Sale del modelo; lo que no está dibujado dice «estimado».
 - `tablas.mjs`: cuenta las tablas de las paredes fila por fila, con lo que avanza cada una (ficha de Arauco) y los retazos aprovechados en la misma pieza.

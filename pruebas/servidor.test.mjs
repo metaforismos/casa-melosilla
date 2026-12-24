@@ -19,7 +19,7 @@ before(async () => { disco = await mkdtemp(join(tmpdir(), 'casa-')); proceso = a
 after(async () => { proceso.p.kill('SIGTERM'); assert.equal(await proceso.fin, 0, 'se apaga limpio'); });
 
 test('sin clave no se ve nada', async () => {
-  for (const r of ['/', '/index.html', '/app.js', '/vendor/three.core.js', '/api/versiones', '/api/modelo/v13', '/api/notas', '/api/sello', '/no-existe']) {
+  for (const r of ['/', '/index.html', '/app.js', '/vendor/three.core.js', '/api/versiones', '/api/modelo/v47', '/api/notas', '/api/sello', '/no-existe']) {
     const x = await fetch(url + r), t = await x.text();
     assert.equal(x.status, 401, r);
     assert.deepEqual(JSON.parse(t), { error: 'Falta la clave' }, r);
@@ -51,7 +51,7 @@ test('las notas parten del repositorio, se guardan en el disco fijo y no se pisa
   const antes = JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8'));
   assert.deepEqual(await (await fetch(url + '/api/notas', { headers: basico })).json(), antes);
   const crear = (b, r = '') => fetch(url + '/api/notas' + r, { method: 'POST', headers: { ...basico, 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((x) => x.json());
-  const n = await crear({ version: 'v13', x: 1, y: 2, texto: 'De prueba' });
+  const n = await crear({ version: 'v47', x: 1, y: 2, texto: 'De prueba' });
   assert.equal(n.mensajes[0].de, 'Andrés');
   const m = await crear({ de: 'Claude', texto: 'Contestada', estado: 'resuelta' }, '/' + n.id);
   assert.deepEqual([m.estado, m.mensajes[1].de], ['resuelta', 'Claude']);
@@ -61,6 +61,17 @@ test('las notas parten del repositorio, se guardan en el disco fijo y no se pisa
   assert.ok(await proceso.listo);
   assert.equal((await (await fetch(url + '/api/notas', { headers: { cookie: sesion } })).json()).length, antes.length + 1, 'la sesión y las notas siguen tras reiniciar');
   assert.deepEqual(JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8')), antes, 'las del repositorio no cambian');
+});
+
+test('lo elegido en materiales se guarda, se quita y no acepta cualquier cosa', async () => {
+  const elegir = (datos) => fetch(url + '/api/elecciones', { method: 'POST', headers: { ...basico, 'content-type': 'application/json' }, body: JSON.stringify(datos) }), leer = () => fetch(url + '/api/elecciones', { headers: basico }).then((r) => r.json());
+  assert.deepEqual(await leer(), {});
+  assert.equal((await elegir({ clave: 'piso-maderato', opcion: 'piso-encino' })).status, 200);
+  const [a, b] = [await leer(), await fetch(url + '/api/sello', { headers: basico }).then((r) => r.json())];
+  assert.equal(a['piso-maderato'].opcion, 'piso-encino'); assert.equal(a['piso-maderato'].elegido, true); assert.ok(b.elegidos > 0, 'las otras pestañas se enteran');
+  for (const malo of [{ clave: 'no-existe', opcion: 'x' }, { clave: 'piso-maderato', opcion: 'foco-eglo' }, { clave: '__proto__', opcion: null }, {}]) assert.equal((await elegir(malo)).status, 400, JSON.stringify(malo));
+  assert.equal((await elegir({ clave: 'piso-maderato', opcion: null })).status, 200);
+  assert.equal((await leer())['piso-maderato'].elegido, false);
 });
 
 test('los archivos van comprimidos y no se bajan dos veces', async () => {
@@ -94,10 +105,10 @@ test('abierta: se entra directo, se anota y hay un tope de notas', async () => {
   assert.equal(x.status, 200);
   assert.match(x.headers.get('x-robots-tag'), /noindex/);
   assert.match(await x.text(), /<h1><svg/);
-  assert.equal((await fetch(u + '/api/modelo/v23')).status, 200);
+  assert.equal((await fetch(u + '/api/modelo/v48')).status, 200);
   const vuelve = await fetch(u + '/entrar', { redirect: 'manual' });
   assert.deepEqual([vuelve.status, vuelve.headers.get('location')], [303, '/']);
-  const anotar = () => fetch(u + '/api/notas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: 'v23', x: 1, y: 1, texto: 'prueba' }) }).then((r) => r.status);
+  const anotar = () => fetch(u + '/api/notas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: 'v48', x: 1, y: 1, texto: 'prueba' }) }).then((r) => r.status);
   for (let i = 0; i < 30; i++) assert.equal(await anotar(), 200);
   assert.equal(await anotar(), 429);
   s.p.kill('SIGTERM');

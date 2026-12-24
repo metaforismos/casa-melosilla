@@ -87,7 +87,7 @@ function espejo(ancho, alto, zona) {
     fragmentShader: 'uniform sampler2D t; uniform float vivo; varying vec4 u; void main() { gl_FragColor = vec4( mix( vec3( .52, .55, .55 ), texture2DProj( t, u ).rgb * vec3( .93, .96, .95 ), vivo ), 1. ); }',
   });
   const x = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat), otra = new THREE.PerspectiveCamera(), n = new THREE.Vector3(), en = new THREE.Vector3(), ojo = new THREE.Vector3(), giro = new THREE.Matrix4(), mira = new THREE.Vector3(), corte = new THREE.Plane(), c4 = new THREE.Vector4(), q4 = new THREE.Vector4();
-  let dibujando = false;
+  let dibujando = false; x.userData.espejo = true;
   x.onBeforeRender = (r, escena, camara) => {
     if (dibujando) return;
     en.setFromMatrixPosition(x.matrixWorld); ojo.setFromMatrixPosition(camara.matrixWorld); n.set(0, 0, 1).applyMatrix4(giro.extractRotation(x.matrixWorld));
@@ -136,6 +136,45 @@ export function taller({ M, malla, caja }) {
   };
   const grifo = (u, v, z, largo = 0.13, alto = 0.16) => [cil(u, v, z, z + 0.03, 0.022, M.cromo), cano([[u, v, z], [u, v, z + alto * 0.7], [u, v + 0.02, z + alto], [u, v + largo - 0.02, z + alto], [u, v + largo, z + alto - 0.035]], 0.011), caja(u + 0.012, v - 0.006, z + 0.05, u + 0.062, v + 0.006, z + 0.062, M.cromo)];
 
+  /* Clóset que se abre al tocarlo (V48): un módulo de dos puertas por cada nombre de `adentro`, de izquierda a derecha mirándolo de frente. La ropa es de referencia. */
+  const REPISA = 2.08, TELA = [M.textil, M.tapiz, M.loza, M.marco];
+  const tabla = (l, u0, u1, z, hondo) => l.push(caja(u0, 0.012, z, u1, hondo, z + 0.018, M.interiorMueble));
+  /** Una prenda vista de costado al colgador: cuello, hombros caídos y el ruedo un poco más ancho. */
+  const prenda = (u, v, z, k, ancho, mat) => {
+    const h = ancho / 2, s = new THREE.Shape(); s.moveTo(-0.05, -0.055).quadraticCurveTo(0, -0.075, 0.05, -0.055).quadraticCurveTo(h * 0.8, -0.1, h, -0.17).lineTo(h * 1.06, -k).lineTo(-h * 1.06, -k).lineTo(-h, -0.17).quadraticCurveTo(-h * 0.8, -0.1, -0.05, -0.055);
+    const x = malla(new THREE.ExtrudeGeometry(s, { depth: 0.016, bevelSize: 0.01, bevelOffset: -0.01, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 8 }), mat); x.rotation.y = Math.PI / 2; x.position.set(u - 0.008, z, v); return x;
+  };
+  function colgador(l, u0, u1, z, largos, ancho) {
+    const x = malla(new THREE.CylinderGeometry(0.013, 0.013, u1 - u0, 20), M.acero), v = 0.32, cada = (u1 - u0 - 0.16) / (largos.length - 1); x.rotation.z = Math.PI / 2; x.position.set((u0 + u1) / 2, z, v); l.push(x);
+    largos.forEach((k, i) => { const u = u0 + 0.08 + i * cada; l.push(cil(u, v, z - 0.07, z + 0.022, 0.003, M.acero, 8), prenda(u, v, z, k, ancho, TELA[[1, 0, 3, 2, 1, 3, 0, 1, 2, 3, 0][(i + largos.length) % 11]])); });
+  }
+  const pila = (l, u, z, n, k) => { for (let i = 0; i < n; i++) l.push(alza(rect(u + (i % 2) * 0.008, 0.14, u + 0.3, 0.48 - (i % 3) * 0.01, 0.03), z + i * 0.05, z + i * 0.05 + 0.046, TELA[(i + k) % 4], [], 0.01)); };
+  const ADENTRO = {
+    largo(l, u0, u1, hondo) { // abrigos y vestidos, con los zapatos abajo
+      tabla(l, u0, u1, 0.3, hondo - 0.04); colgador(l, u0, u1, 2.02, [1.32, 1.42, 1.18, 1.42, 1.05, 1.3, 1.38, 1.12, 1.24], 0.44);
+      for (const z of [0.1, 0.318]) for (let i = 0; i < 3; i++) for (const s of [0, 0.105]) l.push(alza(rect(u0 + 0.08 + i * 0.3 + s, 0.2, u0 + 0.17 + i * 0.3 + s, 0.47, 0.04), z, z + 0.075, TELA[(i + (z > 0.2 ? 1 : 3)) % 4], [], 0.012));
+      l.push(alza(rect(u0 + 0.14, 0.08, u0 + 0.78, 0.5, 0.05), REPISA + 0.018, REPISA + 0.27, M.tapiz, [], 0.02)); // maleta
+    },
+    cajones(l, u0, u1, hondo) { // dos filas de cuatro cajones y, arriba, seis casillas
+      const c = (u0 + u1) / 2, h = 0.21; l.push(caja(u0, 0.012, 0.1, u1, hondo - 0.07, 0.94, M.marco), caja(c - 0.009, 0.012, 0.1, c + 0.009, hondo - 0.04, REPISA, M.interiorMueble));
+      for (const [a, b] of [[u0, c - 0.009], [c + 0.009, u1]]) for (let i = 0; i < 4; i++) l.push(caja(a + 0.003, hondo - 0.07, 0.1 + i * h, b - 0.003, hondo - 0.05, 0.1 + (i + 1) * h - 0.02, M.mueble)); // se tiran del canto de arriba
+      for (const z of [0.94, 1.32, 1.7]) tabla(l, u0, u1, z, hondo - 0.04);
+      [[0, 0.958, 5], [1, 0.958, 3], [0, 1.338, 3], [1, 1.338, 5], [0, 1.718, 4], [1, 1.718, 2]].forEach(([d, z, n], k) => pila(l, (d ? c : u0) + 0.09, z, n, k));
+    },
+    doble(l, u0, u1, hondo) { tabla(l, u0, u1, 1.08, hondo - 0.04); colgador(l, u0, u1, 2.02, [0.8, 0.86, 0.78, 0.86, 0.8, 0.84, 0.76, 0.82, 0.78, 0.85, 0.8], 0.42); colgador(l, u0, u1, 1.03, [0.72, 0.78, 0.72, 0.8, 0.74, 0.78, 0.7, 0.76, 0.72], 0.42); l.push(...[0.1, 0.52].map((u) => alza(rect(u0 + u, 0.1, u0 + u + 0.34, 0.46, 0.02), REPISA + 0.018, REPISA + 0.24, M.textil, [], 0.008))); },
+  };
+  function armario(L, F, l, alto, adentro, tirador) {
+    const w = L / adentro.length, g = 0.009, hondo = F - 0.026, T = M.interiorMueble;
+    adentro.forEach((que, i) => {
+      const u0 = i * w, u1 = u0 + w, p = [caja(u0, 0, 0, u1, 0.012, alto, T), caja(u0, 0, 0, u1, hondo, 0.1, T), caja(u0, 0, alto - 0.018, u1, hondo, alto, T), caja(u0, 0, 0, u0 + g, hondo, alto, T), caja(u1 - g, 0, 0, u1, hondo, alto, T)], modulo = new THREE.Group(), dos = [], ejes = [];
+      tabla(p, u0 + g, u1 - g, REPISA, hondo - 0.04); ADENTRO[que](p, u0 + g, u1 - g, hondo);
+      frentes(dos, u0, u1, F, 0.008, alto - 0.004, 2, tirador, M.pared);
+      for (const [j, u] of [u0, u1].entries()) { const eje = new THREE.Group(), hoja = new THREE.Group(); eje.position.set(u, 0, F); hoja.position.set(-u, 0, -F); hoja.add(...dos.slice(j * dos.length / 2, (j + 1) * dos.length / 2)); eje.add(hoja); ejes.push(eje); }
+      modulo.add(...p, ...ejes); l.push(modulo);
+      modulo.userData.modulo = { k: 0, meta: 0, frente: new THREE.Vector3((u0 + u1) / 2, 0, F), poner: (k) => ejes.forEach((eje, j) => { eje.rotation.y = (j ? 1 : -1) * 1.55 * k; }) };
+    });
+  }
+
   const HACE = {
     estufa(L, F, l, { q, alto, aLocal }) { // a pellet: cuerpo negro, vidrio al frente con el fuego y el ducto por detrás
       const h = q.alto, [x, y] = q.ducto.en, [u, v] = aLocal([x, y, x, y]), t = 0.05;
@@ -153,6 +192,7 @@ export function taller({ M, malla, caja }) {
     },
     closet: (L, F, l, { alto, q, m }) => {
       // En obra: puertas con la misma tabla de la pared, de piso a cielo y a ras de sus muros. Abren con un toque, sin tirador, o con uno redondo de madera (`interior.tirador`, V41).
+      if (q.adentro) return armario(L, F, l, alto, q.adentro, m.interior.tirador === 'madera' ? 'pomo' : '');
       if (q.obra) { l.push(caja(0, 0, 0, L, F - 0.026, alto, M.interiorMueble), caja(0, F - 0.026, 0, L, F - 0.022, alto, M.marco)); frentes(l, 0, L, F, 0.008, alto - 0.004, Math.max(1, Math.round(L / 0.5)), m.interior.tirador === 'madera' ? 'pomo' : '', M.pared); return; }
       l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto');
     },
@@ -205,7 +245,10 @@ export function taller({ M, malla, caja }) {
       const w = L - 0.02, x = espejo(w, 0.8, zona); x.position.set(L / 2, 1.5, 0.004);
       l.push(x, caja(0.0, -0.02, 1.09, L, 0, 1.91, M.marco));
     },
-    congelador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo)); },
+    congelador: (L, F, l, { q }) => {
+      if (q.bajo) { l.push(caja(0, F - 0.03, 0.06, L, F, 0.85, M.loza), caja(0.1, F, 0.77, L - 0.1, F + 0.02, 0.784, M.cromo)); return; }
+      l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo));
+    },
     refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
     calefont(L, F, l, { q, aLocal }) { // blanco, con su visor, y el tubo que sube y sale por el muro del cerro
       const [x, y] = q.ducto.en, k = 0.05, z = q.ducto.alto, [u, v] = aLocal([x, y, x, y]), fin = u + 0.25, largo = L / 2 - fin; // lo de afuera lo pone `piezasAfuera`

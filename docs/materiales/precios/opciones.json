@@ -420,28 +420,9 @@
   "nota": ""
  },
  {
-  "id": "vanitorio-lagoa",
-  "opcion_de": [
-   "vanitorio-120"
-  ],
-  "corto": "Sensi Dacqua Lagoa de 1,20 m",
-  "producto": "Sensi Dacqua Lagoa de 1,20 m",
-  "marca": "",
-  "formato": "1 unidad",
-  "precio": 229990,
-  "iva_incluido": true,
-  "rinde": 1,
-  "unidad": "un",
-  "tienda": "Sodimac",
-  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110173572/vanitorio-lagoa-120x50x46-cm-blanco",
-  "tipo": "pagina",
-  "fecha": "2026-12-24",
-  "nota": ""
- },
- {
   "id": "vanitorio-domsa",
   "opcion_de": [
-   "vanitorio-120"
+   "vanitorio-suite"
   ],
   "corto": "Domsa de 1,20 m, gris",
   "producto": "Domsa de 1,20 m, gris",
@@ -1601,7 +1582,7 @@
   "tienda": "",
   "url": "",
   "tipo": "estimado",
-  "nota": "La del baño, con bisagras de resorte para que se cierre sola, y seguro por dentro",
+  "nota": "Baños y dormitorios, con seguro por dentro. La del baño de visitas, además, con bisagras de resorte para que se cierre sola",
   "marca": "",
   "iva_incluido": true,
   "rinde": 1,

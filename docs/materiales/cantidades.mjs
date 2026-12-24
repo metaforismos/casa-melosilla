@@ -103,6 +103,21 @@ export function lista(m) {
   const lin = (v) => { const h = k.hojas.find((x) => x.v === v); return `${v.id} · ${v.recinto} (${LADO[v.lado]}): ${fmt(v.a - v.de)} × ${v.dintelA ? `${fmt(v.dintel - v.ante)} a ${fmt(v.dintelA - v.ante)}` : fmt(v.dintel - v.ante)} m, ${!h ? 'fija' : v.hoja ? `fija con hoja ${h.abre ?? 'proyectante'} de ${fmt(h.a - h.de)} × ${fmt(k.altoV(h))}` : v.abre}${v.traslucido ? ', vidrio satinado' : ''}${esAlta(v) ? ', alta' : ''}`; };
   if (m.interior?.ventanas === 'rodon') {
     const g = panos(k), bajas = k.vent.filter((v) => v.ante < 0.8).reduce((s, v) => s + k.m2(v), 0);
+    const lista = (l) => { const n = l.map((h) => h.v.recinto[0].toLowerCase() + h.v.recinto.slice(1)); return `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`; }, completas = !!m.interior.hojas; // V48: las que se abren se compran enteras, con su marco
+    if (completas) {
+      const enteras = k.vent.filter((v) => v.abre).reduce((s, v) => s + 2 * (v.a - v.de + k.altoV(v)), 0), proy = k.hojas.filter((h) => h.abre !== 'abatible'), m2 = (l) => l.reduce((s, h) => s + k.m2(h), 0), fijas = k.vidrio - k.abre;
+      abre('ventanas', 'casa', 'Ventanas', { pie: `Los ${g.fijos.length} paños fijos son solo termopanel, sin marco, entre rodones de madera. Las ${k.hojas.length} ventanas que se abren llevan su propio marco, de PVC nogal o de madera. Cotizarlas con las medidas tomadas en obra.`, pedido: ['Paños fijos: solo el termopanel, cortado a medida y con el canto sellado, sin marco. Los que se abren: ventana completa con marco, de PVC folio nogal y, aparte, de madera. Precio con y sin colocación y con control solar en las del frente.', ...k.vent.map(lin)] });
+      r('termopanel-m2', 'Termopanel solo, sin marco', `${g.fijos.length} paños fijos; el más grande, de ${fmt(g.mayor.w)} × ${fmt(g.mayor.z)} m`, fijas, 0, PLANO);
+      r('ventana-proyectante', 'Ventanas con marco que abren hacia arriba', `${proy.length}, con su termopanel: ${lista(proy)}`, m2(proy), 0, PLANO);
+      r('ventana-abatible', 'Ventanas con marco que abren de lado', `${abat.length}, una por dormitorio, con su termopanel: sirven de salida de emergencia`, m2(abat), 0, PLANO);
+      r('recargo-control-solar', 'Vidrio con control solar', 'Solo las ventanas del frente', frente, 0, PLANO);
+      r('cerco-ventana', 'Pino cepillado de 2 × 6"', 'Forra los vanos con paños fijos y separa los paños', g.cerco - enteras + g.pies, 15, CALC);
+      r('rodon-ventana', 'Rodón de madera de 20 mm', 'Por dentro y por fuera de cada paño fijo', 2 * g.contorno, 12, CALC);
+      r('sello-ventana', 'Silicona neutra y calzos', 'Por las dos caras del vidrio fijo', 2 * g.contorno, 10, CALC);
+      r('barniz-ventana', 'Barniz para la madera de las ventanas', 'Galones; se repite cada pocos años', 2, 0, EST);
+      mo('mo-termopanel', 'Forrar los vanos y colocar los vidrios fijos', 'Con calzos, sello y rodones', fijas, PLANO);
+      mo('inst-ventana', 'Instalar las ventanas que se abren', 'Con sellos', k.abre, PLANO);
+    } else {
     abre('ventanas', 'casa', 'Ventanas', { pie: `Solo termopanel, sin marco ni PVC, entre rodones de madera. Cotizar el vidrio de las ${k.vent.length} juntas y con las medidas tomadas en obra. El precio del m² es el típico publicado, que va de $65.000 a $120.000. Solo las ${k.hojas.length} hojas que se abren llevan bastidor de madera.`, pedido: [`Solo el termopanel, cortado a medida y con el canto sellado, sin marco. Precio con y sin colocación y con control solar en las del frente${bajas > 0 ? '; templado en las que parten a menos de 80 cm del piso' : ''}.`, ...k.vent.map(lin)] });
     r('termopanel-m2', 'Termopanel solo, sin marco', `${g.fijos.length} paños fijos y ${k.hojas.length} hojas; el más grande, de ${fmt(g.mayor.w)} × ${fmt(g.mayor.z)} m`, k.vidrio, 0, PLANO);
     r('recargo-control-solar', 'Vidrio con control solar', 'Solo las ventanas del frente', frente, 0, PLANO);
@@ -114,6 +129,7 @@ export function lista(m) {
     r('bastidor-abatible', 'Bastidores de madera que abren de lado', 'Uno por dormitorio, sirven de salida de emergencia', abat.length, 0, PLANO);
     r('barniz-ventana', 'Barniz para la madera de las ventanas', 'Galones; se repite cada pocos años', 2, 0, EST);
     mo('mo-termopanel', 'Forrar los vanos y colocar los vidrios', 'Con calzos, sello y rodones', k.vidrio, PLANO);
+    }
   } else {
   abre('ventanas', 'casa', 'Ventanas', { pie: `Cotizar las ${k.vent.length} juntas y por medida: el precio por m² es solo una guía. Marco de PVC negro con termopanel; control solar en las del frente.`, pedido: ['Marco de PVC negro (o folio negro) con termopanel. Precio con y sin instalación, y con control solar en las del frente.', ...k.vent.map(lin)] });
   r('vent-fija-m2', 'Paños fijos grandes', `${fijo.filter((f) => f.q > 1.2).length} paños de más de 1,2 m²`, grande, 0, PLANO);
@@ -130,12 +146,12 @@ export function lista(m) {
   r('puerta-entrada', 'Puerta de entrada', '1,12 × 2,20 m, a la terraza', 1, 0, PLANO);
   r('puerta-logia-alt', 'Puerta de seguridad de la logia', 'Vano de 0,90 × 2,20 m: queda atrás, lejos de la entrada', 1, 0, PLANO);
   r('cerradura-ext', 'Cerraduras de seguridad', 'Puertas exteriores', 2, 0, PLANO);
-  r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
-  r('manilla', 'Manillas con bisagras', 'Puertas interiores que giran', giran.length, 0, PLANO);
-  r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
+  if (giran.length) r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
+  if (giran.length) r('manilla', 'Manillas con bisagras', 'Puertas interiores que giran', giran.length, 0, PLANO);
+  if (corren.length) r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
   if (ocultas.length) {
-    const donde = ocultas.map((p) => p.recinto.toLowerCase()).join(' y ');
-    r('puerta-oculta', 'Puertas escondidas en la pared', `${donde[0].toUpperCase()}${donde.slice(1)}: ${ocultas.map((p) => fmt(p.a - p.de)).join(' y ')} × ${fmt(ocultas[0].dintel)} m. La tabla de afuera está contada con las paredes`, ocultas.length, 0, PLANO);
+    const y = (l) => l.slice(0, -1).join(', ') + (l.length > 1 ? ' y ' : '') + l.at(-1), donde = y(ocultas.map((p) => p.recinto.toLowerCase()));
+    r('puerta-oculta', 'Puertas escondidas en la pared', `${donde[0].toUpperCase()}${donde.slice(1)}: ${y(ocultas.map((p) => fmt(p.a - p.de)))} × ${fmt(ocultas[0].dintel)} m. La tabla de afuera está contada con las paredes`, ocultas.length, 0, PLANO);
     r('herraje-oculta', 'Bisagras, picaporte de rodillo y seguro', 'Un juego por puerta escondida', ocultas.length, 0, PLANO);
     r('pomo-haya', 'Pomos de madera natural', 'Puertas escondidas, por los dos lados', 2 * ocultas.length, 0, PLANO);
     mo('calzar-oculta', 'Calzar las puertas escondidas', 'Cortar la tabla en su lugar para que la línea siga', ocultas.length, PLANO, { fijo: 'puerta' });
@@ -181,10 +197,11 @@ export function lista(m) {
 
   abre('banos', 'casa', 'Baños');
   r('wc', 'WC de doble descarga', visitas ? 'Los dos baños y el de visitas' : 'Los dos baños', 2 + visitas, 0, PLANO);
-  r('vanitorio-doble', 'Vanitorio de 1,50 m, dos lavamanos', 'Suite', 1, 0, PLANO);
+  const dobles = k.mueble('vanitorio').filter((q) => k.frente(q) > 1.35).length; // desde la V48 la suite lleva un solo lavamanos
+  if (dobles) r('vanitorio-doble', 'Vanitorio de 1,50 m, dos lavamanos', 'Suite', dobles, 0, PLANO); else r('vanitorio-suite', 'Vanitorio de 1,20 m, un lavamanos', 'Suite', 1, 0, PLANO);
   r('vanitorio-120', 'Vanitorio de 1,08 m', 'Baño 2', 1, 0, PLANO);
   if (visitas) r('lavamanos-muro', 'Lavamanos chico, colgado del muro', 'Baño de visitas', visitas, 0, PLANO);
-  r('griferia-lavamanos', 'Grifería de lavamanos', '', 3 + visitas, 0, PLANO);
+  r('griferia-lavamanos', 'Grifería de lavamanos', '', 2 + dobles + visitas, 0, PLANO);
   r('tina-180', 'Tina de 1,80 m', 'Suite, sin hidromasaje', 1, 0, PLANO);
   r('griferia-tina', 'Grifería de tina con ducha teléfono', 'Suite', 1, 0, PLANO);
   r('receptaculo', 'Receptáculo de ducha', 'Baño 2, espacio de 2,02 × 0,90 m', 1, 0, PLANO);
@@ -198,7 +215,8 @@ export function lista(m) {
 
   const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
   abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavadora ni secadora.' });
-  r('muebles-cocina', 'Muebles de cocina', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m${k.mueble('aereo').length ? `, con un aéreo de ${fmt(k.frente(k.mueble('aereo')[0]))} m: el precio por metro ya incluye muebles de arriba` : ''}`, bajos, 0, PLANO);
+  const enLogia = k.mueble('aereo').filter((q) => q.espalda === 'S'), aereo = k.mueble('aereo').find((q) => q.espalda !== 'S');
+  r('muebles-cocina', 'Muebles de cocina', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m${aereo ? `, con un aéreo de ${fmt(k.frente(aereo))} m: el precio por metro ya incluye muebles de arriba` : ''}`, bajos, 0, PLANO);
   r('cubierta-cuarzo', 'Cubierta de la cocina', 'Mesón e isla', largo * 0.65 + area([isla]), 5, PLANO);
   r('lavaplatos', 'Lavaplatos', '', 1, 0, PLANO);
   r('griferia-cocina', 'Grifería de cocina', '', 1, 0, PLANO);
@@ -207,6 +225,8 @@ export function lista(m) {
   r('campana-cocina', 'Campana con salida afuera', '', 1, 0, EST);
   r('lavadero', 'Lavadero con mueble', 'Logia', 1, 0, EST);
   r('cubierta-postformada', 'Cubierta sencilla', `Mesón de la logia, ${fmt(k.frente(mLogia))} m`, k.frente(mLogia), 0, PLANO);
+
+  if (enLogia.length) r('mueble-logia', 'Mueble sobre la lavadora y la secadora', `Colgado, ${fmt(k.frente(enLogia[0]))} m, para la ropa blanca`, k.frente(enLogia[0]), 0, PLANO);
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
   abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });

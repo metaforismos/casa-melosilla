@@ -1,6 +1,6 @@
 // La luz de un momento real: dónde está el sol y cuánta luz de día llega a cada muro, piso y cielo de la casa, con sus rebotes.
 // Es cálculo puro, sin pantalla: corre aparte (`dia-obrero.js`) y también en las pruebas. Cielo despejado siempre.
-import { tramo, altoVano, altoAutos, paneles } from './geometria.js';
+import { MARCO, tramo, altoVano, altoAutos, paneles } from './geometria.js';
 
 export const ANCHO = 16, ALTO = 12, TOPE = 3.7; // cada cara de una pieza se calcula en 16 × 12 puntos; los muros, hasta 3,70 m de alto
 export const LUGAR = [-33.3, -71.4]; // Casablanca
@@ -39,6 +39,13 @@ export function sobreElCerro(m, [x, y, z]) { const p = Math.hypot(x, y), cerro =
 
 const LADOS = ['O', 'E', 'N', 'S']; // caras 0 a 3; 4 es el piso y 5, el cielo
 const ROCE = 0.02;
+/** Cuánto vidrio queda en una ventana cuya hoja lleva marco de PVC (V48), comparado con el bastidor de 5 cm que ya cuenta el 0,62. */
+function conMarco(m, v) {
+  const h = v.hoja ?? (v.abre ? v : null); if (!m.interior?.hojas || !h) return 1;
+  const w = h.a - h.de, z = v.dintel - (h.ante ?? v.ante), limpio = (e) => (w - 2 * e) * (z - 2 * e), todo = (v.a - v.de) * (v.dintel - v.ante);
+  return 1 - (limpio(0.05) - limpio(MARCO)) / (todo - w * z + limpio(0.05));
+}
+
 /** Cada rectángulo de cada recinto, con su cielo y los vanos de sus cuatro lados. `abierta(clave)` dice si esa puerta está abierta. */
 export function piezas(m, abierta = () => false) {
   const { cielo, techoAlto, pendiente, espesorTecho } = m.alturas;
@@ -67,7 +74,7 @@ export function piezas(m, abierta = () => false) {
     const medio = (v.de + v.a) / 2, lado = (s) => pieza(...(t.h ? [medio, t.fijo + s * (t.esp / 2 + 0.05)] : [t.fijo + s * (t.esp / 2 + 0.05), medio])), [p, q] = [lado(-1), lado(1)];
     const base = { de: v.de, a: v.a, z0: v.ante ?? 0, z1: v.dintel, z1b: v.dintelA ?? v.dintel, esp: t.esp, clave };
     for (const [i, j, k] of [[p, q, t.h ? 3 : 1], [q, p, t.h ? 2 : 0]]) if (i >= 0) {
-      const o = { ...base, va: j, t: !vidrio ? 1 : j >= 0 ? 0.85 : v.traslucido ? 0.5 : 0.62 }; // lo que pasa por el vidrio, con su marco y algo de polvo
+      const o = { ...base, va: j, t: !vidrio ? 1 : j >= 0 ? 0.85 : (v.traslucido ? 0.5 : 0.62) * conMarco(m, v) }; // lo que pasa por el vidrio, con su marco y algo de polvo
       if (j < 0) { o.luz = fuera.length; fuera.push({ pieza: i, lado: k, v: o }); }
       P[i].vanos[k].push(o);
     }

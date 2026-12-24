@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ultima } from '../herramientas/ficha.mjs';
 import { sol, momento, enChile, haciaElSol, claridad, sobreElCerro, piezas, repartir, enElPiso, adelante } from '../publico/dia.js';
 
-const m = JSON.parse(readFileSync(new URL('../modelo/v31.json', import.meta.url))), G = Math.PI / 180;
+const m = JSON.parse(readFileSync(new URL(`../modelo/${ultima()}.json`, import.meta.url))), G = Math.PI / 180;
 const cerca = (a, b, tol, que) => assert.ok(Math.abs(a - b) <= tol, `${que}: ${a.toFixed(2)}, se esperaba ${b} ± ${tol}`);
 const puertas = m.muros.filter((w) => !w.ext).flatMap((w) => w.vanos.map((_, i) => `${w.id}:${i}`));
 const luz = (mes, h, abiertas = [], mas = {}) => { const s = sol(momento(2027, mes, 21, h)), c = claridad(s.alto), dir = haciaElSol(s); return repartir({ m, abiertas, dir, solLux: c.sol * sobreElCerro(m, dir), cieloLux: c.cielo, rayos: 0.25, ...mas }); };
@@ -47,7 +48,7 @@ test('nunca entra más luz de la que hay afuera, y de noche solo alumbra la lám
 
 test('lo que uno tiene delante no atraviesa puertas cerradas', () => {
   const casa = piezas(m), [x] = adelante(casa, 11.5, 3.82, Math.PI); cerca(x, 10, 0.01, 'desde el living se pasa al pasillo');
-  const [, y] = adelante(casa, 5.8, 5, -Math.PI / 2); assert.ok(y > 4.5, 'desde el dormitorio 2 no se pasa al pasillo');
+  const [, y] = adelante(casa, 5.8, 5, -Math.PI / 2); assert.ok(y > 4.5, 'desde el dormitorio de Alicia no se pasa al pasillo');
 });
 
 test('la luz no se crea ni se pierde: lo que da una lámpara es lo que absorben las superficies y sale por la ventana', () => {

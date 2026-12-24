@@ -1,0 +1,53 @@
+// Lo que se toca en el 3D tiene que estar en la lista de materiales, y la lista pública no puede llevar lo que es interno.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loQueEs, loSuyo, panosDe, AFUERA } from '../publico/materiales.js';
+import { piezasAfuera, techosCostado } from '../publico/geometria.js';
+import { ultima } from '../herramientas/ficha.mjs';
+import { paraLaCasa, presupuesto, cargarPrecios } from '../docs/materiales/armar.mjs';
+
+const m = JSON.parse(readFileSync(new URL('../modelo/' + `${ultima()}`.replace(/(\.json)?$/, '.json'), import.meta.url)));
+const crudo = readFileSync(new URL('../publico/materiales.json', import.meta.url), 'utf8'), lista = JSON.parse(crudo), filas = lista.partidas.flatMap((p) => p.filas), claves = new Set(filas.map((f) => f.clave));
+const esta = (q, de) => assert.ok(q && (q.nombre || claves.has(q)), `${de}: ${JSON.stringify(q)} no está en la lista`);
+
+test('materiales.json está al día con la última versión', () => {
+  assert.equal(lista.version, m.id);
+  assert.deepEqual(lista, JSON.parse(JSON.stringify(paraLaCasa(m))), 'correr node docs/materiales/armar.mjs');
+});
+
+test('la lista pública suma lo mismo que el presupuesto, solo en materiales', () => {
+  const suma = filas.reduce((s, f) => s + (f.opciones.find((o) => o.id === f.clave) ?? f.opciones[0]).total, 0), presu = presupuesto(m, cargarPrecios()).flatMap((p) => p.renglones).filter((r) => !r.mo).reduce((s, r) => s + r.total, 0);
+  assert.ok(Math.abs(suma - presu) < 5, `${suma} y ${presu}`);
+  assert.equal(new Set(filas.map((f) => f.clave)).size, filas.length, 'una fila por material');
+});
+
+test('la lista pública no lleva mano de obra, notas internas ni precios de colaborador dichos como tales', () => {
+  assert.doesNotMatch(crudo, /colaborador|intelligence\.|franklin|stock|"mo-|"nota"|carla/i);
+  for (const f of filas) for (const o of f.opciones) if (o.url) assert.match(o.url, /^https:\/\//, f.clave);
+});
+
+test('cada ventana, puerta y clóset muestra lo suyo, y entre todos suman lo de la lista', () => {
+  const suma = {}, sumar = (clave, s) => { assert.ok(s?.q > 0, clave); suma[clave] = (suma[clave] ?? 0) + s.q; }, fila = (c) => filas.find((f) => f.clave === c), vistos = new Set();
+  for (const muro of m.muros) for (const vano of muro.vanos) {
+    const de = { muro, vano }, h = muro.de[1] === muro.a[1], en = (l, z) => (h ? [l, muro.de[1], z] : [muro.de[0], l, z]);
+    if (vano.tipo !== 'ventana') { const c = loQueEs(m, { mat: 'pared', p: en(vano.de, 1), de }); if (fila(c).q > 1) sumar(c, loSuyo(m, c, { p: en(vano.de, 1), de })); continue; }
+    if (vano.hoja || vano.abre) { const c = loQueEs(m, { mat: 'vidrio', de, hoja: true }), s = loSuyo(m, c, { p: en(vano.de, 1), de }); sumar(c, s); vistos.add(s.q.toFixed(3)); }
+    for (const [a, b, z0, z1] of panosDe(vano)) for (const mat of ['vidrio', 'rodon']) { const p = en((a + b) / 2, (z0 + z1) / 2), c = loQueEs(m, { mat, p, de }), s = loSuyo(m, c, { p, de }); sumar(c, s); if (mat === 'vidrio') vistos.add(s.q.toFixed(3)); }
+  }
+  for (const mueble of m.muebles.filter((q) => q.tipo === 'closet')) sumar('closet-medida', loSuyo(m, 'closet-medida', { de: { mueble } }));
+  for (const [c, q] of Object.entries(suma)) assert.ok(Math.abs(q - fila(c).q) < 0.01, `${c}: ${q} y la lista dice ${fila(c).q}`);
+  for (const c of ['ventana-proyectante', 'ventana-abatible', 'termopanel-m2', 'rodon-ventana', 'puerta-oculta', 'closet-medida']) assert.ok(suma[c], c);
+  assert.ok(vistos.size > 8, 'las ventanas no valen todas lo mismo'); assert.equal(loSuyo(m, 'tabla-interior', { p: [1, 1, 1] }), null, 'una pared muestra el total'); assert.deepEqual(loSuyo(m, 'wc', { p: [1, 1, 1], de: { mueble: {} } }), {}, 'un WC, el precio de uno');
+});
+
+test('todo mueble, ventana, puerta y pieza de afuera lleva a un material de la lista', () => {
+  const mats = ['madera', 'mueble', 'interiorMueble', 'loza', 'cromo', 'espejo', 'foco', 'cristal', 'pomo', 'piedra', 'oscuro', 'acero', 'tubo', 'pared', 'marco'];
+  for (const q of m.muebles) for (const mat of mats) for (const alto of [0.5, 2]) esta(loQueEs(m, { mat, p: [(q.rect[0] + q.rect[2]) / 2, (q.rect[1] + q.rect[3]) / 2, alto], de: { mueble: q } }), `${q.tipo}, ${mat}`);
+  for (const muro of m.muros) for (const vano of muro.vanos) for (const mat of ['vidrio', 'traslucido', 'rodon', 'hoja', 'pared', 'pomo', 'marco', 'cerco']) for (const hoja of [true, false]) esta(loQueEs(m, { mat, p: [0, 0, 1], de: { muro, vano }, hoja }), `${muro.id}, ${vano.tipo}, ${mat}`);
+  for (const q of piezasAfuera(m)) { assert.ok(q.es && AFUERA[q.es], `una pieza de afuera sin nombre: ${JSON.stringify(q.r0)}`); esta(loQueEs(m, { mat: q.mat, de: { afuera: q.es } }), q.es); }
+  for (const mat of ['bloque', 'oscuro', 'acero', 'ladrillo']) esta(loQueEs(m, { mat, de: { quincho: true } }), `quincho, ${mat}`);
+  for (const mat of ['zinc', 'pared', 'ceramica', 'maderato', 'banoPiso', 'terraza', 'autos', 'acceso', 'losa', 'divisor', 'fibro']) esta(loQueEs(m, { mat, p: [1, 1, 1] }), mat);
+  assert.ok(techosCostado(m).length); for (const mat of ['cubierta', 'zinc', 'blanco', 'vidrio', 'marco', 'panel', 'foco']) esta(loQueEs(m, { mat, p: [1, 1, 2.5], techo: true }), `techo, ${mat}`);
+  assert.equal(loQueEs(m, { mat: 'hoja-de-arbol', p: [40, 20, 3] }), undefined, 'un árbol no es de la lista');
+});

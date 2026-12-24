@@ -33,39 +33,43 @@ export const centroFuego = (q) => q.ducto?.en ?? [(q.fuego[0] + q.fuego[1]) / 2,
 
 /** Todo lo que va pegado por fuera (V44): el gabinete del gas y su cañería, las canaletas con sus bajadas y las salidas por el muro. `tubo` marca los redondos. */
 export function piezasAfuera(m) {
-  const l = [], pieza = (r, z0, z1, mat = 'oscuro') => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'afuera' });
-  const tubo = ([a, b, e], [c, d, f], k, mat = 'oscuro') => { const x = a === c ? k : 0, y = b === d ? k : 0, z = e === f ? k : 0, r = [Math.min(a, c) - x, Math.min(b, d) - y, Math.max(a, c) + x, Math.max(b, d) + y]; l.push({ r0: r, r1: r, z0: Math.min(e, f) - z, z1: Math.max(e, f) + z, mat, tipo: 'afuera', tubo: true }); };
+  let es; // qué es la pieza, para la ficha del material
+  const l = [], pieza = (r, z0, z1, mat = 'oscuro') => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'afuera', es });
+  const tubo = ([a, b, e], [c, d, f], k, mat = 'oscuro') => { const x = a === c ? k : 0, y = b === d ? k : 0, z = e === f ? k : 0, r = [Math.min(a, c) - x, Math.min(b, d) - y, Math.max(a, c) + x, Math.max(b, d) + y]; l.push({ r0: r, r1: r, z0: Math.min(e, f) - z, z1: Math.max(e, f) + z, mat, tipo: 'afuera', tubo: true, es }); };
   if (m.gas) {
-    const { gabinete: { rect: [a, b, c, d], z: [z0, z1], radier }, caneria } = m.gas, medio = (a + c) / 2;
+    const { gabinete: { rect: [a, b, c, d], z: [z0, z1], radier }, caneria } = m.gas, medio = (a + c) / 2; es = 'gabinete';
     pieza(radier, -m.alturas.losa, z0, 'bloque'); pieza([a, b, c, d], z0, z1 - 0.03); pieza([a - 0.03, b - 0.03, c + 0.03, d], z1 - 0.03, z1);
     for (const [u, v] of [[a + 0.03, medio - 0.01], [medio + 0.01, c - 0.03]]) for (const [z, y] of [[z0 + 0.12, 0.12], [z1 - 0.3, 0.12], [z0 + 0.32, 0.72]]) pieza([u, b - 0.012, v, b], z, z + y, 'marco'); // dos puertas, cada una con ventilación abajo y arriba
-    caneria.slice(1).forEach((p, i) => tubo(caneria[i], p, 0.011));
+    es = 'caneria'; caneria.slice(1).forEach((p, i) => tubo(caneria[i], p, 0.011));
   }
-  for (const { rect: [a, b, c, d], z: [z0, z1], bajadas } of m.lluvia?.canaletas ?? []) { pieza([a, b, c, d], z0, z1); for (const [x, y] of bajadas) tubo([x, y, -m.alturas.losa], [x, y, z0], m.lluvia.bajada / 2); }
+  for (const { rect: [a, b, c, d], z: [z0, z1], bajadas } of m.lluvia?.canaletas ?? []) { es = 'canaleta'; pieza([a, b, c, d], z0, z1); es = 'bajada'; for (const [x, y] of bajadas) tubo([x, y, -m.alturas.losa], [x, y, z0], m.lluvia.bajada / 2); }
   for (const { rect: [a], aparatos } of (m.electrico?.equipos ?? []).filter((q) => q.aparatos)) { // inversor y baterías, colgados del muro de los autos (V46)
     for (const { tipo, de, a: hasta, z: [z0, z1], fondo } of aparatos) {
-      const c = a + fondo; pieza([a + 0.02, de, c, hasta], z0, z1, tipo === 'caja' ? 'bloque' : 'loza');
+      const c = a + fondo; es = tipo; pieza([a + 0.02, de, c, hasta], z0, z1, tipo === 'caja' ? 'bloque' : 'loza');
       if (tipo === 'inversor') pieza([c, de + 0.17, c + 0.004, hasta - 0.17], z1 - 0.16, z1 - 0.09, 'oscuro');
       if (tipo === 'bateria') pieza([c, de + 0.05, c + 0.004, de + 0.08], z0 + 0.12, z1 - 0.12, 'oscuro');
     }
     const y0 = Math.min(...aparatos.map((q) => q.de)), y1 = Math.max(...aparatos.map((q) => (q.tipo === 'caja' ? q.a : 0))); // la canaleta que junta los cables
-    const caja = aparatos.find((q) => q.tipo === 'caja'); if (caja) { pieza([a, y0 + 0.15, a + 0.04, y1 - 0.1], caja.z[0] + 0.1, caja.z[0] + 0.14, 'bloque'); for (const q of aparatos) if (q !== caja) pieza([a, (q.de + q.a) / 2 - 0.02, a + 0.04, (q.de + q.a) / 2 + 0.02], caja.z[0] + 0.14, q.z[0], 'bloque'); }
+    const caja = aparatos.find((q) => q.tipo === 'caja'); es = 'caja'; if (caja) { pieza([a, y0 + 0.15, a + 0.04, y1 - 0.1], caja.z[0] + 0.1, caja.z[0] + 0.14, 'bloque'); for (const q of aparatos) if (q !== caja) pieza([a, (q.de + q.a) / 2 - 0.02, a + 0.04, (q.de + q.a) / 2 + 0.02], caja.z[0] + 0.14, q.z[0], 'bloque'); }
   }
   if (m.electrico?.afuera) { // luces de afuera (V47): bajo las vigas del techo o en el muro
-    const { d, fondo } = m.electrico.afuera, t = m.techoAutos, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z' }); };
-    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, altoAutos(t, x) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y' }); } }
+    const { d, fondo } = m.electrico.afuera, t = m.techoAutos, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z', es: 'luz' }); };
+    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, altoAutos(t, x) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y', es: 'luz' }); } }
   }
   for (const q of m.muebles) {
     if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
-      const { en: [x], alto } = q.ducto, y = fondoCasa(m) + (m.muros.find((w) => w.ext)?.esp ?? 0) / 2, k = 0.04;
+      const { en: [x], alto } = q.ducto, y = fondoCasa(m) + (m.muros.find((w) => w.ext)?.esp ?? 0) / 2, k = 0.04; es = 'estufa';
       tubo([x, y, alto], [x, y + 0.16, alto], k); tubo([x, y + 0.16, alto], [x, y + 0.22, alto], k + 0.012);
     }
-    if (q.tipo === 'calefont') { const { en: [x, y], alto } = q.ducto; tubo([x, y, alto], [x, y + 0.22, alto], 0.05, 'loza'); }
+    if (q.tipo === 'calefont') { const { en: [x, y], alto } = q.ducto; es = 'calefont'; tubo([x, y, alto], [x, y + 0.22, alto], 0.05, 'loza'); }
   }
   return l;
 }
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
+
+/** Lo que tapa por lado el marco y la hoja de una ventana de PVC que se abre (V48). Medida de referencia. */
+export const MARCO = 0.105;
 
 /** Dónde se guarda el pellet: mueble propio (V44) o un pedazo de un mesón, `pellet: { de, a, sacos }` (V46). */
 export function lugarPellet(m) {
@@ -196,7 +200,7 @@ export function cajas(q) {
     case 'lavadora': return [caja(a, b, 0, c, d, 0.85, 'loza')];
     case 'torre': return [caja(a, b, 0, c, d, 0.85, 'loza'), caja(a, b, 0.87, c, d, 1.72, 'loza')]; // secadora sobre lavadora
     case 'lavamanos': return [caja(a, b, 0.7, c, d, 0.85, 'loza')]; // chico, colgado del muro
-    case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
+    case 'congelador': return [caja(a, b, 0, c, d, q.bajo ? 0.85 : 1.75, 'loza')]; // `bajo`: cabe bajo un mesón
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
     case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo; con `muro` (V44) sube por dentro hasta `alto` y ahí cruza el muro (`piezasAfuera` pone lo que asoma)
       if (q.ducto.muro) { const { en: [x, y], alto } = q.ducto, k = 0.04, tubo = q.ducto.color ?? 'oscuro'; return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), caja(x - k, d, 0.16, x + k, y - k, 0.24, tubo), caja(x - k, y - k, 0.12, x + k, y + k, alto + k, tubo), caja(x - k, y + k, alto - k, x + k, y + 0.14, alto + k, tubo)]; }

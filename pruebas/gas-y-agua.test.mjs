@@ -77,7 +77,7 @@ for (const n of [...new Set(['v44', ultima()])]) {
   });
 }
 
-test('Las versiones sin gas no cambian: nada pegado por fuera', () => { for (const v of ['v08', 'v27', 'v43']) assert.equal(piezasAfuera(leer(v)).length, 0); assert.ok(esAlta({ ante: 2.6 })); });
+test('Sin gas, lluvia ni equipos no hay nada pegado por fuera', () => { const m = leer(ultima()); assert.ok(piezasAfuera(m).length > 10); assert.equal(piezasAfuera({ ...m, gas: undefined, lluvia: undefined, electrico: undefined, muebles: [] }).length, 0); assert.ok(esAlta({ ante: 2.6 })); });
 
 test('V45: el techo se abre sobre el fuego y solo ahí', () => {
   const v44 = leer('v44'), m = leer('v45'), t = m.techoAutos, [a, b, c, d] = t.abierto, q = m.quincho, [x, y] = centroFuego(q);

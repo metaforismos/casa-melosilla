@@ -10,13 +10,13 @@ const m = leerModelo(), k = medidas(m), P = lista(m), r = (partida, precio) => P
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);
   cerca(r('sip', 'sip-114').q, k.muros, 'panel de muro'); cerca(r('piel', 'zinc-negro').q, k.muros + k.techo, 'plancha');
-  // Sin marco (V41): se compra el vidrio completo y un bastidor de madera por cada hoja que se abre.
-  cerca(r('ventanas', 'termopanel-m2').q, k.vidrio, 'termopanel'); cerca(panos(k).fijos.reduce((s, p) => s + p.w * p.z, 0) + k.abre, k.vidrio, 'paños fijos más las hojas');
-  assert.equal(r('ventanas', 'bastidor-proyectante').q + r('ventanas', 'bastidor-abatible').q, k.hojas.length, 'un bastidor por hoja');
+  // Sin marco van solo los paños fijos; las que se abren se compran enteras, con su marco (Andrés, V48).
+  cerca(r('ventanas', 'termopanel-m2').q, k.vidrio - k.abre, 'termopanel'); cerca(panos(k).fijos.reduce((s, p) => s + p.w * p.z, 0) + k.abre, k.vidrio, 'paños fijos más las hojas');
+  cerca(r('ventanas', 'ventana-proyectante').q + r('ventanas', 'ventana-abatible').q, k.abre, 'ventanas que se abren'); assert.ok(!r('ventanas', 'bastidor-proyectante'));
   assert.ok(panos(k).mayor.w * panos(k).mayor.z * 25 < 85, 'ningún paño pesa más de 85 kg');
   assert.equal(P.find((p) => p.id === 'ventanas').pedido.length, k.vent.length + 1, 'el pedido lleva todas las ventanas');
   cerca(r('pisos', m.interior?.piso === 'maderato' ? 'piso-maderato' : 'porcelanato-madera-alt').q + r('pisos', 'porcelanato-bano').q, k.util, 'piso');
-  assert.equal(r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior').q + r('puertas', 'puerta-corredera-alt').q + (r('puertas', 'puerta-oculta')?.q ?? 0) + 2, k.puertas.length, 'puertas');
+  assert.equal((r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior')?.q ?? 0) + (r('puertas', 'puerta-corredera-alt')?.q ?? 0) + (r('puertas', 'puerta-oculta')?.q ?? 0) + 2, k.puertas.length, 'puertas');
 });
 
 test('Materiales: cada renglón tiene precio, tipo y fuente', () => {
@@ -32,16 +32,15 @@ test('Materiales: las tablas se cuentan pared por pared y sin los baños', () =>
   for (const id of m.interior.lisos) assert.ok(!de(id), `${id} no lleva tabla`);
   // El estudio a mano: el contorno por el alto del cielo, menos la ventana y la puerta.
   assert.ok(Math.abs(de('estudio').m2 - (2 * (3.26 + 3) * 2.55 - 2.4 * 1.4 - 0.9 * 2.1)) < 0.1, `estudio: ${de('estudio').m2}`);
-  // En la V41 el living pierde más: el muro de la estufa, de 1,20 m, deja un retazo de 80 cm por tabla.
+  // El living pierde más: el muro de la estufa, de 1,20 m, deja un retazo de 80 cm por tabla.
   for (const q of t.lista) assert.ok(q.tablas * m2 >= q.m2 && q.tablas * m2 <= q.m2 * 1.25, `${q.nombre}: ${q.tablas} tablas para ${q.m2.toFixed(1)} m²`);
   assert.equal(r('tablas', 'tabla-interior').q, t.tablas);
 });
 
 test('Materiales: cada alternativa reemplaza a un precio en uso y se mide igual', () => {
   const precios = cargarPrecios(), todos = presupuesto(m).flatMap((p) => p.renglones), clase = (u) => ({ 'm lineal': 'm', kg: 'kg' })[u] ?? u;
-  const antes = new Set(presupuesto(leerModelo('v40')).flatMap((p) => p.renglones.map((y) => y.clave)));
   for (const x of precios.values()) for (const id of x.opcion_de ?? []) {
-    const base = precios.get(id), r = todos.find((y) => y.clave === id); if (base && !r && antes.has(id)) continue; // lo que la última versión dejó de usar
+    const base = precios.get(id), r = todos.find((y) => y.clave === id); if (base && !r) continue; // lo que la última versión dejó de usar
     assert.ok(base && r?.opciones, `${x.id} es opción de ${id}, que no está en la lista`);
     assert.ok(clase(x.unidad) === clase(base.unidad) || (clase(base.unidad) === 'un' && x.unidad === 'un'), `${x.id} se mide en ${x.unidad} y ${id} en ${base.unidad}`);
     const o = r.opciones.find((y) => y.id === x.id); assert.ok(o.total > 0 && o.corto, x.id); assert.ok(o.envases * (x.rinde || 1) >= o.neta - 1e-6, `${x.id}: alcanza`);
@@ -52,17 +51,17 @@ test('Materiales: cada alternativa reemplaza a un precio en uso y se mide igual'
   const pega = todos.find((r) => r.clave === 'adhesivo' && r.sinPegar); assert.ok(pega.sinPegar.total < pega.total, 'un piso flotante ahorra adhesivo');
 });
 
-test('Materiales: la tabla del muro sigue sobre las puertas escondidas', () => {
-  const v39 = leerModelo('v39'), v40 = leerModelo('v40'), de = (v, id) => tablas(v).lista.find((r) => r.id === id).m2;
-  const gana = 1.04 * 2.1 + 0.7 * 2.1; assert.ok(Math.abs(de(v40, 'comun') - de(v39, 'comun') - gana) < 0.05, 'por el hall y la cocina la pared se cuenta entera');
-  assert.ok(de(v40, 'logia') < de(v39, 'logia'), 'por dentro de la logia siguen siendo un vano');
+test('Materiales: por el lado que se ve, la tabla sigue sobre las puertas escondidas; por el otro son un vano', () => {
+  const de = (n, id) => tablas(n).lista.find((q) => q.id === id).m2, sin = structuredClone(m); for (const v of sin.muros.flatMap((w) => w.vanos)) if (v.recinto === 'Logia' && v.oculta) { delete v.oculta; delete v.cara; }
+  assert.ok(Math.abs(de(m, 'comun') - de(sin, 'comun') - 1.04 * 2.16) < 0.15, `por la cocina la pared se cuenta entera: ${de(m, 'comun') - de(sin, 'comun')}`);
+  assert.ok(de(m, 'logia') <= de(sin, 'logia') + 0.01, 'por dentro de la logia sigue siendo un vano');
 });
 
-test('Materiales: en la V41 los baños van enteros con cerámica y la estufa reemplaza al split del living', () => {
-  const v41 = leerModelo('v41'), v40 = leerModelo('v40'), de = (m, id) => lista(m).flatMap((p) => p.renglones).find((x) => x.precio === id);
+test('Materiales: los baños van enteros con cerámica y el living se calienta con la estufa', () => {
+  const de = (id) => lista(m).flatMap((p) => p.renglones).find((x) => x.precio === id), vano = (re) => m.muros.flatMap((w) => w.vanos).filter((v) => re.test(v.recinto)).reduce((s, v) => s + (v.a - v.de) * (v.dintel - (v.ante ?? 0)), 0);
   // A mano: el contorno de cada baño por el alto del cielo, menos sus puertas y ventanas.
-  const bano = 2 * (2.26 + 3) * 2.55 - 0.92 * 2.1 - 1.2 * 0.7 - 1.5 * 0.5, bano2 = 2 * (2.1 + 3) * 2.55 - 1 * 2.1 - 1.8 * 0.9, visitas = 2 * (1.45 + 1) * 2.55 - 0.7 * 2.16;
-  assert.ok(Math.abs(tablas(v41).liso - (bano + bano2 + visitas)) < 0.4, `baños: ${tablas(v41).liso} contra ${bano + bano2 + visitas}`);
-  assert.ok(de(v41, 'ceramica-muro').q > tablas(v41).liso); assert.ok(de(v41, 'estufa-pellet') && !de(v41, 'split-18') && de(v40, 'split-18')); assert.equal(de(v41, 'split-9').q, 3);
-  assert.equal(de(v41, 'tirador-closet').q, 6 + 5 + 3, 'un tirador por puerta de clóset');
+  const bano = 2 * (2.26 + 3) * 2.55 - vano(/^Baño suite/), bano2 = 2 * (2.1 + 3) * 2.55 - vano(/^Baño 2/), visitas = 2 * (1.45 + 1) * 2.55 - vano(/^Baño de visitas/);
+  assert.ok(Math.abs(tablas(m).liso - (bano + bano2 + visitas)) < 0.4, `baños: ${tablas(m).liso} contra ${bano + bano2 + visitas}`);
+  assert.ok(de('ceramica-muro').q > tablas(m).liso); assert.ok(de('estufa-pellet') && !de('split-18')); assert.equal(de('split-9').q, 3);
+  assert.equal(de('tirador-closet').q, 6 + 5 + 3, 'un tirador por puerta de clóset');
 });

@@ -1,0 +1,17 @@
+{
+ "puerta-entrada": {
+  "opcion": "entrada-oregon",
+  "elegido": true,
+  "fecha": "2026-12-24T22:44:04.805Z"
+ },
+ "wc": {
+  "opcion": "wc-riva",
+  "elegido": true,
+  "fecha": "2026-12-24T22:50:57.242Z"
+ },
+ "pavimento-terraza": {
+  "opcion": "pastelon-serena",
+  "elegido": true,
+  "fecha": "2026-12-24T23:04:05.484Z"
+ }
+}

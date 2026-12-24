@@ -1,6 +1,6 @@
 // Mide cuántos cuadros por segundo da el 3D girando y caminando.
-// Uso: node herramientas/fluidez.mjs v30            como el MacBook (1280 × 760, doble resolución)
-//      node herramientas/fluidez.mjs v30 telefono   como un teléfono
+// Uso: node herramientas/fluidez.mjs v48            como el MacBook (1280 × 760, doble resolución)
+//      node herramientas/fluidez.mjs v48 telefono   como un teléfono
 // Con otras cosas corriendo en el computador el número baja: medir solo.
 import { abrir, elegir, nitida } from './navegador.mjs';
 

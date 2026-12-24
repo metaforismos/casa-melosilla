@@ -25,6 +25,7 @@ function cota({ eje, en, puntos, clave, nota }) {
 function mueblePlanta(q) {
   const [a, b, c, d] = q.rect;
   if (q.tipo === 'calefont') return linea(a, b, a, d, 'proyeccion') + linea(a, d, c, d, 'proyeccion') + linea(a, b, c, b, 'proyeccion');
+  if (q.tipo === 'aereo' && q.espalda === 'S') return linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo') return linea(a, d, c, d, 'proyeccion') + linea(c, b, c, d, 'proyeccion'); // pasa por encima del corte
   const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
@@ -243,7 +244,7 @@ export function electrico(m, { capa = 'todo', circuito = null } = {}) {
   return {
     caja: [-0.9, -0.9, 33.4, 13.2],
     svg: `${fondoTenue(m, techado)}${nombres}${trazos}${ver.map(pieza).join('')}${leyenda}`,
-    piezas: ver, circuitos: circuitos(m),
+    leyenda, piezas: ver, circuitos: circuitos(m),
   };
 }
 /** La planta en gris, para poner encima un plano de instalaciones. */
@@ -262,6 +263,7 @@ export function agua(m) {
   const techo = rect(...tr.rect, 'cae-techo') + [...vidriosDe(T), ...(T.plancha ? [T.plancha] : [])].map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
   const nota = (x, y, t, c = 'n-agua', extra) => texto(x, y, t, `${extra === undefined ? 't-m ' : ''}halo ${c}`, extra), [a, b, c, d] = g;
   const filas = [['agua-canal', 'Canaleta'], ['agua-tubo', 'Agua del techo, por un tubo cerrado'], ['agua-dren', 'Dren de grava: junta el agua que se filtra del cerro'], ['agua-corona', 'Zanja sobre el talud: desvía el agua que baja del cerro'], ['gas-linea', 'Cañería de gas, por fuera']];
+  const leyenda = filas.map(([k, t], i) => { const x = 3.4 + (i % 2) * 15.5, y = 12.6 + Math.floor(i / 2) * 0.85; return linea(x, y, x + 1.1, y, k) + texto(x + 1.4, y, t, '', 'dy=".35em"'); }).join('');
   return {
     caja: [-5.2, -4.7, 40.4, 20],
     svg: fondoTenue(m, techadoTenue(m)) + techo + caida
@@ -272,7 +274,8 @@ export function agua(m) {
       + nota(tr.rect[2] / 2, 7.65, `El techo cae ${porciento(m.alturas.pendiente)} hacia el cerro`) + nota(T.rect[0] + 8.4, 3.1, `Cae ${porciento(T.pendiente)} hacia afuera`)
       + nota(6.3, -0.42, 'Tres bajadas') + nota(pozos[0][0] + 0.8, pozos[0][1], 'Pozo que infiltra', 'n-agua', 'dy=".35em"') + nota(pozos[1][0], pozos[1][1] + 1.05, 'Pozo que infiltra')
       + nota((a + c) / 2, b - libre - 0.2, `Gas: 2 balones de 45 kg, con ${libre} m libre`, 'n-gas') + nota(cf.rect[0] - 0.75, 1.12, 'Calefont', 'n-gas') + nota(es.ducto.en[0], fondoCasa(m) + 1.05, 'La estufa bota por el muro', 'n-gas') + (m.muebles.some((q) => q.tipo === 'bodega') ? nota(pe[2] + 0.12, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'dy=".35em"') : nota((pe[0] + pe[2]) / 2, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'text-anchor="middle" dy=".35em"'))
-      + filas.map(([k, t], i) => { const x = 3.4 + (i % 2) * 15.5, y = 12.6 + Math.floor(i / 2) * 0.85; return linea(x, y, x + 1.1, y, k) + texto(x + 1.4, y, t, '', 'dy=".35em"'); }).join(''),
+      + leyenda,
+    leyenda,
   };
 }
 

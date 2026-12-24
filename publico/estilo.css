@@ -161,20 +161,58 @@ svg * { vector-effect: non-scaling-stroke; }
 #circuitos button { display: grid; grid-template-columns: 26px 1fr; gap: 0 6px; width: 100%; padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--linea); } #circuitos button:hover { background: var(--velo); } #circuitos button[aria-pressed="true"] { background: var(--marca-velo); }
 #circuitos b { font-weight: 640; font-variant-numeric: tabular-nums; } #circuitos small { grid-column: 2; font-size: 13px; color: var(--suave); }
 
-@media (max-width: 900px) {
-  html, body { height: auto; }
-  header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 14px; overflow-x: auto; scrollbar-width: none; } nav button { white-space: nowrap; flex: none; }
-  main { display: block; }
-  #mesa { height: calc(100svh - 104px); min-height: 460px; }
-  /* Una sola fila que se desliza: con una parada por espacio, el menú no le quita alto al 3D. */
-  #opciones { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 16px 0; } #opciones button { flex: none; padding: 8px 0; }
-  #opciones .accion { position: sticky; right: -16px; margin: 0 -16px 0 auto; padding: 8px 16px 8px 14px; background: linear-gradient(90deg, transparent, #fff 12px); } #opciones span.accion { padding-block: 0; }
-  #luz { padding: 6px 14px 8px; background: rgb(255 255 255 / .88); } #luz input { height: 24px; } #luz p { margin-top: 2px; } .fila-luz button { padding: 6px 0; }
-  #recorrido { flex-wrap: wrap; padding: 12px 16px; } #recorrido p { flex: 1 0 100%; min-height: 3em; } #recorrido button { padding: 0 8px; } #recorrido #despues { flex: 1; }
-  #mapa { display: none; }
-  #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #punto { left: 16px; max-width: calc(100% - 32px); } #guia { padding: 8px 16px; }
-  aside { border-left: 0; border-top: 1px solid var(--linea); padding: 16px; overflow: visible; }
-  #nueva { margin: -16px -16px 16px; padding: 16px; }
+/* Materiales: la ficha de lo que se toca y la lista */
+.en-chico { display: none; }
+#ficha { position: absolute; z-index: 5; right: 16px; top: 14px; width: 320px; max-height: calc(100% - 128px); overflow-y: auto; padding: 14px 16px 16px; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; }
+#ficha p { margin: 0; } #ficha h2 { padding-right: 40px; margin: 0; } #ficha .producto { color: var(--suave); }
+#ficha .cerrar { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; font-size: 22px; line-height: 1; color: var(--suave); }
+#ficha .precio { margin-top: 8px; font-size: 24px; font-weight: 640; letter-spacing: -.01em; line-height: 1.25; } #ficha .cuanto { font-size: 14px; } #ficha .casa { margin-top: 8px; font-size: 14px; color: var(--suave); }
+#ficha .tienda { margin-top: 8px; } #ficha .tienda a { display: inline-block; padding: 4px 0; touch-action: manipulation; color: var(--vidrio-linea); font-weight: 620; } #ficha small { display: block; font-size: 13px; font-weight: 400; color: var(--suave); }
+#ficha fieldset { border: 0; border-top: 1px solid var(--linea); margin: 10px 0 0; padding: 8px 0 0; } #ficha legend { float: left; width: 100%; padding: 0; font-weight: 620; } #ficha legend + * { clear: both; }
+#ficha label { display: grid; grid-template-columns: 20px 1fr auto; gap: 0 8px; align-items: start; padding: 7px 0; line-height: 1.35; cursor: pointer; } #ficha input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--tinta); } #ficha label b { font-weight: 500; }
+#ficha .pie { position: sticky; bottom: -16px; padding: 8px 0 16px; margin-bottom: -16px; background: var(--fondo); display: flex; align-items: center; gap: 14px; margin-top: 12px; } #ficha .pie strong { font-weight: 620; } #ficha .pie button { min-height: 44px; border-radius: 8px; color: var(--suave); } #ficha .pie .principal { flex: 1; background: var(--tinta); color: #fff; font-weight: 620; }
+#lista { position: absolute; inset: 0; overflow-y: auto; padding: 14px 24px 32px; background: var(--fondo); } #lista > * { max-width: 680px; }
+@media (min-width: 901px) { #dibujo:has(#ficha:not([hidden])) #lista { padding-right: 352px; } }
+#lista .total { margin: 0 0 6px; } #lista .total strong { font-size: 24px; font-weight: 640; }
+#lista details { padding: 0; } #lista summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 48px; } #lista summary::-webkit-details-marker { display: none; }
+#lista b { font-weight: inherit; white-space: nowrap; }
+#lista details button { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 8px 0 8px 14px; text-align: left; line-height: 1.35; border-top: 1px solid var(--linea); } #lista details button:hover { background: var(--velo); } #lista small { display: block; font-size: 13px; color: var(--suave); }
+
+#dibujo:has(#tresd:not([hidden])) #aviso { background: var(--tinta); }
+
+/* Teléfono, parado o acostado: el dibujo llena la pantalla, abajo van las vistas y el resto sube en hojas. */
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  html, body { overflow: hidden; } body { height: 100dvh; }
+  .en-chico { display: revert; }
+  #luz-reloj { min-height: 44px; } #ficha .tienda a { padding: 11px 0; }
+  header { order: 2; display: block; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--linea); } h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 0; } nav button { min-height: 52px; padding: 0; font-size: clamp(12.5px, 3.6vw, 14px); white-space: nowrap; border: 0; } nav button[aria-current] { box-shadow: inset 0 3px var(--tinta); }
+  nav :is([data-vista="terreno"], [data-vista="fachada"], [data-vista="corte"], [data-vista="materiales"]) { display: none; }
+  main { display: block; } #mesa { position: relative; height: 100%; }
+  #recorrido { gap: 6px; padding: 4px 8px; } #recorrido p, #centrar, .nota-3d, #mapa, #circuitos, #barra :is(.sep, #menos, #mas), #luz .supone { display: none; }
+  #recorrido :is(#antes, #despues) { flex: none; width: 56px; min-height: 48px; padding: 0; background: none; color: var(--texto); font-size: 28px; line-height: 1; font-weight: 400; }
+  #recorrido #lugar { flex: 1; min-width: 0; white-space: nowrap; min-height: 48px; color: var(--texto); font-size: 17px; font-weight: 620; } #lugar::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #utiles { position: absolute; z-index: 2; left: 10px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 8px; } #utiles button { min-height: 44px; padding: 0 14px; background: rgb(255 255 255 / .94); border: 1px solid var(--linea); border-radius: 8px; } #utiles button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  #lienzo { height: calc(100% - 66px); } #lienzo:not(.media) .menor { display: none; }
+  #barra { left: 10px; bottom: 10px; } #barra button { min-height: 46px; } #aviso { left: 10px; bottom: 66px; } #dibujo:has(#tresd:not([hidden])) #aviso { bottom: 14px; } #punto { left: 10px; bottom: 66px; max-width: calc(100% - 20px); } #gesto { bottom: 14px; }
+  #guia { flex-basis: 20dvh; padding: 6px 12px; }
+  #luz { left: 10px; bottom: 10px; width: auto; right: 10px; max-width: 420px; padding: 4px 14px 8px; } #luz input { height: 36px; } #luz p { margin: 0; } #luz-dice { min-height: 0; } .fila-luz button { min-height: 44px; padding: 0; } #luz-no { width: 44px; margin: 0 -14px 0 0; }
+  /* Hojas */
+  #velo { position: fixed; inset: 0; z-index: 20; background: rgb(21 55 49 / .3); }
+  #opciones, aside { display: none; }
+  [data-hoja="opciones"] #opciones, [data-hoja="mas"] aside, [data-hoja="nota"] aside, #ficha { position: fixed; z-index: 30; inset: auto 0 0; width: auto; max-height: 72dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--fondo); border: 0; border-radius: 14px 14px 0 0; }
+  [data-hoja="opciones"] #opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-content: start; } #opciones :is(h2, .accion, .ancha) { grid-column: 1 / -1; } #opciones h2 { margin: 10px 0 2px; color: var(--suave); font-size: 14px; font-weight: 500; } #opciones h2:first-child { margin-top: 0; }
+  #opciones button { min-height: 46px; padding: 4px 0; color: var(--texto); font-size: 16px; line-height: 1.25; border-bottom: 1px solid var(--linea); } #opciones button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--tinta); }
+  [data-hoja="mas"] aside, [data-hoja="nota"] aside { display: block; } [data-hoja="nota"] aside > :not(#nueva) { display: none; } #nueva { margin: 0; padding: 0; background: none; } .fila button { min-height: 44px; }
+  #otras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; } #otras button { min-height: 48px; padding: 0 8px; border: 1px solid var(--linea); border-radius: 8px; } #otras .version { grid-column: 1 / -1; } .version select { width: 100%; max-width: none; min-height: 44px; font-size: 16px; }
+  aside summary { min-height: 44px; display: list-item; align-content: center; } details { padding: 4px 0; }
+  #ficha { max-height: 48dvh; box-shadow: 0 -1px var(--linea); } #ficha label { min-height: 44px; }
+  #lista { padding: calc(14px + env(safe-area-inset-top)) 16px 24px; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  nav button { min-height: 44px; } #guia { display: none; } #gesto { left: 10px; transform: none; max-width: calc(100% - 330px); } #lienzo { height: 100%; } #barra { flex-direction: column; } #barra button { width: 100%; }
+  #recorrido { position: absolute; z-index: 2; right: 10px; bottom: 10px; width: 290px; padding: 0; background: rgb(255 255 255 / .94); border: 1px solid var(--linea); border-radius: 8px; } #luz { right: auto; width: 380px; }
+  [data-hoja="opciones"] #opciones { grid-template-columns: repeat(4, 1fr); max-height: 86dvh; } [data-hoja="ficha"] #ficha { inset: 0 0 0 auto; width: min(360px, 48%); max-height: none; border-radius: 0; box-shadow: -1px 0 var(--linea); }
 }
 .nota-3d { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 3px 8px; max-width: 70%; border-radius: 6px; background: rgb(255 255 255 / .85); font-size: 13px; color: #33463f; }
 @media (pointer: fine) and (min-width: 701px) { #gesto { max-width: min(430px, calc(100% - 340px)); } }

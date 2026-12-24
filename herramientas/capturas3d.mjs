@@ -1,5 +1,5 @@
 // Mira el 3D sin abrir el navegador: guarda una imagen por parada y avisa si la página dio errores.
-// Uso: node herramientas/capturas3d.mjs v30 <carpeta> 'Dormitorio 2,El claro'   (o '*' para todas las paradas; también 'Sin techo')
+// Uso: node herramientas/capturas3d.mjs v48 <carpeta> 'Dormitorio 2,El claro'   (o '*' para todas las paradas; también 'Sin techo')
 //      node herramientas/capturas3d.mjs todas                                    carga cada versión y cuenta los errores
 //      Opcional al final: ancho alto, o «telefono»; y URL=https://casa-melosilla.up.railway.app para mirar la publicada.
 // Necesita el servidor local arriba (preview_start casa-melosilla).

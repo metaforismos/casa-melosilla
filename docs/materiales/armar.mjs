@@ -1,5 +1,5 @@
 // Junta las cantidades del modelo con los precios y arma la página privada de materiales y cotizaciones.
-// Uso: node docs/materiales/armar.mjs [v30]   → local/materiales/index.html (se publica como página privada en Claude; no va en el servidor)
+// Uso: node docs/materiales/armar.mjs [v30]   → local/materiales/index.html (página privada en Claude: lleva mano de obra y total) y publico/materiales.json (lo que muestra la página de la casa)
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { leerModelo, lista, medidas } from './cantidades.mjs';
@@ -39,10 +39,34 @@ export function presupuesto(m, precios = cargarPrecios()) {
   return partidas;
 }
 
+/**
+ * Lo que muestra la página de la casa: los materiales con su proveedor, su link y su precio, y las alternativas. Es abierta: no lleva mano de obra, notas ni de dónde sale un descuento.
+ * Una misma cosa que va en dos partes (el zinc de la casa y el del garage) es una sola fila.
+ */
+export function paraLaCasa(m, precios = cargarPrecios()) {
+  const filas = new Map(), partidas = [];
+  const opcion = (o, id) => ({ id, nombre: o.corto, tienda: o.tienda?.replace(/ \(precio colaborador\)/, '') ?? '', url: /intelligence\.eglo/.test(o.url) ? '' : o.url, un: o.precioUn, unidad: o.unidad, formato: o.entero ? o.formato ?? '' : '', cuantos: o.envases, entero: o.entero, total: o.total, ...(o.tipo === 'estimado' ? { estimado: true } : {}) });
+  for (const p of presupuesto(m, precios)) {
+    const suyas = [];
+    for (const r of p.renglones) {
+      if (r.mo) continue;
+      const ops = r.opciones ? r.opciones.map((o) => opcion(o, o.id)) : [opcion(r, r.clave)], ya = filas.get(r.clave);
+      if (ya) { for (const o of ya.opciones) { const x = ops.find((q) => q.id === o.id); o.cuantos += x.cuantos; o.total += x.total; } ya.q += r.q; continue; }
+      const f = { clave: r.clave, que: r.que, para: r.para, q: r.q, unidad: r.unidad, opciones: ops, ...(r.elegido ? { elegido: true } : {}) }; filas.set(r.clave, f); suyas.push(f);
+    }
+    if (suyas.length) partidas.push({ nombre: p.nombre, filas: suyas });
+  }
+  return { version: m.id, partidas };
+}
+/** Lo que ya se marcó como elegido en la página de la casa. */
+const elegidos = () => fetch('https://casa-melosilla.up.railway.app/api/elecciones', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : {}), () => ({}));
+
 if (process.argv[1]?.endsWith('armar.mjs')) {
   const m = leerModelo(process.argv[2] ?? ultima()), partidas = presupuesto(m), k = medidas(m), todas = partidas.flatMap((p) => p.renglones), total = todas.reduce((s, r) => s + r.total, 0);
   const datos = { version: m.nombre, imprevistos: IMPREVISTOS, planta: Math.round(k.planta), partidas };
+  datos.elecciones = await elegidos();
   mkdirSync(SALIDA, { recursive: true });
+  if (!process.env.PRECIOS) writeFileSync(aqui('../../publico/materiales.json'), JSON.stringify(paraLaCasa(m)) + '\n');
   const busca = (id) => todas.find((r) => r.precio === id), ven = partidas.find((p) => p.id === 'ventanas'), poli = cargarPrecios().get('policarbonato'), un = (v) => (v / 1e6).toFixed(1).replace('.', ',');
   const MAESTROS = /^(mo-|inst-(ventana|split|estufa)|colocar-puerta|montaje-vigas)/, imp = 1 + IMPREVISTOS / 100, maestros = todas.filter((r) => MAESTROS.test(r.precio)).reduce((s, r) => s + r.total, 0);
   // Con constructora: 1,24 a 1,53 veces la obra sin el profesional a cargo (docs/revision/informe-constructor.md, sección 5).

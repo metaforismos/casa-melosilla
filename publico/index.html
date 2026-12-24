@@ -22,6 +22,8 @@
     <button type="button" data-vista="agua" hidden>Agua y gas</button>
     <button type="button" data-vista="fachada">Fachadas</button>
     <button type="button" data-vista="corte">Cortes</button>
+    <button type="button" data-vista="materiales" hidden>Materiales</button>
+    <button type="button" id="mas-vistas" class="en-chico">Más</button>
   </nav>
 </header>
 <main>
@@ -49,6 +51,9 @@
           <button type="button" data-tecla="ArrowRight" aria-label="Girar a la derecha"><svg viewBox="0 0 16 16"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button>
         </div>
       </div>
+      <div id="lista" hidden></div>
+      <div id="utiles" class="en-chico" role="toolbar" aria-label="Opciones del 3D"></div>
+      <section id="ficha" aria-label="Material" hidden></section>
       <div id="barra" role="toolbar" aria-label="Herramientas del dibujo">
         <button type="button" id="medir" aria-pressed="false">Medir</button>
         <button type="button" id="anotar" aria-pressed="false">Anotar</button>
@@ -63,11 +68,16 @@
     <div id="recorrido" hidden>
       <p aria-live="polite"></p>
       <button type="button" id="antes">Anterior</button>
+      <button type="button" id="lugar" class="en-chico" aria-haspopup="true"></button>
       <button type="button" id="despues"></button>
     </div>
     <div id="guia" hidden><svg id="mini" role="img" aria-label="Planta guía: desde dónde se mira"></svg></div>
   </section>
+  <div id="velo" hidden></div>
   <aside aria-label="Notas y superficies">
+    <div id="otras" class="en-chico">
+      <button type="button" data-ir="fachada">Fachadas</button><button type="button" data-ir="corte">Cortes</button><button type="button" data-ir="terreno">Terreno</button><button type="button" data-ir="materiales">Materiales y precios</button>
+    </div>
     <form id="nueva" hidden>
       <label for="nueva-texto">Tu nota sobre este punto</label>
       <textarea id="nueva-texto" rows="3" placeholder="Ej.: agrandar esta ventana hasta el piso"></textarea>

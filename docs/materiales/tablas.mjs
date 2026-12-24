@@ -19,7 +19,7 @@ export function caras(m) {
         const visto = r && !closets.some((q) => en(q.rect, x, y, 0.04)), piso = visto && mesones.some((q) => en(q.rect, x, y, 0.09)) ? 0.9 + m.interior.salpicadero : (w.base ?? 0);
         const techo = visto && Math.min(altoMuro(m, w, y), m.cieloRaso.recintos.includes(r.id) ? altoCieloRaso(m, y) : m.alturas.cielo);
         if (cara && (!visto || cara.recinto !== r || cara.piso !== piso)) { l.push(cara); cara = null; }
-        if (visto) { cara ??= { muro: w, vanos: [...w.vanos.filter((v) => !(v.oculta && v.cara === s)), ...(w.ext === 'N' ? m.muebles.filter((q) => q.tipo === 'aereo').map((q) => ({ de: q.rect[0], a: q.rect[2], ante: q.base, dintel: q.alto })) : [])], recinto: r, piso, liso: lisos.includes(r.id), de: u - PASO / 2, techo: [] }; cara.techo.push(techo); cara.a = u + PASO / 2; }
+        if (visto) { cara ??= { muro: w, vanos: [...w.vanos.filter((v) => !(v.oculta && v.cara === s)), ...(t.h ? m.muebles.filter((q) => q.tipo === 'aereo' && Math.abs((s > 0 ? q.rect[1] : q.rect[3]) - t.fijo - (s * t.esp) / 2) < 0.03).map((q) => ({ de: q.rect[0], a: q.rect[2], ante: q.base, dintel: q.alto })) : [])], recinto: r, piso, liso: lisos.includes(r.id), de: u - PASO / 2, techo: [] }; cara.techo.push(techo); cara.a = u + PASO / 2; }
       }
     }
   }

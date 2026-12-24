@@ -5,7 +5,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { constants, copyFile, mkdir, readFile, writeFile, rename, readdir, stat } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
-import { extname, join, normalize, sep } from 'node:path';
+import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('.', import.meta.url));
@@ -44,6 +44,17 @@ const leerNotas = async () => JSON.parse(await readFile(archivoNotas, 'utf8').ca
 async function guardarNotas(notas) {
   await writeFile(archivoNotas + '.tmp', JSON.stringify(notas, null, 2) + '\n');
   await rename(archivoNotas + '.tmp', archivoNotas);
+}
+// Lo elegido en la lista de materiales: { clave: { opcion, elegido, fecha } }.
+const archivoElegidos = join(dirname(archivoNotas), 'elecciones.json');
+const leerElegidos = async () => JSON.parse(await readFile(archivoElegidos, 'utf8').catch((e) => { if (e.code === 'ENOENT') return '{}'; throw e; }));
+async function elegir({ clave, opcion }) {
+  const f = JSON.parse(await readFile(join(publico, 'materiales.json'), 'utf8')).partidas.flatMap((p) => p.filas).find((x) => x.clave === clave);
+  if (!f || (opcion !== null && !f.opciones.some((o) => o.id === opcion))) throw Object.assign(new Error('Ese material no está en la lista'), { estado: 400 });
+  return enFila(async () => {
+    const l = await leerElegidos(); l[clave] = opcion === null ? { opcion: f.clave, elegido: false } : { opcion, elegido: true, fecha: new Date().toISOString() };
+    await writeFile(archivoElegidos + '.tmp', JSON.stringify(l, null, 1) + '\n'); await rename(archivoElegidos + '.tmp', archivoElegidos); return l;
+  });
 }
 // Las escrituras van en fila para que dos notas seguidas no se pisen.
 let fila = Promise.resolve();
@@ -85,11 +96,12 @@ function probar(req, intento) {
   fallas.set(ip, { n: f && ahora < f.hasta ? f.n + 1 : 1, hasta: ahora + 15 * 60e3 });
   return false;
 }
-// Sin clave cualquiera puede escribir notas: 30 por dirección cada 15 minutos.
+// Sin clave cualquiera puede escribir: 30 notas por dirección cada 15 minutos. Marcar materiales es un toque, así que tiene su propio tope.
+const TOPES = { notas: 30, elecciones: 200 };
 const escrituras = new Map();
-function frenar(req) {
-  const ip = quien(req), ahora = Date.now(), e = escrituras.get(ip), n = e && ahora < e.hasta ? e : { n: 0, hasta: ahora + 15 * 60e3 };
-  if (++n.n > 30) throw Object.assign(new Error('Demasiadas notas seguidas. Prueba de nuevo en 15 minutos'), { estado: 429 });
+function frenar(req, que) {
+  const TOPE = TOPES[que], ip = `${que} ${quien(req)}`, ahora = Date.now(), e = escrituras.get(ip), n = e && ahora < e.hasta ? e : { n: 0, hasta: ahora + 15 * 60e3 };
+  if (++n.n > TOPE) throw Object.assign(new Error('Demasiados cambios seguidos. Prueba de nuevo en 15 minutos'), { estado: 429 });
   if (escrituras.size > 5000) escrituras.clear();
   escrituras.set(ip, n);
 }
@@ -128,13 +140,20 @@ async function api(req, ruta) {
   // La página lo consulta seguido: cambia cuando Claude edita el modelo, contesta una nota o publica.
   if (req.method === 'GET' && ruta === '/api/sello') {
     const marcas = await Promise.all([archivoNotas, ...(await versiones()).map((v) => join(modelos, v + '.json'))].map((f) => stat(f).then((s) => s.mtimeMs, () => 0)));
-    if (remota) selloNotas = await enPublicada('/api/sello').then((s) => s.notas, () => selloNotas);
-    return { notas: remota ? selloNotas : marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1, codigo: await codigo() };
+    let elegidos = await stat(archivoElegidos).then((s) => s.mtimeMs, () => 0);
+    if (remota) await enPublicada('/api/sello').then((s) => { selloNotas = s.notas; elegidos = s.elegidos ?? elegidos; }, () => {});
+    return { elegidos, notas: remota ? selloNotas : marcas[0], modelo: Math.max(...marcas.slice(1)), versiones: marcas.length - 1, codigo: await codigo() };
   }
   if (remota && ruta.startsWith('/api/notas')) {
     if (req.method === 'POST') return enPublicada(ruta, await cuerpo(req));
     if (ruta !== '/api/notas') return null;
     return enPublicada(ruta).then((n) => enFila(async () => { if (JSON.stringify(n) !== JSON.stringify(await leerNotas())) await guardarNotas(n); return n; }), () => leerNotas());
+  }
+  if (ruta === '/api/elecciones') {
+    const datos = req.method === 'POST' ? await cuerpo(req) : undefined;
+    // Si la publicada es anterior a esto, lo elegido queda en datos/elecciones.json: subirlo al publicar.
+    if (remota) return enPublicada(ruta, datos).catch((e) => { if (e.estado !== 404) throw e; return datos ? elegir(datos) : leerElegidos(); });
+    return datos ? elegir(datos) : leerElegidos();
   }
   if (req.method === 'GET' && ruta === '/api/notas') return leerNotas();
   if (req.method === 'POST' && ruta === '/api/notas') {
@@ -188,7 +207,7 @@ const servidor = createServer(async (req, res) => {
     }
     if (!autorizado(req)) return String(req.headers.accept).includes('text/html') ? pedirClave(401) : json(401, { error: 'Falta la clave' });
     if (ruta.startsWith('/api/')) {
-      if (abierta && req.method === 'POST') frenar(req);
+      if (abierta && req.method === 'POST') frenar(req, ruta === '/api/elecciones' ? 'elecciones' : 'notas');
       const r = await api(req, ruta);
       return r === null ? json(404, { error: 'No existe' }) : json(200, r);
     }

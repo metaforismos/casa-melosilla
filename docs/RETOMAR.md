@@ -3,22 +3,23 @@
 Punto de partida para seguir otro día. Al 24-dic-2026.
 
 ## Dónde quedó
-- **V47** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
+- **V48** publicada el 24-dic en https://casa-melosilla.up.railway.app, sin clave, con el OK de Andrés. Falta que valide el mapa (vista «Terreno»): la ubicación del árbol se verifica en otra sesión, con fotos y medidas.
 - **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida. La V31 no cambia la planta: paredes interiores de tabla blanca de 5", puertas lisas y una parada del 3D en cada espacio, con baños, cocina y logia dibujados.
 - La V32 trae lo que pidió el 24-dic: dormitorio de Alicia, estudio, cocina en L, recibidor, tina de 1,80 m y más ventana en los baños. Se van la despensa y el clóset de abrigos, unos 5,6 m³ de guardado; el ala de mesón y los clósets nuevos devuelven cerca de 1,4 m³. Si hace falta más, caben muebles altos en la cocina.
 - La V33 agranda el dormitorio de Alicia (16,4 m²) y achica el 3 (11,5 m²). El 3 es para las visitas, con cama de plaza y media (V46): quedan 60 cm a los pies y no puede ceder más.
-- La V40 esconde en la pared las puertas de la logia y del baño de visitas, sin pilastra. Falta que un carpintero confirme el detalle (canto, resorte, picaporte de rodillo) y le ponga precio: hoy es estimado.
+- Las ocho puertas interiores van escondidas en la pared, sin pilastra (dos desde la V40, todas desde la V48). Falta que un carpintero confirme el detalle (canto, resorte, picaporte de rodillo) y le ponga precio: hoy es estimado.
 - La V41 cambia comedor por living, suma TV y estufa a pellet, deja dos ventanas al frente, saca los marcos de las ventanas, enchapa los baños completos y pasa el refrigerador a la esquina de la terraza. Falta: el manual de la estufa que se compre (las distancias son de otro modelo Amesti) y un vidriero que cotice el termopanel solo. Con los precios publicados, pasar a dos ventanas ahorra cerca de $0,8 M y sacar el marco casi nada.
 - La V42 sube las dos ventanas del frente del living comedor a 0,80 m, en línea con la del costado (idea de Andrés), y trae el **plano eléctrico** (vista «Eléctrico»): 19 circuitos, 43 enchufes, luces, interruptores, tablero y respaldo. La luz baja entre 1 % y 14 % según la hora (cálculo propio).
 - La V43 sube también la ventana del dormitorio principal: todas las de abajo del frente van de 0,80 a 2,20 m.
 - La V46 trae gas, agua lluvia y pellet (vista «Agua y gas»), y el quincho sin campana, con el techo abierto sobre el fuego. Falta: ver en el lugar si con viento entra humo a la terraza; un instalador de gas autorizado que declare el TC6 y confirme el enchufe del mesón al otro lado del muro de los balones; un calefont de cámara estanca con precio en Chile (no se encontró); un instalador autorizado Amesti que confirme la salida de la estufa; y niveles del dren y de los pozos con el topógrafo.
 - La V47 baja de 58 a 26 los focos embutidos, con los modelos de EGLO que eligió Andrés, reparte 12 lámparas en el cielo de la terraza, el quincho y el garage (este con sensor) y cambia a zinc el techo sobre los autos. Falta: que Andrés diga si quiere luz neutra (4000 K, la que eligió) o cálida (3000 K, el gemelo 74104); y pedir el certificado SEC vigente de cada modelo antes de comprar, porque varios figuraban sin certificar en febrero de 2026 y sin eso el instalador no puede firmar el TE1.
+- La V48 deja el baño de la suite con una ventana y un lavamanos, abre una ventana en el vestidor, permite tocar los materiales en el 3D y rehace la página para el teléfono. También junta el agua de la suite en una pared, pone lavadora y secadora lado a lado y da marco de PVC nogal a las doce ventanas que se abren: falta que Andrés confirme nogal o madera y que el congelador quede bajo el mesón. Centra la estufa y las dos ventanas del living comedor (Andrés: «simetría es importante»; el árbol se verifica en otra sesión, con fotos y medidas). El baño de la suite recibe ahora cerca del 40 % de la luz de día de la V47, y el 75 % en las tardes de verano (cálculo propio, con el marco descontado): si a Andrés le parece oscuro, agrandar la ventana sobre la tina. Todo el vidrio es transparente (Andrés). Falta su opinión sobre la distribución del clóset (barra larga, cajones y repisas, doble barra), que es propuesta. Los clósets de Alicia y del dormitorio 3 siguen sin interior dibujado.
 - Del plano eléctrico falta: que un instalador autorizado por la SEC lo calcule y firme el TE1 (no se sabe si Franklin lo es); empalme trifásico o monofásico (la casa pide cerca de 18 kW con las reglas del RIC 03); dónde van la bomba, el medidor y las máquinas del aire acondicionado; que confirme el lugar del inversor y las baterías (muro de los autos, sobre fibrocemento), que las dos marcas sean compatibles y las distancias de sus manuales. Los tubos de la isla, el sofá, la terraza y los autos se dejan antes de hormigonar.
-- En la página de materiales Andrés compara producto y proveedor y marca lo elegido: leer la colección `elecciones` antes de tocar precios.
+- Lo elegido se marca en el sitio (`/api/elecciones`) o en la página privada (colección `elecciones`): leer los dos antes de tocar precios.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V47 (cerca de $195 M con imprevistos, con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V48 (cerca de $195 M con imprevistos, con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
@@ -48,7 +49,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida la planta de la V47, el plano eléctrico, el de agua y gas y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+1. Andrés valida la planta de la V48, el plano eléctrico, el de agua y gas y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
 
@@ -60,7 +61,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
 | Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
-| Materiales, precios y cotizaciones de la V47 | Página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
+| Materiales, precios y cotizaciones de la V48 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |
@@ -73,7 +74,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 
 ## Herramientas
 - `npm test`: medidas, vanos, muebles y vistas.
-- `node docs/materiales/armar.mjs`: cruza las cantidades del modelo con `docs/materiales/precios/*.json` y arma `local/materiales/index.html`. Ver `docs/materiales/README.md`.
+- `node docs/materiales/armar.mjs`: cruza las cantidades del modelo con `docs/materiales/precios/*.json` y arma `local/materiales/index.html` (privada) y `publico/materiales.json` (la del sitio). Ver `docs/materiales/README.md`.
 - `node herramientas/ficha.mjs`: escribe `docs/ficha.md` desde la última versión. `npm test` falla si quedó atrás.
 - `node herramientas/capturas3d.mjs v30 <carpeta> 'Dormitorio 2,El claro'`: imágenes del 3D por parada. Con `todas` carga cada versión y cuenta los errores.
 - `node herramientas/fluidez.mjs v30`: cuadros por segundo, como el MacBook o como un teléfono.

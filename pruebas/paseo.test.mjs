@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { RADIO, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, despejado, esRueda, ruta } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
+import { ultima } from '../herramientas/ficha.mjs';
 
 const versiones = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url))));
-const v25 = versiones.find((m) => m.id === 'v25');
+const hoy = versiones.find((m) => m.id === ultima());
 const adentro = (s, [x, y], e = 0) => s.some(([a, b, c, d]) => x > a - e && x < c + e && y > b - e && y < d + e);
 const recinto = (m, id) => m.recintos.find((r) => r.id === id);
 const en = (m, id, [x, y]) => recinto(m, id).rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
@@ -37,8 +38,8 @@ test('Las paradas a pie parten fuera de los muros', () => {
   for (const m of versiones) for (const p of paradas(m).filter((q) => q.de[2] < 3)) assert.ok(!adentro(solidos(m), p.de), `${m.id}: ${p.id}`);
 });
 
-for (const id of ['v25', 'v27']) test(`${id}: de los autos se entra por la puerta y se llega caminando a cada pieza`, () => {
-  const v = versiones.find((m) => m.id === id), s = solidos(v), pasos = new Set(), clave = ([x, y]) => `${Math.round(x * 5)},${Math.round(y * 5)}`;
+for (const v of versiones) test(`${v.id}: de los autos se entra por la puerta y se llega caminando a cada pieza`, () => {
+  const s = solidos(v), pasos = new Set(), clave = ([x, y]) => `${Math.round(x * 5)},${Math.round(y * 5)}`;
   let borde = [paradas(v).find((p) => p.id === 'autos').de.slice(0, 2)];
   pasos.add(clave(borde[0]));
   const vistos = [];
@@ -53,16 +54,15 @@ for (const id of ['v25', 'v27']) test(`${id}: de los autos se entra por la puert
 });
 
 test('Un clic en el piso lleva ahí; en una puerta, al otro lado mirando hacia adentro; en un muro, antes de tocarlo', () => {
-  const s = solidos(v25), afuera = [28.5, 4.4];
-  assert.deepEqual(destino(v25, s, afuera, [27, 5.2, -0.02]), { en: [27, 5.2], piso: true });
-  const p = puertas(v25).find((q) => !q.h && Math.abs(q.centro[1] - 4.36) < 0.01), [x, y] = p.centro;
-  const d = destino(v25, s, afuera, [x + 0.05, y, 1.2]);
+  const s = solidos(hoy), p = puertas(hoy).find((q) => q.centro[0] === 19), [x, y] = p.centro, afuera = [22.5, y];
+  assert.deepEqual(destino(hoy, s, afuera, [21, 5.2, -0.02]), { en: [21, 5.2], piso: true });
+  const d = destino(hoy, s, afuera, [x + 0.05, y, 1.2]);
   assert.ok(d.en[0] < x - 0.8 && Math.cos(d.giro) < -0.8, JSON.stringify(d));
-  const vuelta = destino(v25, s, d.en, [x, y, 1.2]);
+  const vuelta = destino(hoy, s, d.en, [x, y, 1.2]);
   assert.ok(vuelta.en[0] > x + 0.8 && vuelta.giro === 0);
-  const muro = destino(v25, s, [28.5, 6], [x + 0.1, 6, 1.5]);
+  const muro = destino(hoy, s, [22.5, 5.6], [x + 0.1, 5.6, 1.5]);
   assert.ok(muro.en[0] > x + 0.7 && !muro.piso);
-  assert.equal(destino(v25, s, [21, 5], [21.5, 6, 3.3]), null); // el cielo no lleva a ninguna parte
+  assert.equal(destino(hoy, s, [15, 4], [15.5, 5, 3.3]), null); // el cielo no lleva a ninguna parte
 });
 
 test('Al cruzar una puerta se pasa por su centro y se llega mirando el lugar, nunca hacia atrás', () => {
@@ -84,19 +84,19 @@ test('Al cruzar una puerta se pasa por su centro y se llega mirando el lugar, nu
 });
 
 test('Desde el aire se baja a lo que se tocó: adentro si es el techo, y mirando el muro si es un muro', () => {
-  const s = solidos(v25), arriba = [36, 20.2], techo = bajada(v25, s, arriba, [21, 5, 3.5]);
-  assert.ok(bajoTecho(v25, ...techo.en) && techo.giro === undefined);
-  const muro = bajada(v25, s, arriba, [22, 10.2, 1.5]);
-  assert.ok(!bajoTecho(v25, ...muro.en) && Math.hypot(muro.en[0] - 22, muro.en[1] - 10.2) > 1, JSON.stringify(muro));
-  assert.ok(Math.cos(muro.giro - Math.atan2(10.2 - muro.en[1], 22 - muro.en[0])) > 0.99);
+  const s = solidos(hoy), arriba = [30, 20], techo = bajada(hoy, s, arriba, [15, 4, 3.5]);
+  assert.ok(bajoTecho(hoy, ...techo.en) && techo.giro === undefined);
+  const muro = bajada(hoy, s, arriba, [16, 9, 0.5]);
+  assert.ok(!bajoTecho(hoy, ...muro.en) && Math.hypot(muro.en[0] - 16, muro.en[1] - 9) > 1, JSON.stringify(muro));
+  assert.ok(Math.cos(muro.giro - Math.atan2(9 - muro.en[1], 16 - muro.en[0])) > 0.99);
 });
 
 test('Al llegar no se queda de cara a un muro si hay un lado abierto', () => {
-  const s = solidos(v25), p = [24.1, 4.36];
+  const s = solidos(hoy), p = [18.2, 4.36];
   assert.ok(despejado(s, p, mirarAbierto(s, p, 0.3)) >= 2);
   assert.equal(mirarAbierto(s, p, Math.PI), Math.PI);
-  assert.ok(!adentro(s, librar(s, [21, 0.02]), RADIO - 0.01));
-  assert.equal(nivel(v25, 21, 5), 0);
+  assert.ok(!adentro(s, librar(s, [15, 0.02]), RADIO - 0.01));
+  assert.equal(nivel(hoy, 15, 4), 0);
 });
 
 test('Dos dedos en el trackpad no se confunden con la rueda de un mouse', () => {

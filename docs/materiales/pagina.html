@@ -94,7 +94,7 @@ const D = /*DATOS*/null;
 const $ = (s, e = document) => e.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pesos = (v) => '$' + Math.round(v).toLocaleString('es-CL'), mill = (v) => '$' + (v / 1e6).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M', num = (v, d = 1) => v.toLocaleString('es-CL', { maximumFractionDigits: d });
 const GRUPOS = [['casa', 'La casa', '--zinc'], ['afuera', 'Terraza, autos y sol', '--vidrio'], ['parcela', 'Parcela, estudios y permiso', '--pasto']], UN = { m2: 'm²', m3: 'm³', un: '', ml: 'm', gl: '', viaje: 'viajes', mes: 'meses', kW: 'kW' };
-let cots = [], db = null, abiertas = new Set(), borrador = null, elecciones = new Map(), mirando = new Set(), PA = D.partidas;
+let cots = [], db = null, abiertas = new Set(), borrador = null, elecciones = new Map(Object.entries(D.elecciones ?? {})), mirando = new Set(), PA = D.partidas;
 
 /** El renglón con el producto elegido o en prueba; sin elección, el de partida. */
 const actual = (r, flota) => { if (r.mo) return r; const e = elecciones.get(r.clave), o = r.opciones?.find((x) => x.id === e?.opcion); return { ...r, ...(o ?? (flota && r.sinPegar) ?? {}), id: undefined, opcion: o?.id ?? r.clave, elegido: e ? !!e.elegido : !!r.elegido }; };
@@ -172,7 +172,7 @@ window.claude?.hot?.snapshot(() => ({ abiertas: [...abiertas], borrador, mirando
 window.claude?.hot?.ready ? window.claude.hot.ready(parte) : parte(window.claude?.hot?.data);
 (async () => {
   db = (await window.claude?.use?.('db')) ?? null; if (!db) return;
-  db.collection(ELE).onSnapshot((s) => { elecciones = new Map(s.docs.map((d) => [d.id, d.data()])); const id = document.activeElement?.id; redibuja(id?.startsWith('f-') ? id.slice(2) : null); }, () => di('No se pudo leer lo que ya elegiste.'));
+  db.collection(ELE).onSnapshot((s) => { elecciones = new Map([...Object.entries(D.elecciones ?? {}), ...s.docs.map((d) => [d.id, d.data()])]); const id = document.activeElement?.id; redibuja(id?.startsWith('f-') ? id.slice(2) : null); }, () => di('No se pudo leer lo que ya elegiste.'));
   db.collection(COL).onSnapshot((s) => { cots = s.docs.map((d) => ({ ...d.data(), id: d.id })); const f = document.activeElement, id = f?.id?.startsWith('f-') ? f.id.slice(2) : null; redibuja(id); }, () => di('No se pudieron leer las cotizaciones guardadas.'));
 })();
 }
