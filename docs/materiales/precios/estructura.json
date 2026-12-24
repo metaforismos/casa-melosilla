@@ -673,5 +673,33 @@
   "tipo": "estimado",
   "fecha": "2026-12-23",
   "nota": "Camión plano ida y vuelta, unos 80 km por tramo"
+ },
+ {
+  "id": "ripio-10",
+  "producto": "Cama de ripio compactada de 10 cm (partida del MINVU, región de Valparaíso)",
+  "formato": "1 m²",
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m2",
+  "fecha": "2026-12-23",
+  "precio": 5300,
+  "tienda": "MINVU",
+  "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+  "tipo": "pagina",
+  "nota": "0,1299 UF × $40.798,57. Incluye ponerla y compactarla: no lleva pérdida ni mano de obra aparte."
+ },
+ {
+  "id": "pino-2x6",
+  "producto": "Pino Certificado Seco Cepillado 2x6 3,2 m",
+  "formato": "pieza 3,2 m",
+  "precio": 8150,
+  "iva_incluido": true,
+  "rinde": 3.2,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=pino%202x6%203.2",
+  "tipo": "pagina",
+  "fecha": "2026-12-23",
+  "nota": "Calza con el núcleo del panel de 160 mm. Leído en el listado de la tienda."
  }
 ]

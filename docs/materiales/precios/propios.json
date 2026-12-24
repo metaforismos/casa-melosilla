@@ -109,6 +109,34 @@
   "url": "https://solarprochile.com",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Sistema instalado, unos $6,5 millones, menos los equipos. Si la lista no incluye IVA, sube $1,2 millones"
+  "nota": "Sistema instalado de 6 kW, unos $6,5 millones según la lista para casas, menos los equipos. Puede sumar traslado a Casablanca"
+ },
+ {
+  "id": "mo-losa",
+  "producto": "Hormigonar una losa de piso",
+  "formato": "1 m²",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "fecha": "2026-12-23",
+  "precio": 20000,
+  "tienda": "OneEstimate",
+  "url": "https://oneestimate.ai/es/blog/precios-mano-obra-construccion-chile-2026",
+  "tipo": "estimado",
+  "nota": "Rango de $15.000 a $22.000"
+ },
+ {
+  "id": "mo-plancha",
+  "producto": "Poner plancha de techo",
+  "formato": "1 m²",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "fecha": "2026-12-23",
+  "precio": 11000,
+  "tienda": "OneEstimate",
+  "url": "https://oneestimate.ai/es/blog/precios-mano-obra-construccion-chile-2026",
+  "tipo": "estimado",
+  "nota": "Mitad del rango de $9.000 a $13.000"
  }
 ]

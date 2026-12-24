@@ -9,3 +9,8 @@ Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SD
 Cambió el plano o un precio: `node docs/materiales/armar.mjs`, `npm test` y volver a publicar `local/materiales/index.html` en el mismo Artifact (slug `08f1e795-228d-4926-918a-59dedd9f2881`, capacidad `db`).
 
 Las cotizaciones que anota Andrés viven en la base de la página, colección `cotizaciones`: `partida`, `proveedor`, `monto` con IVA, `cubre` (`materiales`, `obra` o `todo`), `nota`, `fecha`, `usar`. No se pierden al volver a publicar, pero dependen del `id` de la partida: no cambiarlo.
+
+Reglas (de la revisión de números del 23-dic):
+1. Un precio «colocado» o «instalado» no lleva pérdida ni mano de obra aparte, y no se compara con uno de solo material.
+2. Todo material que se instala tiene un renglón de mano de obra que lo nombra.
+3. Lo que calculó un agente de IA se presenta así, nunca como «el constructor».

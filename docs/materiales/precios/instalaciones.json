@@ -229,7 +229,7 @@
   "producto": "Mano de obra por punto eléctrico (obra nueva)",
   "marca": "",
   "formato": "1 punto",
-  "precio": 25000,
+  "precio": 32500,
   "iva_incluido": false,
   "rinde": 1,
   "unidad": "un",
@@ -237,7 +237,7 @@
   "url": "https://www.cronoshare.cl/cuanto-cuesta/instalar-punto-de-luz",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Piso del rango de $25.000 a $40.000, por ser casa completa"
+  "nota": "Mitad del rango de $25.000 a $40.000"
  },
  {
   "id": "ppr-20",
@@ -334,7 +334,7 @@
   "producto": "Mano de obra red de agua y alcantarillado interior, 2 baños, cocina, logia",
   "marca": "",
   "formato": "1 casa",
-  "precio": 1800000,
+  "precio": 2500000,
   "iva_incluido": false,
   "rinde": 1,
   "unidad": "un",
@@ -342,7 +342,7 @@
   "url": "https://www.cronoshare.cl/cuanto-cuesta/instalacion-gasfiteria-casa",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Parte baja del rango de $1,5 a $5 millones, que incluye materiales"
+  "nota": "Rango de $1,5 a $5 millones, que incluye materiales"
  },
  {
   "id": "termo-bc",
@@ -563,11 +563,11 @@
   "iva_incluido": true,
   "rinde": 1,
   "unidad": "m",
-  "tienda": "Prodalam + supuestos",
+  "tienda": "Prodalam",
   "url": "https://www.prodalam.cl/tuberia-hdpe-flexadren-100mm-50m/p",
   "tipo": "estimado",
   "fecha": "2026-12-23",
-  "nota": "Tubo $3.336, bolón 0,3 m³ $6.600 (supuesto), geotextil $2.250, excavación $1.800, colocación $3.000."
+  "nota": "Tubo, bolón, geotextil, zanja y colocación"
  },
  {
   "id": "inst-fosa",

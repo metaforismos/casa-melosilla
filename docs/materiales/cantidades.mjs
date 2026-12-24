@@ -47,7 +47,7 @@ export function lista(m) {
   r('fierro-10', 'Fierro estriado', 'Cadenas del cimiento: 5 kg por metro', cimiento * 5 + central * 3.5, 7, EST);
   r('alambre', 'Alambre negro', 'Amarras', 6, 0, EST);
   r('malla-acma', 'Malla electrosoldada', 'Radier', k.planta, 10, CALC);
-  r('ripio', 'Ripio o estabilizado', 'Cama de 10 cm bajo el radier, ya compactada', k.planta * 0.1, 25, CALC);
+  r('ripio-10', 'Cama de ripio de 10 cm', 'Bajo el radier, puesta y compactada', k.planta, 0, CALC);
   r('eps-radier', 'Poliestireno de alta densidad, 5 cm', 'Aislación bajo el radier y en su borde: solo se puede poner ahora', k.planta + k.contorno * 0.3, 5, CALC);
   r('polietileno', 'Polietileno 0,2 mm', 'Barrera contra la humedad del suelo', k.planta, 15, CALC);
   r('moldaje', 'Terciado para moldaje', 'Bordes y sobrecimiento, usado tres veces', (cimiento * 0.9) / 3, 10, EST);
@@ -60,7 +60,6 @@ export function lista(m) {
   r('espuma-pu', 'Espuma de poliuretano', 'Sello de las uniones, un tarro cada 10 m²', (k.muros + k.techo) / 10, 0, EST);
   r('tornillo-sip', 'Tornillos largos para panel', 'Techo a las vigas, 3,5 por m²', k.techo * 3.5, 5, EST);
   mo('mo-sip', 'Montar los paneles', 'Muros y techo', k.muros + k.techo, PLANO);
-  mo('flete', 'Flete de los paneles', 'Dos viajes desde Santiago', 2, EST);
 
   const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2;
   abre('madera', 'casa', 'Vigas y madera', { pie: 'Las cinco vigas del living miden 8,80 m y no resisten sin un apoyo al medio. La viga de apoyo está sumada, pero la define el calculista.' });
@@ -68,6 +67,7 @@ export function lista(m) {
   r('viga-laminada-m3', 'Viga de apoyo de 14 × 42 cm', 'Cruza el living por el medio, 8,10 m', 8.1 * 0.14 * 0.42, 5, EST);
   r('pino-2x8', 'Pino de 2 × 8"', 'Vigas ocultas sobre dormitorios 2 y 3, pasillo y piezas del cerro, cada 1,22 m', 6 * 4.5 * 2 + 11 * 4.5, 8, EST);
   r('pino-solera', 'Pino impregnado de 2 × 4"', 'Soleras, bordes de vanos y postes en la unión de los paneles', cimiento * 2 + k.bordeVanos + uniones, 8, CALC);
+  r('pino-2x6', 'Pino de 2 × 6"', 'Uniones y bordes de los paneles del techo', (Math.ceil(k.largoFuera / 1.22) - 1) * (k.techo / k.largoFuera) + 2 * (k.largoFuera + k.techo / k.largoFuera), 8, CALC);
   r('conector', 'Conectores metálicos', 'Dos por viga', (k.vigasN + 17) * 2, 0, EST);
   mo('montaje-vigas', 'Montar vigas y postes', 'Vigas del living, del dormitorio principal y de los cielos planos', 1, EST, { fijo: 'vigas' });
 
@@ -75,7 +75,7 @@ export function lista(m) {
   r('membrana', 'Membrana que respira', 'Muros y techo', k.muros + k.techo, 12, PLANO);
   r('lana-rigida-50', 'Lana mineral rígida, 5 cm', 'Por fuera del panel, en el cerro y los costados', k.murosLana, 5, PLANO);
   r('pino-2x2', 'Listón de 2 × 2"', 'Cámara de aire detrás del zinc, cada 60 cm', (k.muros + k.techo) * 1.9, 8, CALC);
-  r('zinc-negro', 'Plancha prepintada negra', 'Muros y techo de la casa', k.muros + k.techo, 12, PLANO);
+  r('zinc-negro', 'Plancha prepintada negra', 'Muros y techo. El techo mide 9,3 m y la plancha 6: pedirla al largo bota menos', k.muros + k.techo, 40, PLANO);
   r('hojalateria', 'Forros, esquineros y remates negros', 'Bordes del techo, esquinas y contorno de ventanas', 2 * (k.largoFuera + k.fondoFuera) + 4 * k.alto + k.bordeVanos, 10, CALC);
   r('canaleta', 'Canaleta', 'Borde del techo hacia el cerro', k.largoFuera, 5, PLANO);
   r('bajada', 'Bajadas de agua', 'Tres bajadas', 3 * 2.9, 5, EST);
@@ -208,19 +208,21 @@ export function lista(m) {
   r('zinc-terraza', 'Plancha prepintada', 'Bajo los paneles y junto al ducto del quincho', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22, EST);
+  mo('mo-plancha', 'Poner la plancha', '', autos + placa, PLANO);
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
   abre('terraza', 'afuera', 'Piso de la terraza, muro de madera y autos');
   r('hormigon-g20', 'Hormigón G20', 'Base de 8 cm de la terraza', k.ext.terraza * 0.08, SOBRA.hormigon, CALC);
   r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', k.ext.terraza, 10, PLANO);
-  r('ripio', 'Ripio o estabilizado', 'Cama de 10 cm', k.ext.terraza * 0.1, 25, CALC);
+  r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', k.ext.terraza, 0, CALC);
   r('pavimento-terraza', 'Pavimento que no se quema', `Terraza de ${fmt(k.ext.terraza)} m²`, k.ext.terraza, SOBRA.piso, PLANO);
   r('adhesivo', 'Adhesivo', '', k.ext.terraza, 5, PLANO);
   r('pino-muro', 'Muro de madera tratada', `${fmt(div.rect[3] - div.rect[1])} m de largo, separa terraza y autos`, muroM2, 10, PLANO);
   r('protector-madera', 'Protector contra humedad y fuego', 'Galones, las dos caras', 2, 0, EST);
   r('gravilla', 'Gravilla', 'Autos y entrada, 10 cm', (autos + k.ext.acceso) * 0.1, 10, PLANO);
   r('solerilla', 'Solerilla', 'Borde de los autos y la entrada', 28, 5, EST);
-  mo('mo-pavimento', 'Hacer el piso de la terraza', '', k.ext.terraza, PLANO);
+  mo('mo-losa', 'Hormigonar la base de la terraza', '', k.ext.terraza, PLANO);
+  mo('mo-pavimento', 'Poner el pavimento', '', k.ext.terraza, PLANO);
 
   abre('quincho', 'afuera', 'Quincho');
   r('bloque-hormigon', 'Bloques de hormigón', 'Tres muros y el mesón', 140, 5, EST);
@@ -231,7 +233,7 @@ export function lista(m) {
   r('gorro-quincho', 'Gorro y malla contra chispas', '', 1, 0, PLANO);
   mo('mo-quincho', 'Construir el quincho', '', 1, EST);
 
-  abre('solar', 'afuera', 'Paneles solares', { pie: 'Partir con 10. En el techo de los autos caben 15, y la estructura se calcula desde ya para esos.' });
+  abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10. Ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos.` });
   r('panel-solar', 'Paneles de unos 600 W', 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
   r('inversor', 'Inversor de 6 kW', '', 1, 0, EST);
   r('estructura-solar', 'Estructura de aluminio', 'Por panel', 10, 0, EST);
@@ -239,7 +241,7 @@ export function lista(m) {
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
   mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa, cálculo propio con las fotos', 90, EST);
-  r('dren', 'Dren detrás de la casa', 'Recoge el agua del cerro y del techo', 25, 5, EST);
+  mo('drenaje', 'Dren detrás de la casa, instalado', 'Recoge el agua del cerro y del techo', 25, EST);
   r('estanque-agua', 'Estanque de agua', '', 1, 0, EST);
   r('bomba-agua', 'Bomba con presión', '', 1, 0, EST);
   mo('inst-fosa', 'Fosa séptica con drenes, instalada', '', 1, EST);
@@ -254,6 +256,7 @@ export function lista(m) {
 
   abre('faena', 'casa', 'Faena y dirección', { pie: 'Supone 8 meses y que tú compras los materiales. Con constructora esto va dentro de su precio, que es mayor.' });
   mo('bano-quimico', 'Baño químico', 'Meses', 8, EST);
+  mo('flete', 'Fletes', 'Dos viajes con los paneles y cinco con el resto', 7, EST);
   mo('direccion', 'Profesional a cargo, por visitas', 'Meses', 8, EST, { fijo: 'direccion' });
   mo('herramientas', 'Andamios, herramientas y retiro de escombros', '', 1, EST, { fijo: 'herramientas' });
   return P;
