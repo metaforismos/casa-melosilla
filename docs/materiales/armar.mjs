@@ -1,0 +1,45 @@
+// Junta las cantidades del modelo con los precios y arma la página privada de materiales y cotizaciones.
+// Uso: node docs/materiales/armar.mjs [v30]   → local/materiales/index.html (se publica como página privada en Claude; no va en el servidor)
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { ultima } from '../../herramientas/ficha.mjs';
+import { leerModelo, lista, medidas } from './cantidades.mjs';
+
+const aqui = (f) => new URL(f, import.meta.url), IVA = 1.19, SALIDA = process.env.PRECIOS ? new URL(`file://${process.env.PRECIOS}/`) : aqui('../../local/materiales/');
+export const IMPREVISTOS = 12;
+
+export function cargarPrecios() {
+  const p = new Map();
+  const de = process.env.PRECIOS ? new URL(`file://${process.env.PRECIOS}/`) : aqui('precios/');   // PRECIOS: otra carpeta, para probar la página
+  for (const f of readdirSync(de).filter((x) => x.endsWith('.json')).sort()) for (const x of JSON.parse(readFileSync(new URL(f, de)))) {
+    if (p.has(x.id)) throw new Error(`Precio repetido: ${x.id} (${f})`);
+    p.set(x.id, x);
+  }
+  return p;
+}
+
+/** Precio de un envase con IVA. La mano de obra («mo-…») se paga con boleta y va tal cual; lo demás que venga neto suma el IVA. */
+const conIva = (p) => Math.round(p.precio * (p.iva_incluido === false && !p.id.startsWith('mo-') ? IVA : 1));
+
+export function presupuesto(m, precios = cargarPrecios()) {
+  const partidas = lista(m).map((p) => ({ ...p, renglones: p.renglones.map((r) => {
+    const x = precios.get(r.fijo ?? r.precio);
+    if (!x) throw new Error(`Falta el precio de «${r.fijo ?? r.precio}» (${p.nombre})`);
+    const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
+    return { ...r, neta, envases, entero, unidad: x.unidad, formato: x.formato, precioUn: conIva(x), total: Math.round(envases * conIva(x)), tipo: x.tipo, tienda: x.tienda, url: /^https:\/\//.test(x.url ?? '') ? x.url : '', fecha: x.fecha, nota: x.nota, producto: x.producto };
+  }) }));
+  for (const p of partidas) { p.materiales = p.renglones.filter((r) => !r.mo).reduce((s, r) => s + r.total, 0); p.obra = p.renglones.filter((r) => r.mo).reduce((s, r) => s + r.total, 0); }
+  return partidas;
+}
+
+if (process.argv[1]?.endsWith('armar.mjs')) {
+  const m = leerModelo(process.argv[2] ?? ultima()), partidas = presupuesto(m), k = medidas(m), todas = partidas.flatMap((p) => p.renglones), total = todas.reduce((s, r) => s + r.total, 0);
+  const datos = { version: m.nombre, imprevistos: IMPREVISTOS, planta: Math.round(k.planta), partidas };
+  mkdirSync(SALIDA, { recursive: true });
+  const busca = (id) => todas.find((r) => r.precio === id), ven = partidas.find((p) => p.id === 'ventanas'), poli = cargarPrecios().get('policarbonato'), un = (v) => (v / 1e6).toFixed(1).replace('.', ',');
+  const cifras = { obra20: Math.round((todas.filter((r) => r.mo).reduce((s, r) => s + r.total, 0) * 0.2 * (1 + IMPREVISTOS / 100)) / 1e6), ventanas: un(ven.materiales + ven.obra), vidrio: un(busca('vidrio-techo').total), poli: un(poli ? (busca('vidrio-techo').neta / poli.rinde) * conIva(poli) : 0) };
+  writeFileSync(new URL('index.html', SALIDA), readFileSync(aqui('pagina.html'), 'utf8').replace(/\[\[(\w+)\]\]/g, (_, c) => cifras[c]).replace('/*DATOS*/null', () => JSON.stringify(datos).replace(/</g, '\\u003c')));
+  const M = (v) => (v / 1e6).toFixed(1).replace('.', ',').padStart(6), g = (id) => partidas.filter((p) => p.grupo === id).reduce((s, p) => s + p.materiales + p.obra, 0);
+  for (const p of partidas) console.log(`${p.grupo.padEnd(8)} ${p.nombre.padEnd(44)} ${M(p.materiales)} + ${M(p.obra)} = ${M(p.materiales + p.obra)}`);
+  console.log(`\nCasa ${M(g('casa'))} · afuera ${M(g('afuera'))} · parcela ${M(g('parcela'))} · total ${M(total)} · con imprevistos ${M(total * (1 + IMPREVISTOS / 100))}`);
+  for (const t of ['pagina', 'buscador', 'estimado']) console.log(`${t}: ${todas.filter((r) => r.tipo === t).length} renglones, ${Math.round((100 * todas.filter((r) => r.tipo === t).reduce((s, r) => s + r.total, 0)) / total)} % de la plata`);
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materiales Casa Melosilla</title>
+<meta name="claude:search" content="Lista de materiales y cotizaciones de una casa: partidas con cantidades, precio, tienda y total. Se copia el pedido de cada partida para mandarlo a un proveedor y se anotan las cotizaciones que llegan, que reemplazan la estimación en el total. Presupuesto de obra, cubicación, lista de compras de construcción.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1f1c);--ink:light-dark(#153731,#e8f0ed);--suave:light-dark(#566b65,#a3b7b1);--linea:light-dark(#dbe3df,#2b423d);--velo:light-dark(#f2f6f4,#17302b);--zinc:light-dark(#22302d,#cfdad6);--pino:light-dark(#d9b98a,#c39f6c);--vidrio:light-dark(#8fc1c7,#5d9aa3);--pasto:light-dark(#a8b98c,#83976a);--barro:light-dark(#ad4a29,#eb8c69);--sobre:light-dark(#fff,#0f1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header,main>*{max-width:1080px;margin-inline:auto;padding-inline:20px}
+header{display:flex;align-items:baseline;gap:12px;padding-block:18px 0;font-weight:640}
+header svg{height:.8em;fill:currentColor}header a{margin-left:auto;font-weight:400}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--suave)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--linea);border-radius:8px;background:var(--bg)}
+button:hover{background:var(--velo)}button.si{background:var(--ink);color:var(--sobre);border-color:var(--ink)}button.link{border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px;background:none}
+:focus-visible{outline:3px solid var(--vidrio);outline-offset:2px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:720;margin:36px 0 14px;max-width:22ch;text-wrap:balance}
+.entrada{max-width:62ch;margin:0 0 30px;color:var(--suave)}
+.mapa{display:flex;height:76px;border-radius:6px;overflow:hidden}.mapa i{display:block}
+.claves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0 0;padding:0;list-style:none}
+.claves b{display:block;font-size:25px;line-height:1.15;font-weight:680}.claves span{color:var(--suave);font-size:15px}
+.claves li{border-top:5px solid var(--c);padding-top:8px}
+.confianza{margin:26px 0 0;padding:14px 18px;background:var(--velo);border-radius:8px}
+h2{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:26px;letter-spacing:-.015em;margin:58px 0 6px}
+h2 span{white-space:nowrap}
+details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px solid var(--linea)}
+summary{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 6.2em;gap:18px;align-items:center;min-height:54px;cursor:pointer;list-style:none;padding-block:8px}
+summary::-webkit-details-marker{display:none}summary b::before{content:'';display:inline-block;width:7px;height:7px;margin-right:12px;border:solid var(--suave);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(-45deg)}[open]>summary b::before{transform:translateY(-3px) rotate(45deg)}summary small{margin-left:21px}summary:hover{background:var(--velo)}
+summary b{font-weight:560}summary b small{display:block;font-weight:400;font-size:14px;color:var(--barro)}summary>span{text-align:right;font-weight:640;white-space:nowrap}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 20px;margin-block:52px -44px;color:var(--suave);font-size:15px}.leyenda i{display:inline-block;width:26px;height:11px;margin-right:8px;background:var(--zinc)}.leyenda span+span i{background:var(--pino)}
+.barra{display:flex;height:14px}.barra i{display:block;height:100%}.barra i:first-child{background:var(--zinc)}.barra i+i{background:var(--pino)}
+.dentro{padding:2px 0 26px}
+.pie{margin:0 0 14px;max-width:70ch;color:var(--suave)}
+.filas{list-style:none;margin:0;padding:0}
+.filas li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,1fr) 6.6em;gap:4px 18px;padding:10px 0;border-top:1px solid var(--linea)}
+.filas li:first-child{border-top:2px solid var(--ink)}
+.filas small{display:block;color:var(--suave);font-size:14px}.filas .t{text-align:right;font-weight:600;white-space:nowrap}
+.filas .obra{position:relative}.filas .obra::before{content:'';position:absolute;inset:0 auto 0 -12px;width:5px;background:var(--pino)}
+.est{color:var(--barro)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin-top:16px;padding:16px;background:var(--velo);border-radius:8px}
+label{font-size:14px;color:var(--suave)}input,select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--linea);border-radius:8px}
+form .ancho{grid-column:span 2}form div{grid-column:1/-1;display:flex;gap:10px}
+.cot{list-style:none;margin:16px 0 0;padding:0}.cot li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:10px 14px;border:1px solid var(--linea);border-radius:8px;margin-top:8px}.cot li.usa{border:2px solid var(--ink)}
+.cot b{font-weight:640}.cot small{flex:1 1 200px;color:var(--suave);font-size:14px}.cot button{min-height:40px}
+ol.dudas{max-width:72ch;padding-left:1.3em}ol.dudas li{margin-bottom:10px}
+#dicho{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;padding:11px 18px;background:var(--ink);color:var(--sobre);border-radius:8px;max-width:calc(100vw - 32px)}#dicho:empty{display:none}
+footer{padding-block:40px 60px;color:var(--suave);font-size:15px}
+@media(max-width:700px){.claves{grid-template-columns:repeat(2,minmax(0,1fr))}summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding-block:10px}summary .barra{grid-column:1/-1;grid-row:2;height:8px}.filas li{grid-template-columns:repeat(2,minmax(0,1fr)) auto}.filas li>:first-child{grid-column:span 2}.filas .p{grid-column:span 2}.filas .t{grid-column:3;grid-row:1}form{grid-template-columns:minmax(0,1fr)}form .ancho{grid-column:auto}h2{font-size:22px}.mapa{height:56px}}
+</style>
+</head>
+<body>
+<header><svg viewBox="1 1 23 12" aria-hidden="true"><path d="M1 1h23v10h-7V6H5v7H1z"/></svg>Casa Melosilla<a href="https://casa-melosilla.up.railway.app">Ver el plano</a></header>
+<main>
+<section>
+<h1 id="titular"></h1>
+<p class="entrada" id="entrada"></p>
+<div class="mapa" id="mapa" aria-hidden="true"></div>
+<ul class="claves" id="claves"></ul>
+<p class="confianza" id="confianza"></p>
+</section>
+<p class="leyenda"><span><i></i>Materiales</span><span><i></i>Mano de obra y servicios</span><span>Toca una partida para ver el detalle</span></p>
+<section id="lista"></section>
+<section>
+<h2>Qué puede mover el total</h2>
+<ol class="dudas">
+<li><b>La mano de obra.</b> No hay tarifas publicadas de maestros en Casablanca. Si cobran 20 % más, el total sube unos $[[obra20]] millones.</li>
+<li><b>Hacerla con constructora.</b> El constructor que revisó el proyecto calculó entre 24 % y 53 % más que comprando directo.</li>
+<li><b>Las ventanas.</b> Son $[[ventanas]] millones y ninguna fábrica publica precio a medida. Es lo primero que conviene cotizar.</li>
+<li><b>La parcela.</b> El monto supone luz cerca, un estanque y 90 m³ de tierra movida. Un pozo o extender la red puede sumar más de $10 millones.</li>
+<li><b>Las vigas y la fundación.</b> Faltan el estudio de suelo y el cálculo. Aquí van medidas supuestas.</li>
+<li><b>El vidrio sobre la terraza.</b> Cuesta $[[vidrio]] millones. En policarbonato alveolar serían $[[poli]] millones, aunque se ve menos limpio y dura menos.</li>
+<li><b>Lo que no está.</b> El terreno, la piscina, refrigerador, lavadora, secadora, cortinas y muebles.</li>
+</ol>
+</section>
+</main>
+<footer id="pie" style="max-width:1080px;margin-inline:auto;padding-inline:20px"></footer>
+<p id="dicho" role="status"></p>
+<script>
+{
+const D = /*DATOS*/null;
+const $ = (s, e = document) => e.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pesos = (v) => '$' + Math.round(v).toLocaleString('es-CL'), mill = (v) => '$' + (v / 1e6).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M', num = (v, d = 1) => v.toLocaleString('es-CL', { maximumFractionDigits: d });
+const GRUPOS = [['casa', 'La casa', '--zinc'], ['afuera', 'Terraza, autos y sol', '--vidrio'], ['parcela', 'Parcela, estudios y permiso', '--pasto']], UN = { m2: 'm²', m3: 'm³', un: '', ml: 'm', gl: '', viaje: 'viajes', mes: 'meses', kW: 'kW' };
+let cots = [], db = null, abiertas = new Set(), borrador = null;
+
+const de = (p) => cots.filter((c) => c.partida === p.id), usada = (p, q) => de(p).find((c) => c.usar && c.cubre === q);
+/** Lo que vale una partida hoy: la cotización elegida o la estimación. */
+const valor = (p) => { const t = usada(p, 'todo'); return t ? { m: t.monto, o: 0, cot: true } : { m: usada(p, 'materiales')?.monto ?? p.materiales, o: usada(p, 'obra')?.monto ?? p.obra, cot: !!(usada(p, 'materiales') || usada(p, 'obra')) }; };
+const compra = (r) => { const u = (r.neta === 1 && { viaje: 'viaje', mes: 'mes' }[r.unidad]) || (UN[r.unidad] ?? r.unidad); if (!r.entero) return `${num(r.neta, r.neta < 10 ? 1 : 0)} ${u}`.trim(); const n = num(Math.ceil(r.envases), 0); return r.unidad === 'un' && Math.abs(r.envases - Math.ceil(r.neta)) < 0.01 ? n : `${n} ${/^[\d]/.test(r.formato || '') ? 'de ' : '× '}${r.formato || 'envase'}`; };
+const medida = (r) => (r.entero && !(r.unidad === 'un') ? `${num(r.neta, r.neta < 10 ? 1 : 0)} ${UN[r.unidad] ?? r.unidad}${r.sobra ? `, con ${r.sobra} % de pérdida` : ''}` : r.sobra ? `con ${r.sobra} % de pérdida` : '');
+
+const fuente = (r) => { const t = esc(r.tienda || 'Ver'), l = r.url ? `<a href="${esc(r.url)}" title="${esc(r.producto)}">${t}</a>` : t; return r.tipo === 'pagina' ? l : r.tipo === 'buscador' ? `${l} <span class="est">sin abrir</span>` : `<span class="est">Estimado</span>${r.url ? ` desde ${l}` : ''}`; };
+const fila = (r) => `<li${r.mo ? ' class="obra"' : ''}><div>${esc(r.que)}<small>${esc(r.para)}</small></div><div class="c">${esc(compra(r))}<small>${esc([medida(r), r.de === 'estimado' ? 'cantidad estimada' : ''].filter(Boolean).join(' · '))}</small></div><div class="p">${pesos(r.precioUn)}${r.entero ? ' c/u' : r.unidad && UN[r.unidad] ? ` por ${{ viajes: 'viaje', meses: 'mes' }[UN[r.unidad]] ?? UN[r.unidad]}` : ''}<small>${fuente(r)}${r.nota && r.tipo === 'estimado' ? `. ${esc(r.nota)}` : ''}</small></div><div class="t">${pesos(r.total)}</div></li>`;
+const CUBRE = { materiales: 'solo materiales', obra: 'solo mano de obra', todo: 'todo incluido' };
+const cotiza = (p) => { const l = de(p).sort((a, b) => a.monto - b.monto); return l.length ? `<ul class="cot">${l.map((c) => { const est = c.cubre === 'todo' ? p.materiales + p.obra : c.cubre === 'obra' ? p.obra : p.materiales, d = est ? Math.round((100 * (c.monto - est)) / est) : 0; return `<li${c.usar ? ' class="usa"' : ''}><b>${esc(c.proveedor)}</b><b>${pesos(c.monto)}</b><small>${esc(CUBRE[c.cubre])} · ${d > 0 ? d + ' % más que la estimación' : d < 0 ? -d + ' % menos que la estimación' : 'igual a la estimación'} · ${esc(c.fecha)}${c.nota ? ' · ' + esc(c.nota) : ''}</small><button data-usar="${esc(c.id)}" aria-pressed="${!!c.usar}">${c.usar ? 'Usada en el total' : 'Usar en el total'}</button><button class="link" data-borrar="${esc(c.id)}">Borrar</button></li>`; }).join('')}</ul>` : ''; };
+const hoy = () => new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+const formulario = (p) => { const b = borrador?.partida === p.id ? borrador : null; return b ? `<form data-p="${p.id}"><label>Proveedor<input id="f-proveedor" name="proveedor" required value="${esc(b.proveedor)}"></label><label>Monto total con IVA<input id="f-monto" name="monto" inputmode="numeric" required placeholder="$" value="${esc(b.monto)}"></label><label>Qué incluye<select id="f-cubre" name="cubre">${Object.entries(CUBRE).filter(([k]) => (k !== 'materiales' || p.materiales) && (k !== 'obra' || p.obra)).map(([k, t]) => `<option value="${k}"${k === b.cubre ? ' selected' : ''}>${t[0].toUpperCase() + t.slice(1)}</option>`).join('')}</select></label><label class="ancho">Nota: plazo, contacto o link<input id="f-nota" name="nota" value="${esc(b.nota)}"></label><div><button class="si">Guardar</button><button type="button" data-cancelar>Cancelar</button></div></form>` : ''; };
+const interior = (p) => `${p.pie ? `<p class="pie">${esc(p.pie)}</p>` : ''}<ul class="filas">${p.renglones.map(fila).join('')}</ul>${cotiza(p)}${formulario(p)}<div class="acciones"><button data-pedido="${p.id}">Copiar pedido de cotización</button>${borrador?.partida === p.id ? '' : `<button data-nueva="${p.id}">Anotar cotización</button>`}</div>`;
+
+function dibuja() {
+  const v = new Map(D.partidas.map((p) => [p.id, valor(p)])), total = (g) => D.partidas.filter((p) => p.grupo === g).reduce((s, p) => s + v.get(p.id).m + v.get(p.id).o, 0), g = GRUPOS.map(([id]) => total(id)), suma = g.reduce((a, b) => a + b), imp = (suma * D.imprevistos) / 100, todo = suma + imp, max = Math.max(...D.partidas.map((p) => v.get(p.id).m + v.get(p.id).o));
+  $('#titular').textContent = `Construirla cuesta cerca de $${num(todo / 1e6, 0)} millones`;
+  $('#entrada').textContent = `Es el plano ${D.version}, comprando los materiales directo y contratando maestros. Incluye IVA y ${D.imprevistos} % de imprevistos. No incluye el terreno.`;
+  const partes = [...GRUPOS.map(([, n, c], i) => [n, c, g[i]]), [`Imprevistos, ${D.imprevistos} %`, '--linea', imp]];
+  $('#mapa').innerHTML = partes.map(([, c, m]) => `<i style="width:${(100 * m) / todo}%;background:var(${c})"></i>`).join('');
+  $('#claves').innerHTML = partes.map(([n, c, m]) => `<li style="--c:var(${c})"><b>${mill(m)}</b><span>${n}</span></li>`).join('');
+  const r = D.partidas.flatMap((p) => p.renglones), junta = (a) => a.reduce((s, x) => s + x.total, 0), mat = r.filter((x) => !x.mo), obra = junta(r.filter((x) => x.mo)), con = Math.round((100 * junta(mat.filter((x) => x.tipo !== 'estimado'))) / junta(mat)), n = cots.filter((c) => c.usar).length;
+  $('#confianza').textContent = `De los $${num(junta(mat) / 1e6, 0)} millones en materiales, el ${con} % tiene precio de tienda con su link. La mano de obra y los servicios, $${num(obra / 1e6, 0)} millones, son casi todos estimados. ${n ? `${n} ${n === 1 ? 'cotización ya reemplaza' : 'cotizaciones ya reemplazan'} la estimación en el total.` : 'Todavía no hay ninguna cotización formal: cuando llegue una, anótala en su partida y reemplaza la estimación.'}`;
+  $('#lista').innerHTML = GRUPOS.map(([id, nombre], i) => `<h2>${nombre}<span>${mill(g[i])}</span></h2>${D.partidas.filter((p) => p.grupo === id).map((p) => { const x = v.get(p.id), s = x.m + x.o; return `<details id="${p.id}"${abiertas.has(p.id) ? ' open' : ''}><summary><b>${esc(p.nombre)}${x.cot ? '<small>con cotización</small>' : ''}</b><div class="barra" aria-hidden="true"><i style="width:${(100 * x.m) / max}%"></i><i style="width:${(100 * x.o) / max}%"></i></div><span>${mill(s)}</span></summary><div class="dentro">${abiertas.has(p.id) ? interior(p) : ''}</div></details>`; }).join('')}`).join('');
+}
+const redibuja = (id) => { dibuja(); if (id) $(`#f-${id}`)?.focus(); };
+let tiempo; const di = (t) => { clearTimeout(tiempo); $('#dicho').textContent = t; tiempo = setTimeout(() => ($('#dicho').textContent = ''), 4500); };
+
+const pedido = (p) => ['Hola, necesito cotizar esto para una casa que voy a construir en Casablanca:', '', ...(p.pedido ?? p.renglones.filter((r) => r.precio !== 'flete').map((r) => `- ${r.que}: ${compra(r)}${medida(r) && r.entero && r.unidad !== 'un' ? ` (${num(r.neta, 0)} ${UN[r.unidad] ?? r.unidad})` : ''}${r.para ? `. ${r.para}` : ''}`)).map((l) => (l.startsWith('-') ? l : '- ' + l)), '', 'Necesito el precio con IVA, el despacho a Casablanca, el plazo de entrega y hasta cuándo vale la oferta. Gracias.'].join('\n');
+
+$('#lista').addEventListener('toggle', (e) => { const d = e.target, id = d.id; if (d.tagName !== 'DETAILS') return; if (d.open && !abiertas.has(id)) { abiertas.add(id); $('.dentro', d).innerHTML = interior(D.partidas.find((p) => p.id === id)); } else if (!d.open) abiertas.delete(id); }, true);
+$('#lista').addEventListener('input', (e) => { if (borrador && e.target.name) borrador[e.target.name] = e.target.value; });
+const guarda = async (f) => { if (!db) return di('Para guardar, abre esta página con tu cuenta de Claude.'); try { await f(); } catch { di('No se pudo guardar. Prueba de nuevo.'); } };
+const COL = 'cotizaciones';
+$('#lista').addEventListener('submit', (e) => {
+  e.preventDefault(); const p = e.target.dataset.p, monto = Number(String(borrador.monto).replace(/[^\d]/g, '')), proveedor = borrador.proveedor.trim();
+  if (!proveedor || !monto) return di('Falta el proveedor o el monto.');
+  guarda(async () => { await db.collection(COL).add({ partida: p, proveedor, monto, cubre: $('#f-cubre').value, nota: borrador.nota.trim(), fecha: hoy(), usar: false }); borrador = null; redibuja(); di('Cotización guardada. Con «Usar en el total» reemplaza la estimación.'); });
+});
+$('#lista').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pedido) { const p = D.partidas.find((x) => x.id === d.pedido); navigator.clipboard.writeText(pedido(p)).then(() => di('Pedido copiado: pégalo en WhatsApp o en un correo.'), () => di('El navegador no dejó copiar.')); }
+  else if (d.nueva) { const p = D.partidas.find((x) => x.id === d.nueva); borrador = { partida: d.nueva, proveedor: '', monto: '', nota: '', cubre: p.materiales ? 'materiales' : 'obra' }; redibuja('proveedor'); }
+  else if ('cancelar' in d) { borrador = null; redibuja(); }
+  else if (d.usar) { const c = cots.find((x) => x.id === d.usar), choca = (o) => o.id !== c.id && o.usar && o.partida === c.partida && (o.cubre === c.cubre || o.cubre === 'todo' || c.cubre === 'todo'); guarda(async () => { if (!c.usar) for (const o of cots.filter(choca)) await db.doc(`${COL}/${o.id}`).update({ usar: false }); await db.doc(`${COL}/${c.id}`).update({ usar: !c.usar }); }); }
+  else if (d.borrar) { if (b.dataset.seguro) guarda(() => db.doc(`${COL}/${d.borrar}`).delete()); else { b.dataset.seguro = 1; b.textContent = '¿Borrar? Toca otra vez'; } }
+});
+$('#pie').textContent = `Las cantidades salen del plano ${D.version}: si el plano cambia, se vuelven a calcular. Los precios son de tiendas y guías chilenas, leídos el 23 de diciembre de 2026. Usé el precio normal, no la oferta.`;
+
+const parte = (s) => { abiertas = new Set(s?.abiertas ?? []); borrador = s?.borrador ?? null; dibuja(); };
+window.claude?.hot?.snapshot(() => ({ abiertas: [...abiertas], borrador }));
+window.claude?.hot?.ready ? window.claude.hot.ready(parte) : parte(window.claude?.hot?.data);
+(async () => {
+  db = (await window.claude?.use?.('db')) ?? null; if (!db) return;
+  db.collection(COL).onSnapshot((s) => { cots = s.docs.map((d) => ({ ...d.data(), id: d.id })); const f = document.activeElement, id = f?.id?.startsWith('f-') ? f.id.slice(2) : null; redibuja(id); }, () => di('No se pudieron leer las cotizaciones guardadas.'));
+})();
+}
+</script>
+</body>
+</html>

@@ -95,7 +95,8 @@ mira · los renders anteriores se descartaron por errores.
 - `docs/fuentes/Casa-U-V08.pdf`: láminas V08 (dicen «Chiloé» por error). `local/` (no se versiona): traspaso del 21-dic,
   presentación de Bosques de Melosilla y plano de venta de las parcelas 31, 32 y 33, que trae RUT de terceros.
 - La planilla «Cubicación Casa Melosilla V17» (artifact `Rokz7yzAM3dJ26f4qug9Yx`) es de **otra casa**: sobre 17 pilares
-  de acero, 128,8 m² interiores. No usar sus cantidades: las de hoy están en `docs/ficha.md`.
+  de acero, 128,8 m² interiores. No usar sus cantidades ni sus costos: las cantidades de hoy están en `docs/ficha.md` y los costos en
+  `docs/materiales/` (página privada; nunca llevar costos al sitio del plano, que es abierto).
 - **Terreno** (plano de venta, jun-2026, vectorial): el norte está arriba de la hoja; en la vista grande 250 m = 864,5 pt del PDF;
   curvas cada 2 m (duplicadas en el PDF) con cotas escritas como trazos cada 10 m. El cerro sube hacia el poniente: ≈ 360 m
   junto al camino de abajo (oriente) y más de 420 m arriba. Ancho de norte a sur: 33, 70 m; 32, 58 m; 31, 60 m. En las tres parcelas lo más plano está en los primeros 60 m

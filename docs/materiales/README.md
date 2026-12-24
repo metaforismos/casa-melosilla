@@ -1,0 +1,11 @@
+# Materiales y cotizaciones
+
+Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. No va en el sitio del plano, que es abierto: aquí hay costos.
+
+- `cantidades.mjs`: cuánto se necesita de cada cosa. Sale del modelo; lo que no está dibujado dice «estimado».
+- `precios/*.json`: un precio por material, con tienda, link y fecha. `tipo`: `pagina` (leído en la tienda), `buscador` (visto sin abrir la página) o `estimado` (la nota dice de dónde sale). `propios.json` son estimaciones nuestras. `rinde` es cuánto cubre un envase. `iva_incluido: false` suma 19 %, menos en la mano de obra (`mo-…`), que se paga con boleta.
+- `armar.mjs`: une las dos cosas y arma la página desde `pagina.html`. `PRECIOS=<carpeta>` prueba con otros precios.
+
+Cambió el plano o un precio: `node docs/materiales/armar.mjs`, `npm test` y volver a publicar `local/materiales/index.html` en el mismo Artifact (slug `08f1e795-228d-4926-918a-59dedd9f2881`, capacidad `db`).
+
+Las cotizaciones que anota Andrés viven en la base de la página, colección `cotizaciones`: `partida`, `proveedor`, `monto` con IVA, `cubre` (`materiales`, `obra` o `todo`), `nota`, `fecha`, `usar`. No se pierden al volver a publicar, pero dependen del `id` de la partida: no cambiarlo.
