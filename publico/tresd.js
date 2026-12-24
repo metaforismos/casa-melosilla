@@ -124,7 +124,9 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   let viaje = null, empuje = 0, caminado = false, deja = null, cuadro = 0, antes = 0;
 
   /** Lente vertical que deja ver al menos `ancho` grados de lado a lado, también en un teléfono parado. */
-  const abrirLente = (fov, ancho) => { const g = Math.PI / 360; return Math.min(100, Math.max(fov, Math.atan(Math.tan(ancho * g) / camara.aspect) / g)); };
+  const abrirLente = (fov, ancho = 0) => { const g = Math.PI / 360; return Math.min(100, Math.max(fov, Math.atan(Math.tan(ancho * g) / camara.aspect) / g)); };
+  /** En las paradas y al caminar, el lado largo de la pantalla no pasa de `LARGO` grados, como un lente de 17 mm: más abierto, los muebles se estiran y las piezas parecen más grandes de lo que son. */
+  const LARGO = 94, tope = (fov) => { const g = Math.PI / 360; return Math.min(fov, camara.aspect > 1 ? Math.atan(Math.tan(LARGO * g) / camara.aspect) / g : LARGO); };
   function mirar() {
     const p = Math.cos(e.inclina), d = [Math.cos(e.giro) * p, Math.sin(e.giro) * p, Math.sin(e.inclina)];
     if (e.aire) [e.x, e.y, e.z] = e.centro.map((c, i) => c - d[i] * e.lejos);
@@ -158,7 +160,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (deUna || calmo) { viaje = null; Object.assign(e, a); abrir(0); mirar(); pintar(); } else { viaje = { t: 0, dura: camino ? entre(camino.largo / 2.2, 1.5, 4) : entre(largo / 7, 0.45, 1.6), de: { ...e }, a, camino }; // una puerta se cruza a paso de caminata
       pedir(); }
   }
-  const lente = (x, y) => abrirLente(bajoTecho(modelo, x, y) ? 74 : 62, 52);
+  const lente = (x, y) => abrirLente(tope(bajoTecho(modelo, x, y) ? 74 : 62), 52);
 
   /** Abre la puerta más cercana y cierra las demás. Devuelve si alguna se está moviendo. */
   function abrir(dt) {
@@ -738,7 +740,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   /** En pantallas angostas se abre el lente para que las vistas de afuera muestren la casa entera. */
   function encuadre() {
     const q = lista.find((c) => c.id === mirada);
-    e.fov = caminado ? lente(e.x, e.y) : q.ancho ? abrirLente(q.fov, q.ancho) : q.fov;
+    e.fov = caminado ? lente(e.x, e.y) : abrirLente(tope(q.fov), q.ancho);
     camara.fov = e.fov; camara.updateProjectionMatrix();
   }
   function medir() {
