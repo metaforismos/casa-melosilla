@@ -32,16 +32,30 @@ export function ceramicas(m) {
       if (h[lado] > CERCA || lado === q.puerta) continue;
       const enX = lado === 'N' || lado === 'S', [i, j] = enX ? [0, 2] : [1, 3], fijo = { N: r[1], S: r[3], O: r[0], E: r[2] }[lado];
       const de = hh[enX ? 'O' : 'N'] < CERCA ? r[i] : q.rect[i], a = hh[enX ? 'E' : 'S'] < CERCA ? r[j] : q.rect[j];
-      const vanos = m.muros.filter((w) => { const t = tramo(w); return t.h === enX && Math.abs(Math.abs(t.fijo - fijo) - t.esp / 2) < 0.03; }).flatMap((w) => w.vanos).filter((v) => v.a > de && v.de < a);
-      const cortes = [...new Set([de, a, ...vanos.flatMap((v) => [v.de, v.a]).filter((x) => x > de && x < a)])].sort((x, y) => x - y);
-      for (let k = 1; k < cortes.length; k++) {
-        const [p, s] = [cortes[k - 1], cortes[k]], v = vanos.find((w) => w.de < (p + s) / 2 && w.a > (p + s) / 2);
-        for (const [e, f] of v ? [[z0, Math.min(z1, v.ante ?? 0)], [Math.max(z0, v.dintel), z1]] : [[z0, z1]]) if (f - e > 0.01) {
-          const [n0, n1] = lado === 'N' || lado === 'O' ? [fijo, fijo + g] : [fijo - g, fijo];
-          l.push(enX ? { x0: p, y0: n0, z0: e, x1: s, y1: n1, z1: f } : { x0: n0, y0: p, z0: e, x1: n1, y1: s, z1: f });
-        }
-      }
+      forra(m, l, lado, fijo, de, a, z0, z1, g);
     }
+  }
+  return l;
+}
+/** Forra un tramo de muro, entre `de` y `a`, rodeando sus vanos. */
+function forra(m, l, lado, fijo, de, a, z0, z1, g) {
+  const enX = lado === 'N' || lado === 'S';
+  const vanos = m.muros.filter((w) => { const t = tramo(w); return t.h === enX && Math.abs(Math.abs(t.fijo - fijo) - t.esp / 2) < 0.03; }).flatMap((w) => w.vanos).filter((v) => v.a > de && v.de < a);
+  const cortes = [...new Set([de, a, ...vanos.flatMap((v) => [v.de, v.a]).filter((x) => x > de && x < a)])].sort((x, y) => x - y);
+  for (let k = 1; k < cortes.length; k++) {
+    const [p, s] = [cortes[k - 1], cortes[k]], v = vanos.find((w) => w.de < (p + s) / 2 && w.a > (p + s) / 2);
+    for (const [e, f] of v ? [[z0, Math.min(z1, v.ante ?? 0)], [Math.max(z0, v.dintel), z1]] : [[z0, z1]]) if (f - e > 0.01) {
+      const [n0, n1] = lado === 'N' || lado === 'O' ? [fijo, fijo + g] : [fijo - g, fijo];
+      l.push(enX ? { x0: p, y0: n0, z0: e, x1: s, y1: n1, z1: f } : { x0: n0, y0: p, z0: e, x1: n1, y1: s, z1: f });
+    }
+  }
+}
+/** Los baños no llevan tabla: su pared va lisa, de piso a cielo. */
+export function lisos(m) {
+  const l = [];
+  for (const r of m.recintos.filter((q) => m.interior.lisos?.includes(q.id))) for (const [a, b, c, d] of r.rects) {
+    forra(m, l, 'N', b, a, c, 0, m.alturas.cielo, 0.004); forra(m, l, 'S', d, a, c, 0, m.alturas.cielo, 0.004);
+    forra(m, l, 'O', a, b, d, 0, m.alturas.cielo, 0.004); forra(m, l, 'E', c, b, d, 0, m.alturas.cielo, 0.004);
   }
   return l;
 }

@@ -1,6 +1,6 @@
-# Ficha de la casa, V38
+# Ficha de la casa, V39
 
-Sale del modelo `modelo/v38.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v39.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -145,8 +145,9 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 50. Cerro: en las fotos sube cerca de 35 % detrás de la casa; el plano de venta da 24 % de promedio para la parcela 32. El claro se dibuja plano, aunque en las fotos tiene lomas de hasta medio metro
 51. Bosque: la orilla del claro y los árboles con nombre salen de las fotos; los demás árboles son de relleno, con las especies y alturas que se ven
 52. Árbol gris: su tronco queda a 1,20 m del costado de la suite, con un error de ±1 m, y su copa pasa sobre el techo. Está marcado como que choca; se define al replantear la casa en el terreno
-53. Paredes interiores: tabla machihembrada de 5 pulgadas (12,7 cm), horizontal y pintada blanca, sobre el yeso-cartón. En la tienda la tabla de 5" viene cepillada y cubre algo menos: unos 11 cm, por confirmar. Los cielos siguen lisos
-54. Muros con agua: cerámica blanca de 30 × 60 cm hasta 2,10 m en la ducha y la tina, y 60 cm sobre el mesón de la cocina. Ahí no van tablas
-55. Puertas interiores: hoja lisa enchapada en madera, sin tablas, con marco y manilla negra
-56. Artefactos de baño, cocina y logia: tamaño según el plano; forma, color, grifería, espejos y luces de techo de referencia
-57. Piso de la casa: gres Klipen Maderato Almendro mate, 20 × 120 cm (KPG-10-1197). El tono del 3D se tomó de la foto de la tienda. Baños y logia siguen con piso antideslizante: este no lo es
+53. Paredes interiores: tabla machihembrada de 3/4 × 5 pulgadas, horizontal y pintada blanca, sobre el yeso-cartón. Mide 115 mm de ancho y deja 108 mm a la vista (ficha de Arauco). Los cielos siguen lisos
+54. Los tres baños no llevan tabla: pared lisa pintada blanca, y cerámica en la ducha y la tina como antes
+55. Muros con agua: cerámica blanca de 30 × 60 cm hasta 2,10 m en la ducha y la tina, y 60 cm sobre el mesón de la cocina. Ahí no van tablas
+56. Puertas interiores: hoja lisa enchapada en madera, sin tablas, con marco y manilla negra
+57. Artefactos de baño, cocina y logia: tamaño según el plano; forma, color, grifería, espejos y luces de techo de referencia
+58. Piso de la casa: gres Klipen Maderato Almendro mate, 20 × 120 cm (KPG-10-1197). El tono del 3D se tomó de la foto de la tienda. Baños y logia siguen con piso antideslizante: este no lo es

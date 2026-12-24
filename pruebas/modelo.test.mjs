@@ -6,7 +6,7 @@ import { cajas, techosCostado, paneles, perfiles, partesQuincho, area, esAlta, a
 import { plantar, ESPECIES } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { sol, momento, claridad, haciaElSol, repartir } from '../publico/dia.js';
-import { ceramicas, espaldaDe, luzDe } from '../publico/enseres.js';
+import { ceramicas, espaldaDe, lisos, luzDe } from '../publico/enseres.js';
 import { terreno, excavacion, guia } from '../publico/dibujo.js';
 import { ficha, ultima } from '../herramientas/ficha.mjs';
 
@@ -846,6 +846,15 @@ test('V38: baño de visitas con la puerta al hall, y la logia conserva sus dos p
   assert.deepEqual(enLogia(v38, 'meson'), enLogia(v37, 'meson')); assert.ok(muro('t-visitas-logia').de[1] - 0.06 - enLogia(v38, 'meson').rect[3] >= 1.3, 'paso de la cocina al cerro');
   const coc = muro('t-logia-cocina').vanos[0], refri = v38.muebles.find((q) => q.tipo === 'refrigerador').rect; assert.ok(coc.cara === 1 && coc.guarda[0] >= refri[3] + 0.3, 'la hoja de la cocina no topa con el refrigerador'); cerca(coc.a - coc.de, 1.04, 'la puerta no se achica');
   const quedan = (m) => m.muebles.filter((q) => !['lavadora', 'torre', 'congelador', 'lavamanos'].includes(q.tipo) && q !== de('wc')); assert.deepEqual(quedan(v38), quedan(v37), 'lo demás no se mueve'); assert.deepEqual(v38.muros.filter((x) => x.ext), v37.muros.filter((x) => x.ext), 'ninguna fachada cambia');
+});
+
+test('V39: los tres baños van con pared lisa, sin tabla, y la planta no cambia', () => {
+  const v38 = leer('v38.json'), v39 = leer('v39.json'), banos = v39.recintos.filter((r) => /^Baño/.test(r.nombre)); assert.deepEqual(banos.map((r) => r.id).sort(), [...v39.interior.lisos].sort(), 'todos los baños');
+  const l = lisos(v39); assert.equal(lisos(v38).length, 0);
+  // Cada baño queda forrado por sus cuatro lados, de piso a cielo, y ningún paño tapa una ventana o una puerta.
+  for (const r of banos) { const [e, f, g, h] = r.rects[0], suyos = l.filter((q) => q.x0 >= e - 1e-6 && q.y0 >= f - 1e-6 && q.x1 <= g + 1e-6 && q.y1 <= h + 1e-6); for (const [x, y] of [[e, null], [g, null], [null, f], [null, h]]) assert.ok(suyos.some((q) => (x === null || q.x0 === x || q.x1 === x) && (y === null || q.y0 === y || q.y1 === y) && q.z1 === 2.55), r.nombre); }
+  for (const w of v39.muros) for (const v of w.vanos) for (const q of l) { const enX = w.de[1] === w.a[1], [u0, u1, n] = enX ? [q.x0, q.x1, (q.y0 + q.y1) / 2] : [q.y0, q.y1, (q.x0 + q.x1) / 2]; if (Math.abs(Math.abs(n - (enX ? w.de[1] : w.de[0])) - w.esp / 2) > 0.02 || (enX ? q.y1 - q.y0 : q.x1 - q.x0) > 0.01) continue; assert.ok(!(Math.min(u1, v.a) - Math.max(u0, v.de) > 0.01 && Math.min(q.z1, v.dintel) - Math.max(q.z0, v.ante ?? 0) > 0.01), `${w.id} tapado`); }
+  cerca(v39.interior.tabla, 0.108, 'la tabla deja 108 mm a la vista'); for (const k of ['muros', 'recintos', 'muebles']) assert.deepEqual(v39[k], v38[k], k);
 });
 
 test('La ficha de la casa está al día con la última versión y cuadra', () => {

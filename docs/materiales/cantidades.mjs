@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { altoMuro, area, esAlta, fmt, fondoCasa, largoCasa, techosCostado, tramo } from '../../publico/geometria.js';
 import { ultima } from '../../herramientas/ficha.mjs';
+import { tablas } from './tablas.mjs';
 
 const SOBRA = { hormigon: 5, plancha: 10, piso: 8 };
 
@@ -126,18 +127,19 @@ export function lista(m) {
   r('frague', 'Fragüe', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO);
   r('impermeabilizante', 'Impermeabilizante', 'Muros de ducha y tina, y piso de los baños', (dDucha + dTina) * 2.1 + banos, 5, CALC);
   r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
-  const pintaMuro = k.muros + k.tabiques * 2 - ceramica, cielos = k.inclinado + k.plano; // con tablas, solo el cielo se empasta
-  r('pasta-muro', 'Pasta de muro', m.interior ? 'Cielos: las paredes van con tabla' : 'Muros y cielos', m.interior ? cielos : pintaMuro + cielos, 5, PLANO);
-  r('pintura-muro', m.interior ? 'Pintura blanca lavable' : 'Pintura lavable', m.interior ? 'Tablas de las paredes, dos manos' : 'Muros, dos manos', pintaMuro, 5, PLANO);
+  const paredes = m.interior?.lisos ? tablas(m) : null, banosLisos = paredes ? paredes.liso - (dDucha + dTina) * 2.1 : 0; // la pared de los baños, sin la cerámica
+  const pintaMuro = paredes ? paredes.m2 + banosLisos : k.muros + k.tabiques * 2 - ceramica, cielos = k.inclinado + k.plano; // con tablas, solo se empastan el cielo y los baños
+  r('pasta-muro', 'Pasta de muro', paredes ? 'Cielos y paredes de los baños' : m.interior ? 'Cielos: las paredes van con tabla' : 'Muros y cielos', paredes ? cielos + banosLisos : m.interior ? cielos : pintaMuro + cielos, 5, PLANO);
+  r('pintura-muro', m.interior ? 'Pintura blanca lavable' : 'Pintura lavable', paredes ? 'Tablas y paredes de los baños, dos manos' : m.interior ? 'Tablas de las paredes, dos manos' : 'Muros, dos manos', pintaMuro, 5, PLANO);
   r('pintura-cielo', 'Pintura de cielo', 'Dos manos', k.inclinado + k.plano, 5, PLANO);
   r('pintura-puertas', 'Esmalte para puertas', 'Galones', 2, 0, EST);
   mo('mo-porcelanato', 'Poner pisos y cerámicas', '', pisos + ceramica, PLANO);
   mo('mo-pintura', 'Empastar y pintar', 'Muros y cielos', pintaMuro + k.inclinado + k.plano, PLANO);
-  if (m.interior) {
-    abre('tablas', 'casa', 'Paredes de tabla blanca', { pie: 'Van sobre el yeso-cartón, que queda por el fuego y el ruido. Sin tablas, esta partida no existe y hay que sumar la pasta de muro.' });
-    r('tabla-interior', 'Tabla de pino de 5"', 'Horizontal, en todas las paredes interiores menos donde va cerámica', pintaMuro, 12, PLANO);
-    r('fijacion-tabla', 'Clavos y adhesivo', '', pintaMuro, 0, EST);
-    mo('mo-tabla', 'Poner las tablas', '', pintaMuro, PLANO);
+  if (paredes) {
+    abre('tablas', 'casa', 'Paredes de tabla blanca', { pie: 'Van sobre el yeso-cartón, que queda por el fuego y el ruido. Van en toda la casa menos los baños, la cerámica, el interior de los clósets y detrás de los muebles de cocina. Las puertas de los clósets están en su partida.' });
+    r('tabla-interior', 'Tabla de pino machihembrada de 5"', `${fmt(paredes.m2)} m² de pared, sin los baños. Contadas fila por fila, más 10 % por nudos y cortes malos`, paredes.tablas, 10, CALC);
+    r('fijacion-tabla', 'Clavos y adhesivo', '', paredes.m2, 0, EST);
+    mo('mo-tabla', 'Poner las tablas', '', paredes.m2, PLANO);
   }
 
   abre('banos', 'casa', 'Baños');

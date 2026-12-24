@@ -56,6 +56,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 18. **Baño 2 con el WC en la misma pared del lavamanos** (V37): «así toda la línea de agua va en la misma pared… y de paso el espacio de tránsito queda libre».
 19. **Baño de visitas** (V38): «muy simple y pequeño, que tenga un WC y un lavamanos, debe estar fuera de la zona privada que comienza con el pasillo», quitándole lo mínimo a la logia.
 20. **Piso de la casa: Klipen Maderato Almendro mate, 20 × 120 cm, de MK** (KPG-10-1197, V38). Baños y logia van con otro, antideslizante: este no lo es (propuesta).
+21. **Los baños no van con tabla** (V39): pared lisa pintada, con cerámica en ducha y tina. En el resto, tabla machihembrada de 5 pulgadas.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -113,3 +114,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V36 | La V35 con la cama de 200 × 200 cm y dos veladores de 50 × 40 cm en el dormitorio principal. |
 | V37 | La V36 con el WC del baño 2 en la misma pared del lavamanos y de la ducha. |
 | V38 | La V37 con un baño de visitas de 1,45 × 0,90 m en la esquina de la logia, con puerta al hall. La secadora va sobre la lavadora. Piso Klipen Maderato. |
+| V39 | La V38 con los tres baños de pared lisa y la tabla del resto a su medida real, 10,8 cm a la vista. |

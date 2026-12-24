@@ -4,7 +4,7 @@ import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAu
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
-import { taller, ceramicas, plafones, luzDe } from './enseres.js';
+import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, esRueda } from './paseo.js';
 
 const PIEL = 0.03; // tablas por fuera, blanco por dentro
@@ -535,6 +535,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
       }
       w.vanos.forEach((v, n) => vano(casa, w, v, n));
     }
+    if (m.interior) for (const c of lisos(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.blanco, false));
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); }
     if (m.quincho) for (const q of partesQuincho(m.quincho)) casa.add(bloque(q));

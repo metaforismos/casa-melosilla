@@ -3,6 +3,7 @@
 Página privada (solo la cuenta de Andrés): https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. No va en el sitio del plano, que es abierto: aquí hay costos.
 
 - `cantidades.mjs`: cuánto se necesita de cada cosa. Sale del modelo; lo que no está dibujado dice «estimado».
+- `tablas.mjs`: cuenta las tablas de las paredes fila por fila, con lo que avanza cada una (ficha de Arauco) y los retazos aprovechados en la misma pieza.
 - `precios/*.json`: un precio por material, con tienda, link y fecha. `tipo`: `pagina` (leído en la tienda), `buscador` (visto sin abrir la página) o `estimado` (la nota dice de dónde sale). `propios.json` son estimaciones nuestras. `rinde` es cuánto cubre un envase. `iva_incluido: false` suma 19 %, menos en la mano de obra (`mo-…`), que se paga con boleta.
 - `armar.mjs`: une las dos cosas y arma la página desde `pagina.html`. `PRECIOS=<carpeta>` prueba con otros precios.
 
