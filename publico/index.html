@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 14'%3E%3Cpath d='M1 1h23v10h-7V6H5v7H1z' fill='%23153731'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<link rel="modulepreload" href="tresd.js"><link rel="modulepreload" href="paseo.js"><link rel="modulepreload" href="bosque.js"><link rel="modulepreload" href="luz.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="tresd.js"><link rel="modulepreload" href="paseo.js"><link rel="modulepreload" href="bosque.js"><link rel="modulepreload" href="luz.js"><link rel="modulepreload" href="dia.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
 </head>
 <body>
 <header>
@@ -31,6 +31,14 @@
         <p id="gesto"></p>
         <button type="button" id="centrar" hidden></button>
         <svg id="mapa" role="img" aria-label="Plano: dónde estás. Haz clic para ir a un lugar"></svg>
+        <form id="luz" aria-label="Luz del día" hidden>
+          <div class="fila-luz"><strong id="luz-hora"></strong><button type="button" id="luz-no" aria-label="Volver a la luz de siempre">×</button></div>
+          <div class="fila-luz" id="luz-epoca" role="group" aria-label="Época del año"></div>
+          <input type="range" id="luz-reloj" min="5" max="22" step="0.25" aria-label="Hora">
+          <div class="fila-luz" id="luz-puertas" role="group" aria-label="Puertas de adentro"></div>
+          <p id="luz-dice" aria-live="polite"></p>
+          <p class="supone">Con cielo despejado y el frente al oriente.</p>
+        </form>
         <div id="flechas" role="group" aria-label="Moverse por la casa">
           <button type="button" id="como" aria-label="Cómo moverse">?</button>
           <button type="button" data-tecla="ArrowUp" aria-label="Avanzar"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>

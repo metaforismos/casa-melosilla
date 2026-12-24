@@ -19,7 +19,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Luz del pasillo.** No tiene ventana propia. Recomendado: dos o tres lucarnas en el techo, sobre el pasillo.
+1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. No dibujar la V32 sin su OK.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
@@ -31,7 +31,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 2. Origen y litros de agua; distancia al empalme de luz.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
-5. Tres cotizaciones de la primera etapa e ingeniero calculista.
+5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
@@ -53,6 +53,7 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 | Informe completo de cada experto | `docs/revision/informe-*.md` |
 | Costos que se pueden recalcular | `docs/revision/costos/` |
 | Sol, calor, paneles, guardado y pasos libres | `docs/revision/calculos/` |
+| Ventanas altas, ventana interior y lucarna: qué opinan los arquitectos | `docs/revision/luz-del-pasillo.md` |
 | Terraza, privacidad, humo e incendio | `docs/terraza-y-asado.md` |
 | Medidas de cada versión y lo que se supuso | `modelo/vNN.json` (`supuestos`) |
 | Fotos del terreno, plano de venta, presentación del loteo y clave | `local/` (no se sube) |

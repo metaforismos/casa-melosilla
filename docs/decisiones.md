@@ -53,6 +53,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 2. Carla no deja notas con su nombre, por ahora.
 3. Cada espacio tiene su parada en el 3D, también los baños (V31).
 4. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.
+5. **«Luz del día»** en el 3D (V31): la hora y la época que uno elija, o la de ahora, con las puertas abiertas o cerradas. Es un botón aparte; apagado, el 3D se ve como siempre.
 
 ## Descartado
 - Vigas a la vista (living, V11 a V24; dormitorio principal, V11 a V27).

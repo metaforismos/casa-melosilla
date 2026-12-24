@@ -160,6 +160,8 @@ function opciones() {
     o.replaceChildren(...m.cortes.map((p) => boton(`${p.id}. ${p.nombre}`, igual(p), () => { est.corte = { ...p }; dibujar(true); })), giro);
   } else if (est.vista === '3d' && escena) {
     o.replaceChildren(...escena.miradas.map((c) => boton(c.nombre, c.id === escena.mirada, () => { pararEn(c.id); })), boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); }, 'accion'));
+    if (m.interior) { const par = crear('span', 'accion'); o.lastChild.className = ''; par.append(boton('Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)), o.lastChild); o.append(par); }
+    $('luz').hidden = !m.interior || !luz.puesta;
     recorrido();
   } else o.replaceChildren();
   // En el teléfono el menú es una fila que se desliza: la opción elegida queda al medio.
@@ -175,6 +177,35 @@ function recorrido() {
   $('despues').onclick = () => pararEn((sig ?? l[0]).id);
 }
 function pararEn(id) { escena.ir(id); $('centrar').hidden = true; opciones(); }
+/* Luz del día: el sol de esa hora y esa época, o el de ahora, y cuánta luz llega con las puertas abiertas o cerradas. */
+const EPOCAS = [['Ahora'], ['Verano', 12, 21], ['Otoño', 3, 21], ['Invierno', 6, 21], ['Primavera', 9, 21]], luz = { puesta: false, epoca: 0, hora: 10, abiertas: false };
+let reloj = 0;
+function ponerLuz(si) {
+  luz.puesta = si; clearInterval(reloj); if (si) reloj = setInterval(() => { if (!luz.epoca && est.vista === '3d') alumbrar(); }, 60000);
+  alumbrar(); opciones();
+}
+async function alumbrar() {
+  const { enChile, momento } = await import('./dia.js'), ya = new Date(), hoy = enChile(ya), [nombre, mes, dia] = EPOCAS[luz.epoca];
+  if (!luz.epoca) luz.hora = hoy.h;
+  const fecha = mes ? momento(hoy.a, mes, dia, luz.hora) : ya, h = Math.floor(luz.hora), min = Math.floor((luz.hora - h) * 60 + 0.01), cual = mes ? `${dia} de ${['marzo', 'junio', 'septiembre', 'diciembre'][mes / 3 - 1]}` : 'ahora';
+  $('luz-hora').textContent = `${h}:${String(min).padStart(2, '0')}, ${cual}`; $('luz-reloj').value = luz.hora;
+  $('luz-epoca').replaceChildren(...EPOCAS.map(([n], i) => boton(n, i === luz.epoca, () => { luz.epoca = i; alumbrar(); })));
+  $('luz-puertas').replaceChildren(crear('span', '', 'Puertas'), ...[['Cerradas', false], ['Abiertas', true]].map(([n, v]) => boton(n, v === luz.abiertas, () => { luz.abiertas = v; alumbrar(); })));
+  escena?.luzDelDia(luz.puesta ? { fecha, abiertas: luz.abiertas } : null);
+}
+/* Mover el reloj saca de «Ahora» y pasa a la época en que estamos. */
+$('luz-reloj').oninput = (e) => { luz.hora = +e.target.value; if (!luz.epoca) { const m = new Date().getMonth() + 1; luz.epoca = m > 11 || m < 3 ? 1 : m < 6 ? 2 : m < 9 ? 3 : 4; } alumbrar(); };
+$('luz').onsubmit = (e) => e.preventDefault();
+$('luz-no').onclick = () => ponerLuz(false);
+/** Una frase con dónde está el sol y cuánta luz llega al lugar donde uno está. */
+function decirLuz() {
+  const q = luz.puesta && escena?.luzAqui; if (!q) return;
+  const [x, y] = q.dir, grados = Math.round((q.alto * 180) / Math.PI), lado = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'el lado de la terraza' : 'el lado de la suite') : y > 0 ? 'el frente' : 'el cerro';
+  const cielo = q.noche ? `Es de noche: ${q.afuera ? 'están prendidas las luces de la casa' : 'está prendida la luz de esta pieza'}.` : grados < 1 ? 'El sol está en el horizonte.' : q.asoma < 0.5 ? 'El sol ya está detrás del cerro.' : grados > 68 ? 'El sol está casi encima.' : `El sol está a ${grados}° y viene por ${lado}.`;
+  const n = q.lux ?? 0, lux = (v) => (v < 10 ? Math.max(1, Math.round(v)) : v < 100 ? Math.round(v / 5) * 5 : v < 1000 ? Math.round(v / 50) * 50 : Math.round(v / 500) * 500).toLocaleString('es-CL');
+  const aqui = q.noche || q.lux === undefined ? '' : ` Aquí hay unos ${lux(n)} lux: ${n < 20 ? 'hay que prender la luz' : n < 100 ? 'alcanza para caminar, no para leer' : n < 300 ? 'alcanza para estar' : 'alcanza para leer y cocinar'}.${q.sol > 400 ? ' Le da el sol.' : ''}${q.rincon < n / 4 ? ` En lo más oscuro, ${lux(q.rincon)}.` : ''}`;
+  const texto = cielo + aqui; if ($('luz-dice').textContent !== texto) $('luz-dice').textContent = texto;
+}
 /* Plano chico sobre el 3D: muestra dónde estás y hacia dónde miras, y lleva al lugar donde se hace clic. */
 function mapa() {
   const g = guia(est.m, null, 'paseo'), [x, y, w, h] = g.caja;
@@ -183,6 +214,7 @@ function mapa() {
   ubicar.caja = [x + 0.8, y + 0.8, x + w - 0.8, y + h - 0.8];
 }
 function ubicar({ x, y, giro }) {
+  decirLuz();
   const [a, b, c, d] = ubicar.caja ?? [];
   $('aqui')?.setAttribute('transform', `translate(${Math.min(c, Math.max(a, x))} ${Math.min(d, Math.max(b, y))}) rotate(${(giro * 180) / Math.PI})`);
 }
@@ -212,7 +244,7 @@ async function dibujar(ajustar) {
     if (est.herramienta) usar(est.herramienta);
     if (!escena) {
       avisar('Armando el 3D');
-      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), { alCaminar: () => seMovio(true), alMirar: () => seMovio(false), alPintar: ubicar }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
+      try { escena = await (montando ??= import('./tresd.js').then(({ montar }) => montar($('tresd'), { alCaminar: () => seMovio(true), alMirar: () => seMovio(false), alPintar: ubicar, alLuz: decirLuz }))); } catch (e) { console.error(e); montando = null; if (est.vista !== '3d') return; est.vista = 'planta'; await dibujar(true); return avisar('Este navegador no pudo abrir el 3D. Esta es la planta'); }
       avisar(null);
       if (est.vista !== '3d') return;
       $('recorrido').hidden = false;

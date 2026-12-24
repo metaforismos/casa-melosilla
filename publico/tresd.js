@@ -1,8 +1,9 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
 import { tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, altoPatio, perfiles, altoTerreno, techos, cajas } from './geometria.js';
-import { lugar, cielo as pintarCielo } from './bosque.js';
-import { luz as montarLuz } from './luz.js';
+import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
+import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
+import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
 import { taller, ceramicas, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, esRueda } from './paseo.js';
 
@@ -49,7 +50,7 @@ function grano(base, fuerza = 0.1) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); t.userData.metros = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-const mate = (color, mas = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...mas });
+const mate = (color, mas = {}) => conLuzReal(new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...mas }), mas.transparent);
 
 // Miradas a la altura de los ojos (1,60 m) salvo la aérea. [x, y del plano, altura]
 // Van en el orden en que se recorre la casa; `texto` acompaña a quien la mira por primera vez.
@@ -74,7 +75,7 @@ export function paradas(m) {
 }
 
 /** Monta el 3D en `el`. Avisa cuando alguien camina (`alCaminar`), cuando mira a otro lado (`alMirar`) y dónde está (`alPintar`). */
-export function montar(el, { alCaminar, alMirar, alPintar }) {
+export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   const r = new THREE.WebGLRenderer({ antialias: false });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.append(r.domElement);
@@ -87,7 +88,7 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
   escena.fog = new THREE.Fog('#eef3f4', 60, 170);
   escena.backgroundIntensity = 1.5;
   const capa = new THREE.Scene(), camara = new THREE.PerspectiveCamera(50, 1, 0.05, 320), luz = montarLuz(r, escena, camara, capa);
-  const pintar = () => { const dentro = !!modelo && !e.aire && bajoTecho(modelo, e.x, e.y); luz.pintar(dentro, dentro && modelo.interior ? luzDe(modelo, e.x, e.y) : null, modelo?.interior ? 1.28 : 1); alPintar(e); };
+  const pintar = () => { const dentro = !!modelo && !e.aire && bajoTecho(modelo, e.x, e.y); if (dia?.hecha) ajustarOjo(); luz.pintar(dentro, dia ? dia.colgada ?? null : dentro && modelo.interior ? luzDe(modelo, e.x, e.y) : null, modelo?.interior ? 1.28 : 1); alPintar(e); };
   // Lo que reflejan el vidrio, el zinc, los paneles y el agua.
   const reflejo = (() => { const g = new THREE.PMREMGenerator(r), t = pintarCielo(true), q = g.fromEquirectangular(t).texture; t.dispose(); g.dispose(); return q; })(), brilla = (envMapIntensity) => ({ envMap: reflejo, envMapIntensity });
 
@@ -106,6 +107,7 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
   });
   const sitio = lugar();
   let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
+  let dia = null; // la luz de un momento, si está puesta
   let fijos = [], hojas = []; // lo que frena el paso y las hojas de puerta que se abren al acercarse
 
   /* ---------- Moverse ----------
@@ -156,9 +158,12 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
     let cerca = null, d = 1.5, mueve = false;
     if (caminado && !e.aire) for (const h of hojas) { const k = Math.hypot(e.x - h.centro[0], e.y - h.centro[1]); if (k < d) { d = k; cerca = h; } }
     for (const h of hojas) {
-      const meta = h === cerca ? h.abierta : 0, falta = meta - h.eje.rotation.y;
-      if (Math.abs(falta) < 0.004 || !dt) h.eje.rotation.y = meta; else { h.eje.rotation.y += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
+      const meta = +(h === cerca || (dia ? dia.abiertas && h.interior : h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
+      if (!falta) continue;
+      if (Math.abs(falta) < 0.003 || !dt) h.k = meta; else { h.k += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
+      h.poner(h.k);
     }
+    if (dia && !mueve) repartirLuz();
     return mueve;
   }
 
@@ -200,7 +205,7 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
     if (!casa) return null;
     const { left, top, width, height } = r.domElement.getBoundingClientRect();
     rayo.setFromCamera(new THREE.Vector2(((ev.clientX - left) / width) * 2 - 1, 1 - ((ev.clientY - top) / height) * 2), camara);
-    const [t] = rayo.intersectObjects(casa.children.filter((o) => o.visible), true);
+    const [t] = rayo.intersectObjects(casa.children.filter((o) => o.visible && (conTecho || o !== techo)), true);
     if (!t) return null;
     const p = [t.point.x, t.point.z, t.point.y];
     return (e.aire ? bajada : destino)(modelo, fijos, [e.x, e.y], p);
@@ -309,7 +314,7 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
     return x;
   }
 
-  function vano(g, w, v) {
+  function vano(g, w, v, n) {
     const t = tramo(w), z0 = v.ante ?? 0;
     let en = g;
     const C = (l0, l1, a0, a1, b0, b1, mat, s) => en.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
@@ -367,11 +372,13 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
       eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.add(en); g.add(eje);
       // De «a lo largo del muro» a «hacia adentro», por el lado que dice la planta.
       const giro = v.giro ?? 1, cruz = t.h ? s * giro : -s * giro;
-      hojas.push({ eje, abierta: -cruz * 1.45, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
+      hojas.push({ clave: `${w.id}:${n}`, interior: !w.ext, k: 0, poner: (k) => { eje.rotation.y = -cruz * 1.45 * k; }, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
     }
     else if (v.tipo === 'corredera') {
-      const c = v.cara * (t.esp / 2 + 0.03); C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, modelo.interior ? M.hoja : M.puerta);
-      if (modelo.interior) { const l = Math.abs(v.guarda[1] - v.de) < Math.abs(v.guarda[0] - v.a) ? v.guarda[1] - 0.09 : v.guarda[0] + 0.09, k = c + v.cara * 0.018; C(l - 0.012, l + 0.012, Math.min(k, k + v.cara * 0.025), Math.max(k, k + v.cara * 0.025), 0.9, 1.2, M.marco); C(Math.min(v.guarda[0], v.de), Math.max(v.guarda[1], v.a), c - 0.012, c + 0.012, v.dintel + 0.05, v.dintel + 0.09, M.marco); }
+      const c = v.cara * (t.esp / 2 + 0.03), hoja = new THREE.Group(), corre = (v.de + v.a - v.guarda[0] - v.guarda[1]) / 2; en = hoja; g.add(hoja);
+      hojas.push({ clave: `${w.id}:${n}`, interior: !w.ext, corre: true, k: 1, poner: (k) => { hoja.position[t.h ? 'x' : 'z'] = corre * (1 - k); }, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
+      C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, modelo.interior ? M.hoja : M.puerta);
+      if (modelo.interior) { const l = Math.abs(v.guarda[1] - v.de) < Math.abs(v.guarda[0] - v.a) ? v.guarda[1] - 0.09 : v.guarda[0] + 0.09, k = c + v.cara * 0.018; C(l - 0.012, l + 0.012, Math.min(k, k + v.cara * 0.025), Math.max(k, k + v.cara * 0.025), 0.9, 1.2, M.marco); en = g; C(Math.min(v.guarda[0], v.de), Math.max(v.guarda[1], v.a), c - 0.012, c + 0.012, v.dintel + 0.05, v.dintel + 0.09, M.marco); }
     }
     if (modelo.interior && v.tipo !== 'ventana') {
       // Marco de madera por las dos caras del tabique: dibuja la puerta contra la pared blanca.
@@ -412,6 +419,67 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])), 3));
     g.computeVertexNormals();
     return malla(g, M[mat]);
+  }
+
+  /* ---------- Luz de un momento ----------
+     El sol va donde está a esa hora y `dia-obrero.js` calcula cuánta luz llega a cada pieza, según qué puertas estén abiertas. De noche se prende la luz de la pieza. */
+  const K = 1 / 20000, INVISIBLE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // K: de lux a la escala del 3D
+  let obrero = null;
+  const vista = (lux) => 200 * (lux / 200) ** 0.8; // cómo se ve una luz al lado de otra: diez veces menos lux no se ve diez veces más oscuro
+  /** Sin techo, con la luz del momento, el techo no se ve pero sigue dando sombra: así las piezas muestran la luz que de verdad tienen. */
+  function verTecho() {
+    const oculto = !conTecho && !!dia; techo.visible = conTecho || oculto;
+    techo.traverse((o) => { if (!o.isMesh) return; o.userData.suyo ??= o.material; o.material = oculto ? INVISIBLE : o.userData.suyo; });
+  }
+  function llevarCasa() {
+    const m = modelo; dia.hecha = dia.pedida = dia.casa = null;
+    obrero.postMessage({ m, copas: copas(m, plantar(m, paradas(m).filter((q) => q.ancho)), ESPECIES, (y, x) => altoTerreno(m, y, x) - m.alturas.losa) });
+  }
+  const piezaDe = (x, y) => modelo.recintos.find((r) => r.rects.some(([a, b, c, d]) => x > a - 0.07 && x < c + 0.07 && y > b - 0.07 && y < d + 0.07));
+  /** Las luces de una pieza, o las de toda la casa: plafones de 1.300 lúmenes y focos embutidos de 450. */
+  const lamparasDe = (r) => [...plafones(modelo).map(([x, y]) => [x, y, modelo.alturas.cielo - 0.06, 1300]), ...(modelo.cieloRaso?.focos ?? []).map(([x, y]) => [x, y, altoCieloRaso(modelo, y) - 0.04, 450])].filter(([x, y]) => !r || piezaDe(x, y) === r);
+  /** Dónde está la atención: lo que uno tiene delante, o el lugar donde está. */
+  const lugarDe = () => (e.aire ? null : adelante(dia.casa, e.x, e.y, e.giro));
+  /** Pide el reparto de luz si cambió la hora, una puerta o, de noche, la pieza donde se está. */
+  function repartirLuz() {
+    const s = solEn(dia.fecha), dir = haciaElSol(s, modelo.terreno?.frente), c = claridad(s.alto), asoma = sobreElCerro(modelo, dir), noche = s.alto < -0.035;
+    const abiertas = hojas.filter((h) => h.k === 1).map((h) => h.clave), puertas = `${abiertas}`;
+    if (dia.puertas !== puertas || !dia.casa) { dia.puertas = puertas; dia.casa = piezas(modelo, (k) => abiertas.includes(k)); }
+    const lugar = lugarDe(), aqui = lugar && piezaDe(...lugar), clave = JSON.stringify([+dia.fecha, puertas, noche && (aqui?.id ?? '')]);
+    if (dia.pedida === clave) return;
+    // Con una sola lámpara la dibuja el 3D, con las sombras de los muebles; si son varias, o se mira desde afuera, van en el reparto.
+    const lamparas = noche ? lamparasDe(aqui) : [], colgada = aqui && lamparas.length === 1 ? lamparas[0].slice(0, 3) : null;
+    el.dataset.espera = '1';
+    Object.assign(dia, { pedida: clave, espera: true, proxima: { s, dir, asoma, noche, colgada, cieloLux: c.cielo, solLux: c.sol * asoma } });
+    obrero.postMessage({ id: (dia.id = (dia.id ?? 0) + 1), abiertas, dir, solLux: c.sol * asoma, cieloLux: c.cielo, lamparas, verLampara: !colgada });
+  }
+  function recibirLuz({ data }) {
+    if (!dia || data.id !== dia.id) return;
+    Object.assign(dia, dia.proxima, { hecha: data, espera: !data.fina }); if (data.fina) delete el.dataset.espera; ponerReparto(data, K, vista);
+    luz.momento({ dir: [dia.dir[0], dia.dir[2], dia.dir[1]], tono: tonoSol(dia.s.alto), azul: [0.9, 1.01, 1.2], suelo: [0.4, 0.36, 0.3], lampara: (1300 / Math.PI) * 1.25 * K, ...ojo(true) });
+    luz.cambio(); pintar(); alLuz();
+  }
+  /** Cómo se acomoda el ojo: un lugar oscuro se ve oscuro, pero no negro; y lo de afuera, visto desde adentro, no encandila. */
+  function ojo(deUna) {
+    const { hecha: h, cieloLux, solLux } = dia, l = lugarDe(), p = l && enElPiso(h, ...l), afuera = h.suelo, abierta = e.aire && !conTecho && !dia.noche; // sin techo, siempre con la misma apertura: así se comparan las piezas y las horas
+    const lux = p ? Math.max(1, vista(h.media[p.pieza] + (dia.colgada ? 60 : 0))) : abierta ? 260 : Math.max(4, afuera * 0.6);
+    const meta = 0.62 * (lux / 1000) ** (lux < 1000 ? 0.32 : 0.08), pide = (meta * Math.PI) / (0.8 * lux * K);
+    const exposicion = deUna || calmo || !dia.exposicion ? pide : dia.exposicion * Math.exp(Math.log(pide / dia.exposicion) * 0.18); dia.exposicion = exposicion; dia.pide = pide;
+    const baja = p || abierta ? Math.min(1, (2.2 * Math.PI) / (0.8 * Math.max(1, afuera) * K * exposicion)) : 1;
+    return { sol: solLux * K * baja, cielo: cieloLux * K * 1.25 * baja, exposicion, adentro: 0.62 / baja, brilla: ((cieloLux * K) / 2.1) * baja * 1.6, fondo: Math.max(0.0004, cieloLux * K * 1.6) * baja };
+  }
+  function ajustarOjo() { luz.exponer(ojo(false)); if (Math.abs(Math.log(dia.pide / dia.exposicion)) > 0.03) pedir(); }
+  function informe() {
+    const l = lugarDe(), p = l && enElPiso(dia.hecha, ...l);
+    return { alto: dia.s.alto, dir: dia.dir, asoma: dia.asoma, noche: dia.noche, afuera: !p, ...(p && { lux: p.cielo, sol: p.sol, rincon: dia.hecha.rincon[p.pieza] }) };
+  }
+  /** `fecha` es el instante que se quiere ver y `abiertas`, si las puertas de adentro van abiertas. Con `null` vuelve la luz de siempre. */
+  function luzDelDia(q) {
+    if (!q) { if (!dia) return; dia = null; delete el.dataset.espera; obrero?.terminate(); obrero = null; luz.momento(null); verTecho(); abrir(0); luz.cambio(); pintar(); return; }
+    const nueva = !dia; dia = { ...dia, ...q };
+    if (nueva) { obrero = new Worker(new URL('./dia-obrero.js', import.meta.url), { type: 'module' }); obrero.onmessage = recibirLuz; obrero.onerror = (x) => console.error('Luz del día:', x.message); llevarCasa(); verTecho(); }
+    antes = 0; if (nueva) { abrir(0); } else pedir();
+    if (nueva) repartirLuz();
   }
 
   function cargar(m) {
@@ -463,7 +531,7 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
         const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
         casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
       }
-      w.vanos.forEach((v) => vano(casa, w, v));
+      w.vanos.forEach((v, n) => vano(casa, w, v, n));
     }
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(caja(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); }
@@ -511,8 +579,9 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
       f.position.set(x, altoCieloRaso(m, y) - h / 2, y); f.rotation.x = Math.atan(m.alturas.pendiente); techo.add(f);
     }
     if (m.interior) for (const [x, y] of plafones(m)) for (const [r, h, mat] of [[0.11, 0.022, M.loza], [0.095, 0.026, M.foco]]) { const f = malla(new THREE.CylinderGeometry(r, r, h, 32), mat, false); f.position.set(x, cielo - h / 2, y); techo.add(f); }
-    techo.visible = conTecho;
+    verTecho();
     casa.add(techo); escena.add(casa);
+    if (dia) { if (m.interior) { llevarCasa(); verTecho(); } else luzDelDia(null); }
     // Si la parada actual no existe en esta versión o se mira desde otro lugar, la cámara se acomoda.
     const donde = () => JSON.stringify(lista.find((c) => c.id === mirada) ?? null), antes = donde();
     lista = paradas(m);
@@ -540,5 +609,5 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, cargar, ir, irA, medir, apretar, soltar: (t) => teclas.delete(t), ponerTecho(v) { conTecho = v; if (techo) techo.visible = v; luz.cambio(); pintar(); }, get nitida() { return luz.fin; } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, cargar, ir, irA, medir, apretar, soltar: (t) => teclas.delete(t), ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
 }
