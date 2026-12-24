@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 
 const SOL = [17, 31, 24], CENTRO = [18, 0, 7], LEJOS = 75; // de dónde viene el sol y hacia dónde alumbra, en metros
+const LAMPARA = 5.4; // fuerza de la luz de techo
 const PAREJA = 2.1, PESO = 5; // la vista en movimiento cuenta como cinco tomas: el cambio no se nota
 const vanDerCorput = (i, b) => { let f = 1, s = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; s += f * (i % b); } return s; };
 
@@ -22,6 +23,13 @@ export function luz(r, escena, camara, encima) {
   };
   const sol = foco('#ffe9c8', 4), cielo = foco('#e6f0ff', 0);
   escena.add(pareja);
+  // Luz de techo de la pieza donde uno está. Apagada, queda bajo tierra: sacarla de la escena obligaría a rearmar todos los materiales.
+  const lampara = new THREE.SpotLight('#fff3e0', 0, 9, 1.32, 1, 1.1);
+  lampara.castShadow = true; lampara.shadow.mapSize.set(1024, 1024); lampara.shadow.camera.near = 0.03; lampara.shadow.bias = -0.002; lampara.shadow.normalBias = 0.02;
+  escena.add(lampara, lampara.target);
+  let pieza = null;
+  const colgar = (dx = 0, dz = 0) => { const [x, y, z] = pieza ?? [0, 0, -30]; lampara.position.set(x + dx, z, y + dz); lampara.target.position.set(x + dx, z - 1, y + dz); lampara.intensity = pieza ? LAMPARA : 0; };
+  colgar();
   const haciaElSol = new THREE.Vector3(...SOL).normalize(), lado = new THREE.Vector3(0, 1, 0).cross(haciaElSol).normalize(), alto = haciaElSol.clone().cross(lado);
   const poner = (l, d) => l.position.set(...CENTRO).addScaledVector(d, LEJOS);
   const d = new THREE.Vector3();
@@ -43,12 +51,12 @@ export function luz(r, escena, camara, encima) {
   let ultima = null, fin = false, movida = true, n = 0, espera = 0, cuadro = 0, inicio = 0;
   const listo = (v) => { fin = v; r.domElement.parentElement.dataset.nitida = +v; }; // para las capturas
   const REBOTE = [new THREE.Color('#b9a895'), new THREE.Color('#efe6d8')];
-  let adentro = null;
+  let adentro = null, claro = 1;
   function normal(techado) {
     // Adentro el ojo se abre y la luz rebota en el piso y los muros claros.
-    if (adentro !== techado) { adentro = techado; movida = true; r.toneMappingExposure = techado ? 1.6 : 1.36; pareja.groundColor.copy(REBOTE[+techado]); }
+    if (adentro !== techado) { adentro = techado; movida = true; r.toneMappingExposure = techado ? 1.6 * claro : 1.36; pareja.groundColor.copy(REBOTE[+techado]); if (pieza) pareja.groundColor.multiplyScalar(1.7); } // la luz de techo rebota en el piso y aclara el cielo
     if (!movida) return;
-    movida = false; poner(sol, haciaElSol); poner(cielo, d.set(0.1, 1, 0.1).normalize()); cielo.intensity = 0; pareja.intensity = PAREJA;
+    movida = false; colgar(); poner(sol, haciaElSol); poner(cielo, d.set(0.1, 1, 0.1).normalize()); cielo.intensity = 0; pareja.intensity = PAREJA * (pieza ? 0.62 : 1);
     camara.clearViewOffset(); r.shadowMap.needsUpdate = true;
   }
   const cortar = () => { clearTimeout(espera); cancelAnimationFrame(cuadro); espera = cuadro = 0; };
@@ -56,7 +64,8 @@ export function luz(r, escena, camara, encima) {
   let ultimo = 0, lento = 0, escala = 1;
   function tamano(k) { const w = Math.round(medida.x * k), h = Math.round(medida.y * k); if (toma.width !== w || toma.height !== h) toma.setSize(w, h); }
   /** Dibuja ahora mismo, y si nadie se mueve sigue afinando la imagen. `techado`: adentro la luz rebota más. */
-  function pintar(techado) {
+  function pintar(techado, techo, k = 1) {
+    if (`${techo}` !== `${pieza}` || k !== claro) { pieza = techo ?? null; claro = k; adentro = null; }
     cortar(); normal(!!techado);
     // En movimiento la imagen baja de resolución si el equipo no alcanza los 60 cuadros; al detenerse vuelve completa.
     const ahora = performance.now(), dt = ahora - ultimo; ultimo = ahora;
@@ -73,7 +82,8 @@ export function luz(r, escena, camara, encima) {
     poner(sol, d.copy(haciaElSol).addScaledVector(lado, Math.cos(a) * k).addScaledVector(alto, Math.sin(a) * k));
     // El cielo alumbra igual desde todos lados: un punto distinto en cada toma.
     const h = 0.05 + 0.95 * vanDerCorput(n, 5), g = n * 2.39996, s = Math.sqrt(1 - h * h);
-    poner(cielo, d.set(Math.cos(g) * s, h, Math.sin(g) * s)); cielo.intensity = 2 * PAREJA * parte; pareja.intensity = PAREJA * (techado ? 0.84 : 1 - parte);
+    poner(cielo, d.set(Math.cos(g) * s, h, Math.sin(g) * s)); cielo.intensity = 2 * PAREJA * parte; pareja.intensity = PAREJA * (pieza ? 0.5 : techado ? 0.84 : 1 - parte);
+    if (pieza) colgar((vanDerCorput(n, 2) - 0.5) * 0.5, (vanDerCorput(n, 3) - 0.5) * 0.5); // sombras suaves, como de una lámpara ancha
     camara.setViewOffset(medida.x, medida.y, vanDerCorput(n, 2) - 0.5, vanDerCorput(n, 3) - 0.5, medida.x, medida.y);
     r.shadowMap.needsUpdate = true; tamano(1);
     r.setRenderTarget(toma); r.render(escena, camara);

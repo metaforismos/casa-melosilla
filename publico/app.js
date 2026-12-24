@@ -162,6 +162,8 @@ function opciones() {
     o.replaceChildren(...escena.miradas.map((c) => boton(c.nombre, c.id === escena.mirada, () => { pararEn(c.id); })), boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); }, 'accion'));
     recorrido();
   } else o.replaceChildren();
+  // En el teléfono el menú es una fila que se desliza: la opción elegida queda al medio.
+  const b = o.querySelector('[aria-pressed=true]'); if (b) o.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - o.getBoundingClientRect().left - o.clientWidth / 2;
 }
 /* Recorrido: una frase por parada y un botón que dice cuál viene. */
 function recorrido() {

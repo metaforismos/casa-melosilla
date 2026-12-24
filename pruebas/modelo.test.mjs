@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, aLaObra, dentroDe, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 import { plantar, ESPECIES } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
+import { ceramicas, espaldaDe, luzDe } from '../publico/enseres.js';
 import { terreno, excavacion, guia } from '../publico/dibujo.js';
 import { ficha, ultima } from '../herramientas/ficha.mjs';
 
@@ -686,6 +687,27 @@ test('V30: cada dormitorio tiene una hoja que se abre de lado y deja salir', () 
   cerca(q.de - p.a, 2.5, 'entre las ventanas de la TV'); cerca(p.a - p.de, q.a - q.de, 'iguales'); cerca((tv[1] + tv[3]) / 2, (p.de + q.a) / 2, 'TV al medio');
   for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas', 'exterior']) assert.deepEqual(n[k], v29[k], k);
   for (const id of ['norte', 'autos']) assert.deepEqual(n.muros.find((w) => w.id === id), v29.muros.find((w) => w.id === id), id);
+});
+
+test('V31: paredes de tabla de 5 pulgadas, una parada dentro de cada espacio y nada del plano cambia', () => {
+  const n = leer('v31.json'), v30 = leer('v30.json');
+  cerca(n.interior.tabla, 5 * 0.0254, 'la tabla mide 5 pulgadas');
+  // Cada recinto tiene una parada a pie en su interior: los baños no pueden volver a quedar fuera.
+  const pie = paradas(n).filter((p) => p.de[2] < 3), en = (r, [x, y]) => r.rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
+  for (const r of n.recintos.filter((q) => !['vestidor', 'paso-suite', 'pasillo'].includes(q.id))) assert.ok(pie.some((p) => en(r, p.de)), `${r.nombre} no tiene parada`);
+  // Estos dos se miran desde su entrada: el vestidor desde el paso de la suite, el pasillo desde el living.
+  assert.ok(['vestidor', 'galeria'].every((id) => pie.some((p) => p.id === id)));
+  assert.deepEqual(paradas(n).map((p) => p.id), ['llegada', 'autos', 'living', 'cocina', 'logia', 'galeria', 'estudio', 'bano-2', 'dorm', 'dorm-3', 'suite', 'vestidor', 'bano-suite', 'terraza', 'claro', 'costado', 'aire'], 'en el orden en que se recorre');
+  for (const k of ['huella', 'cuerpos', 'muros', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas', 'exterior']) assert.deepEqual(n[k], v30[k], k);
+});
+
+test('V31: la cerámica cubre donde salta el agua, sin tapar ventanas, y los muebles dan la espalda a su muro', () => {
+  const n = leer('v31.json'), c = ceramicas(n), area = (l) => l.reduce((s, q) => s + Math.max(q.x1 - q.x0, q.y1 - q.y0) * (q.z1 - q.z0), 0);
+  for (const q of c) for (const v of n.muros.find((w) => w.id === 'norte').vanos.filter((o) => o.tipo === 'ventana')) assert.ok(q.y0 > 0.12 || q.x1 <= v.de + 1e-6 || q.x0 >= v.a - 1e-6 || q.z1 <= v.ante + 1e-6 || q.z0 >= v.dintel - 1e-6, `tapa la ventana de ${v.recinto}`);
+  const ducha = c.filter((q) => q.x0 > 4 && q.x1 < 6.4); cerca(Math.max(...ducha.map((q) => q.z1)), 2.1, 'hasta 2,10 m'); assert.ok(area(ducha) > 6.5 && area(ducha) < 8.2, `${area(ducha)} m² en la ducha`);
+  const lado = (t) => n.muebles.filter((q) => q.tipo === t).map((q) => espaldaDe(q, n)).join('');
+  assert.deepEqual([lado('lavadora'), lado('congelador'), lado('vanitorio'), lado('tina'), lado('ducha'), lado('meson')], ['SS', 'S', 'OO', 'N', 'N', 'NN']);
+  assert.deepEqual(luzDe(n, 1, 2).slice(0, 2).map((v) => +v.toFixed(2)), [1.23, 1.6], 'la luz va al centro del baño'); assert.equal(luzDe(n, 15, 6), null, 'el living recibe luz de día');
 });
 
 test('La ficha de la casa está al día con la última versión y cuadra', () => {

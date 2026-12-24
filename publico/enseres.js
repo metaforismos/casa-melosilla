@@ -1,0 +1,191 @@
+// Artefactos y muebles del 3D, con su forma: baños, cocina, logia y clósets. Solo para las versiones que traen `interior`;
+// las anteriores siguen con las cajas de geometria.js. Las medidas de afuera son siempre las del plano; el detalle es de referencia.
+import * as THREE from 'three';
+import { tramo, cajas, altoCieloRaso } from './geometria.js';
+
+const CERCA = 0.16; // hasta dónde un mueble se considera apoyado en un muro
+const recintoDe = (q, m) => { const [a, b, c, d] = q.rect, x = (a + c) / 2, y = (b + d) / 2; return m.recintos.flatMap((r) => r.rects.map((rect) => ({ id: r.id, rect }))).find(({ rect: [e, f, g, h] }) => x > e && x < g && y > f && y < h); };
+/** Distancia de cada lado del mueble a la orilla de su recinto. */
+const holguras = (q, r) => ({ N: q.rect[1] - r[1], S: r[3] - q.rect[3], O: q.rect[0] - r[0], E: r[2] - q.rect[2] });
+/** El lado que va contra el muro: el que dice el plano o, de los lados largos, el más cercano. Si es casi cuadrado, cualquiera de los cuatro. */
+export function espaldaDe(q, m) {
+  if (q.espalda) return q.espalda;
+  const [a, b, c, d] = q.rect, h = holguras(q, recintoDe(q, m)?.rect ?? q.rect), k = (c - a) / (d - b), l = k > 1.3 ? ['N', 'S'] : k < 1 / 1.3 ? ['O', 'E'] : ['N', 'S', 'O', 'E'];
+  return l.reduce((p, s) => (h[s] < h[p] - 1e-6 ? s : p));
+}
+
+/** Paños de cerámica pegados al muro: ducha y tina por los lados que tocan muro, y el muro de la cocina sobre el mesón. Rodean las ventanas. */
+export function ceramicas(m) {
+  const { ceramica: alto, salpicadero } = m.interior, g = 0.012, l = [];
+  for (const q of m.muebles) {
+    const humedo = q.tipo === 'ducha' || q.tipo === 'tina', cocina = q.tipo === 'meson' && m.muebles.some((e) => e.tipo === 'encimera' && dentro(e, q));
+    if (!humedo && !cocina) continue;
+    const r = recintoDe(q, m).rect, h = holguras(q, r), [z0, z1] = humedo ? [0, alto] : [0.9, 0.9 + salpicadero];
+    for (const lado of humedo ? ['N', 'S', 'O', 'E'] : [espaldaDe(q, m)]) {
+      if (h[lado] > CERCA || lado === q.puerta) continue;
+      const enX = lado === 'N' || lado === 'S', [i, j] = enX ? [0, 2] : [1, 3], fijo = { N: r[1], S: r[3], O: r[0], E: r[2] }[lado];
+      const de = h[enX ? 'O' : 'N'] < CERCA ? r[i] : q.rect[i], a = h[enX ? 'E' : 'S'] < CERCA ? r[j] : q.rect[j];
+      const vanos = m.muros.filter((w) => { const t = tramo(w); return t.h === enX && Math.abs(Math.abs(t.fijo - fijo) - t.esp / 2) < 0.03; }).flatMap((w) => w.vanos).filter((v) => v.a > de && v.de < a);
+      const cortes = [...new Set([de, a, ...vanos.flatMap((v) => [v.de, v.a]).filter((x) => x > de && x < a)])].sort((x, y) => x - y);
+      for (let k = 1; k < cortes.length; k++) {
+        const [p, s] = [cortes[k - 1], cortes[k]], v = vanos.find((w) => w.de < (p + s) / 2 && w.a > (p + s) / 2);
+        for (const [e, f] of v ? [[z0, Math.min(z1, v.ante ?? 0)], [Math.max(z0, v.dintel), z1]] : [[z0, z1]]) if (f - e > 0.01) {
+          const [n0, n1] = lado === 'N' || lado === 'O' ? [fijo, fijo + g] : [fijo - g, fijo];
+          l.push(enX ? { x0: p, y0: n0, z0: e, x1: s, y1: n1, z1: f } : { x0: n0, y0: p, z0: e, x1: n1, y1: s, z1: f });
+        }
+      }
+    }
+  }
+  return l;
+}
+const dentro = (e, q) => e.rect[0] > q.rect[0] - 0.01 && e.rect[2] < q.rect[2] + 0.01 && e.rect[1] > q.rect[1] - 0.01 && e.rect[3] < q.rect[3] + 0.01;
+
+/** Luces de techo de las piezas con cielo plano: una cada 1,8 m a lo largo de la pieza. */
+export function plafones(m) {
+  return m.recintos.filter((r) => !m.cieloInclinado?.includes(r.id)).flatMap((r) => {
+    const [a, b, c, d] = r.rects[0], enX = c - a >= d - b, largo = enX ? c - a : d - b, n = Math.max(1, Math.round(largo / 1.8));
+    return Array.from({ length: n }, (_, i) => { const u = (enX ? a : b) + (largo * (i + 0.5)) / n; return enX ? [u, (b + d) / 2] : [(a + c) / 2, u]; });
+  });
+}
+
+/** Dónde alumbra la luz de techo de la pieza que contiene el punto; nada en los espacios de cielo inclinado, que reciben luz de día. */
+export function luzDe(m, x, y) {
+  const r = m.recintos.find((q) => q.rects.some(([a, b, c, d]) => x > a - 0.06 && x < c + 0.06 && y > b - 0.06 && y < d + 0.06));
+  if (!r || m.cieloInclinado?.includes(r.id)) return null;
+  const [a, b, c, d] = r.rects[0]; return [(a + c) / 2, (b + d) / 2, m.alturas.cielo - 0.05];
+}
+
+/** Espejo de verdad: vuelve a dibujar la pieza desde el otro lado del vidrio, solo cuando se está cerca. */
+function espejo(ancho, alto, zona) {
+  const lienzo = new THREE.WebGLRenderTarget(1024, Math.round((1024 * alto) / ancho), { type: THREE.HalfFloatType, samples: 4 }), mat = new THREE.ShaderMaterial({
+    uniforms: { t: { value: lienzo.texture }, matriz: { value: new THREE.Matrix4() }, vivo: { value: 0 } },
+    vertexShader: 'uniform mat4 matriz; varying vec4 u; void main() { u = matriz * vec4( position, 1. ); gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }',
+    fragmentShader: 'uniform sampler2D t; uniform float vivo; varying vec4 u; void main() { gl_FragColor = vec4( mix( vec3( .52, .55, .55 ), texture2DProj( t, u ).rgb * vec3( .93, .96, .95 ), vivo ), 1. ); }',
+  });
+  const x = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat), otra = new THREE.PerspectiveCamera(), n = new THREE.Vector3(), en = new THREE.Vector3(), ojo = new THREE.Vector3(), giro = new THREE.Matrix4(), mira = new THREE.Vector3(), corte = new THREE.Plane(), c4 = new THREE.Vector4(), q4 = new THREE.Vector4();
+  let dibujando = false;
+  x.onBeforeRender = (r, escena, camara) => {
+    if (dibujando) return;
+    en.setFromMatrixPosition(x.matrixWorld); ojo.setFromMatrixPosition(camara.matrixWorld); n.set(0, 0, 1).applyMatrix4(giro.extractRotation(x.matrixWorld));
+    const [a, b, c, d] = zona, cerca = ojo.x > a - 1.2 && ojo.x < c + 1.2 && ojo.z > b - 1.2 && ojo.z < d + 1.2, v = en.clone().sub(ojo);
+    mat.uniforms.vivo.value = +cerca;
+    if (!cerca || v.dot(n) > 0) return;
+    v.reflect(n).negate().add(en); otra.position.copy(v);
+    giro.extractRotation(camara.matrixWorld);
+    mira.set(0, 0, -1).applyMatrix4(giro).add(ojo); mira.subVectors(en, mira).reflect(n).negate().add(en);
+    otra.up.set(0, 1, 0).applyMatrix4(giro).reflect(n); otra.lookAt(mira); otra.near = camara.near; otra.far = camara.far; otra.updateMatrixWorld(); otra.projectionMatrix.copy(camara.projectionMatrix);
+    mat.uniforms.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(otra.projectionMatrix).multiply(otra.matrixWorldInverse).multiply(x.matrixWorld);
+    // Lo que queda detrás del espejo no se dibuja: el plano de corte de la cámara pasa por el vidrio.
+    corte.setFromNormalAndCoplanarPoint(n, en).applyMatrix4(otra.matrixWorldInverse); c4.set(corte.normal.x, corte.normal.y, corte.normal.z, corte.constant);
+    const p = otra.projectionMatrix.elements;
+    q4.set((Math.sign(c4.x) + p[8]) / p[0], (Math.sign(c4.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]); c4.multiplyScalar(2 / c4.dot(q4));
+    p[2] = c4.x; p[6] = c4.y; p[10] = c4.z + 1 - 0.003; p[14] = c4.w;
+    const antes = r.getRenderTarget(), limpia = r.autoClear;
+    dibujando = true; x.visible = false; r.autoClear = true; r.setRenderTarget(lienzo); r.render(escena, otra); r.setRenderTarget(antes); r.autoClear = limpia; x.visible = true; dibujando = false;
+  };
+  x.userData.soltar = () => { lienzo.dispose(); mat.dispose(); };
+  return x;
+}
+
+/** Entrega `enser(q, m)`: el mueble armado, o nada si basta con sus cajas. */
+export function taller({ M, malla, caja }) {
+  const rect = (u0, v0, u1, v1, r) => { const k = Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2) || 0.0001, s = new THREE.Path(); s.moveTo(u0 + k, v0).lineTo(u1 - k, v0).absarc(u1 - k, v0 + k, k, -Math.PI / 2, 0).lineTo(u1, v1 - k).absarc(u1 - k, v1 - k, k, 0, Math.PI / 2).lineTo(u0 + k, v1).absarc(u0 + k, v1 - k, k, Math.PI / 2, Math.PI).lineTo(u0, v0 + k).absarc(u0 + k, v0 + k, k, Math.PI, Math.PI * 1.5); return s; };
+  /** Forma vista desde arriba, levantada de z0 a z1, con sus huecos. */
+  const alza = (contorno, z0, z1, mat, huecos = [], filo = 0) => {
+    const f = new THREE.Shape(contorno.getPoints(14)); f.holes.push(...huecos);
+    const x = malla(new THREE.ExtrudeGeometry(f, { depth: z1 - z0 - 2 * filo, curveSegments: 14, bevelEnabled: filo > 0, bevelSize: filo, bevelOffset: -filo, bevelThickness: filo, bevelSegments: 3 }), mat);
+    x.rotation.x = Math.PI / 2; x.position.y = z1 - filo; return x; // al girarla, lo que crece va hacia abajo
+  };
+  const cil = (u, v, z0, z1, r, mat, n = 24) => { const x = malla(new THREE.CylinderGeometry(r, r, z1 - z0, n), mat); x.position.set(u, (z0 + z1) / 2, v); return x; };
+  const cano = (puntos, r, mat = M.cromo) => malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos.map(([u, v, z]) => new THREE.Vector3(u, z, v)), false, 'catmullrom', 0.12), 32, r, 10), mat);
+  /** Óvalo del asiento del WC: recto atrás y redondo adelante. */
+  const asiento = (w, v0, v1) => { const s = new THREE.Path(), k = v1 - w * 0.75; s.moveTo(-w / 2, v0).lineTo(-w / 2, k); s.absellipse(0, k, w / 2, v1 - k, Math.PI, 0, true); s.lineTo(w / 2, v0); return s; };
+  /** Frentes de puerta con su luz entre hojas y un tirador cada una. */
+  const frentes = (l, u0, u1, v, z0, z1, n, tirador, mat = M.mueble) => {
+    const w = (u1 - u0) / n;
+    for (let i = 0; i < n; i++) {
+      const p = u0 + i * w, par = i % 2 === 0; l.push(caja(p + 0.002, v - 0.02, z0, p + w - 0.002, v, z1, mat));
+      if (tirador === 'alto') { const u = n === 1 || par ? p + w - 0.05 : p + 0.035; l.push(caja(u, v, 0.95, u + 0.014, v + 0.024, 1.35, M.marco)); }
+      if (tirador === 'filo') l.push(caja(p + w / 2 - 0.08, v, z1 - 0.045, p + w / 2 + 0.08, v + 0.02, z1 - 0.033, M.marco));
+    }
+  };
+  const grifo = (u, v, z, largo = 0.13, alto = 0.16) => [cil(u, v, z, z + 0.03, 0.022, M.cromo), cano([[u, v, z], [u, v, z + alto * 0.7], [u, v + 0.02, z + alto], [u, v + largo - 0.02, z + alto], [u, v + largo, z + alto - 0.035]], 0.011), caja(u + 0.012, v - 0.006, z + 0.05, u + 0.062, v + 0.006, z + 0.062, M.cromo)];
+
+  const HACE = {
+    closet: (L, F, l, { alto }) => { l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto'); },
+    vanitorio(L, F, l, { zona }) {
+      const n = L > 1.35 ? 2 : 1, bw = 0.46, bf = 0.3, hoyos = Array.from({ length: n }, (_, i) => { const u = (L * (i + 0.5)) / n; return [u - bw / 2, F / 2 - bf / 2 + 0.03, u + bw / 2, F / 2 + bf / 2 + 0.03]; });
+      l.push(caja(0, 0, 0.1, L, F - 0.022, 0.68, M.interiorMueble), caja(0.03, 0, 0, L - 0.03, F - 0.06, 0.1, M.marco), alza(rect(0, 0, L, F - 0.022, 0), 0.68, 0.8, M.interiorMueble, hoyos.map((h) => rect(...h, 0.06))));
+      frentes(l, 0, L, F - 0.002, 0.1, 0.45, 2 * n, 'filo'); frentes(l, 0, L, F - 0.002, 0.454, 0.79, 2 * n, 'filo');
+      l.push(alza(rect(0, 0, L, F, 0.006), 0.8, 0.85, M.loza, hoyos.map((h) => rect(...h, 0.06)), 0.004));
+      for (const [a, b, c, d] of hoyos) l.push(alza(rect(a - 0.012, b - 0.012, c + 0.012, d + 0.012, 0.07), 0.7, 0.845, M.loza, [rect(a, b, c, d, 0.06)]), alza(rect(a, b, c, d, 0.06), 0.7, 0.712, M.loza), cil((a + c) / 2, (b + d) / 2, 0.712, 0.716, 0.022, M.cromo), ...grifo((a + c) / 2, 0.06, 0.85));
+      const w = L - 0.08, h = 0.85, x = espejo(w, h, zona); x.position.set(L / 2, 1.05 + h / 2, 0.004);
+      l.push(x, caja(0.03, -0.02, 1.04, L - 0.03, 0, 1.06 + h, M.marco), caja(0.12, -0.01, 1.96, L - 0.12, 0.05, 1.985, M.foco, false));
+    },
+    wc(L, F, l) {
+      const g = new THREE.Group(); g.position.x = L / 2;
+      g.add(alza(asiento(0.27, 0, F - 0.09), 0, 0.2, M.loza, [], 0.01), alza(asiento(0.33, 0, F - 0.035), 0.17, 0.33, M.loza, [], 0.03), alza(asiento(0.37, 0, F), 0.29, 0.4, M.loza, [], 0.025), alza(asiento(0.365, 0.17, F - 0.005), 0.405, 0.43, M.loza, [], 0.01),
+        alza(rect(-0.19, 0, 0.19, 0.18, 0.04), 0.36, 0.76, M.loza, [], 0.01), alza(rect(-0.2, -0.004, 0.2, 0.19, 0.045), 0.763, 0.79, M.loza, [], 0.008), cil(0, 0.095, 0.79, 0.796, 0.024, M.cromo));
+      l.push(g);
+    },
+    tina(L, F, l, { junto }) {
+      const b = [0.09, 0.08, L - 0.09, F - 0.08];
+      l.push(alza(rect(0, 0, L, F, 0.02), 0, 0.56, M.loza, [rect(...b, 0.22)], 0.008), alza(rect(b[0], b[1], b[2], b[3], 0.22), 0.1, 0.14, M.loza));
+      // La grifería va en la cabecera que toca muro: llave, salida y ducha teléfono en su barra.
+      const u = junto.der < junto.izq ? L : 0, s = u ? -1 : 1, w = u - s * 0.03, v = F / 2;
+      l.push(cil(b[0] + (u ? L - 0.42 : 0.22), v, 0.14, 0.144, 0.025, M.cromo), cano([[w, v, 0.72], [w + s * 0.17, v, 0.72], [w + s * 0.19, v, 0.695]], 0.018), caja(Math.min(w, w + s * 0.05), v - 0.09, 0.8, Math.max(w, w + s * 0.05), v + 0.09, 0.85, M.cromo),
+        cil(w + s * 0.05, v + 0.2, 1.05, 1.75, 0.009, M.cromo), cano([[w + s * 0.05, v + 0.2, 1.62], [w + s * 0.12, v + 0.2, 1.66]], 0.012), cil(w + s * 0.13, v + 0.2, 1.635, 1.66, 0.045, M.cromo), cano([[w + s * 0.04, v + 0.06, 0.81], [w + s * 0.1, v + 0.12, 0.72], [w + s * 0.12, v + 0.2, 0.95], [w + s * 0.1, v + 0.2, 1.6]], 0.006));
+    },
+    ducha(L, F, l, { junto, abre }) {
+      l.push(alza(rect(0, 0, L, F, 0.01), 0, 0.055, M.loza, [rect(0.05, 0.05, L - 0.05, F - 0.06, 0.03)], 0.004), alza(rect(0.05, 0.05, L - 0.05, F - 0.06, 0.03), 0.01, 0.024, M.loza), cil(L / 2, 0.2, 0.024, 0.03, 0.045, M.cromo));
+      const u = junto.der < junto.izq ? L : 0, s = u ? -1 : 1, w = u - s * 0.035, v = F * 0.45;
+      l.push(cano([[w + s * 0.05, v, 1.0], [w + s * 0.05, v, 2.08], [w + s * 0.09, v, 2.13], [w + s * 0.4, v, 2.13], [w + s * 0.42, v, 2.1]], 0.011), cil(w + s * 0.42, v, 2.075, 2.09, 0.12, M.cromo, 40), caja(Math.min(w, w + s * 0.06), v - 0.14, 0.98, Math.max(w, w + s * 0.06), v + 0.14, 1.025, M.cromo),
+        cil(w + s * 0.1, v + 0.1, 1.42, 1.44, 0.045, M.cromo), cano([[w + s * 0.05, v + 0.05, 0.99], [w + s * 0.12, v + 0.12, 0.8], [w + s * 0.11, v + 0.11, 1.41]], 0.006));
+      if (abre) { // shower door de corredera: un paño fijo y una hoja que corre por delante
+        const f = F - 0.03, m = L / 2, alto = 1.95;
+        l.push(caja(0, f - 0.004, 0.055, m + 0.04, f + 0.004, alto, M.cristal, false), caja(m - 0.04, f + 0.016, 0.06, L - 0.02, f + 0.024, alto, M.cristal, false), caja(0, f - 0.014, alto, L, f + 0.03, alto + 0.04, M.cromo), caja(0, f - 0.014, 0.05, L, f + 0.03, 0.062, M.cromo),
+          ...[0, L - 0.02].map((p) => caja(p, f - 0.014, 0.05, p + 0.02, f + 0.03, alto, M.cromo)), ...[m + 0.036, m - 0.044].map((p, i) => caja(p, f + (i ? 0.012 : -0.008), 0.06, p + 0.008, f + (i ? 0.028 : 0.008), alto, M.cromo)), cil(m + 0.05, f + 0.045, 0.95, 1.25, 0.008, M.cromo));
+      }
+    },
+    lavadora(L, F, l, { q }) {
+      l.push(alza(rect(0, 0, L, F - 0.01, 0.02), 0.02, 0.85, M.loza, [], 0.006), caja(0.03, F - 0.012, 0.735, L - 0.03, F - 0.004, 0.82, M.interiorMueble));
+      const aro = (r0, g, mat, z = 0.42) => { const x = malla(new THREE.CylinderGeometry(r0, r0, g, 48), mat); x.rotation.x = Math.PI / 2; x.position.set(L / 2, z, F - 0.012 + g / 2); return x; };
+      l.push(aro(0.215, 0.018, M.cromo), aro(0.175, 0.026, M.oscuro)); const p = aro(0.026, 0.03, M.cromo, 0.778); p.position.x = q.nombre === 'S' ? L - 0.1 : 0.1; l.push(p);
+    },
+    congelador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo)); },
+    refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
+    meson(L, F, l, { m, q, aLocal }) {
+      const pila = m.muebles.filter((x) => x.tipo === 'lavaplatos' && dentro(x, q)).map((x) => aLocal(x.rect)), fuego = m.muebles.find((x) => x.tipo === 'encimera' && dentro(x, q)), hoyos = () => pila.map(([a, b, c, d]) => rect(a + 0.03, b + 0.03, c - 0.03, d - 0.03, 0.03));
+      l.push(caja(0, 0, 0.1, L, F - 0.05, 0.66, M.interiorMueble), alza(rect(0, 0, L, F - 0.05, 0), 0.66, 0.86, M.interiorMueble, hoyos()), caja(0, 0, 0, L, F - 0.08, 0.1, M.marco), caja(0, F - 0.05, 0.1, L, F - 0.042, 0.85, M.marco));
+      const h = fuego && aLocal(fuego.rect), corta = h ? [[0, h[0]], [h[2], L]] : [[0, L]];
+      for (const [a, b] of corta) if (b - a > 0.1) frentes(l, a, b, F - 0.02, 0.1, 0.85, Math.max(1, Math.round((b - a) / 0.55)), 'filo');
+      if (h) l.push(caja(h[0] + 0.1, F - 0.04, 0.12, h[2] - 0.1, F - 0.015, 0.7, M.oscuro), caja(h[0] + 0.1, F - 0.04, 0.705, h[2] - 0.1, F - 0.015, 0.845, M.acero), caja(h[0] + 0.16, F - 0.015, 0.63, h[2] - 0.16, F + 0.02, 0.645, M.cromo), caja(h[0], F - 0.04, 0.1, h[0] + 0.098, F - 0.02, 0.85, M.mueble), caja(h[2] - 0.098, F - 0.04, 0.1, h[2], F - 0.02, 0.85, M.mueble));
+      l.push(alza(rect(0, 0, L, F, 0), 0.86, 0.9, M.piedra, hoyos(), 0.002));
+    },
+    isla(L, F, l) { l.push(caja(0.02, 0.02, 0.1, L - 0.02, F - 0.05, 0.86, M.mueble), caja(0.06, 0.06, 0, L - 0.06, F - 0.09, 0.1, M.marco), caja(0.02, F - 0.05, 0.1, L - 0.02, F - 0.042, 0.85, M.marco)); frentes(l, 0.02, L - 0.02, F - 0.02, 0.1, 0.85, Math.round(L / 0.55), 'filo'); l.push(alza(rect(0, 0, L, F, 0.004), 0.86, 0.9, M.piedra, [], 0.002)); },
+    lavaplatos(L, F, l) {
+      const b = [0.04, 0.06, L - 0.04, F - 0.04];
+      l.push(alza(rect(0, 0, L, F, 0.03), 0.9, 0.906, M.acero, [rect(...b, 0.05)]), alza(rect(b[0] - 0.006, b[1] - 0.006, b[2] + 0.006, b[3] + 0.006, 0.055), 0.72, 0.904, M.acero, [rect(...b, 0.05)]), alza(rect(...b, 0.05), 0.71, 0.722, M.acero), cil(L / 2, F / 2, 0.722, 0.727, 0.04, M.cromo), ...grifo(L / 2, 0.03, 0.906, 0.2, 0.32));
+    },
+    encimera(L, F, l, { m, q }) {
+      l.push(alza(rect(0, 0, L, F, 0.012), 0.9, 0.908, M.oscuro));
+      for (const [u, v, r] of [[0.27, 0.28, 0.09], [0.73, 0.28, 0.075], [0.27, 0.74, 0.075], [0.73, 0.74, 0.1]]) { const x = malla(new THREE.RingGeometry(r - 0.004, r, 48), M.acero, false); x.rotation.x = -Math.PI / 2; x.position.set(u * L, 0.909, v * F); l.push(x); }
+      // Campana de acero al muro, con su ducto hasta el cielo.
+      const s = holguras(q, recintoDe(q, m).rect)[espaldaDe(q, m)], w = 0.6, u = L / 2, techo = m.cieloRaso ? altoCieloRaso(m, q.rect[1] - s) : m.alturas.cielo;
+      l.push(caja(u - w / 2, -s, 1.58, u + w / 2, -s + 0.48, 1.65, M.acero), caja(u - 0.13, -s, 1.65, u + 0.13, -s + 0.26, techo + 0.02, M.acero));
+    },
+  };
+  HACE.despensa = HACE.closet;
+
+  return function enser(q, m) {
+    const hace = m.interior && HACE[q.tipo]; if (!hace) return null;
+    const lado = q.tipo === 'isla' ? 'S' : ['lavaplatos', 'encimera'].includes(q.tipo) ? espaldaDe(m.muebles.find((x) => x.tipo === 'meson' && dentro(q, x)) ?? q, m) : espaldaDe(q, m);
+    // Todo se arma mirando el mueble de frente: `u` a la derecha, `v` desde el muro hacia uno.
+    const [a, b, c, d] = q.rect, enX = lado === 'N' || lado === 'S', g = new THREE.Group(), l = [], r = recintoDe(q, m)?.rect ?? q.rect, h = holguras(q, r);
+    const [x, y] = { N: [a, b], S: [c, d], O: [a, d], E: [c, b] }[lado], aLocal = ([e, f, i, j]) => ({ N: [e - x, f - y, i - x, j - y], S: [x - i, y - j, x - e, y - f], O: [y - j, e - x, y - f, i - x], E: [f - y, x - i, j - y, x - e] })[lado];
+    const junto = { N: { izq: h.O, der: h.E }, S: { izq: h.E, der: h.O }, O: { izq: h.S, der: h.N }, E: { izq: h.N, der: h.S } }[lado];
+    hace(enX ? c - a : d - b, enX ? d - b : c - a, l, { m, q, aLocal, junto, zona: r, abre: !!q.puerta, alto: Math.max(...cajas(q).map((k) => k.z1)) });
+    g.position.set(x, 0.004 + (q.piso ?? 0), y); g.rotation.y = { N: 0, S: Math.PI, O: Math.PI / 2, E: -Math.PI / 2 }[lado];
+    g.add(...l); return g;
+  };
+}

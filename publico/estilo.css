@@ -135,7 +135,9 @@ svg * { vector-effect: non-scaling-stroke; }
   header { padding: 12px 16px 0; } nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 12px; }
   main { display: block; }
   #mesa { height: calc(100svh - 104px); min-height: 460px; }
-  #opciones { padding: 10px 16px 0; } #opciones .accion { margin-left: 0; }
+  /* Una sola fila que se desliza: con una parada por espacio, el menú no le quita alto al 3D. */
+  #opciones { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 16px 0; } #opciones button { flex: none; padding: 8px 0; }
+  #opciones .accion { position: sticky; right: -16px; margin: 0 -16px 0 auto; padding: 8px 16px 8px 14px; background: linear-gradient(90deg, transparent, #fff 12px); }
   #recorrido { flex-wrap: wrap; padding: 12px 16px; } #recorrido p { flex: 1 0 100%; min-height: 3em; } #recorrido button { padding: 0 8px; } #recorrido #despues { flex: 1; }
   #mapa { display: none; }
   #barra { left: 16px; bottom: 12px; } #aviso { left: 16px; } #guia { padding: 8px 16px; }
@@ -145,4 +147,4 @@ svg * { vector-effect: non-scaling-stroke; }
 .nota-3d { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 3px 8px; max-width: 70%; border-radius: 6px; background: rgb(255 255 255 / .85); font-size: 13px; color: #33463f; }
 @media (pointer: fine) and (min-width: 701px) { #gesto { max-width: min(430px, calc(100% - 340px)); } }
 @media (pointer: fine) and (max-width: 700px) { #gesto { bottom: 116px; } .nota-3d { max-width: calc(100% - 172px); } }
-@media (pointer: coarse) { #flechas { display: none; } }
+@media (pointer: coarse) { #flechas { display: none; } #gesto:not([hidden]) ~ .nota-3d { display: none; } }

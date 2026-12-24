@@ -98,7 +98,7 @@ export function lista(m) {
   r('puerta-entrada', 'Puerta de entrada', '1,12 × 2,20 m, a la terraza', 1, 0, PLANO);
   r('puerta-logia-alt', 'Puerta de seguridad de la logia', 'Vano de 0,90 × 2,20 m: queda atrás, lejos de la entrada', 1, 0, PLANO);
   r('cerradura-ext', 'Cerraduras de seguridad', 'Puertas exteriores', 2, 0, PLANO);
-  r('puerta-interior', 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
+  r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
   r('manilla', 'Manillas con bisagras', 'Puertas interiores que giran', giran.length, 0, PLANO);
   r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
   mo('colocar-puerta', 'Poner las puertas', 'Marco, hoja y cerradura', k.puertas.length, PLANO, { fijo: 'puerta' });
@@ -124,13 +124,19 @@ export function lista(m) {
   r('frague', 'Fragüe', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO);
   r('impermeabilizante', 'Impermeabilizante', 'Muros de ducha y tina, y piso de los baños', (dDucha + dTina) * 2.1 + banos, 5, CALC);
   r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
-  const pintaMuro = k.muros + k.tabiques * 2 - ceramica;
-  r('pasta-muro', 'Pasta de muro', 'Muros y cielos', pintaMuro + k.inclinado + k.plano, 5, PLANO);
-  r('pintura-muro', 'Pintura lavable', 'Muros, dos manos', pintaMuro, 5, PLANO);
+  const pintaMuro = k.muros + k.tabiques * 2 - ceramica, cielos = k.inclinado + k.plano; // con tablas, solo el cielo se empasta
+  r('pasta-muro', 'Pasta de muro', m.interior ? 'Cielos: las paredes van con tabla' : 'Muros y cielos', m.interior ? cielos : pintaMuro + cielos, 5, PLANO);
+  r('pintura-muro', m.interior ? 'Pintura blanca lavable' : 'Pintura lavable', m.interior ? 'Tablas de las paredes, dos manos' : 'Muros, dos manos', pintaMuro, 5, PLANO);
   r('pintura-cielo', 'Pintura de cielo', 'Dos manos', k.inclinado + k.plano, 5, PLANO);
   r('pintura-puertas', 'Esmalte para puertas', 'Galones', 2, 0, EST);
   mo('mo-porcelanato', 'Poner pisos y cerámicas', '', pisos + ceramica, PLANO);
   mo('mo-pintura', 'Empastar y pintar', 'Muros y cielos', pintaMuro + k.inclinado + k.plano, PLANO);
+  if (m.interior) {
+    abre('tablas', 'casa', 'Paredes de tabla blanca', { pie: 'Van sobre el yeso-cartón, que queda por el fuego y el ruido. Sin tablas, esta partida no existe y hay que sumar la pasta de muro.' });
+    r('tabla-interior', 'Tabla de pino de 5"', 'Horizontal, en todas las paredes interiores menos donde va cerámica', pintaMuro, 12, PLANO);
+    r('fijacion-tabla', 'Clavos y adhesivo', '', pintaMuro, 0, EST);
+    mo('mo-tabla', 'Poner las tablas', '', pintaMuro, PLANO);
+  }
 
   abre('banos', 'casa', 'Baños');
   r('wc', 'WC de doble descarga', 'Los dos baños', 2, 0, PLANO);

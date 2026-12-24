@@ -40,6 +40,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 4. Tina en el baño de la suite y shower door en el otro (V27).
 5. Zinc negro por fuera (V10).
 6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
+7. **Paredes interiores de tablas horizontales de 5 pulgadas pintadas blancas** (V31). Los cielos siguen lisos. Propuesta mía, por confirmar: cerámica en vez de tabla en la ducha, la tina y el muro del mesón, y el yeso-cartón se mantiene detrás por el fuego y el ruido.
+8. **Puertas lisas** (V31): «no se distinguen bien al tener muchas lineas de madera». Hoja de madera sin tablas, marco y manilla negra.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -49,7 +51,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 ## La página
 1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
 2. Carla no deja notas con su nombre, por ahora.
-3. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.
+3. Cada espacio tiene su parada en el 3D, también los baños (V31).
+4. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.
 
 ## Descartado
 - Vigas a la vista (living, V11 a V24; dormitorio principal, V11 a V27).
@@ -87,3 +90,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V28 | Igual a la V27, con cielo liso inclinado y focos embutidos también en el dormitorio principal. Sin vigas a la vista en ninguna parte. |
 | V29 | Igual a la V28, con casi todo el vidrio fijo. Se abren once hojas proyectantes: cinco hacia el cerro, cuatro al frente y las dos de los lados de la TV. |
 | V30 | Igual a la V29, con una hoja abatible por dormitorio para salir en una emergencia y la ventana central del living de un solo paño fijo. Las dos ventanas de los lados de la TV pasan de 0,60 a 0,70 m. |
+| V31 | La planta de la V30, con las paredes interiores de tabla horizontal de 5 pulgadas pintada blanca y las puertas lisas. El 3D para en todos los espacios y dibuja los baños, la cocina, la logia y los clósets. |

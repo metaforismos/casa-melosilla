@@ -613,5 +613,61 @@
   "tipo": "estimado",
   "fecha": "2026-12-23",
   "nota": "Parte baja del rango de $14.000 a $30.000"
+ },
+ {
+  "id": "tabla-interior",
+  "producto": "Pino Machihembrado Seco Cepillado 3/4x5 3,2 m",
+  "formato": "pieza 3,2 m",
+  "precio": 3690,
+  "iva_incluido": true,
+  "rinde": 0.352,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=pino%20machihembrado%203%2F4x5",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Tabla de 5\". Supuse que cubre 11 cm una vez cepillada y encajada: medirla en la tienda."
+ },
+ {
+  "id": "fijacion-tabla",
+  "producto": "Clavos y adhesivo para tabla",
+  "formato": "1 m²",
+  "precio": 700,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "estimación propia",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Clavo cada 40 cm y un cordón de adhesivo"
+ },
+ {
+  "id": "mo-tabla",
+  "producto": "Mano de obra poner tabla en muros",
+  "formato": "1 m²",
+  "precio": 9000,
+  "iva_incluido": null,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "MINVU",
+  "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "El MINVU da $17.600 por m² puesta, con tabla de 4\" incluida. Descontando la tabla quedan $6.000; usé $9.000 por los recortes en ventanas y puertas"
+ },
+ {
+  "id": "puerta-enchapada",
+  "producto": "Puerta enchapada Mara Lisa + juego de marco pino 30×90",
+  "formato": "puerta + marco",
+  "precio": 132880,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/search?Ntt=puerta%20interior%20enchapada%20lisa",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Puerta $117.990 más marco $14.890. Una lisa blanca para pintar cuesta $41.990. Mide 2,00 m de alto y el plano pide 2,10"
  }
 ]
