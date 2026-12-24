@@ -64,8 +64,8 @@ export function tramo(w) {
   return { h, fijo, ini: Math.min(p, q) - x, fin: Math.max(p, q) + x, esp: w.esp };
 }
 
-/** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo, salvo los que dan a un recinto con cielo inclinado. */
-export const altoMuro = (m, w, y) => (w.ext || w.alto === 'techo' ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
+/** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo, salvo los que dan a un recinto con cielo inclinado. Con un número en `alto`, llega hasta ahí. */
+export const altoMuro = (m, w, y) => (typeof w.alto === 'number' ? w.alto : w.ext || w.alto === 'techo' ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
 
 /** Cielo raso inclinado (V25): sigue la pendiente del techo por debajo de las vigas, que quedan ocultas. `bajo` es lo que baja desde la cara de abajo del techo. */
 export const altoCieloRaso = (m, y) => altoTecho(m, y) - m.alturas.espesorTecho - m.cieloRaso.bajo;
@@ -112,7 +112,18 @@ export function cajas(q) {
       });
       return [caja(a, b, 0, c, d, 0.36, 'madera'), caja(a, b, 0.36, c, d, 0.53, 'textil'), borde(q.espalda, 0.05, 0, 1, 'madera'), ...almohadas];
     }
+    case 'divan': { // cama de una plaza con el respaldo a lo largo: de día es sofá
+      const x = q.espalda === 'N' || q.espalda === 'S', n = 3, w = (x ? c - a : d - b) / n;
+      return [caja(a, b, 0, c, d, 0.3, 'madera'), caja(a, b, 0.3, c, d, 0.48, 'textil'), borde(q.espalda, 0.05, 0, 0.85, 'madera'), ...Array.from({ length: n }, (_, i) => {
+        const [u, v] = [i * w + 0.03, (i + 1) * w - 0.03], [p, s] = { N: [b + 0.05, b + 0.2], S: [d - 0.2, d - 0.05], O: [a + 0.05, a + 0.2], E: [c - 0.2, c - 0.05] }[q.espalda];
+        return x ? caja(a + u, p, 0.48, a + v, s, 0.84, 'textil') : caja(p, b + u, 0.48, s, b + v, 0.84, 'textil');
+      })];
+    }
     case 'closet': return [caja(a, b, 0, c, d, 2.3, 'madera')];
+    case 'velador': return [caja(a, b, 0, c, d, 0.5, 'madera')];
+    case 'repisa': return [caja(a, b, 0, c, d, 0.56, 'loza')]; // a la altura del borde de la tina
+    case 'recibidor': return [caja(a, b, 0, c, d, 0.85, 'madera')];
+    case 'perchero': return [1.62, 1.06].map((z) => borde(q.espalda, 0.025, z, z + 0.12, 'madera')); // el de abajo, a la altura de Alicia
     case 'despensa': return [caja(a, b, 0, c, d, 2.1, 'madera')];
     case 'meson': case 'isla': return [caja(a, b, 0, c, d, 0.86, 'madera'), caja(a, b, 0.86, c, d, 0.9, 'piedra')];
     case 'vanitorio': return [caja(a, b, 0, c, d, 0.8, 'madera'), caja(a, b, 0.8, c, d, 0.85, 'loza')];
@@ -125,7 +136,7 @@ export function cajas(q) {
     case 'lavadora': return [caja(a, b, 0, c, d, 0.85, 'loza')];
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
-    case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera')];
+    case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera'), ...(q.cajoneras ?? []).map(([u, v]) => (c - a > d - b ? caja(u, b, 0, v, d - 0.03, 0.71, 'madera') : caja(a, u, 0, c - 0.03, v, 0.71, 'madera')))]; // `cajoneras`: de dónde a dónde, a lo largo
     case 'banca': return [caja(a, b, 0, c, d, 0.45, 'madera'), borde(q.espalda, 0.03, 1.6, 1.75, 'madera')]; // con percheros arriba
     case 'mesa': {
       const p = 0.07, g = 0.08;

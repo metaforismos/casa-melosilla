@@ -25,6 +25,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 6. **Una hoja por dormitorio se abre de lado y sirve de salida de emergencia** (V30). Mide 0,70 m porque con 0,60 el paso libre no llega a los 0,51 m que pide la norma de Estados Unidos (IRC R310); no encontré una exigencia chilena para casas.
    **Por qué de lado y no proyectante:** la proyectante cuelga de arriba y sus brazos la dejan abrir unos 25 cm abajo, con la hoja atravesada en el paso: no se puede salir por ella. La que abre de lado deja libre todo el vano (0,53 × 1,28 m). A cambio, abierta con lluvia deja entrar agua y necesita un limitador contra el viento. Por eso son solo tres; las otras ocho hojas siguen proyectantes.
 7. **La ventana central del living es fija, de un solo paño** (V30).
+8. **Ventana de la cocina hacia el quincho**, «así maximizamos el ingreso de luz» (V32). Las dos de la cocina parten a 1,40 m del piso: «menos altas para dejar espacio de trabajo en el muro / salpicadero».
+9. **Ventana también sobre el espejo del baño de la suite** (V32), porque una sola le parece poca luz. Lo mismo pidió para el baño 2: ahí el espejo está contra el vestidor y se agrandó la ventana del cerro (propuesta mía).
 
 ## Entrada, terraza y autos
 1. De los autos se llega a la casa bajo techo (V20).
@@ -37,11 +39,16 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. **Ninguna parte de la casa lleva vigas a la vista** (V28). Living, comedor y cocina (V25) y dormitorio principal (V28) van con cielo liso que sigue la pendiente y focos embutidos.
 2. Logia con ventana, una lavadora, secadora y puerta de acceso (V10).
 3. Baño de la suite con puerta normal que abre hacia adentro, no corredera (V10).
-4. Tina en el baño de la suite y shower door en el otro (V27).
+4. Tina en el baño de la suite y shower door en el otro (V27). **La tina, de 1,80 m** (V32): Carla quiere darse baños de tina.
 5. Zinc negro por fuera (V10).
 6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
 7. **Paredes interiores de tablas horizontales de 5 pulgadas pintadas blancas** (V31). Los cielos siguen lisos. Propuesta mía, por confirmar: cerámica en vez de tabla en la ducha, la tina y el muro del mesón, y el yeso-cartón se mantiene detrás por el fuego y el ruido.
 8. **Puertas lisas** (V31): «no se distinguen bien al tener muchas lineas de madera». Hoja de madera sin tablas, marco y manilla negra.
+9. **El dormitorio 2 es el dormitorio de Alicia** (V32): cama de 1,05 × 2,00 m con el respaldo hacia el living y un escritorio. Al abrir la puerta, la cama no se ve atravesada; feng shui «en lo posible».
+10. **Estudio** (V32): cama con el respaldo hacia el pasillo y sin rincones perdidos.
+11. **Cocina en L** (V32): otra ala de mesón en vez del mueble de almacenamiento.
+12. **Entrada sin clóset** (V32): una pared para colgar y un mueble para las llaves.
+13. La logia queda como está: «muy bien pensada» (V32).
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -92,3 +99,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V29 | Igual a la V28, con casi todo el vidrio fijo. Se abren once hojas proyectantes: cinco hacia el cerro, cuatro al frente y las dos de los lados de la TV. |
 | V30 | Igual a la V29, con una hoja abatible por dormitorio para salir en una emergencia y la ventana central del living de un solo paño fijo. Las dos ventanas de los lados de la TV pasan de 0,60 a 0,70 m. |
 | V31 | La planta de la V30, con las paredes interiores de tabla horizontal de 5 pulgadas pintada blanca y las puertas lisas. El 3D para en todos los espacios y dibuja los baños, la cocina, la logia y los clósets. |
+| V32 | Dormitorio de Alicia y estudio con otra distribución, cocina en L con ventana al quincho, ventanas de la cocina a 1,40 m del piso, percheros y recibidor en vez del clóset de abrigos, tina de 1,80 m, ventana sobre el espejo de la suite y ventana más grande en el baño 2. |

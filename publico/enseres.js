@@ -14,17 +14,24 @@ export function espaldaDe(q, m) {
   return l.reduce((p, s) => (h[s] < h[p] - 1e-6 ? s : p));
 }
 
+/** El mesón con los otros que le tocan: una cocina en L es una sola. */
+function corrido(q, m) {
+  const l = [q], toca = ([a, b, c, d], [e, f, g, h]) => a < g + 0.03 && c > e - 0.03 && b < h + 0.03 && d > f - 0.03;
+  for (const p of l) for (const x of m.muebles) if (x.tipo === 'meson' && !l.includes(x) && toca(p.rect, x.rect)) l.push(x);
+  return l;
+}
+
 /** Paños de cerámica pegados al muro: ducha y tina por los lados que tocan muro, y el muro de la cocina sobre el mesón. Rodean las ventanas. */
 export function ceramicas(m) {
   const { ceramica: alto, salpicadero } = m.interior, g = 0.012, l = [];
   for (const q of m.muebles) {
-    const humedo = q.tipo === 'ducha' || q.tipo === 'tina', cocina = q.tipo === 'meson' && m.muebles.some((e) => e.tipo === 'encimera' && dentro(e, q));
+    const humedo = q.tipo === 'ducha' || q.tipo === 'tina', junta = q.tipo === 'meson' ? corrido(q, m) : [q], cocina = q.tipo === 'meson' && m.muebles.some((e) => e.tipo === 'encimera' && junta.some((x) => dentro(e, x)));
     if (!humedo && !cocina) continue;
-    const r = recintoDe(q, m).rect, h = holguras(q, r), [z0, z1] = humedo ? [0, alto] : [0.9, 0.9 + salpicadero];
+    const r = recintoDe(q, m).rect, h = holguras(q, r), todo = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...junta.map((x) => x.rect[i]))), hh = holguras({ rect: todo }, r), [z0, z1] = humedo ? [0, alto] : [0.9, 0.9 + salpicadero];
     for (const lado of humedo ? ['N', 'S', 'O', 'E'] : [espaldaDe(q, m)]) {
       if (h[lado] > CERCA || lado === q.puerta) continue;
       const enX = lado === 'N' || lado === 'S', [i, j] = enX ? [0, 2] : [1, 3], fijo = { N: r[1], S: r[3], O: r[0], E: r[2] }[lado];
-      const de = h[enX ? 'O' : 'N'] < CERCA ? r[i] : q.rect[i], a = h[enX ? 'E' : 'S'] < CERCA ? r[j] : q.rect[j];
+      const de = hh[enX ? 'O' : 'N'] < CERCA ? r[i] : q.rect[i], a = hh[enX ? 'E' : 'S'] < CERCA ? r[j] : q.rect[j];
       const vanos = m.muros.filter((w) => { const t = tramo(w); return t.h === enX && Math.abs(Math.abs(t.fijo - fijo) - t.esp / 2) < 0.03; }).flatMap((w) => w.vanos).filter((v) => v.a > de && v.de < a);
       const cortes = [...new Set([de, a, ...vanos.flatMap((v) => [v.de, v.a]).filter((x) => x > de && x < a)])].sort((x, y) => x - y);
       for (let k = 1; k < cortes.length; k++) {
@@ -113,14 +120,14 @@ export function taller({ M, malla, caja }) {
 
   const HACE = {
     closet: (L, F, l, { alto }) => { l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto'); },
-    vanitorio(L, F, l, { zona }) {
+    vanitorio(L, F, l, { q, zona }) {
       const n = L > 1.35 ? 2 : 1, bw = 0.46, bf = 0.3, hoyos = Array.from({ length: n }, (_, i) => { const u = (L * (i + 0.5)) / n; return [u - bw / 2, F / 2 - bf / 2 + 0.03, u + bw / 2, F / 2 + bf / 2 + 0.03]; });
       l.push(caja(0, 0, 0.1, L, F - 0.022, 0.68, M.interiorMueble), caja(0.03, 0, 0, L - 0.03, F - 0.06, 0.1, M.marco), alza(rect(0, 0, L, F - 0.022, 0), 0.68, 0.8, M.interiorMueble, hoyos.map((h) => rect(...h, 0.06))));
       frentes(l, 0, L, F - 0.002, 0.1, 0.45, 2 * n, 'filo'); frentes(l, 0, L, F - 0.002, 0.454, 0.79, 2 * n, 'filo');
       l.push(alza(rect(0, 0, L, F, 0.006), 0.8, 0.85, M.loza, hoyos.map((h) => rect(...h, 0.06)), 0.004));
       for (const [a, b, c, d] of hoyos) l.push(alza(rect(a - 0.012, b - 0.012, c + 0.012, d + 0.012, 0.07), 0.7, 0.845, M.loza, [rect(a, b, c, d, 0.06)]), alza(rect(a, b, c, d, 0.06), 0.7, 0.712, M.loza), cil((a + c) / 2, (b + d) / 2, 0.712, 0.716, 0.022, M.cromo), ...grifo((a + c) / 2, 0.06, 0.85));
-      const w = L - 0.08, h = 0.85, x = espejo(w, h, zona); x.position.set(L / 2, 1.05 + h / 2, 0.004);
-      l.push(x, caja(0.03, -0.02, 1.04, L - 0.03, 0, 1.06 + h, M.marco), caja(0.12, -0.01, 1.96, L - 0.12, 0.05, 1.985, M.foco, false));
+      const [z0, z1] = q.espejo ?? [1.05, 1.9], w = L - 0.08, h = z1 - z0, x = espejo(w, h, zona); x.position.set(L / 2, z0 + h / 2, 0.004); // `espejo`: de qué alto a qué alto, si arriba va una ventana
+      l.push(x, caja(0.03, -0.02, z0 - 0.01, L - 0.03, 0, z1 + 0.01, M.marco), caja(0.12, -0.01, z1 + 0.06, L - 0.12, 0.05, z1 + 0.085, M.foco, false));
     },
     wc(L, F, l) {
       const g = new THREE.Group(); g.position.x = L / 2;
@@ -157,7 +164,9 @@ export function taller({ M, malla, caja }) {
     meson(L, F, l, { m, q, aLocal }) {
       const pila = m.muebles.filter((x) => x.tipo === 'lavaplatos' && dentro(x, q)).map((x) => aLocal(x.rect)), fuego = m.muebles.find((x) => x.tipo === 'encimera' && dentro(x, q)), hoyos = () => pila.map(([a, b, c, d]) => rect(a + 0.03, b + 0.03, c - 0.03, d - 0.03, 0.03));
       l.push(caja(0, 0, 0.1, L, F - 0.05, 0.66, M.interiorMueble), alza(rect(0, 0, L, F - 0.05, 0), 0.66, 0.86, M.interiorMueble, hoyos()), caja(0, 0, 0, L, F - 0.08, 0.1, M.marco), caja(0, F - 0.05, 0.1, L, F - 0.042, 0.85, M.marco));
-      const h = fuego && aLocal(fuego.rect), corta = h ? [[0, h[0]], [h[2], L]] : [[0, L]];
+      // En la esquina de una cocina en L no hay puertas: ahí tapa el otro mesón.
+      const h = fuego && aLocal(fuego.rect), tapado = corrido(q, m).slice(1).map((x) => aLocal(x.rect)).filter(([, v0, , v1]) => v0 < F + 0.02 && v1 > F + 0.02), libre = tapado.reduce(([a, b], [e, , g]) => (e <= a + 0.02 ? [Math.max(a, g), b] : g >= b - 0.02 ? [a, Math.min(b, e)] : [a, b]), [0, L]);
+      const corta = h ? [[libre[0], h[0]], [h[2], libre[1]]] : [libre];
       for (const [a, b] of corta) if (b - a > 0.1) frentes(l, a, b, F - 0.02, 0.1, 0.85, Math.max(1, Math.round((b - a) / 0.55)), 'filo');
       if (h) l.push(caja(h[0] + 0.1, F - 0.04, 0.12, h[2] - 0.1, F - 0.015, 0.7, M.oscuro), caja(h[0] + 0.1, F - 0.04, 0.705, h[2] - 0.1, F - 0.015, 0.845, M.acero), caja(h[0] + 0.16, F - 0.015, 0.63, h[2] - 0.16, F + 0.02, 0.645, M.cromo), caja(h[0], F - 0.04, 0.1, h[0] + 0.098, F - 0.02, 0.85, M.mueble), caja(h[2] - 0.098, F - 0.04, 0.1, h[2], F - 0.02, 0.85, M.mueble));
       l.push(alza(rect(0, 0, L, F, 0), 0.86, 0.9, M.piedra, hoyos(), 0.002));
@@ -176,6 +185,22 @@ export function taller({ M, malla, caja }) {
     },
   };
   HACE.despensa = HACE.closet;
+  HACE.velador = (L, F, l) => { l.push(caja(0, 0, 0.12, L, F - 0.022, 0.5, M.mueble), ...[[0.02, 0.02], [L - 0.05, 0.02], [0.02, F - 0.06], [L - 0.05, F - 0.06]].map(([u, v]) => caja(u, v, 0, u + 0.03, v + 0.03, 0.12, M.marco))); frentes(l, 0, L, F, 0.14, 0.48, 1, 'filo'); };
+  // Mueble para llegar: cubierta donde dejar las llaves, un cajón y, abajo, lugar para zapatos.
+  HACE.recibidor = (L, F, l) => {
+    l.push(caja(0, 0, 0.83, L, F, 0.86, M.mueble), caja(0, 0, 0, 0.03, F - 0.01, 0.83, M.mueble), caja(L - 0.03, 0, 0, L, F - 0.01, 0.83, M.mueble), caja(0.03, 0, 0.64, L - 0.03, F - 0.03, 0.83, M.interiorMueble), caja(0.03, 0.01, 0.34, L - 0.03, F - 0.03, 0.36, M.mueble), caja(0.03, 0.01, 0.08, L - 0.03, F - 0.03, 0.1, M.mueble));
+    frentes(l, 0.03, L - 0.03, F - 0.008, 0.65, 0.825, 1, 'filo');
+    l.push(alza(rect(0.12, 0.09, 0.4, 0.26, 0.03), 0.86, 0.885, M.marco, [rect(0.13, 0.1, 0.39, 0.25, 0.025)]), alza(rect(0.12, 0.09, 0.4, 0.26, 0.03), 0.86, 0.866, M.marco), cil(0.22, 0.17, 0.866, 0.872, 0.018, M.cromo), caja(0.235, 0.165, 0.866, 0.3, 0.175, 0.871, M.cromo));
+  };
+  // Dos tablas con colgadores: la de arriba para los grandes y la de abajo para Alicia. Las prendas son de referencia.
+  HACE.perchero = (L, F, l) => {
+    for (const [z, cada] of [[1.62, 0.16], [1.06, 0.2]]) {
+      l.push(caja(0, 0, z, L, 0.022, z + 0.12, M.mueble));
+      const n = Math.floor((L - 0.12) / cada), u0 = (L - (n - 1) * cada) / 2;
+      for (let i = 0; i < n; i++) { const p = malla(new THREE.CylinderGeometry(0.011, 0.011, 0.075, 16), M.marco); p.rotation.x = Math.PI / 2 - 0.2; p.position.set(u0 + i * cada, z + 0.065, 0.055); l.push(p); }
+    }
+    for (const [u, w, z0, z1, mat] of [[0.05, 0.3, 0.72, 1.66, M.tapiz], [L - 0.36, 0.3, 1.24, 1.66, M.textil]]) l.push(alza(rect(u, 0.024, u + w, 0.1, 0.035), z0, z1, mat, [], 0.012));
+  };
 
   return function enser(q, m) {
     const hace = m.interior && HACE[q.tipo]; if (!hace) return null;

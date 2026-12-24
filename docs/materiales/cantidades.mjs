@@ -84,7 +84,7 @@ export function lista(m) {
   mo('mo-zinc', 'Poner membrana, listones y plancha', 'Muros y techo', k.muros + k.techo, PLANO);
 
   const lin = (v) => { const h = k.hojas.find((x) => x.v === v); return `${v.id} · ${v.recinto} (${LADO[v.lado]}): ${fmt(v.a - v.de)} × ${v.dintelA ? `${fmt(v.dintel - v.ante)} a ${fmt(v.dintelA - v.ante)}` : fmt(v.dintel - v.ante)} m, ${!h ? 'fija' : v.hoja ? `fija con hoja ${h.abre ?? 'proyectante'} de ${fmt(h.a - h.de)} × ${fmt(k.altoV(h))}` : v.abre}${v.traslucido ? ', vidrio satinado' : ''}${esAlta(v) ? ', alta' : ''}`; };
-  abre('ventanas', 'casa', 'Ventanas', { pie: 'Cotizar las 18 juntas y por medida: el precio por m² es solo una guía. Marco de PVC negro con termopanel; control solar en las del frente.', pedido: ['Marco de PVC negro (o folio negro) con termopanel. Precio con y sin instalación, y con control solar en las del frente.', ...k.vent.map(lin)] });
+  abre('ventanas', 'casa', 'Ventanas', { pie: `Cotizar las ${k.vent.length} juntas y por medida: el precio por m² es solo una guía. Marco de PVC negro con termopanel; control solar en las del frente.`, pedido: ['Marco de PVC negro (o folio negro) con termopanel. Precio con y sin instalación, y con control solar en las del frente.', ...k.vent.map(lin)] });
   r('vent-fija-m2', 'Paños fijos grandes', `${fijo.filter((f) => f.q > 1.2).length} paños de más de 1,2 m²`, grande, 0, PLANO);
   r('vent-fija-chica', 'Paños fijos chicos', 'Junto a las hojas que se abren y en el paso de la suite', chico, 0, PLANO);
   r('vent-proyectante', 'Hojas proyectantes', 'Estudio, logia, cocina, comedor, living y un lado de la TV', proy.length, 0, PLANO);
@@ -115,7 +115,7 @@ export function lista(m) {
   mo('mo-tabique', 'Armar los tabiques', 'Con lana y yeso-cartón por las dos caras', k.tabiques, PLANO);
   mo('mo-yeso-muro', 'Forrar muros y cielos', 'Muros exteriores por dentro y cielos', k.muros + k.inclinado + k.plano, PLANO);
 
-  const ducha = k.mueble('ducha')[0].rect, tina = k.mueble('tina')[0].rect, meson = k.frente(k.mueble('meson')[1]), dDucha = ducha[2] - ducha[0] + 2 * (ducha[3] - ducha[1]), dTina = tina[2] - tina[0] + 2 * (tina[3] - tina[1]), ceramica = (dDucha + dTina) * 2.1 + meson * 0.6 + 1.3, pisos = seco + humedo;
+  const ducha = k.mueble('ducha')[0].rect, tina = k.mueble('tina')[0].rect, meson = k.mueble('meson').slice(1).reduce((s, q) => s + k.frente(q), 0), dDucha = ducha[2] - ducha[0] + 2 * (ducha[3] - ducha[1]), dTina = tina[2] - tina[0] + 2 * (tina[3] - tina[1]), ceramica = (dDucha + dTina) * 2.1 + meson * (m.interior?.salpicadero ?? 0.6) + 1.3, pisos = seco + humedo;
   abre('pisos', 'casa', 'Pisos, cerámicas y pintura', { pie: 'Porcelanato por el perro, el barro y los 25 años. Pedir tránsito alto (PEI IV) y antideslizante en baños y logia.' });
   r('porcelanato-madera-alt', 'Porcelanato símil madera', 'Toda la casa menos baños y logia', seco, SOBRA.piso, PLANO);
   r('porcelanato-bano', 'Porcelanato antideslizante', 'Baños y logia', humedo, SOBRA.piso, PLANO);
@@ -143,7 +143,7 @@ export function lista(m) {
   r('vanitorio-doble', 'Vanitorio de 1,50 m, dos lavamanos', 'Suite', 1, 0, PLANO);
   r('vanitorio-120', 'Vanitorio de 1,08 m', 'Baño 2', 1, 0, PLANO);
   r('griferia-lavamanos', 'Grifería de lavamanos', '', 3, 0, PLANO);
-  r('tina-170', 'Tina de 1,70 m', 'Suite', 1, 0, PLANO);
+  r('tina-180', 'Tina de 1,80 m', 'Suite, sin hidromasaje', 1, 0, PLANO);
   r('griferia-tina', 'Grifería de tina con ducha teléfono', 'Suite', 1, 0, PLANO);
   r('receptaculo', 'Receptáculo de ducha', 'Baño 2, espacio de 2,02 × 0,90 m', 1, 0, PLANO);
   r('shower-door', 'Shower door', 'Baño 2', 1, 0, PLANO);
@@ -153,10 +153,10 @@ export function lista(m) {
   r('extractor', 'Extractor con sensor', '', 2, 0, PLANO);
   mo('mo-bano', 'Instalar los artefactos', 'Por baño', 2, PLANO);
 
-  const [mLogia, mCocina] = k.mueble('meson'), isla = k.mueble('isla')[0].rect, bajos = k.frente(mCocina) + k.frente({ rect: isla });
+  const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
   abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavadora ni secadora.' });
-  r('muebles-cocina', 'Muebles a medida', `Mesón de ${fmt(k.frente(mCocina))} m e isla de ${fmt(k.frente({ rect: isla }))} m, instalados`, bajos, 0, PLANO);
-  r('cubierta-cuarzo', 'Cubierta de cuarzo', 'Mesón e isla', k.frente(mCocina) * 0.65 + area([isla]), 5, PLANO);
+  r('muebles-cocina', 'Muebles a medida', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m, instalados`, bajos, 0, PLANO);
+  r('cubierta-cuarzo', 'Cubierta de cuarzo', 'Mesón e isla', largo * 0.65 + area([isla]), 5, PLANO);
   r('lavaplatos', 'Lavaplatos', '', 1, 0, PLANO);
   r('griferia-cocina', 'Grifería de cocina', '', 1, 0, PLANO);
   r('encimera', 'Encimera eléctrica', '', 1, 0, PLANO);
@@ -166,8 +166,9 @@ export function lista(m) {
   r('cubierta-postformada', 'Cubierta sencilla', `Mesón de la logia, ${fmt(k.frente(mLogia))} m`, k.frente(mLogia), 0, PLANO);
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
-  abre('closets', 'casa', 'Clósets y despensa', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
-  r('closet-medida', 'Clósets a medida con puertas', `Vestidor, tres dormitorios, estudio, abrigos y despensa: ${closets.length} muebles, instalados`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
+  r('closet-medida', 'Clósets a medida con puertas', `Vestidor, tres dormitorios y estudio: ${closets.length} muebles, instalados`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
   const luces = k.focos + 20, fuera = 7, enchufes = 43, puntos = luces + fuera + enchufes;
   abre('electricidad', 'casa', 'Electricidad', { pie: 'El plano solo trae los 30 focos del living y el dormitorio principal. Lo demás es una estimación hasta tener el proyecto eléctrico.' });

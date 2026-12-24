@@ -23,7 +23,7 @@ function cota({ eje, en, puntos, clave, nota }) {
 
 function mueblePlanta(q) {
   const [a, b, c, d] = q.rect;
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', perchero: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O' || q.espalda === 'E', alla = q.espalda === 'E', w = (lx ? d - b : c - a) / q.plazas;
@@ -33,6 +33,7 @@ function mueblePlanta(q) {
     }
     s += alla ? linea(c - 0.47, b, c - 0.47, d, 'mueble') : lx ? linea(a + 0.47, b, a + 0.47, d, 'mueble') : linea(a, b + 0.47, c, b + 0.47, 'mueble');
   }
+  if (q.tipo === 'divan') s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda];
   if (q.tipo === 'lavaplatos') s += `<circle class="mueble" cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" r=".05"/>`;
   if (q.tipo === 'encimera') for (const x of [0.27, 0.73]) for (const y of [0.28, 0.72]) s += `<circle class="mueble" cx="${n(a + (c - a) * x)}" cy="${n(b + (d - b) * y)}" r=".09"/>`;
   if (q.tipo === 'tina') s += `<rect class="mueble" x="${n(a + 0.08)}" y="${n(b + 0.08)}" width="${n(c - a - 0.16)}" height="${n(d - b - 0.16)}" rx=".2"/>`;

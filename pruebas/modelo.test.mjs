@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { techosCostado, paneles, perfiles, partesQuincho, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoAutos, altoPatio, altoTerreno, aLaObra, dentroDe, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 import { plantar, ESPECIES } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
+import { sol, momento, claridad, haciaElSol, repartir } from '../publico/dia.js';
 import { ceramicas, espaldaDe, luzDe } from '../publico/enseres.js';
 import { terreno, excavacion, guia } from '../publico/dibujo.js';
 import { ficha, ultima } from '../herramientas/ficha.mjs';
@@ -708,6 +709,64 @@ test('V31: la cerámica cubre donde salta el agua, sin tapar ventanas, y los mue
   const lado = (t) => n.muebles.filter((q) => q.tipo === t).map((q) => espaldaDe(q, n)).join('');
   assert.deepEqual([lado('lavadora'), lado('congelador'), lado('vanitorio'), lado('tina'), lado('ducha'), lado('meson')], ['SS', 'S', 'OO', 'N', 'N', 'NN']);
   assert.deepEqual(luzDe(n, 1, 2).slice(0, 2).map((v) => +v.toFixed(2)), [1.23, 1.6], 'la luz va al centro del baño'); assert.equal(luzDe(n, 15, 6), null, 'el living recibe luz de día');
+});
+
+/* ---------- V32: dormitorio de Alicia, estudio, cocina en L, recibidor y baños ---------- */
+const v32 = leer('v32.json'), en32 = (id) => v32.recintos.find((r) => r.id === id).rects[0], vano32 = (id, recinto) => v32.muros.find((w) => w.id === id).vanos.find((v) => v.recinto === recinto);
+const suyos = (id) => { const [a, b, c, d] = en32(id); return v32.muebles.filter(({ rect: [e, f, g, h] }) => e >= a && f >= b && g <= c && h <= d); }, uno = (l, tipo) => l.find((q) => q.tipo === tipo).rect;
+const seTopan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
+
+test('V32: en el dormitorio de Alicia la cama no queda frente a la puerta ni bajo la ventana', () => {
+  const l = suyos('dorm-2'), cama = l.find((q) => q.tipo === 'cama'), [a, b, c, d] = cama.rect, pieza = en32('dorm-2'), puerta = vano32('pasillo-frente', 'Dormitorio Alicia'), ventana = vano32('frente', 'Dormitorio Alicia'), mesa = uno(l, 'escritorio');
+  cerca(c - a, 2, 'largo de la cama'); cerca(d - b, 1.05, 'ancho de la cama'); assert.ok(cama.espalda === 'E' && pieza[2] - c < 0.1, 'el respaldo, contra el muro que da hacia el living');
+  // De la puerta a la ventana, en línea recta, solo cruza el escritorio, que deja 40 cm o más, y se camina por 1,10 m.
+  assert.ok(a >= puerta.a, 'la cama queda fuera de la línea de la puerta'); assert.ok(a - pieza[0] >= 1.1 && a - mesa[2] >= 0.5, 'paso a los pies de la cama');
+  assert.ok(ventana.a > puerta.de && ventana.de < puerta.a, 'al abrir se ve la ventana'); assert.ok(pieza[3] - d >= 1.5, 'la cama no va bajo la ventana'); assert.ok(b - uno(l, 'closet')[3] >= 0.95, 'espacio para abrir el clóset');
+  const hoja = [puerta.de, 4.54, puerta.a, 4.54 + puerta.a - puerta.de], salida = [ventana.hoja.de, 8.2, ventana.hoja.a, 8.9];
+  for (const q of l) assert.ok(!seTopan(q.rect, hoja) && !seTopan(q.rect, salida), `${q.tipo} topa con la puerta o tapa la salida`);
+});
+
+test('V32: el estudio aprovecha las esquinas y la cama tiene el respaldo hacia el pasillo', () => {
+  const l = suyos('estudio'), [a, b, c, d] = en32('estudio'), mesa = uno(l, 'escritorio'), cama = l.find((q) => q.tipo === 'divan'), puerta = vano32('pasillo-cerro', 'Estudio');
+  assert.ok(c - a - (mesa[2] - mesa[0]) < 0.1, 'escritorio de muro a muro'); assert.ok(cama.espalda === 'S' && d - cama.rect[3] < 0.1 && cama.rect[2] - cama.rect[0] >= 1.95);
+  assert.ok(cama.rect[1] - mesa[3] >= 1.3, 'espacio entre la cama y el escritorio');
+  const ancho = puerta.a - puerta.de; for (const q of l) assert.ok(!seTopan(q.rect, [puerta.de, d - ancho, puerta.a, d]), `${q.tipo} topa con la puerta`);
+  const closets = (m, id) => m.muebles.filter((q) => q.tipo === 'closet' && q.rect[0] >= a && q.rect[2] <= c && q.rect[3] <= d).reduce((s, q) => s + Math.max(q.rect[2] - q.rect[0], q.rect[3] - q.rect[1]), 0);
+  assert.ok(closets(v32) > closets(leer('v31.json')), 'guarda más que antes');
+});
+
+test('V32: cocina en L con ventana al quincho y recibidor abierto en la entrada', () => {
+  const [, ala] = v32.muebles.filter((q) => q.tipo === 'meson' && q.rect[0] > 12.8), v = vano32('autos', 'Cocina, al quincho'), entrada = vano32('autos', 'Entrada');
+  assert.ok(!v32.muebles.some((q) => q.tipo === 'despensa' || q.nombre === 'Abrigos'));
+  assert.ok(v.de >= ala.rect[1] && v.a <= ala.rect[3] && v.ante >= 1 && !v.abre && !v.hoja, 'fija y sobre el mesón'); assert.ok(v32.quincho.fuego[0] - 19.1 >= 2.5, 'lejos del fuego');
+  // Andrés: ventanas menos altas, para dejar muro de trabajo sobre el mesón.
+  for (const w of [v, vano32('norte', 'Cocina')]) { cerca(w.ante - 0.9, 0.5, 'muro sobre el mesón'); cerca(w.ante, 0.9 + v32.interior.salpicadero, 'la cerámica termina donde parte la ventana'); assert.ok(!w.hoja || w.hoja.ante === w.ante); }
+  assert.ok(ala.rect[0] - v32.muebles.find((q) => q.tipo === 'isla').rect[2] >= 1.2, 'paso entre la isla y el ala');
+  // Desde la puerta se alcanzan los percheros, y se pasa a la cocina y al pasillo sin topar.
+  const adentro = v32.muebles.filter((q) => !q.fuera && !q.sobre && q.tipo !== 'auto').map((q) => q.rect), ancho = entrada.a - entrada.de, muro = [17.3, 2.96, 19, 3.08];
+  for (const q of adentro) assert.ok(!seTopan(q, [18.9 - ancho, entrada.de, 18.9, entrada.a]), `la puerta topa con ${q}`);
+  const libre = (x, y) => Math.min(...[...adentro, muro].map((q) => Math.hypot(Math.max(0, q[0] - x, x - q[2]), Math.max(0, q[1] - y, y - q[3]))));
+  for (const [x, y] of [[18, 4.3], [16.8, 4], [16.8, 3], [17.25, 2], [14.5, 4], [11.5, 3.9]]) assert.ok(libre(x, y) >= 0.45, `paso angosto en ${x}, ${y}: ${libre(x, y).toFixed(2)}`);
+  assert.equal(entrada.bisagra, 'a', 'la hoja gira hacia el living y no tapa los percheros');
+  // La cerámica rodea la ventana nueva y llega a la esquina.
+  const c = ceramicas(v32).filter((q) => q.x0 > 12 && q.z0 >= 0.9); assert.ok(c.some((q) => q.y1 < 0.2 && q.x1 > 18.88) && c.some((q) => q.x1 > 18.88 && q.y0 < 0.11));
+  for (const q of c.filter((x) => x.x0 > 18.8)) assert.ok(q.y1 <= v.de + 1e-6 || q.y0 >= v.a - 1e-6 || q.z1 <= v.ante + 1e-6, 'tapa la ventana al quincho');
+});
+
+test('V32: tina de 1,80 m, ventana sobre el espejo y más luz en los dos baños', () => {
+  const tina = v32.muebles.find((q) => q.tipo === 'tina').rect, espejo = v32.muebles.find((q) => q.tipo === 'vanitorio' && q.espejo), v = vano32('costado', 'Baño suite, sobre el espejo');
+  cerca(tina[2] - tina[0], 1.8, 'largo de la tina'); assert.ok(v.de >= espejo.rect[1] - 0.01 && v.a <= espejo.rect[3] + 0.01 && v.ante - espejo.espejo[1] >= 0.1 && espejo.espejo[1] >= 1.75, 'la ventana va sobre el espejo sin tocarlo');
+  const dos = suyos('bano-2'); assert.ok(dos.some((q) => q.tipo === 'ducha' && q.puerta) && !dos.some((q) => q.tipo === 'tina'), 'baño 2 con shower door y sin tina');
+  const s = sol(momento(2027, 6, 21, 13)), c = claridad(s.alto), luz = (m, id) => { const r = repartir({ m, dir: haciaElSol(s), solLux: c.sol, cieloLux: c.cielo, rayos: 0.25 }); return r.media[r.cajas.findIndex((q) => q.id === id)]; }, v31 = leer('v31.json');
+  for (const [id, veces] of [['bano-suite', 1.6], ['bano-2', 2]]) assert.ok(luz(v32, id) > veces * luz(v31, id), `${id}: ${luz(v31, id).toFixed(0)} → ${luz(v32, id).toFixed(0)} lux`);
+});
+
+test('V32: lo que Andrés no pidió cambiar sigue igual', () => {
+  const v31 = leer('v31.json'), logia = (m) => m.muebles.filter(({ rect: [a, b, c, d] }) => a >= 9.8 && c <= 12.7 && d <= 3.1);
+  for (const k of ['huella', 'cuerpos', 'vigas', 'alturas', 'cieloRaso', 'cieloInclinado', 'techoAutos', 'quincho', 'divisor', 'claro', 'arboles', 'fachadas', 'exterior']) assert.deepEqual(v32[k], v31[k], k);
+  assert.deepEqual(v32.recintos.map((r) => r.rects), v31.recintos.map((r) => r.rects)); assert.deepEqual(logia(v32), logia(v31), 'la logia');
+  const vidrio = (m) => m.muros.filter((w) => w.id === 'norte').flatMap((w) => w.vanos).filter((v) => v.recinto !== 'Baño 2' && v.recinto !== 'Cocina'); assert.deepEqual(vidrio(v32), vidrio(v31));
+  assert.ok(!v32.muros.filter((w) => w.ext === 'S').flatMap((w) => w.vanos).some((v) => esAlta(v) && /Alicia|3/.test(v.recinto)), 'las ventanas altas de las piezas no están decididas');
 });
 
 test('La ficha de la casa está al día con la última versión y cuadra', () => {

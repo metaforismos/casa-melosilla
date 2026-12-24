@@ -20,3 +20,6 @@ for n, A in (('25 cm', abatible), ('entera', entera)):
     print(f'V30, abatible abierta {n}: dormitorios 2 y 3, cerrado {sola(A, 1.4)/v["dormitorio"]:.1f} y puerta abierta {viento(ser(A, (cuarto+b2)/2, 1.9), DIA)/v["dormitorio"]:.1f}; principal con su proyectante de 0,70, cerrado {(sola(A, 1.4)+sola(abatible, 1.4))/v["principal"]:.1f} y cruzando al baño {viento(ser(A+abatible, bs, 1.9), DIA)/v["principal"]:.1f}')
 # Salida: con marco de 6 cm por lado y 5 cm de hoja abierta en la bisagra. Referencia: IRC R310 de EE. UU., 0,51 m de ancho, 0,61 de alto y 0,53 m2.
 for w in (.6, .7): print(f'paso libre de una hoja de {w:.2f} x 1,40: {w-.17:.2f} x {1.4-.12:.2f} m = {(w-.17)*(1.4-.12):.2f} m2')
+# V32: la hoja de la cocina baja a 0,90 x 0,80 y la del baño 2 pasa a 0,60 x 0,90.
+c32, b32 = hoja(.9, .8), hoja(.6, .9)
+print(f'V32, living con dos hojas al frente: de día {viento(ser(c32+logia, 2*cuarto), DIA)/v["living"]:.1f} con la logia abierta y {viento(ser(c32, 2*cuarto), DIA)/v["living"]:.1f} cerrada; dormitorios de Alicia y 3 con la puerta abierta {viento(ser(abatible, (cuarto+b32)/2, 1.9), DIA)/v["dormitorio"]:.1f}')

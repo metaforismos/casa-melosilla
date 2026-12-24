@@ -138,5 +138,19 @@
   "url": "https://oneestimate.ai/es/blog/precios-mano-obra-construccion-chile-2026",
   "tipo": "estimado",
   "nota": "Mitad del rango de $9.000 a $13.000"
+ },
+ {
+  "id": "recibidor",
+  "producto": "Percheros y mueble recibidor a medida",
+  "formato": "global",
+  "precio": 280000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "gl",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "Cálculo propio: 0,70 m de mueble bajo al precio del clóset por metro, más las dos tablas con colgadores. Sin cotizar"
  }
 ]
