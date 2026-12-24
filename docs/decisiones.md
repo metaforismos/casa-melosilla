@@ -66,8 +66,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 26. **El comedor va junto a la terraza y el living del lado del pasillo** (V41): «no quiero que el comedor este más cerca del baño de visitas». **TV frente al sofá**, en el muro del dormitorio 3.
 27. **Tiradores de clóset redondos, de madera, sutiles** (V41). Propuesta mía: 30 mm, el mismo tono de los pomos.
 28. **Estufa a pellet entre el living y el comedor** (V41). Pidió evaluar alternativas; recomendado, pellet de 6 kW en vez del split del living, con split en los dormitorios:
-    - Leña: cerca de $250 mil menos y funciona sin luz, pero bota más chispas junto al bosque y hay que cargarla.
-    - Split: lo más barato y también enfría, pero sin fuego. Queda como agregado si el verano lo pide.
+    - Leña: cerca de $540 mil menos instalada ($660 mil contra $1,2 M) y funciona sin luz, pero bota más chispas junto al bosque y hay que cargarla.
+    - Split: cerca de $350 mil menos y también enfría, pero sin fuego. Queda como agregado si el verano lo pide.
     - Piso radiante: el más caro, y hay que decidirlo antes del radier.
     - Pellet: pide enchufe (sin luz se apaga), cerca de 40 sacos al año y podar el árbol del lado del ducto.
 29. **El refrigerador va en la esquina de la cocina junto a la terraza, no al lado de la puerta de la logia** (V41, Andrés), «moviendo la ventana hacia la izquierda». Queda pegado al muro del recibidor, a 10 cm para que abra la puerta. La ventana al quincho baja de 1,90 a 1,70 m y el mesón del cerro llega hasta la puerta de la logia: el total de mesón casi no cambia.
