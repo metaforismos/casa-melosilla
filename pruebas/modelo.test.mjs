@@ -648,3 +648,20 @@ test('V28: fuera del cielo del dormitorio, la casa es la V27', () => {
   const focos = (m, id) => proyectar(m, m.cortes.find((c) => c.id === id)).piezas.filter((q) => q.clase === 'foco').length;
   assert.equal(focos(n, 'C'), focos(v27, 'C')); assert.ok(focos(v27, 'B') === 0 && focos(n, 'B') > 0);
 });
+
+test('V29: casi todo el vidrio es fijo y se abre lo justo para que el aire cruce', () => {
+  const n = leer('v29.json'), v28 = leer('v28.json'), vs = n.muros.filter((w) => w.ext).flatMap((w) => w.vanos.filter((v) => v.tipo === 'ventana').map((v) => ({ ...v, muro: w.id })));
+  const m2 = (v) => (v.a - v.de) * ((v.dintel + (v.dintelA ?? v.dintel)) / 2 - v.ante), abren = vs.filter((v) => v.hoja || v.abre), hoja = (v) => (v.hoja ? { ...v, ...v.hoja } : v);
+  assert.ok(abren.every((v) => !v.abre || v.abre === 'proyectante'), 'ninguna corredera');
+  assert.equal(abren.length, 11); assert.ok(abren.reduce((s, v) => s + m2(hoja(v)), 0) < 0.25 * vs.reduce((s, v) => s + m2(v), 0), 'menos de un cuarto del vidrio se abre');
+  for (const v of abren.filter((x) => x.hoja)) assert.ok(v.hoja.de >= v.de && v.hoja.a <= v.a && v.hoja.ante >= v.ante && v.hoja.ante < v.dintel && v.hoja.ante >= 0.8, `${v.recinto}: hoja dentro de su ventana y a 80 cm o más del piso`);
+  assert.ok(vs.filter(esAlta).every((v) => !v.hoja && !v.abre), 'los vidrios altos van fijos');
+  // Cada pieza se ventila, y el aire cruza: hay hojas en el muro del cerro y en el del frente.
+  for (const r of ['Baño suite', 'Baño 2', 'Estudio', 'Logia', 'Cocina', 'Comedor', 'Living', 'Dormitorio principal', 'Dormitorio 2', 'Dormitorio 3']) assert.ok(abren.some((v) => v.recinto === r), `${r} sin ventana que se abra`);
+  assert.deepEqual(['norte', 'frente', 'costado'].map((id) => abren.filter((v) => v.muro === id).length), [5, 4, 2]);
+  const terraza = vs.filter((v) => v.muro === 'autos'); assert.ok(terraza.every((v) => !v.hoja && !v.abre), 'la de la terraza sigue fija');
+  // Las ventanas no cambian de lugar ni de tamaño, y el resto de la casa es la V28.
+  const caja = (m) => m.muros.map((w) => ({ ...w, vanos: w.vanos.map(({ tipo, de, a, ante, dintel, dintelA, recinto }) => ({ tipo, de, a, ante, dintel, dintelA, recinto })) }));
+  assert.deepEqual(caja(n), caja(v28));
+  for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas']) assert.deepEqual(n[k], v28[k], k);
+});

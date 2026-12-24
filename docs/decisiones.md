@@ -21,6 +21,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 2. La ventana alta del costado sigue la pendiente y tiene el mismo ancho que la de abajo (V14).
 3. A la terraza, **una sola ventana fija y no a piso** (V25): «así optimizamos recursos».
 4. En el dormitorio principal, dos ventanas proyectantes con 2,50 m o más entre ellas y la TV al medio (V17).
+5. **La mayoría de las ventanas, de hoja fija; proyectantes «lo justo y necesario para la ventilación cruzada»** (V29), para optimizar recursos.
 
 ## Entrada, terraza y autos
 1. De los autos se llega a la casa bajo techo (V20).
@@ -81,3 +82,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V26 | La casa de la V25 sobre el terreno medido con las fotos de la visita: claro, árboles, cerro y entrada real de los autos. Sale la piscina hasta validar el terreno. |
 | V27 | De la U a un rectángulo de 19 × 9 m, 6 m más corto. Pasillo de 1,20 m corrido hacia el cerro: logia, estudio y baño a un lado, habitaciones más grandes al otro. Tina en la suite y puerta de vidrio en la otra ducha. |
 | V28 | Igual a la V27, con cielo liso inclinado y focos embutidos también en el dormitorio principal. Sin vigas a la vista en ninguna parte. |
+| V29 | Igual a la V28, con casi todo el vidrio fijo. Se abren once hojas proyectantes: cinco hacia el cerro, cuatro al frente y las dos de los lados de la TV. |

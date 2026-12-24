@@ -54,7 +54,9 @@ function vanoPlanta(w, v) {
   if (esAlta(v)) return L(v.de, t.esp / 2 + 0.16, v.a, t.esp / 2 + 0.16, 'proyeccion');
   let s = rect(...P(v.de, -m), ...P(v.a, m), 'vano');
   // Proyectante: cuelga del borde de arriba y se abre hacia afuera; en planta se ve cuánto sale.
-  if (v.abre === 'proyectante') { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(v.de, a0, v.de, a1, 'giro') + L(v.de, a1, v.a, a1, 'giro') + L(v.a, a1, v.a, a0, 'giro'); }
+  // Con `hoja`, solo ese pedazo se abre y el resto es vidrio fijo.
+  const sale = v.hoja ?? (v.abre === 'proyectante' ? v : null);
+  if (sale) { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(sale.de, a0, sale.de, a1, 'giro') + L(sale.de, a1, sale.a, a1, 'giro') + L(sale.a, a1, sale.a, a0, 'giro'); }
   // Corredera de vidrio: dos hojas en rieles paralelos.
   if (v.abre === 'corredera') { const c = (v.de + v.a) / 2; return s + L(v.de, -0.04, c + 0.05, -0.04, 'vidrio-p') + L(c - 0.05, 0.04, v.a, 0.04, 'vidrio-p') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'giro'); }
   if (v.tipo === 'ventana') return s + L(v.de, 0, v.a, 0, 'vidrio-p') + L(v.de, -t.esp / 2, v.a, -t.esp / 2, 'jamba') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'jamba');
@@ -176,6 +178,12 @@ function vanoFrente(v, afuera) {
   if (v.tipo === 'ventana') {
     let s = R(`vidrio${v.traslucido ? ' traslucido' : ''}`);
     if (v.abre === 'proyectante') s += linea(u0, -z0, (u0 + u1) / 2, -z1, 'giro') + linea((u0 + u1) / 2, -z1, u1, -z0, 'giro');
+    if (v.hoja) {
+      const U = (l) => v.pts[0][0] + ((l - v.de) / (v.a - v.de)) * (v.pts[1][0] - v.pts[0][0]), [a, b, c] = [U(v.hoja.de), U(v.hoja.a), v.hoja.ante];
+      s += linea(a, -c, (a + b) / 2, -z1, 'giro') + linea((a + b) / 2, -z1, b, -c, 'giro');
+      for (const l of [v.hoja.de, v.hoja.a]) if (l > v.de + 0.01 && l < v.a - 0.01) s += linea(U(l), -z0, U(l), -z1, 'palillo');
+      if (c > z0 + 0.01) s += linea(a, -c, b, -c, 'palillo');
+    }
     for (let i = 1; i < (v.hojas || 1); i++) { const u = u0 + ((u1 - u0) * i) / v.hojas; s += linea(u, -z0, u, -z1, 'palillo'); }
     if (v.abre === 'corredera') { const u = (u0 + u1) / 2 + 0.1; s += linea(u, -0.92, u, -1.18, 'manilla'); }
     return s;
