@@ -665,3 +665,24 @@ test('V29: casi todo el vidrio es fijo y se abre lo justo para que el aire cruce
   assert.deepEqual(caja(n), caja(v28));
   for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas']) assert.deepEqual(n[k], v28[k], k);
 });
+
+test('V30: cada dormitorio tiene una hoja que se abre de lado y deja salir', () => {
+  const n = leer('v30.json'), v29 = leer('v29.json'), vs = n.muros.filter((w) => w.ext).flatMap((w) => w.vanos.filter((v) => v.tipo === 'ventana').map((v) => ({ ...v, w })));
+  const salidas = vs.filter((v) => (v.hoja ?? v).abre === 'abatible');
+  assert.deepEqual(salidas.map((v) => v.recinto).sort(), ['Dormitorio 2', 'Dormitorio 3', 'Dormitorio principal'], 'una por dormitorio');
+  assert.equal(vs.filter((v) => v.hoja || v.abre).length, 11, 'se abren las mismas once');
+  for (const v of salidas) {
+    const h = { dintel: v.dintel, ...v, ...v.hoja }, t = tramo(v.w), ancho = h.a - h.de - 0.17, alto = h.dintel - h.ante - 0.12;
+    // Descontado el marco (6 cm por lado) y la hoja abierta (5 cm): el mínimo de la IRC R310.
+    assert.ok(ancho >= 0.508 && alto >= 0.61 && ancho * alto >= 0.53 && h.ante <= 1.118, `${v.recinto}: paso de ${ancho.toFixed(2)} × ${alto.toFixed(2)} m`);
+    assert.ok(['de', 'a'].includes(h.bisagra) && h.de >= v.de && h.a <= v.a, 'la hoja cabe en su ventana');
+    // Adentro, 60 cm libres frente a la hoja; afuera nada la topa.
+    const dentro = t.h ? [h.de, t.fijo - 0.7, h.a, t.fijo] : [t.fijo, h.de, t.fijo + 0.7, h.a];
+    for (const q of [...n.muebles, ...n.exterior]) assert.ok(q.rect[0] >= dentro[2] || q.rect[2] <= dentro[0] || q.rect[1] >= dentro[3] || q.rect[3] <= dentro[1], `${v.recinto}: ${q.nombre ?? q.tipo} tapa la salida`);
+  }
+  const centro = vs.find((v) => v.recinto === 'Living' && v.de === 13.8); assert.ok(centro.hojas === 1 && !centro.hoja && !centro.abre, 'la central del living es un solo paño fijo');
+  const [p, q] = n.muros.find((w) => w.id === 'costado').vanos.filter((v) => v.abre), tv = n.muebles.find((x) => x.tipo === 'tv').rect;
+  cerca(q.de - p.a, 2.5, 'entre las ventanas de la TV'); cerca(p.a - p.de, q.a - q.de, 'iguales'); cerca((tv[1] + tv[3]) / 2, (p.de + q.a) / 2, 'TV al medio');
+  for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'vigas', 'alturas', 'cieloRaso', 'techoAutos', 'quincho', 'claro', 'arboles', 'cortes', 'fachadas', 'exterior']) assert.deepEqual(n[k], v29[k], k);
+  for (const id of ['norte', 'autos']) assert.deepEqual(n.muros.find((w) => w.id === id), v29.muros.find((w) => w.id === id), id);
+});

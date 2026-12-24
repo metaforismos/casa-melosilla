@@ -299,8 +299,8 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
       const e = 0.04, p = 0.03;
       g.add(placa(t, bordeVano(v, z0), -0.006, 0.006, M.vidrio, [], false), placa(t, bordeVano(v, z0), -p, p, M.marco, [bordeVano(v, z0, e)]));
       for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, altoVano(v, l) - e / 2, M.marco); }
-    } else if (v.abre === 'proyectante' || v.hoja) {
-      const h = v.hoja ?? { de: v.de, a: v.a, ante: z0 }, vidrio = v.traslucido ? M.traslucido : M.vidrio;
+    } else if (v.abre === 'proyectante' || v.abre === 'abatible' || v.hoja) {
+      const h = v.hoja ?? { ...v, ante: z0 }, vidrio = v.traslucido ? M.traslucido : M.vidrio;
       if (v.hoja) {
         // Lo que no es la hoja va fijo: a los lados y debajo de ella.
         const e = 0.05, p = 0.03;
@@ -309,13 +309,16 @@ export function montar(el, { alCaminar, alMirar, alPintar }) {
           C(l0, l1, -p, p, b0, b0 + e, M.marco); C(l0, l1, -p, p, b1 - e, b1, M.marco); C(l0, l0 + e, -p, p, b0, b1, M.marco); C(l1 - e, l1, -p, p, b0, b1, M.marco);
         }
       }
-      // Marco fijo y una hoja colgada del borde de arriba, dibujada entreabierta hacia afuera.
+      // Marco fijo y una hoja entreabierta hacia afuera: colgada del borde de arriba o, si es abatible, de un lado.
       const e = 0.035, p = 0.03, marco = (l0, l1, b0, b1, q) => { C(l0, l1, -q, q, b0, b0 + e, M.marco); C(l0, l1, -q, q, b1 - e, b1, M.marco); C(l0, l0 + e, -q, q, b0, b1, M.marco); C(l1 - e, l1, -q, q, b0, b1, M.marco); };
       marco(h.de, h.a, h.ante, v.dintel, p);
       const eje = new THREE.Group(), afuera = w.ext === 'E' || w.ext === 'S' ? 1 : -1, b1 = v.dintel - e;
       en = new THREE.Group();
       marco(h.de + e, h.a - e, h.ante + e, b1, 0.02); C(h.de + e, h.a - e, -0.006, 0.006, h.ante + e, b1, vidrio, false);
-      if (t.h) { eje.position.set(0, b1, t.fijo); en.position.set(0, -b1, -t.fijo); eje.rotation.x = -afuera * 0.2; } else { eje.position.set(t.fijo, b1, 0); en.position.set(-t.fijo, -b1, 0); eje.rotation.z = afuera * 0.2; }
+      if (h.abre === 'abatible') {
+        const l = h.bisagra === 'a' ? h.a - e : h.de + e, giro = (h.bisagra === 'a' ? -1 : 1) * afuera * 0.35, [x, y] = t.h ? [l, t.fijo] : [t.fijo, l];
+        eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.rotation.y = t.h ? -giro : giro;
+      } else if (t.h) { eje.position.set(0, b1, t.fijo); en.position.set(0, -b1, -t.fijo); eje.rotation.x = -afuera * 0.2; } else { eje.position.set(t.fijo, b1, 0); en.position.set(-t.fijo, -b1, 0); eje.rotation.z = afuera * 0.2; }
       eje.add(en); g.add(eje);
     } else if (v.abre === 'corredera') {
       // Dos hojas de vidrio en rieles paralelos; la del lado `de` va corrida, para que se vea que es una salida.

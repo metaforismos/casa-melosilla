@@ -7,6 +7,8 @@ sola = lambda A, H, dT=5: .6*A/3*math.sqrt(9.81*H*dT/295)*3600
 hoja = lambda w, h, a=.25: a*(w+h)
 DIA, NOCHE = 1.7, .4
 v = dict(living=19.1*2.61+45.7*3.14, principal=17.44*3.22, dormitorio=13.95*2.55)
+# V30: en los dormitorios la hoja abatible mide 0,70 x 1,40; abierta solo 25 cm ventila casi igual que la proyectante y abierta entera, el doble.
+abatible, entera = hoja(.7, 1.4), .7*1.4
 cuarto, cocina, logia, bs, b2 = hoja(.6, 1.4), hoja(.9, 1.1), hoja(.6, 1.1), hoja(1.2, .7), hoja(1.2, .6)
 print('hoja 0,60 x 1,40 abierta 25 cm: %.2f m2' % cuarto)
 for n, frente in (('una hoja al frente', cuarto), ('dos hojas al frente', 2*cuarto), ('tres hojas al frente', 3*cuarto)):
@@ -14,3 +16,7 @@ for n, frente in (('una hoja al frente', cuarto), ('dos hojas al frente', 2*cuar
 for n in (1, 2):
     print(f'dormitorio principal, {n} hoja(s): cerrado {sola(n*cuarto, 1.4)/v["principal"]:.1f}; cruzando al baño {viento(ser(n*cuarto, bs, 1.9), DIA)/v["principal"]:.1f}')
 print(f'dormitorios 2 y 3, una hoja: cerrado {sola(cuarto, 1.4)/v["dormitorio"]:.1f}; puerta abierta, cruzando al estudio y al baño {viento(ser(cuarto, (cuarto+b2)/2, 1.9), DIA)/v["dormitorio"]:.1f} cada uno')
+for n, A in (('25 cm', abatible), ('entera', entera)):
+    print(f'V30, abatible abierta {n}: dormitorios 2 y 3, cerrado {sola(A, 1.4)/v["dormitorio"]:.1f} y puerta abierta {viento(ser(A, (cuarto+b2)/2, 1.9), DIA)/v["dormitorio"]:.1f}; principal con su proyectante de 0,70, cerrado {(sola(A, 1.4)+sola(abatible, 1.4))/v["principal"]:.1f} y cruzando al baño {viento(ser(A+abatible, bs, 1.9), DIA)/v["principal"]:.1f}')
+# Salida: con marco de 6 cm por lado y 5 cm de hoja abierta en la bisagra. Referencia: IRC R310 de EE. UU., 0,51 m de ancho, 0,61 de alto y 0,53 m2.
+for w in (.6, .7): print(f'paso libre de una hoja de {w:.2f} x 1,40: {w-.17:.2f} x {1.4-.12:.2f} m = {(w-.17)*(1.4-.12):.2f} m2')

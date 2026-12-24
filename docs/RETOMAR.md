@@ -3,8 +3,8 @@
 Punto de partida para seguir otro día. Al 23-dic-2026.
 
 ## Dónde quedó
-- **V29** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
-- **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas proyectantes, las justas para que el aire cruce.
+- **V30** publicada en https://casa-melosilla.up.railway.app, sin clave. Falta que Andrés la valide, junto con el mapa (vista «Terreno»).
+- **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
 - La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U: los costos y las etapas hay que rehacerlos.
@@ -20,11 +20,10 @@ Punto de partida para seguir otro día. Al 23-dic-2026.
 
 ## Qué decide Andrés
 1. **Luz del pasillo.** No tiene ventana propia. Recomendado: dos o tres lucarnas en el techo, sobre el pasillo.
-2. **Salida de emergencia de los dormitorios.** Una proyectante no sirve para salir y cada pieza solo tiene su puerta. Recomendado: que una hoja por dormitorio, del mismo tamaño, sea abatible.
-3. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
-4. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
-5. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
-6. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
+2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
+3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
+4. ¿Compra y dirige él, o una constructora? Con constructora la primera etapa no cabía en 60 en la casa en U.
+5. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
 
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
@@ -35,7 +34,7 @@ Punto de partida para seguir otro día. Al 23-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida la planta de la V29 y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+1. Andrés valida la planta de la V30 y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
 
@@ -57,7 +56,7 @@ Notas abiertas en la página: 6 (canaletas y drenaje), 8 (parcela y norte) y 11 
 
 ## Herramientas
 - `npm test`: medidas, vanos, muebles y vistas.
-- `node herramientas/laminas.mjs v29 <carpeta>`: planta, terreno, fachadas y cortes en imágenes.
+- `node herramientas/laminas.mjs v30 <carpeta>`: planta, terreno, fachadas y cortes en imágenes.
 - `node herramientas/huella.mjs`: una huella por versión. Antes y después de tocar el código deben ser iguales.
 - `python3 herramientas/formato.py modelo/vNN.json`: ordena un modelo nuevo.
 - `python3 herramientas/verificar_publicada.py`: espera el despliegue y compara lo publicado con esta carpeta.

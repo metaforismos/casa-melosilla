@@ -55,8 +55,13 @@ function vanoPlanta(w, v) {
   let s = rect(...P(v.de, -m), ...P(v.a, m), 'vano');
   // Proyectante: cuelga del borde de arriba y se abre hacia afuera; en planta se ve cuánto sale.
   // Con `hoja`, solo ese pedazo se abre y el resto es vidrio fijo.
-  const sale = v.hoja ?? (v.abre === 'proyectante' ? v : null);
-  if (sale) { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(sale.de, a0, sale.de, a1, 'giro') + L(sale.de, a1, sale.a, a1, 'giro') + L(sale.a, a1, sale.a, a0, 'giro'); }
+  // Abatible: gira de lado, como una puerta, hacia afuera.
+  const sale = v.hoja ?? (v.abre === 'proyectante' || v.abre === 'abatible' ? v : null);
+  if (sale?.abre === 'abatible') {
+    const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, largo = sale.a - sale.de, bis = sale[sale.bisagra], punta = P(bis, a0 + f * largo), fin = P(sale.bisagra === 'a' ? sale.de : sale.a, a0), q = P(bis, a0);
+    const cruz = (fin[0] - q[0]) * (punta[1] - q[1]) - (fin[1] - q[1]) * (punta[0] - q[0]);
+    s += L(bis, a0, bis, a0 + f * largo, 'hoja') + `<path class="giro" d="M${n(fin[0])} ${n(fin[1])}A${n(largo)} ${n(largo)} 0 0 ${cruz > 0 ? 1 : 0} ${n(punta[0])} ${n(punta[1])}"/>`;
+  } else if (sale) { const f = w.ext === 'E' || w.ext === 'S' ? 1 : -1, a0 = (f * t.esp) / 2, a1 = a0 + f * 0.28; s += L(sale.de, a0, sale.de, a1, 'giro') + L(sale.de, a1, sale.a, a1, 'giro') + L(sale.a, a1, sale.a, a0, 'giro'); }
   // Corredera de vidrio: dos hojas en rieles paralelos.
   if (v.abre === 'corredera') { const c = (v.de + v.a) / 2; return s + L(v.de, -0.04, c + 0.05, -0.04, 'vidrio-p') + L(c - 0.05, 0.04, v.a, 0.04, 'vidrio-p') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'giro'); }
   if (v.tipo === 'ventana') return s + L(v.de, 0, v.a, 0, 'vidrio-p') + L(v.de, -t.esp / 2, v.a, -t.esp / 2, 'jamba') + L(v.de, t.esp / 2, v.a, t.esp / 2, 'jamba');
@@ -178,9 +183,13 @@ function vanoFrente(v, afuera) {
   if (v.tipo === 'ventana') {
     let s = R(`vidrio${v.traslucido ? ' traslucido' : ''}`);
     if (v.abre === 'proyectante') s += linea(u0, -z0, (u0 + u1) / 2, -z1, 'giro') + linea((u0 + u1) / 2, -z1, u1, -z0, 'giro');
+    const U = (l) => v.pts[0][0] + ((l - v.de) / (v.a - v.de)) * (v.pts[1][0] - v.pts[0][0]);
+    // La punta del trazo señala la bisagra: arriba en la proyectante, a un lado en la abatible.
+    const deLado = (h) => { const p = U(h[h.bisagra]), q = U(h.bisagra === 'a' ? h.de : h.a), z = (h.ante + z1) / 2; return linea(q, -h.ante, p, -z, 'giro') + linea(p, -z, q, -z1, 'giro'); };
+    if (v.abre === 'abatible') s += deLado(v);
     if (v.hoja) {
-      const U = (l) => v.pts[0][0] + ((l - v.de) / (v.a - v.de)) * (v.pts[1][0] - v.pts[0][0]), [a, b, c] = [U(v.hoja.de), U(v.hoja.a), v.hoja.ante];
-      s += linea(a, -c, (a + b) / 2, -z1, 'giro') + linea((a + b) / 2, -z1, b, -c, 'giro');
+      const [a, b, c] = [U(v.hoja.de), U(v.hoja.a), v.hoja.ante];
+      s += v.hoja.abre === 'abatible' ? deLado(v.hoja) : linea(a, -c, (a + b) / 2, -z1, 'giro') + linea((a + b) / 2, -z1, b, -c, 'giro');
       for (const l of [v.hoja.de, v.hoja.a]) if (l > v.de + 0.01 && l < v.a - 0.01) s += linea(U(l), -z0, U(l), -z1, 'palillo');
       if (c > z0 + 0.01) s += linea(a, -c, b, -c, 'palillo');
     }
