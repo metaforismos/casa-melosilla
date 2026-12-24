@@ -1,0 +1,838 @@
+[
+ {
+  "id": "rf15-construplaza",
+  "opcion_de": [
+   "yeso-rf15"
+  ],
+  "corto": "Knauf RF 15 mm (Construplaza)",
+  "producto": "Plancha Yeso Carton 1.20X2.40X15mm Rf (Resistente Fuego) Knauf, Volcanita",
+  "marca": "",
+  "formato": "1,2 × 2,4 m",
+  "precio": 11990,
+  "iva_incluido": true,
+  "rinde": 2.88,
+  "unidad": "m2",
+  "tienda": "Construplaza",
+  "url": "https://www.construplaza.cl/plancha-yeso-carton-1-20x2-40x15mm-rf-resistente-fuego-knauf-volcanita-playes363007/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Retiro gratis en Lampa; a Casablanca hay que llevarla en camión propio o contratado"
+ },
+ {
+  "id": "rf15-imperial",
+  "opcion_de": [
+   "yeso-rf15"
+  ],
+  "corto": "Knauf RF 15 mm (Imperial)",
+  "producto": "Yeso carton 15mm RF 2,4x1,2mt",
+  "marca": "",
+  "formato": "1,2 × 2,4 m",
+  "precio": 15390,
+  "iva_incluido": true,
+  "rinde": 2.88,
+  "unidad": "m2",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/planchas-yeso-cart%C3%B3n/yeso-carton-15mm-rf-24x12mt/product/83425",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "split9-electrolux-oferta",
+  "opcion_de": [
+   "split-9"
+  ],
+  "corto": "Electrolux inverter, en oferta",
+  "producto": "Aire Acondicionado Split Inverter 9000 BTU",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 299990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/127278319/aire-acondicionado-split-inverter-9000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El mismo del precio de partida: normal $469.990. Frío y calor. Sin instalación"
+ },
+ {
+  "id": "diferencial-lexo",
+  "opcion_de": [
+   "diferencial-40"
+  ],
+  "corto": "Lexo de 40 A",
+  "producto": "Interruptor diferencial EBS6R 40A 230V",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 14590,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/interruptor-diferencial-ebs6r-40a-230v-1475250/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Exige código QR de la SEC. La ficha del mismo modelo de 25 A dice 30 mA; la de 40 A no lo dice: mirarlo en la caja"
+ },
+ {
+  "id": "diferencial-fnx",
+  "opcion_de": [
+   "diferencial-40"
+  ],
+  "corto": "FNX de 40 A y 30 mA",
+  "producto": "Int diferencial AC, 30mA, 2P, 40A 3624034 FNX",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 16715,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Dartel",
+  "url": "https://www.dartel.cl/int-diferencial-ac--30ma--2p--40a-3624034-fnx/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Dice 30 mA en la ficha"
+ },
+ {
+  "id": "caja-schneider",
+  "opcion_de": [
+   "caja-derivacion"
+  ],
+  "corto": "Caja rectangular Schneider",
+  "producto": "Caja rectangular 64 x 41 x 100 mm derivación 12 salidas Schneider",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 690,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/caja-rectangular-64-x-41-x-100-mm-derivacion-12-salidas-schneider-172832/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La del precio de partida es de 165 × 115 mm, para empalmes; en cada enchufe, interruptor y luz va esta, de 64 × 100 mm"
+ },
+ {
+  "id": "automatico-fnx",
+  "opcion_de": [
+   "automatico"
+  ],
+  "corto": "FNX de 16 A",
+  "producto": "Int automatico 6KA, C, 1P,16A 5611634 FNX",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 2099,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Dartel",
+  "url": "https://www.dartel.cl/int-automatico-6ka--c--1p-16a-5611634-fnx/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "adhesivo-tx-flex",
+  "opcion_de": [
+   "adhesivo"
+  ],
+  "corto": "TX Flex para porcelanato",
+  "producto": "Adhesivo Porcelanato Gris TX Flex 25 kg",
+  "marca": "",
+  "formato": "saco 25 kg",
+  "precio": 10990,
+  "iva_incluido": true,
+  "rinde": 5,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/mtx180012-adhesivos-y-fragues-tx-adhesivos-tx/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Flexible, 5 kg por m², como el de partida"
+ },
+ {
+  "id": "adhesivo-toro",
+  "opcion_de": [
+   "adhesivo"
+  ],
+  "corto": "Toro para porcelanato",
+  "producto": "Adhesivo Porcelanato y Cerámica Toro Gris 25 Kg",
+  "marca": "",
+  "formato": "saco 25 kg",
+  "precio": 8990,
+  "iva_incluido": true,
+  "rinde": 5,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/amt180001-adhesivos-y-fragues-adhesivos-toro-adhesivos-toro/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Doble acción; no se declara flexible, y el piso es de 20 × 120"
+ },
+ {
+  "id": "frague-tx",
+  "opcion_de": [
+   "frague"
+  ],
+  "corto": "TX, 5 kg",
+  "producto": "Fragüe Porcelanato y Cerámica TX Blanco 5 Kg",
+  "marca": "",
+  "formato": "5 kg",
+  "precio": 5490,
+  "iva_incluido": true,
+  "rinde": 10,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/mtx180023-adhesivos-y-fragues-tx-fragues-tx/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "lana-construplaza",
+  "opcion_de": [
+   "lana-50"
+  ],
+  "corto": "MTS libre, 5 cm (Construplaza), por confirmar",
+  "producto": "Lana de Vidrio Rollo Libre 1.2 X 12MT X 1 X 50mm (14.4M2)",
+  "marca": "",
+  "formato": "rollo 14,4 m2",
+  "precio": 15292,
+  "iva_incluido": true,
+  "rinde": 14.4,
+  "unidad": "m2",
+  "tienda": "Construplaza",
+  "url": "https://www.construplaza.cl/lana-de-vidrio-rollo-libre-1-2-x-12mt-x-1-x-50mm-14-4m2-aisgla339008/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "No publica densidad ni resistencia. Retiro en Lampa"
+ },
+ {
+  "id": "lana-ecoglass",
+  "opcion_de": [
+   "lana-50"
+  ],
+  "corto": "Volcán EcoGlass R100, 5 cm, por confirmar",
+  "producto": "Fibra Vidrio Libre EcoGlass R100 50mm 14.4m2",
+  "marca": "",
+  "formato": "rollo 14,4 m2",
+  "precio": 18990,
+  "iva_incluido": true,
+  "rinde": 14.4,
+  "unidad": "m2",
+  "tienda": "Prodalam",
+  "url": "https://www.prodalam.cl/fibra-vidrio-libre-ecoglass-r100-50mm-14-4m2/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Aísla un poco menos que la de partida: R100 contra R122"
+ },
+ {
+  "id": "espuma-fullsello",
+  "opcion_de": [
+   "espuma-pu"
+  ],
+  "corto": "Full Sello, 750 ml",
+  "producto": "Espuma de Poliuretano 750ML Full Sello",
+  "marca": "",
+  "formato": "tarro 750 ml",
+  "precio": 3481,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Construplaza",
+  "url": "https://www.construplaza.cl/espuma-de-poliuretano-750ml-full-sello-adhesp089001/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Retiro en Lampa"
+ },
+ {
+  "id": "moldaje-imperial",
+  "opcion_de": [
+   "moldaje"
+  ],
+  "corto": "Terciado film de 18 mm (Imperial)",
+  "producto": "Terciado estructural 1C film 18 mm 1.22x2.44 PL",
+  "marca": "",
+  "formato": "1,22 × 2,44 m",
+  "precio": 27730,
+  "iva_incluido": true,
+  "rinde": 2.9768,
+  "unidad": "m2",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/terciados/terciado-estructural-1c-film-18-mm-122x244-pl/product/97696",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "conector-simpson",
+  "opcion_de": [
+   "conector"
+  ],
+  "corto": "Simpson para viga de 2 × 8\"",
+  "producto": "Soporte viga 2x8'' Simpson",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 2090,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/soporte-viga-2x8-simpson-1203255/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Sirve para las vigas de 2 × 8\"; el de las laminadas se cotiza con la viga"
+ },
+ {
+  "id": "fierro-sodimac",
+  "opcion_de": [
+   "fierro-10"
+  ],
+  "corto": "A-63 de 10 mm (Sodimac)",
+  "producto": "Fierro A-63 10x10 mm 6 m",
+  "marca": "",
+  "formato": "barra 6 m (3,70 kg)",
+  "precio": 4050,
+  "iva_incluido": true,
+  "rinde": 3.7,
+  "unidad": "kg",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110552431/fierro-a-63-10x10-mm-6-m",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "malla-imperial",
+  "opcion_de": [
+   "malla-acma"
+  ],
+  "corto": "C-92 de 2,6 × 5 m (Imperial)",
+  "producto": "Malla C-92 2,60x5mt 15x15x4,2 con economia de borde ",
+  "marca": "",
+  "formato": "2,6 × 5,0 m",
+  "precio": 21850,
+  "iva_incluido": true,
+  "rinde": 13,
+  "unidad": "m2",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/armaduras-de-hormig%C3%B3n/malla-c-92-260x5mt-15x15x42-con-economia-de-borde-/product/4867",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "caballete-sodimac",
+  "opcion_de": [
+   "hojalateria"
+  ],
+  "corto": "Caballete negro de 0,4 mm (Sodimac)",
+  "producto": "Caballete Recto Acero/Zinc 0.402x3.0 m 0.4 mm Negro",
+  "marca": "",
+  "formato": "pieza 3 m",
+  "precio": 9090,
+  "iva_incluido": true,
+  "rinde": 3,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110283303/caballete-recto-acero-zinc-0-402x3-0-m-0-4-mm-negro",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "impermeabilizante-15",
+  "opcion_de": [
+   "impermeabilizante"
+  ],
+  "corto": "Aquaprotect, tineta de 15 kg",
+  "producto": "BEMEZCLA AQUAPROTECT - Membrana Impermeable para uso bajo revestimiento, 15kg",
+  "marca": "",
+  "formato": "15 kg",
+  "precio": 115872,
+  "iva_incluido": true,
+  "rinde": 10.5,
+  "unidad": "m2",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/bemezcla-aquaprotect-membrana-impermeable-para-uso-bajo-revestimiento-15kg-mkx1h42wuu/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El mismo producto en el envase grande"
+ },
+ {
+  "id": "pasta-tx",
+  "opcion_de": [
+   "pasta-muro"
+  ],
+  "corto": "TX, 24 kg",
+  "producto": "Revestimiento Pasta Muro 24kg",
+  "marca": "",
+  "formato": "tineta 24 kg",
+  "precio": 14490,
+  "iva_incluido": true,
+  "rinde": 26.9,
+  "unidad": "m2",
+  "tienda": "Prodalam",
+  "url": "https://www.prodalam.cl/revestimiento-pasta-muro-24kg/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Rendimiento proporcional al de 25 kg"
+ },
+ {
+  "id": "puertas-passol",
+  "opcion_de": [
+   "pintura-puertas"
+  ],
+  "corto": "Esmalte al agua Passol",
+  "producto": "Esmalte al agua blanca 1 galón",
+  "marca": "",
+  "formato": "1 galón",
+  "precio": 12490,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/esmalte-al-agua-y-l%C3%A1tex/esmalte-al-agua-blanca-1-gal%C3%B3n/product/151057",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "enchufe-sencia",
+  "opcion_de": [
+   "enchufe"
+  ],
+  "corto": "Domino Sencia",
+  "producto": "Tomacorriente Doble 10A Blanco Domino Sencia",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 2190,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/145660812/tomacorriente-doble-10a-blanco-domino-sencia",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Placa embutida"
+ },
+ {
+  "id": "interruptor-lexo",
+  "opcion_de": [
+   "interruptor"
+  ],
+  "corto": "Doble 9/15 blanco (Sodimac)",
+  "producto": "Interruptor Doble 9/15 10A 250V Blanco Armado",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 2790,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/150569457/interruptor-doble-9-15-10a-250v-blanco-armado",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "enchufe-kalop",
+  "opcion_de": [
+   "enchufe-exterior"
+  ],
+  "corto": "Kalop IP55, por confirmar",
+  "producto": "Enchufe caja sigma 10/16A IP55 gris Kalop",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 8690,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/enchufe-caja-sigma-1016a-ip55-gris-kalop-1215772/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Un enchufe por caja; el de partida trae dos"
+ },
+ {
+  "id": "encimera-oferta",
+  "opcion_de": [
+   "encimera"
+  ],
+  "corto": "Electrolux IE4TW, en oferta",
+  "producto": "Encimera inducción IE4TW 4 quemadores",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 214990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/encimera-induccion-ie4tw-4-quemadores-1518155/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El mismo modelo del precio de partida: normal $369.990"
+ },
+ {
+  "id": "horno-sindelen-oferta",
+  "opcion_de": [
+   "horno"
+  ],
+  "corto": "Sindelen de 59 litros, en oferta",
+  "producto": "Horno Eléctrico Empotrado 59 Litros HE-7000NG",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 134990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/143428701/horno-electrico-empotrado-59-litros-he-7000ng",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Otro modelo de la misma marca, de 59 litros. Normal $219.990. El de partida está en oferta a $169.990"
+ },
+ {
+  "id": "campana-oferta",
+  "opcion_de": [
+   "campana-cocina"
+  ],
+  "corto": "UT FF-60, en oferta",
+  "producto": "Campana mural UT FF-60 inox 1 motor 134 W",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 79990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/campana-mural-ut-ff-60-inox-1-motor-134-w-1464443/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "La misma del precio de partida: normal $89.990"
+ },
+ {
+  "id": "calefont-trotter",
+  "opcion_de": [
+   "calefont"
+  ],
+  "corto": "De 14 litros, tiro forzado (Sodimac)",
+  "producto": "Calefont 14 Litros Gas Licuado Tiro Forzado Ionizado",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 229990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110164169/calefont-gas-licuado-14-litros-tiro-forzado-ionizado",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Mismos 14 litros. Toma el aire de la logia, que necesita ventilación"
+ },
+ {
+  "id": "lavamanos-amantia-oferta",
+  "opcion_de": [
+   "lavamanos-muro"
+  ],
+  "corto": "Klipen Amantia, en oferta",
+  "producto": "Lavamanos Mural Amantia Blanco sin Rebalse 450x260x100 mm",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 54990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/lav010042-lavamanos-klipen-amantia/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El mismo del precio de partida"
+ },
+ {
+  "id": "desgrasadora-imperial",
+  "opcion_de": [
+   "desgrasadora"
+  ],
+  "corto": "Amerplast de 100 litros (Imperial)",
+  "producto": "Camara desgrasadora 100lt polietileno",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 50450,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/fosas-y-estanques/camara-desgrasadora-100lt-polietileno/product/83477",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": ""
+ },
+ {
+  "id": "pvc110-novoplast",
+  "opcion_de": [
+   "pvc-110"
+  ],
+  "corto": "Novoplast de 110 mm, con uniones",
+  "producto": "Tubo sanitario 110 mm x 6 m",
+  "marca": "",
+  "formato": "tira 6 m + uniones",
+  "precio": 24740,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/tubo-sanitario-110-mm-x-6-m-1505727/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El tubo cuesta $14.790; se suman los mismos $9.950 de codos y uniones del precio de partida"
+ },
+ {
+  "id": "ppr-imperial",
+  "opcion_de": [
+   "ppr-20"
+  ],
+  "corto": "PP-RCT PN-16 de 20 mm, con uniones",
+  "producto": "Tubo pp-rct beta 20 mm s3.2 pn-16 x 6 mts.",
+  "marca": "",
+  "formato": "tira 6 m + uniones",
+  "precio": 9802,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Imperial",
+  "url": "https://www.imperial.cl/otros-tubos-y-fittings/tubo-pp-rct-beta-20-mm-s32-pn-16-x-6-mts/product/143528",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El tubo cuesta $3.790; se suman los mismos $6.012 de codos y uniones del precio de partida"
+ },
+ {
+  "id": "sip-114-oferta",
+  "opcion_de": [
+   "sip-114"
+  ],
+  "corto": "LP País, en oferta",
+  "producto": "Panel SIP con LP País 114 mm",
+  "marca": "",
+  "formato": "1,22 × 2,44 m",
+  "precio": 47500,
+  "iva_incluido": true,
+  "rinde": 2.9768,
+  "unidad": "m2",
+  "tienda": "Megapanel",
+  "url": "https://megapanel.cl/producto/panel-sip-opp114/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "El mismo del precio de partida: normal $52.513. Sin fecha de término ni flete"
+ },
+ {
+  "id": "zinc-madipro",
+  "opcion_de": [
+   "zinc-negro"
+  ],
+  "corto": "PV4 de 0,4 mm al largo (Madipro)",
+  "producto": "Plancha PV4 prepintada 0,4 mm, cortada al largo de 0,5 a 18 m",
+  "marca": "",
+  "formato": "por metro",
+  "precio": 6069,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "Madipro",
+  "url": "https://madipro.cl/producto/plancha_pv4/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Al largo exacto: el techo de 9,3 m va sin traslapo. Mínimo 40 m; flete aparte, unos 15 días. La de partida está en oferta a $36.850"
+ },
+ {
+  "id": "estanque-multienvases",
+  "opcion_de": [
+   "estanque-agua"
+  ],
+  "corto": "Vertical de 5.500 litros (Multienvases)",
+  "producto": "Estanque vertical 5.500 L, polietileno virgen, apto para agua potable",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 496666,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Multienvases",
+  "url": "https://www.multienvasesonline.com/tienda/estanque-de-agua-vertical-5500-litros/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Flete aparte"
+ },
+ {
+  "id": "bateria-dyness",
+  "opcion_de": [
+   "bateria-5"
+  ],
+  "corto": "Dos Dyness DL5.0C de 5 kWh, por confirmar",
+  "producto": "Batería de litio Dyness DL5.0C 5,12 kWh 51,2 V",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 950000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solarstore",
+  "url": "https://www.solarstore.cl/producto/bateria-litio-dyness-5-12kwh-51-2v-100ah/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Está en la lista de baterías que aprueba GoodWe (15-dic-2026). La ficha da sus certificaciones «en curso»: pedir la autorización SEC"
+ },
+ {
+  "id": "termopanel-winko",
+  "opcion_de": [
+   "termopanel-m2"
+  ],
+  "corto": "A medida (Winko), por confirmar",
+  "producto": "Termopanel de vidrio común, cortado a medida",
+  "marca": "",
+  "formato": "1 m2",
+  "precio": 42744,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "Winko",
+  "url": "https://www.winko.cl/termopanel-estandar",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Los 18 paños fijos en su calculadora: $1.328.620. No dice espesores ni si incluye IVA (con IVA aparte, $1.581.000), y no corta más de 2,40 m"
+ },
+ {
+  "id": "control-solar-winko",
+  "opcion_de": [
+   "recargo-control-solar"
+  ],
+  "corto": "Control solar (Winko), por confirmar",
+  "producto": "Diferencia entre su termopanel de control solar y el común, en los paños del frente",
+  "marca": "",
+  "formato": "1 m2",
+  "precio": 26065,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "Winko",
+  "url": "https://www.winko.cl/termopanel-smart-control-solar",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "No dice si incluye IVA"
+ },
+ {
+  "id": "tornillo-sip-mamut",
+  "opcion_de": [
+   "tornillo-sip"
+  ],
+  "corto": "Mamut para panel, 1/4 × 8\", caja de 100, por confirmar",
+  "producto": "Tornillo para panel SIP ranura torx 1/4-7 × 8\"",
+  "marca": "",
+  "formato": "caja 100 un",
+  "precio": 76874,
+  "iva_incluido": true,
+  "rinde": 100,
+  "unidad": "un",
+  "tienda": "Mamut Store",
+  "url": "https://www.mamutstore.com/producto/tornillo-para-panel-sip-ranura-torx/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Mide 6,35 mm y el de partida 8 mm: lo aprueba el calculista"
+ },
+ {
+  "id": "portante-40r",
+  "opcion_de": [
+   "metalcon-cielo"
+  ],
+  "corto": "Portante 40R de 0,5 mm, por confirmar",
+  "producto": "Metalcon Portante Soporte de Placa 40R Metal 40x18x10x0,5 mm 3 m",
+  "marca": "",
+  "formato": "perfil 3 m",
+  "precio": 1590,
+  "iva_incluido": true,
+  "rinde": 3,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110312252/metalcon-portante-soporte-de-placa-40r-metal-40x18x10x0-5-mm-3-m",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Es el perfil de cielo corriente, más delgado que la omega de partida: que lo confirme el constructor, porque la plancha es de 15 mm"
+ },
+ {
+  "id": "estructura-solarstore",
+  "opcion_de": [
+   "estructura-solar"
+  ],
+  "corto": "Dos kits para 5 paneles, 10 a 15°, por confirmar",
+  "producto": "Kit de montaje para 5 paneles inclinado 10-15° (precio por panel)",
+  "marca": "",
+  "formato": "por panel",
+  "precio": 30000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Solarstore",
+  "url": "https://www.solarstore.cl/producto/kit-montaje-5-paneles-inclinado-10-15/",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Cada kit de 5 cuesta $150.000. Dice techo liso: confirmar cómo se fija al zinc PV4"
+ },
+ {
+  "id": "pino-2x8-easy",
+  "opcion_de": [
+   "pino-2x8"
+  ],
+  "corto": "Viga estructural premium de 4,8 m (Easy), por confirmar",
+  "producto": "Viga estructural premium 2x8 4,8 m",
+  "marca": "",
+  "formato": "pieza 4,8 m",
+  "precio": 30990,
+  "iva_incluido": true,
+  "rinde": 4.8,
+  "unidad": "m",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/viga-estructural-premium-2x8-48-m-107224/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "No declara el grado estructural: pedirlo"
+ },
+ {
+  "id": "cable-10-metro",
+  "opcion_de": [
+   "cable-10"
+  ],
+  "corto": "Cocesa libre de halógenos, por metro",
+  "producto": "Cable libre de halógeno 10,0 mm² 750 V 70 °C, por metro",
+  "marca": "Cocesa",
+  "formato": "por metro",
+  "precio": 2842,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m",
+  "tienda": "Dartel",
+  "url": "https://www.dartel.cl/cable-libre-de-halogeno-10-0mm-ng-750v-70g-35301070-cocesa/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Por metro: no hay que comprar el rollo de 100 m"
+ },
+ {
+  "id": "calefont-estanca",
+  "opcion_de": [
+   "calefont"
+  ],
+  "corto": "Mademsa Balanced 13, cámara estanca",
+  "producto": "Calefont 13 litros gas licuado tiro balanceado Mademsa Balanced 13",
+  "marca": "Mademsa",
+  "formato": "1 unidad",
+  "precio": 369990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Paris",
+  "url": "https://www.paris.cl/calefont-gas-licuado-13-litros-tiro-balanceado-balanced-13-MK09K69TCX.html",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Toma el aire de afuera: el que conviene dentro de la logia"
+ }
+]
