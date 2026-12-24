@@ -52,6 +52,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 14. **El dormitorio 3 es para las visitas y lleva cama de dos plazas** (V33). Por eso mide 2,64 m de ancho y no cede más.
 15. **Clósets «en obra»** (V34): «que no se perciban como un mueble independiente del dormitorio sino integrado». Entre muros, de piso a cielo. Propuesta mía: puertas a ras con la misma tabla blanca de la pared y sin tirador; con puertas lisas se notaban más.
 16. **El estudio va sin clóset** (V35): «esta muy mal situado, elimínalo».
+17. **Dormitorio principal con cama súper king de 200 × 200 cm y veladores de 50 de ancho por 40 de fondo** (V36), «para ir viendo dimensiones reales».
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -106,3 +107,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V33 | La V32 con el muro entre el dormitorio de Alicia y el 3 corrido 56 cm: ella queda con 3,76 m de ancho, lugar para jugar y clóset de 2,50 m; el 3, con 2,64 m. |
 | V34 | La V33 con los clósets en obra: metidos entre muros, de piso a cielo y con puertas de la misma tabla de la pared. |
 | V35 | La V34 sin el clóset del estudio: escritorio de muro a muro, cama contra el pasillo y piso libre. |
+| V36 | La V35 con la cama de 200 × 200 cm y dos veladores de 50 × 40 cm en el dormitorio principal. |

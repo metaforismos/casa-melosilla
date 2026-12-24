@@ -814,6 +814,16 @@ test('V35: el estudio queda sin clóset y con el piso libre; lo demás es la V34
   assert.deepEqual(v35.muebles, v34.muebles.filter((q) => !(q.tipo === 'closet' && en(q)))); assert.deepEqual(v35.muros, v34.muros.filter((w) => !/^closet-estudio/.test(w.id)));
 });
 
+test('V36: cama de 200 × 200 con un velador de 50 × 40 a cada lado, y se pasa bien alrededor', () => {
+  const v35 = leer('v35.json'), v36 = leer('v36.json'), [a, b, c, d] = v36.recintos.find((r) => r.id === 'dorm-1').rects[0], en = ({ rect: [e, f, g, h] }) => e >= a - 0.01 && f >= b && g <= c + 0.01 && h <= d;
+  const suyos = v36.muebles.filter(en), cama = suyos.find((q) => q.tipo === 'cama').rect, tv = suyos.find((q) => q.tipo === 'tv').rect, [v1, v2] = suyos.filter((q) => q.tipo === 'velador').map((q) => q.rect);
+  cerca(cama[2] - cama[0] - 0.05, 2, 'largo del colchón, sin el respaldo'); cerca(cama[3] - cama[1], 2, 'ancho del colchón');
+  for (const v of [v1, v2]) { cerca(v[3] - v[1], 0.5, 'ancho del velador'); cerca(v[2] - v[0], 0.4, 'fondo del velador'); cerca(v[2], c, 'contra el muro'); }
+  cerca((cama[1] + cama[3]) / 2, (tv[1] + tv[3]) / 2, 'frente a la TV'); assert.ok(v1[3] <= cama[1] && v2[1] >= cama[3], 'uno a cada lado');
+  assert.ok(cama[1] - b >= 1.1 && d - cama[3] >= 1.1, 'paso a los lados'); assert.ok(v1[1] - b >= 0.6 && d - v2[3] >= 0.6, 'entre velador y muro'); assert.ok(cama[0] - tv[2] >= 1.8, 'a los pies');
+  assert.deepEqual(v36.muros, v35.muros); assert.deepEqual(v36.muebles.filter((q) => !en(q)), v35.muebles.filter((q) => !en(q)), 'lo demás no se mueve');
+});
+
 test('La ficha de la casa está al día con la última versión y cuadra', () => {
   const n = leer(`${ultima()}.json`), texto = readFileSync(new URL('../docs/ficha.md', import.meta.url), 'utf8');
   assert.equal(texto, ficha(n), 'correr: node herramientas/ficha.mjs');
