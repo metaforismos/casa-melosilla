@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fibrocemento-8",
+  "producto": "Plancha Volcanboard 8 mm, 120 × 240 cm",
+  "marca": "Volcan",
+  "formato": "1 plancha",
+  "precio": 20390,
+  "iva_incluido": true,
+  "rinde": 2.88,
+  "unidad": "m2",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/plancha-volcanboard-8-mm-120x240-cm-1265947/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Fibrocemento para interior y exterior. Confirmar en la ficha de Volcan que sea incombustible"
+ },
+ {
+  "id": "pino-muro-cara",
+  "producto": "Una cara del muro con pino impregnado 1x4",
+  "marca": "",
+  "formato": "1 m2 de muro",
+  "precio": 17000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110310868",
+  "tipo": "estimado",
+  "fecha": "2026-12-24",
+  "nota": "La mitad del muro de dos caras: tablas y fijaciones, sin pilares de madera"
+ }
+]

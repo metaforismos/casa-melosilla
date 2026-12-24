@@ -106,7 +106,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .piso { fill: #fff; } .piso.galeria { fill: var(--galeria); } .piso.humedo { fill: var(--humedo); }
 .ext-patio, .ext-jardin { fill: var(--pasto); } .ext-terraza { fill: #ece3d0; stroke: #b9a27c; stroke-width: .8px; } .ext-acceso { fill: var(--huella); } .ext-autos { fill: #f0f3f2; stroke: #a9b8b2; stroke-dasharray: 5 4; }
 .mueble { stroke: #6f827b; stroke-width: .8px; fill: #fff; }
-.mat-madera, .mat-piedra { fill: var(--madera); } .mat-textil { fill: var(--textil); } .mat-tapiz { fill: var(--tapiz); } .mat-loza, .mat-auto { fill: var(--loza); } .mat-oscuro { fill: var(--techo); }
+.mat-madera, .mat-piedra { fill: var(--madera); } .mat-textil { fill: var(--textil); } .mat-tapiz { fill: var(--tapiz); } .mat-loza, .mat-auto { fill: var(--loza); } .mat-oscuro { fill: var(--techo); } .mat-acero { fill: #c8cccb; }
 .mat-blanco { fill: #fff; } .barra { stroke: #6f827b; stroke-width: .8px; stroke-dasharray: 5 3; }
 .alfombra { fill: var(--tapiz); fill-opacity: .4; stroke-dasharray: 3 3; }
 .vano { fill: #fff; } .vidrio-p { stroke: var(--vidrio-linea); stroke-width: 2px; } .jamba { stroke: var(--tinta); stroke-width: .8px; fill: none; }
@@ -123,7 +123,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .vidrio-techo { fill: var(--vidrio); opacity: .6; } .perfil { fill: var(--techo); stroke: #93a39d; stroke-width: .7px; }
 .viga { fill: var(--madera); stroke: #a98d64; stroke-width: .8px; } .viga-cortada { fill: var(--madera); stroke: var(--tinta); stroke-width: 1.4px; } .viga-planta { stroke: #cbb28a; stroke-width: 1px; stroke-dasharray: 9 5; }
 .mata { fill: #a9c08f; fill-opacity: .82; stroke: #6d8655; stroke-width: .8px; } .pantalla { fill: url(#tablillas); stroke: var(--tinta); stroke-width: 1px; } .pantalla-planta { fill: var(--techo); }
-.divisor { fill: url(#tablas-divisor); stroke: var(--tinta); stroke-width: 1px; } .divisor-planta { fill: #bb8d60; stroke: var(--tinta); stroke-width: 1px; } .cielo-raso { fill: #f7f7f3; } .foco, .foco-planta { fill: #ffe9b0; stroke: #a8935a; stroke-width: .8px; }
+.divisor { fill: url(#tablas-divisor); stroke: var(--tinta); stroke-width: 1px; } .fibro { fill: #c3c4be; stroke: var(--tinta); stroke-width: 1px; } .divisor-planta { fill: #bb8d60; stroke: var(--tinta); stroke-width: 1px; } .cielo-raso { fill: #f7f7f3; } .foco, .foco-planta { fill: #ffe9b0; stroke: #a8935a; stroke-width: .8px; }
 .cortado-mueble { stroke: var(--tinta); stroke-width: 1.6px; }
 .suelo { stroke: #7d9089; stroke-width: 1.2px; stroke-dasharray: 7 5; }
 .nivel line { stroke: var(--marca); stroke-width: .9px; } .nivel text { fill: var(--marca); }

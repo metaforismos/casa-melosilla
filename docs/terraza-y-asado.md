@@ -29,7 +29,7 @@ Análisis del 2026-12-23 sobre la V17, con dos arquitectos y un revisor (agentes
 >
 > **V44, 24-dic: sin campana ni ducto** (Andrés), con un ala a cada lado del fuego. El humo ya no sale por arriba: se junta bajo el techo, que sube hacia la casa.
 >
-> **V45, el mismo día: el techo se abre sobre el fuego** (Andrés: «Sí, déjalo abierto»). Paño de 3,10 × 1,20 m entre dos vigas, corrido 1,30 m hacia la casa porque el humo corre hacia allá. Se mojan el fuego y parte del mesón; la mesa, el pellet y la entrada, no. Con viento puede entrar algo de humo: se ve en el lugar.
+> **V45, el mismo día: el techo se abre sobre el fuego** (Andrés: «Sí, déjalo abierto»). Paño de 3,10 × 1,20 m entre dos vigas, corrido 1,30 m hacia la casa porque el humo corre hacia allá. Se mojan el fuego y parte del mesón; la mesa y la entrada, no (en la V46 el pellet pasa a la logia). Con viento puede entrar algo de humo: se ve en el lugar.
 >
 > **V23, el mismo día: piscina.** Andrés preguntó si tenía sentido en el patio y aceptó ponerla delante de la terraza: «hazla rectangular, no tapes el espacio para que entren los autos».
 >

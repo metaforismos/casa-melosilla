@@ -142,9 +142,9 @@ export function taller({ M, malla, caja }) {
       l.push(caja(0.03, F - 0.034, 0.06, L - 0.03, F - 0.012, h - 0.06, M.marco), caja(0.07, F - 0.013, 0.24, L - 0.07, F - 0.009, h - 0.12, M.brasero, false), caja(L - 0.062, F - 0.012, 0.32, L - 0.05, F + 0.012, 0.52, M.cromo));
       for (let i = 0; i < 7; i++) { const f = malla(new THREE.ConeGeometry(0.018 + (i % 3) * 0.006, 0.09 + ((i * 5) % 4) * 0.035, 10), M.llama, false); f.scale.z = 0.12; f.position.set(L / 2 + (i - 3) * 0.032, 0.275 + (0.09 + ((i * 5) % 4) * 0.035) / 2, F - 0.0075); l.push(f); }
       if (q.ducto.muro) { // sube por dentro, delgado, y cruza el muro arriba con su tapa
-        const z = q.ducto.alto, tumbado = (r, v0, v1, h) => { const x = malla(new THREE.CylinderGeometry(r, r, v1 - v0, 24), M.estufa); x.rotation.x = Math.PI / 2; x.position.set(u, h, (v0 + v1) / 2); l.push(x); }, codo = malla(new THREE.SphereGeometry(0.041, 24, 16), M.estufa);
+        const tubo = q.ducto.color === 'acero' ? M.tubo : M.estufa, z = q.ducto.alto, tumbado = (r, v0, v1, h) => { const x = malla(new THREE.CylinderGeometry(r, r, v1 - v0, 24), tubo); x.rotation.x = Math.PI / 2; x.position.set(u, h, (v0 + v1) / 2); l.push(x); }, codo = malla(new THREE.SphereGeometry(0.041, 24, 16), tubo);
         tumbado(0.04, v, 0, 0.2); tumbado(0.04, v - 0.16, v, z); tumbado(0.075, v - 0.141, v - 0.133, z); codo.position.set(u, z, v);
-        l.push(cil(u, v, 0.13, z, 0.04, M.estufa), cil(u, v, 0.12, 0.27, 0.046, M.estufa), cil(u, v, 1.24, 1.3, 0.044, M.estufa), codo); return;
+        l.push(cil(u, v, 0.13, z, 0.04, tubo), cil(u, v, 0.12, 0.27, 0.046, tubo), cil(u, v, 1.24, 1.3, 0.044, tubo), codo); return;
       }
       l.push(malla(new THREE.CylinderGeometry(0.04, 0.04, -v, 20), M.estufa)); l.at(-1).rotation.x = Math.PI / 2; l.at(-1).position.set(u, 0.2, v / 2);
       l.push(cil(u, v, 0.13, alto - 0.5, 0.04, M.estufa), cil(u, v, 0.12, 0.27, 0.046, M.estufa), cil(u, v, alto - 0.5, alto - 0.12, 0.065, M.estufa), cil(u, v, alto - 0.12, alto - 0.08, 0.03, M.estufa), cil(u, v, alto - 0.08, alto, 0.11, M.estufa));
@@ -221,7 +221,8 @@ export function taller({ M, malla, caja }) {
       l.push(caja(0, 0, 0.1, L, F - 0.05, 0.66, M.interiorMueble), alza(rect(0, 0, L, F - 0.05, 0), 0.66, 0.86, M.interiorMueble, hoyos()), caja(0, 0, 0, L, F - 0.08, 0.1, M.marco), caja(0, F - 0.05, 0.1, L, F - 0.042, 0.85, M.marco));
       // En la esquina de una cocina en L no hay puertas: ahí tapa el otro mesón.
       const h = fuego && aLocal(fuego.rect), tapado = corrido(q, m).slice(1).map((x) => aLocal(x.rect)).filter(([, v0, , v1]) => v0 < F + 0.02 && v1 > F + 0.02), libre = tapado.reduce(([a, b], [e, , g]) => (e <= a + 0.02 ? [Math.max(a, g), b] : g >= b - 0.02 ? [a, Math.min(b, e)] : [a, b]), [0, L]);
-      const corta = h ? [[libre[0], h[0]], [h[2], libre[1]]] : [libre];
+      const pe = q.pellet && aLocal([q.pellet.de, q.rect[1], q.pellet.a, q.rect[3]]); // el pellet lleva sus propias puertas
+      const corta = h ? [[libre[0], h[0]], [h[2], libre[1]]] : pe ? [[libre[0], pe[0]], [pe[0], pe[2]], [pe[2], libre[1]]] : [libre];
       for (const [a, b] of corta) if (b - a > 0.1) frentes(l, a, b, F - 0.02, 0.1, 0.85, Math.max(1, Math.round((b - a) / 0.55)), 'filo');
       if (h) l.push(caja(h[0] + 0.1, F - 0.04, 0.12, h[2] - 0.1, F - 0.015, 0.7, M.oscuro), caja(h[0] + 0.1, F - 0.04, 0.705, h[2] - 0.1, F - 0.015, 0.845, M.acero), caja(h[0] + 0.16, F - 0.015, 0.63, h[2] - 0.16, F + 0.02, 0.645, M.cromo), caja(h[0], F - 0.04, 0.1, h[0] + 0.098, F - 0.02, 0.85, M.mueble), caja(h[2] - 0.098, F - 0.04, 0.1, h[2], F - 0.02, 0.85, M.mueble));
       l.push(alza(rect(0, 0, L, F, 0), 0.86, 0.9, M.piedra, hoyos(), 0.002));

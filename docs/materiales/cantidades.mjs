@@ -325,14 +325,23 @@ export function lista(m) {
   mo('mo-plancha', 'Poner la plancha', '', autos + placa, PLANO);
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
-  abre('terraza', 'afuera', 'Piso de la terraza, muro de madera y autos');
+  abre('terraza', 'afuera', div.fibro ? 'Piso de la terraza, muro y autos' : 'Piso de la terraza, muro de madera y autos');
   r('hormigon-g20', 'Hormigón G20', 'Base de 8 cm de la terraza', k.ext.terraza * 0.08, SOBRA.hormigon, CALC);
   r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', k.ext.terraza, 10, PLANO);
   r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', k.ext.terraza, 0, CALC);
   r('pavimento-terraza', 'Pavimento que no se quema', `Terraza de ${fmt(k.ext.terraza)} m²`, k.ext.terraza, SOBRA.piso, PLANO);
   r('adhesivo', 'Adhesivo', '', k.ext.terraza, 5, PLANO);
-  r('pino-muro', 'Muro de madera tratada', `${fmt(div.rect[3] - div.rect[1])} m de largo, separa terraza y autos`, muroM2, 10, PLANO);
-  r('protector-madera', 'Protector contra humedad y fuego', 'Galones, las dos caras', 2, 0, EST);
+  if (div.fibro) { // V46: madera hacia la terraza, fibrocemento hacia los autos
+    const kg = Math.round(((Math.ceil((div.rect[3] - div.rect[1]) / 0.6) + 1) * (div.alto - div.base) + 2 * (div.rect[3] - div.rect[1])) * 3);
+    r('acero-tubular', 'Estructura del muro', 'Perfil tubular cada 60 cm, cerca de 3 kg por metro', kg, 8, EST);
+    r('pino-muro-cara', 'Madera tratada, cara de la terraza', `${fmt(div.rect[3] - div.rect[1])} m de largo`, muroM2, 10, PLANO);
+    r('fibrocemento-8', 'Fibrocemento de 8 mm, cara de los autos', 'Detrás del inversor y las baterías', muroM2, 10, PLANO);
+    r('protector-madera', 'Protector contra humedad y fuego', 'Galones, una cara', 1, 0, EST);
+    mo('mo-acero', 'Armar la estructura del muro', '', kg, EST);
+  } else {
+    r('pino-muro', 'Muro de madera tratada', `${fmt(div.rect[3] - div.rect[1])} m de largo, separa terraza y autos`, muroM2, 10, PLANO);
+    r('protector-madera', 'Protector contra humedad y fuego', 'Galones, las dos caras', 2, 0, EST);
+  }
   r('gravilla', 'Gravilla', 'Autos y entrada, 10 cm', (autos + k.ext.acceso) * 0.1, 10, PLANO);
   r('solerilla', 'Solerilla', 'Borde de los autos y la entrada', 28, 5, EST);
   if (k.mueble('bodega').length) r('bodega-pellet', 'Mueble para el pellet', 'De madera y cerrado, para unos 40 sacos', 1, 0, EST);

@@ -34,14 +34,14 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 ## Entrada, terraza y autos
 1. De los autos se llega a la casa bajo techo (V20).
 2. La entrada es por la terraza (V24). La puerta antigua del patio se elimina (V25).
-3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25).
+3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25). **Por el lado de los autos va de fibrocemento** (V46, Andrés: «Mejor que sea de fibrocemento y no de madera no?»), con el inversor y las baterías colgados ahí. La madera hacia la terraza y la estructura de acero son propuesta mía.
 4. Quincho al fondo de la terraza (V22), **sin campana y con un ala a cada lado del fuego** (V44, Andrés); la parrilla del frente se sacó (V21). **El techo va abierto sobre el fuego para que salga el humo** (V45, Andrés: «Sí, déjalo abierto»), sabiendo que ahí llueve. Tamaño, forro, tapa del fuego y caída del piso son propuesta mía.
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
 
 ## Energía y obra
 1. **Construye Franklin**, vecino de Andrés y experto en sistemas fotovoltaicos (Andrés, 24-dic). Es quien fue a medir el terreno.
 2. **Inversor híbrido y dos baterías «para partir»** (Andrés, 24-dic), para que la estufa y lo básico sigan andando si se corta la luz. Es el tipo de sistema que Franklin ya tiene. Reemplaza el «sin baterías al principio» del informe fotovoltaico. Propuesta mía: baterías de 5 kWh, marca por definir con Franklin.
-3. **Plano eléctrico** (pedido por Andrés, V42). La ubicación de cada punto es propuesta mía, con las reglas de la SEC (RIC 03, 10 y 11). Con batería: luces de adentro, refrigerador, congelador, estufa, internet, computador y bomba de agua. Tablero en el pasillo, porque la norma no lo deja en la logia; inversor y baterías en el muro de madera, del lado de los autos. Lo calcula y firma (TE1) un instalador autorizado.
+3. **Plano eléctrico** (pedido por Andrés, V42). La ubicación de cada punto es propuesta mía, con las reglas de la SEC (RIC 03, 10 y 11). Con batería: luces de adentro, refrigerador, congelador, estufa, internet, computador y bomba de agua. Tablero en el pasillo, porque la norma no lo deja en la logia; inversor y baterías en el muro de la terraza, del lado de los autos y sobre fibrocemento (V46). La ubicación cumple la RGR 06/2024 de la SEC: 60 cm a puertas, ventanas y otros aparatos, inversor entre 0,60 y 2,00 m del piso, 15 cm libres por lado. Lo calcula y firma (TE1) un instalador autorizado.
 4. **El agua se calienta con calefont, con dos balones de 45 kg afuera** (V44, Andrés). Reemplaza la bomba de calor que habían propuesto los expertos. Propuesta mía, con el D.S. 66/2007: balones en un gabinete detrás de la cocina, el único tramo de muro del cerro con 1 m libre a las ventanas de los dos lados; calefont de 13 litros en la logia. Más litros pueden pedir cuatro balones.
 5. **Agua lluvia** (V44; Andrés preguntó si había canaletas). Antes solo estaban en la lista de materiales. Propuesta mía: canaleta y tres bajadas de 110 mm en el muro del cerro, otra al final del techo de los autos, dren al pie del talud, zanja arriba y dos pozos. Niveles y tamaños dependen del topógrafo y del estudio de suelo.
 
@@ -59,7 +59,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 11. **Cocina en L** (V32): otra ala de mesón en vez del mueble de almacenamiento.
 12. **Entrada sin clóset** (V32): una pared para colgar y un mueble para las llaves.
 13. La logia queda como está: «muy bien pensada» (V32). Desde la V38 cede una esquina al baño de visitas (punto 19).
-14. **El dormitorio 3 es para las visitas y lleva cama de dos plazas** (V33). Por eso mide 2,64 m de ancho y no cede más.
+14. **El dormitorio 3 es para las visitas y lleva cama de plaza y media** (V46, Andrés; antes, dos plazas), de 1,05 × 2,00 m como la de Alicia. Mide 2,64 m de ancho: quedan 60 cm a los pies y no cede más.
 15. **Clósets «en obra»** (V34): «que no se perciban como un mueble independiente del dormitorio sino integrado». Entre muros, de piso a cielo. Propuesta mía: puertas a ras con la misma tabla blanca de la pared y sin tirador; con puertas lisas se notaban más.
 16. **El estudio va sin clóset** (V35): «esta muy mal situado, elimínalo».
 17. **Dormitorio principal con cama súper king de 200 × 200 cm y veladores de 50 de ancho por 40 de fondo** (V36), «para ir viendo dimensiones reales».
@@ -79,7 +79,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
     - Piso radiante: el más caro, y hay que decidirlo antes del radier.
     - Pellet: pide enchufe (sin luz se apaga), cerca de 40 sacos al año y podar el árbol del lado del ducto.
     - **Sale por el muro, no por el techo** (V44, Andrés; lo permite el manual de la Amesti Italy 6100). **Ningún tubo sube por la fachada**: la primera versión lo llevaba por fuera, entre las dos ventanas, y Andrés la rechazó («que feo queda… arruina todo»). El tubo sube por dentro y al frente asoma una salida de 22 cm (hay prueba).
-    - El pellet se guarda en un mueble de madera bajo el techo de la terraza, junto a la entrada (propuesta mía; Andrés dio a elegir entre logia y bodega exterior). La logia es chica y húmeda.
+    - **El pellet se guarda en la logia** (V46, Andrés: «no me gustó la ubicación… mejor la loggia»), bajo el mesón: 18 sacos cerrados, unos dos meses de pleno invierno. El mueble en la terraza de la V44 quedó descartado.
+    - **El tubo es plateado, no negro** (V46, Andrés: se nota menos sobre la tabla blanca). La salida de afuera sigue negra.
 29. **El refrigerador va en la esquina de la cocina junto a la terraza, no al lado de la puerta de la logia** (V41, Andrés), «moviendo la ventana hacia la izquierda». Queda pegado al muro del recibidor, a 10 cm para que abra la puerta. La ventana al quincho baja de 1,90 a 1,70 m y el mesón del cerro llega hasta la puerta de la logia: el total de mesón casi no cambia.
 30. **Mueble aéreo en la cocina, a la izquierda de la ventana de la ladera** (V41, Andrés). Propuesta mía: 1,48 × 0,35 m, de 1,40 a 2,20 m, a la misma altura de la ventana y con la madera de abajo.
 
@@ -147,3 +148,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V43 | La V42 con la ventana del dormitorio principal también a 0,80 m: todas las de abajo del frente, en una sola línea. |
 | V44 | Calefont en la logia y dos balones de 45 kg detrás de la cocina; canaletas, bajadas y dren en la vista nueva «Agua y gas»; quincho sin campana y con dos alas; estufa a pellet con salida por el muro y mueble para el pellet junto a la entrada. |
 | V45 | La V44 con el techo de la terraza abierto sobre el fuego del quincho: un paño de 3,10 × 1,20 m. |
+| V46 | Pellet bajo el mesón de la logia. Inversor y dos baterías dibujados en el muro de los autos, con fibrocemento de ese lado. Tubo de la estufa plateado, vidrio alto del dormitorio principal en un solo paño y cama de plaza y media en el dormitorio 3. |

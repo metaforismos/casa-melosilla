@@ -42,6 +42,15 @@ export function piezasAfuera(m) {
     caneria.slice(1).forEach((p, i) => tubo(caneria[i], p, 0.011));
   }
   for (const { rect: [a, b, c, d], z: [z0, z1], bajadas } of m.lluvia?.canaletas ?? []) { pieza([a, b, c, d], z0, z1); for (const [x, y] of bajadas) tubo([x, y, -m.alturas.losa], [x, y, z0], m.lluvia.bajada / 2); }
+  for (const { rect: [a], aparatos } of (m.electrico?.equipos ?? []).filter((q) => q.aparatos)) { // inversor y baterías, colgados del muro de los autos (V46)
+    for (const { tipo, de, a: hasta, z: [z0, z1], fondo } of aparatos) {
+      const c = a + fondo; pieza([a + 0.02, de, c, hasta], z0, z1, tipo === 'caja' ? 'bloque' : 'loza');
+      if (tipo === 'inversor') pieza([c, de + 0.17, c + 0.004, hasta - 0.17], z1 - 0.16, z1 - 0.09, 'oscuro');
+      if (tipo === 'bateria') pieza([c, de + 0.05, c + 0.004, de + 0.08], z0 + 0.12, z1 - 0.12, 'oscuro');
+    }
+    const y0 = Math.min(...aparatos.map((q) => q.de)), y1 = Math.max(...aparatos.map((q) => (q.tipo === 'caja' ? q.a : 0))); // la canaleta que junta los cables
+    const caja = aparatos.find((q) => q.tipo === 'caja'); if (caja) { pieza([a, y0 + 0.15, a + 0.04, y1 - 0.1], caja.z[0] + 0.1, caja.z[0] + 0.14, 'bloque'); for (const q of aparatos) if (q !== caja) pieza([a, (q.de + q.a) / 2 - 0.02, a + 0.04, (q.de + q.a) / 2 + 0.02], caja.z[0] + 0.14, q.z[0], 'bloque'); }
+  }
   for (const q of m.muebles) {
     if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
       const { en: [x], alto } = q.ducto, y = fondoCasa(m) + (m.muros.find((w) => w.ext)?.esp ?? 0) / 2, k = 0.04;
@@ -53,6 +62,12 @@ export function piezasAfuera(m) {
 }
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
+
+/** Dónde se guarda el pellet: mueble propio (V44) o un pedazo de un mesón, `pellet: { de, a, sacos }` (V46). */
+export function lugarPellet(m) {
+  const b = m.muebles.find((q) => q.tipo === 'bodega'), q = m.muebles.find((x) => x.pellet);
+  return b ? b.rect : q && [q.pellet.de, q.rect[1], q.pellet.a, q.rect[3]];
+}
 
 /** Lo que queda de un tramo [p, q] al sacarle el hueco [e, f]. */
 export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
@@ -179,7 +194,7 @@ export function cajas(q) {
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
     case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo; con `muro` (V44) sube por dentro hasta `alto` y ahí cruza el muro (`piezasAfuera` pone lo que asoma)
-      if (q.ducto.muro) { const { en: [x, y], alto } = q.ducto, k = 0.04; return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), caja(x - k, d, 0.16, x + k, y - k, 0.24, 'oscuro'), caja(x - k, y - k, 0.12, x + k, y + k, alto + k, 'oscuro'), caja(x - k, y + k, alto - k, x + k, y + 0.14, alto + k, 'oscuro')]; }
+      if (q.ducto.muro) { const { en: [x, y], alto } = q.ducto, k = 0.04, tubo = q.ducto.color ?? 'oscuro'; return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), caja(x - k, d, 0.16, x + k, y - k, 0.24, tubo), caja(x - k, y - k, 0.12, x + k, y + k, alto + k, tubo), caja(x - k, y + k, alto - k, x + k, y + 0.14, alto + k, tubo)]; }
       const { en: [x, y], alto } = q.ducto, tubo = (r, z0, z1) => caja(x - r, y - r, z0, x + r, y + r, z1, 'oscuro');
       return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), tubo(0.04, 0.16, alto - 0.5), tubo(0.065, alto - 0.5, alto - 0.12), tubo(0.11, alto - 0.08, alto)];
     }
@@ -449,7 +464,7 @@ export function proyectar(m, vista) {
   // Muro que separa la terraza de los autos.
   if (m.divisor) {
     const { rect: [a, b, c, d], base, alto } = m.divisor, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1));
-    if (Math.max(hondo(q0), hondo(q1)) > 0) (cerca < 0 ? cortado : lejos).push({ clase: cerca < 0 ? 'viga-cortada' : 'divisor', hondo: cerca, pts: rectP(l0, l1, base, alto) });
+    if (Math.max(hondo(q0), hondo(q1)) > 0) (cerca < 0 ? cortado : lejos).push({ clase: cerca < 0 ? 'viga-cortada' : m.divisor.fibro && eje === 'x' && hacia < 0 ? 'fibro' : 'divisor', hondo: cerca, pts: rectP(l0, l1, base, alto) });
   }
 
   // Cielo raso visto hacia el bosque: baja al alejarse. Va por franjas, para que cada cosa tape lo que tiene detrás.
