@@ -24,9 +24,11 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 5. **La mayoría de las ventanas, de hoja fija; proyectantes «lo justo y necesario para la ventilación cruzada»** (V29), para optimizar recursos.
 6. **Una hoja por dormitorio se abre de lado y sirve de salida de emergencia** (V30). Mide 0,70 m porque con 0,60 el paso libre no llega a los 0,51 m que pide la norma de Estados Unidos (IRC R310); no encontré una exigencia chilena para casas.
    **Por qué de lado y no proyectante:** la proyectante cuelga de arriba y sus brazos la dejan abrir unos 25 cm abajo, con la hoja atravesada en el paso: no se puede salir por ella. La que abre de lado deja libre todo el vano (0,53 × 1,28 m). A cambio, abierta con lluvia deja entrar agua y necesita un limitador contra el viento. Por eso son solo tres; las otras ocho hojas siguen proyectantes.
-7. **La ventana central del living es fija, de un solo paño** (V30).
+7. **La ventana central del living es fija, de un solo paño** (V30). Sale en la V41 (punto 10).
 8. **Ventana de la cocina hacia el quincho**, «así maximizamos el ingreso de luz» (V32). Las dos de la cocina parten a 1,40 m del piso: «menos altas para dejar espacio de trabajo en el muro / salpicadero».
 9. **Ventana también sobre el espejo del baño de la suite** (V32), porque una sola le parece poca luz. Lo mismo pidió para el baño 2: ahí el espejo está contra el vestidor y se agrandó la ventana del cerro (propuesta mía).
+10. **Dos ventanas al frente del living comedor, con la estufa al medio, y dos vidrios altos en vez de uno continuo** (V41). Miden 2,40 m cada una. Propuesta mía: el muro de la estufa va 60 cm más cerca del pasillo que el centro justo, porque al centro tapaba el árbol desde la cocina y la entrada.
+11. **Las ventanas son solo termopanel, sin marco ni PVC**, «que van instalados contra medias cañas o rodones de madera» (V41). Las once hojas que se abren sí llevan bastidor de madera. Propuesta mía: madera natural por dentro y forro negro por fuera, vidrio en calzos con salida de agua, y templado donde parte a menos de 80 cm del piso.
 
 ## Entrada, terraza y autos
 1. De los autos se llega a la casa bajo techo (V20).
@@ -60,6 +62,16 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 22. **Las puertas de la logia y del baño de visitas se esconden en la pared** (V40): «del mismo revestimiento de madera pintada blanca y que solo se puedan percibir como elementos distintos a partir del pomo o tomador», con estética nórdica. Pidió evaluar una pilastra: propuesta, ninguna. Natural o blanca, corta la línea y dibuja la puerta que se quiere esconder; en su lugar, una junta de 4 mm, el canto tapado por la tabla del muro y madera natural solo en el pomo.
 23. **Una puerta no abre hacia un espacio de tránsito** (V40, por el baño de visitas): «debe abrir hacia dentro, si no es posible en la disposición actual hay que moverlo». No hubo que moverlo: 10 cm más de fondo.
 24. **El WC de visitas va contra el muro de la logia, no el de la cocina** (V40, idea de Andrés), con la puerta apoyada al abrir en el muro de la cocina. Con ella abierta el WC se ve desde cerca del 60 % del living (cálculo propio): por eso lleva bisagras con resorte.
+25. **Los baños van enteros con cerámica** (V41), de piso a cielo. Reemplaza la pared lisa del punto 21.
+26. **El comedor va junto a la terraza y el living del lado del pasillo** (V41): «no quiero que el comedor este más cerca del baño de visitas». **TV frente al sofá**, en el muro del dormitorio 3.
+27. **Tiradores de clóset redondos, de madera, sutiles** (V41). Propuesta mía: 30 mm, el mismo tono de los pomos.
+28. **Estufa a pellet entre el living y el comedor** (V41). Pidió evaluar alternativas; recomendado, pellet de 6 kW en vez del split del living, con split en los dormitorios:
+    - Leña: cerca de $250 mil menos y funciona sin luz, pero bota más chispas junto al bosque y hay que cargarla.
+    - Split: lo más barato y también enfría, pero sin fuego. Queda como agregado si el verano lo pide.
+    - Piso radiante: el más caro, y hay que decidirlo antes del radier.
+    - Pellet: pide enchufe (sin luz se apaga), cerca de 40 sacos al año y podar el árbol del lado del ducto.
+29. **El refrigerador va en la esquina de la cocina junto a la terraza, no al lado de la puerta de la logia** (V41, Andrés), «moviendo la ventana hacia la izquierda». Queda pegado al muro del recibidor, a 10 cm para que abra la puerta. La ventana al quincho baja de 1,90 a 1,70 m y el mesón del cerro llega hasta la puerta de la logia: el total de mesón casi no cambia.
+30. **Mueble aéreo en la cocina, a la izquierda de la ventana de la ladera** (V41, Andrés). Propuesta mía: 1,48 × 0,35 m, de 1,40 a 2,20 m, a la misma altura de la ventana y con la madera de abajo.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
@@ -80,6 +92,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 - Techo de la terraza en «V» (V20, V21).
 - Techo de vidrio sobre el patio (V12 a V23): sobra desde que se entra por la terraza.
 - Correderas a la terraza (V18 a V24).
+- Ventanas de PVC negro (supuesto mío hasta la V40).
 - Casa en U, galería al bosque y patio interior (V08 a V26).
 
 ## Versiones
@@ -119,3 +132,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V38 | La V37 con un baño de visitas de 1,45 × 0,90 m en la esquina de la logia, con puerta al hall. La secadora va sobre la lavadora. Piso Klipen Maderato. |
 | V39 | La V38 con los tres baños de pared lisa y la tabla del resto a su medida real, 10,8 cm a la vista. |
 | V40 | La V39 con las puertas de la logia y del baño de visitas escondidas en la pared. Las dos abren hacia adentro (antes, correderas). El baño gana 10 cm de fondo y se da vuelta: WC contra la logia. |
+| V41 | El comedor junto a la terraza y el living del lado del pasillo, con TV frente al sofá. Dos ventanas y dos vidrios altos al frente, con una estufa a pellet entre los dos espacios. Vidrio sin marco contra rodones de madera, baños enteros con cerámica y tiradores redondos en los clósets. Refrigerador en la esquina de la terraza y mueble aéreo en la cocina. |

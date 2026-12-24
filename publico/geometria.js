@@ -132,6 +132,7 @@ export function cajas(q) {
     case 'ducha': return [caja(a, b, 0, c, d, 0.03, 'loza'), ...(q.puerta ? [borde(q.puerta, 0.02, 0.03, 2, 'vidrio')] : [])]; // `puerta`: el lado que cierra con vidrio
     case 'tina': return [caja(a, b, 0, c, d, 0.14, 'loza'), ...['N', 'S', 'O', 'E'].map((l) => borde(l, 0.08, 0.14, 0.56, 'loza'))];
     case 'wc': return [caja(a, b, 0, c, d, 0.42, 'loza'), borde(q.espalda, 0.17, 0.42, 0.8, 'loza')];
+    case 'aereo': return [caja(a, b, q.base, c, d, q.alto, 'madera')]; // mueble de cocina colgado del muro
     case 'refrigerador': return [caja(a, b, 0.03, c, d, 1.8, 'loza')];
     case 'lavaplatos': return [caja(a, b, 0.9, c, d, 0.91, 'loza')];
     case 'encimera': return [caja(a, b, 0.9, c, d, 0.915, 'oscuro')];
@@ -140,6 +141,10 @@ export function cajas(q) {
     case 'lavamanos': return [caja(a, b, 0.7, c, d, 0.85, 'loza')]; // chico, colgado del muro
     case 'congelador': return [caja(a, b, 0, c, d, 1.75, 'loza')];
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
+    case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo
+      const { en: [x, y], alto } = q.ducto, tubo = (r, z0, z1) => caja(x - r, y - r, z0, x + r, y + r, z1, 'oscuro');
+      return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), tubo(0.04, 0.16, alto - 0.5), tubo(0.065, alto - 0.5, alto - 0.12), tubo(0.11, alto - 0.08, alto)];
+    }
     case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera'), ...(q.cajoneras ?? []).map(([u, v]) => (c - a > d - b ? caja(u, b, 0, v, d - 0.03, 0.71, 'madera') : caja(a, u, 0, c - 0.03, v, 0.71, 'madera')))]; // `cajoneras`: de dónde a dónde, a lo largo
     case 'banca': return [caja(a, b, 0, c, d, 0.45, 'madera'), borde(q.espalda, 0.03, 1.6, 1.75, 'madera')]; // con percheros arriba
     case 'mesa': {

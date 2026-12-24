@@ -104,6 +104,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
   Object.assign(M, {
     pared: mate('#ffffff', { roughness: 0.62 }), hoja: mate('#ffffff', { map: maderaLisa('#8c6a4a', '58,36,18'), roughness: 0.5, ...brilla(0.25) }), cerco: mate('#6e5139', { roughness: 0.55 }), pomo: mate('#c99a63', { roughness: 0.5 }), junta: mate('#77736b'), mueble: mate('#ffffff', { map: maderaLisa('#bd9c70', '112,78,44'), roughness: 0.55, ...brilla(0.2) }), interiorMueble: mate('#e9e5dc'),
     ceramica: mate('#ffffff', { map: palmetas('#eef1ef', '#a9aeaa', 0.6, 0.3), roughness: 0.22, ...brilla(0.25) }), banoPiso: mate('#ffffff', { map: palmetas('#8f7f6e', '#6c6054', 0.6, 0.3), roughness: 0.6, ...brilla(0.12) }), cromo: mate('#8b9294', { roughness: 0.2, metalness: 0.85, ...brilla(0.9) }), acero: mate('#b9bfc1', { roughness: 0.38, metalness: 0.6, ...brilla(0.9) }),
+    rodon: mate('#d3aa72', { roughness: 0.5 }), estufa: mate('#1f2423', { roughness: 0.55, metalness: 0.3, ...brilla(0.4) }), brasero: new THREE.MeshBasicMaterial({ color: '#2a1008' }), llama: new THREE.MeshBasicMaterial({ color: '#ff9a3c' }),
     cristal: mate('#cfe3de', { transparent: true, opacity: 0.16, roughness: 0.03, depthWrite: false, ...brilla(1) }),
   });
   const sitio = lugar();
@@ -318,11 +319,60 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {} }) {
     return x;
   }
 
+  /**
+   * Ventana sin marco (V41): el termopanel va apretado entre rodones, de madera natural por dentro y con forro negro por fuera.
+   * Entre un paño fijo y una hoja que se abre hay un pie derecho; solo la hoja lleva bastidor.
+   */
+  function sinMarco(g, w, v, t, z0) {
+    const adentro = w.ext === 'N' || w.ext === 'O' ? 1 : -1, vidrio = v.traslucido ? M.traslucido : M.vidrio, r = 0.022, pie = 0.022, hondo = 0.05;
+    const marco = (en, borde, hueco, a, b, mat, filo) => { // un cuadro parado en el muro, entre `a` y `b` desde el vidrio hacia un lado; `filo` redondea el canto
+      const s = t.h ? 1 : -1, V = ([l, z]) => new THREE.Vector2(s * l, z), f = new THREE.Shape(borde.map(V)); f.holes.push(new THREE.Path(hueco.map(V)));
+      const [p, q] = [Math.min(a, b), Math.max(a, b)], x = malla(new THREE.ExtrudeGeometry(f, { depth: q - p - 2 * filo, bevelEnabled: filo > 0, bevelSize: filo, bevelOffset: -filo, bevelThickness: filo, bevelSegments: 4 }), mat);
+      if (t.h) x.position.z = t.fijo + p + filo; else { x.rotation.y = Math.PI / 2; x.position.x = t.fijo + p + filo; }
+      en.add(x);
+    };
+    const pieza = (en, l0, l1, a0, a1, b0, b1, mat, s) => en.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
+    /** Paño fijo con sus dos rodones: `forma(e)` da el contorno metido `e` hacia adentro. */
+    const pano = (forma) => { g.add(placa(t, forma(0), -0.012, 0.012, vidrio, [], false)); marco(g, forma(-0.004), forma(r), adentro * 0.013, adentro * (0.013 + r), M.rodon, 0.009); marco(g, forma(-0.004), forma(r), -adentro * 0.013, -adentro * (0.013 + r), M.marco, 0.004); };
+    const cuadro = (l0, l1, b0, b1) => (e) => [[l0 + e, b0 + e], [l1 - e, b0 + e], [l1 - e, b1 - e], [l0 + e, b1 - e]];
+    const parante = (l0, l1, b0, b1) => { pieza(g, l0, l1, adentro > 0 ? 0 : -hondo, adentro > 0 ? hondo : 0, b0, b1, M.rodon); pieza(g, l0, l1, adentro > 0 ? -hondo : 0, adentro > 0 ? 0 : hondo, b0, b1, M.marco); };
+    if (v.dintelA) {
+      for (let i = 0, k = v.hojas || 1; i < k; i++) {
+        const l0 = v.de + ((v.a - v.de) * i) / k + (i ? pie : 0), l1 = v.de + ((v.a - v.de) * (i + 1)) / k - (i < k - 1 ? pie : 0);
+        pano((e) => [[l0 + e, z0 + e], [l1 - e, z0 + e], [l1 - e, altoVano(v, l1 - e) - e], [l0 + e, altoVano(v, l0 + e) - e]]);
+        if (i) { const c = l0 - pie; parante(c - pie, c + pie, z0, altoVano(v, c) - 0.004); }
+      }
+      return;
+    }
+    const h = v.hoja ?? (v.abre ? { ...v, ante: z0 } : null);
+    if (!h) {
+      for (let i = 0, k = v.hojas || 1; i < k; i++) {
+        const c = v.de + ((v.a - v.de) * i) / k; if (i) parante(c - pie, c + pie, z0, v.dintel);
+        pano(cuadro(c + (i ? pie : 0), v.de + ((v.a - v.de) * (i + 1)) / k - (i < k - 1 ? pie : 0), z0, v.dintel));
+      }
+      return;
+    }
+    // Lo que no es la hoja va fijo: a los lados y debajo de ella.
+    if (h.de - v.de > 0.01) { pano(cuadro(v.de, h.de - pie, z0, v.dintel)); parante(h.de - pie, h.de + pie, z0, v.dintel); }
+    if (v.a - h.a > 0.01) { pano(cuadro(h.a + pie, v.a, z0, v.dintel)); parante(h.a - pie, h.a + pie, z0, v.dintel); }
+    const h0 = h.de - v.de > 0.01 ? h.de + pie : h.de, h1 = v.a - h.a > 0.01 ? h.a - pie : h.a;
+    if (h.ante - z0 > 0.01) { pano(cuadro(h0, h1, z0, h.ante - pie)); parante(h0, h1, h.ante - pie, h.ante + pie); }
+    // La hoja: bastidor de madera, entreabierta hacia afuera, colgada de arriba o de un lado.
+    const b0 = h.ante - z0 > 0.01 ? h.ante + pie : h.ante, b1 = v.dintel, l0 = h0 + 0.004, l1 = h1 - 0.004, s0 = b0 + 0.004, s1 = b1 - 0.004, afuera = -adentro, eje = new THREE.Group(), en = new THREE.Group(), forma = cuadro(l0, l1, s0, s1);
+    en.add(placa(t, forma(0.045), -0.012, 0.012, vidrio, [], false)); marco(en, forma(0), forma(0.05), 0, adentro * 0.03, M.rodon, 0.004); marco(en, forma(0), forma(0.05), 0, afuera * 0.028, M.marco, 0.002);
+    if (h.abre === 'abatible') {
+      const l = h.bisagra === 'a' ? l1 : l0, giro = (h.bisagra === 'a' ? -1 : 1) * afuera * 0.35, [x, y] = t.h ? [l, t.fijo] : [t.fijo, l];
+      eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.rotation.y = t.h ? -giro : giro;
+    } else if (t.h) { eje.position.set(0, s1, t.fijo); en.position.set(0, -s1, -t.fijo); eje.rotation.x = -afuera * 0.2; } else { eje.position.set(t.fijo, s1, 0); en.position.set(-t.fijo, -s1, 0); eje.rotation.z = afuera * 0.2; }
+    eje.add(en); g.add(eje);
+  }
+
   function vano(g, w, v, n) {
     const t = tramo(w), z0 = v.ante ?? 0;
     let en = g;
     const C = (l0, l1, a0, a1, b0, b1, mat, s) => en.add(t.h ? caja(l0, t.fijo + a0, b0, l1, t.fijo + a1, b1, mat, s) : caja(t.fijo + a0, l0, b0, t.fijo + a1, l1, b1, mat, s));
-    if (v.tipo === 'ventana' && v.dintelA) {
+    if (v.tipo === 'ventana' && modelo.interior?.ventanas === 'rodon') sinMarco(g, w, v, t, z0);
+    else if (v.tipo === 'ventana' && v.dintelA) {
       const e = 0.04, p = 0.03;
       g.add(placa(t, bordeVano(v, z0), -0.006, 0.006, M.vidrio, [], false), placa(t, bordeVano(v, z0), -p, p, M.marco, [bordeVano(v, z0, e)]));
       for (let i = 1; i < (v.hojas || 1); i++) { const l = v.de + ((v.a - v.de) * i) / v.hojas; C(l - e / 2, l + e / 2, -p, p, z0, altoVano(v, l) - e / 2, M.marco); }

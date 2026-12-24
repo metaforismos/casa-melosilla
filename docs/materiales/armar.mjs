@@ -44,7 +44,7 @@ if (process.argv[1]?.endsWith('armar.mjs')) {
   const datos = { version: m.nombre, imprevistos: IMPREVISTOS, planta: Math.round(k.planta), partidas };
   mkdirSync(SALIDA, { recursive: true });
   const busca = (id) => todas.find((r) => r.precio === id), ven = partidas.find((p) => p.id === 'ventanas'), poli = cargarPrecios().get('policarbonato'), un = (v) => (v / 1e6).toFixed(1).replace('.', ',');
-  const MAESTROS = /^(mo-|inst-(ventana|split)|colocar-puerta|montaje-vigas)/, imp = 1 + IMPREVISTOS / 100, maestros = todas.filter((r) => MAESTROS.test(r.precio)).reduce((s, r) => s + r.total, 0);
+  const MAESTROS = /^(mo-|inst-(ventana|split|estufa)|colocar-puerta|montaje-vigas)/, imp = 1 + IMPREVISTOS / 100, maestros = todas.filter((r) => MAESTROS.test(r.precio)).reduce((s, r) => s + r.total, 0);
   // Con constructora: 1,24 a 1,53 veces la obra sin el profesional a cargo (docs/revision/informe-constructor.md, sección 5).
   const casa = partidas.filter((p) => p.grupo === 'casa').reduce((s, p) => s + p.materiales + p.obra, 0) * imp, sinProf = casa - busca('direccion').total * imp, ent = (v) => Math.round(v / 1e6);
   const cifras = { maestros: ent(maestros), obra20: ent(maestros * 0.2 * imp), casa: ent(casa), consmin: ent(sinProf * 1.24), consmax: ent(sinProf * 1.53), ventanas: un(ven.materiales + ven.obra), vidrio: un(busca('vidrio-techo').total), poli: un(poli ? (busca('vidrio-techo').neta / poli.rinde) * conIva(poli) : 0) };

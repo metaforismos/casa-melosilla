@@ -23,10 +23,11 @@ function corrido(q, m) {
 
 /** Paños de cerámica pegados al muro: ducha y tina por los lados que tocan muro, y el muro de la cocina sobre el mesón. Rodean las ventanas. */
 export function ceramicas(m) {
-  const { ceramica: alto, salpicadero } = m.interior, g = 0.012, l = [];
+  const { ceramica: alto, salpicadero } = m.interior, g = 0.012, l = [], entero = m.interior.banos === 'ceramica'; // `banos: 'ceramica'` (V41): los baños van enteros, de piso a cielo
+  if (entero) porPieza(m, l, g);
   for (const q of m.muebles) {
     const humedo = q.tipo === 'ducha' || q.tipo === 'tina', junta = q.tipo === 'meson' ? corrido(q, m) : [q], cocina = q.tipo === 'meson' && m.muebles.some((e) => e.tipo === 'encimera' && junta.some((x) => dentro(e, x)));
-    if (!humedo && !cocina) continue;
+    if ((!humedo || entero) && !cocina) continue;
     const r = recintoDe(q, m).rect, h = holguras(q, r), todo = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...junta.map((x) => x.rect[i]))), hh = holguras({ rect: todo }, r), [z0, z1] = humedo ? [0, alto] : [0.9, 0.9 + salpicadero];
     for (const lado of humedo ? ['N', 'S', 'O', 'E'] : [espaldaDe(q, m)]) {
       if (h[lado] > CERCA || lado === q.puerta) continue;
@@ -50,12 +51,12 @@ function forra(m, l, lado, fijo, de, a, z0, z1, g) {
     }
   }
 }
-/** Los baños no llevan tabla: su pared va lisa, de piso a cielo. */
-export function lisos(m) {
-  const l = [];
+/** Los baños no llevan tabla: su pared va lisa, de piso a cielo, salvo que vaya entera con cerámica. */
+export const lisos = (m) => (m.interior.banos === 'ceramica' ? [] : porPieza(m, [], 0.004));
+function porPieza(m, l, g) {
   for (const r of m.recintos.filter((q) => m.interior.lisos?.includes(q.id))) for (const [a, b, c, d] of r.rects) {
-    forra(m, l, 'N', b, a, c, 0, m.alturas.cielo, 0.004); forra(m, l, 'S', d, a, c, 0, m.alturas.cielo, 0.004);
-    forra(m, l, 'O', a, b, d, 0, m.alturas.cielo, 0.004); forra(m, l, 'E', c, b, d, 0, m.alturas.cielo, 0.004);
+    forra(m, l, 'N', b, a, c, 0, m.alturas.cielo, g); forra(m, l, 'S', d, a, c, 0, m.alturas.cielo, g);
+    forra(m, l, 'O', a, b, d, 0, m.alturas.cielo, g); forra(m, l, 'E', c, b, d, 0, m.alturas.cielo, g);
   }
   return l;
 }
@@ -127,15 +128,25 @@ export function taller({ M, malla, caja }) {
     for (let i = 0; i < n; i++) {
       const p = u0 + i * w, par = i % 2 === 0; l.push(caja(p + 0.002, v - 0.02, z0, p + w - 0.002, v, z1, mat));
       if (tirador === 'alto') { const u = n === 1 || par ? p + w - 0.05 : p + 0.035; l.push(caja(u, v, 0.95, u + 0.014, v + 0.024, 1.35, M.marco)); }
+      if (tirador === 'pomo') for (const [r, d0, d1] of [[0.006, 0, 0.012], [0.015, 0.01, 0.026]]) { const x = malla(new THREE.CylinderGeometry(r, r, d1 - d0, 24), M.pomo); x.rotation.x = Math.PI / 2; x.position.set(n === 1 || par ? p + w - 0.045 : p + 0.045, 1.03, v + (d0 + d1) / 2); l.push(x); }
       if (tirador === 'filo') l.push(caja(p + w / 2 - 0.08, v, z1 - 0.045, p + w / 2 + 0.08, v + 0.02, z1 - 0.033, M.marco));
     }
   };
   const grifo = (u, v, z, largo = 0.13, alto = 0.16) => [cil(u, v, z, z + 0.03, 0.022, M.cromo), cano([[u, v, z], [u, v, z + alto * 0.7], [u, v + 0.02, z + alto], [u, v + largo - 0.02, z + alto], [u, v + largo, z + alto - 0.035]], 0.011), caja(u + 0.012, v - 0.006, z + 0.05, u + 0.062, v + 0.006, z + 0.062, M.cromo)];
 
   const HACE = {
-    closet: (L, F, l, { alto, q }) => {
-      // En obra: puertas con la misma tabla de la pared, de piso a cielo y a ras de sus muros. Abren con un toque, sin tirador.
-      if (q.obra) { l.push(caja(0, 0, 0, L, F - 0.026, alto, M.interiorMueble), caja(0, F - 0.026, 0, L, F - 0.022, alto, M.marco)); frentes(l, 0, L, F, 0.008, alto - 0.004, Math.max(1, Math.round(L / 0.5)), '', M.pared); return; }
+    estufa(L, F, l, { q, alto, aLocal }) { // a pellet: cuerpo negro, vidrio al frente con el fuego y el ducto por detrás
+      const h = q.alto, [x, y] = q.ducto.en, [u, v] = aLocal([x, y, x, y]), t = 0.05;
+      l.push(alza(rect(0, 0, L, F - 0.03, 0.05), 0.03, h - 0.03, M.estufa, [], 0.008), alza(rect(-0.008, -0.008, L + 0.008, F, 0.05), h - 0.03, h, M.estufa, [], 0.008));
+      for (const [a, b] of [[t, t], [L - t, t], [t, F - 0.09], [L - t, F - 0.09]]) l.push(cil(a, b, 0, 0.03, 0.018, M.estufa));
+      l.push(caja(0.03, F - 0.034, 0.06, L - 0.03, F - 0.012, h - 0.06, M.marco), caja(0.07, F - 0.013, 0.24, L - 0.07, F - 0.009, h - 0.12, M.brasero, false), caja(L - 0.062, F - 0.012, 0.32, L - 0.05, F + 0.012, 0.52, M.cromo));
+      for (let i = 0; i < 7; i++) { const f = malla(new THREE.ConeGeometry(0.018 + (i % 3) * 0.006, 0.09 + ((i * 5) % 4) * 0.035, 10), M.llama, false); f.scale.z = 0.12; f.position.set(L / 2 + (i - 3) * 0.032, 0.275 + (0.09 + ((i * 5) % 4) * 0.035) / 2, F - 0.0075); l.push(f); }
+      l.push(malla(new THREE.CylinderGeometry(0.04, 0.04, -v, 20), M.estufa)); l.at(-1).rotation.x = Math.PI / 2; l.at(-1).position.set(u, 0.2, v / 2);
+      l.push(cil(u, v, 0.13, alto - 0.5, 0.04, M.estufa), cil(u, v, 0.12, 0.27, 0.046, M.estufa), cil(u, v, alto - 0.5, alto - 0.12, 0.065, M.estufa), cil(u, v, alto - 0.12, alto - 0.08, 0.03, M.estufa), cil(u, v, alto - 0.08, alto, 0.11, M.estufa));
+    },
+    closet: (L, F, l, { alto, q, m }) => {
+      // En obra: puertas con la misma tabla de la pared, de piso a cielo y a ras de sus muros. Abren con un toque, sin tirador, o con uno redondo de madera (`interior.tirador`, V41).
+      if (q.obra) { l.push(caja(0, 0, 0, L, F - 0.026, alto, M.interiorMueble), caja(0, F - 0.026, 0, L, F - 0.022, alto, M.marco)); frentes(l, 0, L, F, 0.008, alto - 0.004, Math.max(1, Math.round(L / 0.5)), m.interior.tirador === 'madera' ? 'pomo' : '', M.pared); return; }
       l.push(caja(0, 0, 0, L, F - 0.05, alto, M.interiorMueble), caja(0, F - 0.05, 0.07, L, F - 0.022, alto, M.marco), caja(0, F - 0.05, 0, L, F - 0.04, 0.07, M.marco)); frentes(l, 0, L, F, 0.07, alto, Math.max(1, Math.round(L / 0.5)), 'alto');
     },
     vanitorio(L, F, l, { q, zona }) {
@@ -189,6 +200,10 @@ export function taller({ M, malla, caja }) {
     },
     congelador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo)); },
     refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
+    aereo(L, F, l, { q }) { // colgado: misma madera de abajo, y el tirador en el borde de abajo
+      const n = Math.max(1, Math.round(L / 0.5)), w = L / n; l.push(caja(0, 0, q.base, L, F - 0.02, q.alto, M.interiorMueble)); frentes(l, 0, L, F, q.base, q.alto, n);
+      for (let i = 0; i < n; i++) l.push(caja((i + 0.5) * w - 0.08, F, q.base + 0.033, (i + 0.5) * w + 0.08, F + 0.02, q.base + 0.045, M.marco));
+    },
     meson(L, F, l, { m, q, aLocal }) {
       const pila = m.muebles.filter((x) => x.tipo === 'lavaplatos' && dentro(x, q)).map((x) => aLocal(x.rect)), fuego = m.muebles.find((x) => x.tipo === 'encimera' && dentro(x, q)), hoyos = () => pila.map(([a, b, c, d]) => rect(a + 0.03, b + 0.03, c - 0.03, d - 0.03, 0.03));
       l.push(caja(0, 0, 0.1, L, F - 0.05, 0.66, M.interiorMueble), alza(rect(0, 0, L, F - 0.05, 0), 0.66, 0.86, M.interiorMueble, hoyos()), caja(0, 0, 0, L, F - 0.08, 0.1, M.marco), caja(0, F - 0.05, 0.1, L, F - 0.042, 0.85, M.marco));
