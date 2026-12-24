@@ -1,6 +1,6 @@
-# Ficha de la casa, V42
+# Ficha de la casa, V43
 
-Sale del modelo `modelo/v42.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v43.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -25,7 +25,7 @@ Sale del modelo `modelo/v42.json` con `node herramientas/ficha.mjs`: no editarla
 | Baño suite | 2,26 × 3,00 | 6,78 | 1,59 | 23 % | 0,84 |
 | Vestidor | 1,62 × 3,12 | 5,05 | – | – | – |
 | Paso de la suite | en L | 4,94 | 0,95 | 19 % | 0,00 |
-| Dormitorio principal | 4,00 × 4,36 | 17,44 | 8,89 | 51 % | 1,96 |
+| Dormitorio principal | 4,00 × 4,36 | 17,44 | 8,17 | 47 % | 1,96 |
 | Dormitorio Alicia | 3,76 × 4,36 | 16,39 | 4,06 | 25 % | 0,98 |
 | Dormitorio 3 | 2,64 × 4,36 | 11,51 | 2,52 | 22 % | 0,98 |
 | Baño 2 | 2,10 × 3,00 | 6,30 | 1,62 | 26 % | 0,54 |
@@ -36,7 +36,7 @@ Sale del modelo `modelo/v42.json` con `node herramientas/ficha.mjs`: no editarla
 
 ## Ventanas
 
-20 ventanas, 41,76 m² de vidrio. Se abren 11 hojas, 9,20 m². Numeradas por lado, del cerro en adelante.
+20 ventanas, 41,04 m² de vidrio. Se abren 11 hojas, 9,20 m². Numeradas por lado, del cerro en adelante.
 
 | N° | Dónde | Lado | Ancho × alto | Desde el piso | Cómo es | m² |
 |---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Sale del modelo `modelo/v42.json` con `node herramientas/ficha.mjs`: no editarla
 | V6 | Cocina, al quincho | Terraza | 1,70 × 0,80 | 1,40 | Fija | 1,36 |
 | V7 | Comedor, a la terraza | Terraza | 2,20 × 1,40 | 0,80 | Fija | 3,08 |
 | V8 | Comedor, vidrio alto del costado | Terraza | 2,20 × 0,46 a 0,72 | 2,60 | Fija | 1,30 |
-| V9 | Dormitorio principal | Frente | 2,90 × 1,65 | 0,55 | Fija | 4,79 |
+| V9 | Dormitorio principal | Frente | 2,90 × 1,40 | 0,80 | Fija | 4,06 |
 | V10 | Dormitorio principal, vidrio alto | Frente | 2,90 × 0,74 | 2,60 | Fija | 2,15 |
 | V11 | Dormitorio Alicia | Frente | 2,90 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 4,06 |
 | V12 | Dormitorio 3 | Frente | 1,80 × 1,40 | 0,80 | Fija, con hoja abatible de 0,70 × 1,40 (salida de emergencia) | 2,52 |
@@ -83,10 +83,10 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 | Qué | Cantidad |
 |---|---|
 | Losa | 176,64 m² |
-| Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 135,79 m² sin ellos |
+| Muros exteriores | 56,00 m de largo · 182,00 m² con vanos · 136,52 m² sin ellos |
 | Tabiques | 57,75 m de largo · 159,39 m² con vanos · 143,41 m² sin ellos |
 | Techo de la casa | 177,91 m², sin aleros |
-| Vidrio | 41,76 m²: 32,56 fijo y 9,20 que se abre |
+| Vidrio | 41,04 m²: 31,84 fijo y 9,20 que se abre |
 | Focos embutidos | 58 |
 
 ## Circuitos eléctricos
@@ -147,8 +147,8 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 26. Paso de los autos a la puerta: 6 m en línea recta y bajo techo, de 1,53 m de ancho. La mesa de la terraza se acerca al quincho y deja 1,50 m frente al fuego. Las visitas cruzan la terraza y hacen el último tramo bajo techo
 27. Muro de madera entre la terraza y los autos: 4,23 m de largo y 10 cm de espesor, del piso a la viga del techo (2,31 m). Deja libre el paso de 1,53 m a la puerta. Parte a 5 cm del piso para que no se moje y va tratado contra la humedad y el fuego: el quincho queda a 1,69 m. En invierno quita cerca de una hora de sol a la terraza, si ese costado mira al norte (cálculo propio)
 28. Ventana del comedor a la terraza: una sola hoja fija de 2,20 × 1,40 m, desde 80 cm del piso. Entre la puerta de entrada y ella quedan 1,36 m de muro entero
-29. Ventanas: 9 son fijas enteras, 8 son fijas con una hoja que se abre y 3 se abren completas (el baño de la suite y los costados de la TV). Se abren 9,2 de 44 m² de vidrio
-30. Ventanas del living y del comedor: dos de 2,40 × 1,80 m, cada una con su vidrio alto del mismo ancho. El muro de la estufa mide 1,20 m y va 60 cm más cerca del pasillo que el centro justo: así no tapa el árbol desde el comedor, la cocina ni la entrada. El paño más grande mide 1,80 × 1,80 m y pesa unos 80 kg en dos vidrios de 5 mm
+29. Ventanas: 9 son fijas enteras, 8 son fijas con una hoja que se abre y 3 se abren completas (el baño de la suite y los costados de la TV). Se abren 9,2 de 41 m² de vidrio. Las cuatro piezas del frente y el comedor hacia la terraza tienen sus ventanas de abajo de 0,80 a 2,20 m
+30. Ventanas del living y del comedor: dos de 2,40 × 1,40 m, desde 80 cm del piso, cada una con su vidrio alto del mismo ancho. El muro de la estufa mide 1,20 m y va 60 cm más cerca del pasillo que el centro justo: así no tapa el árbol desde el comedor, la cocina ni la entrada. El paño fijo de cada una mide 1,80 × 1,40 m y pesa unos 63 kg en dos vidrios de 5 mm; el más grande de la casa, el del comedor a la terraza, unos 77 kg
 31. Hojas que se abren: once. Ocho proyectantes (los dos baños, estudio, logia, cocina, comedor, living y un lado de la TV) y tres abatibles, una por dormitorio. En el living y el comedor parten a 80 cm del piso, con vidrio fijo abajo
 32. Aire que cruza (cálculo propio, meta de 6 renovaciones por hora): living 7 con la puerta de la logia abierta y 4 con ella cerrada, algo menos que en la V31 porque la hoja de la cocina es más baja. Dormitorios Alicia y 3, 5 con la puerta cerrada y casi 19 abierta. Dormitorio principal, 6 y 15. Supone las hojas abiertas 25 cm y un viento de 1,7 m/s detrás del cerro, que hay que medir en el terreno
 33. Vidrios altos fijos: abrirlos sumaría aire en las noches sin viento, pero necesitan varilla o motor
@@ -183,7 +183,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 62. Estufa a pellet de 6 kW, de referencia: 43 × 44 cm y 76 cm de alto. El espacio común pierde unos 3 kW con 0 °C afuera (cálculo propio), así que la más chica alcanza; una grande andaría casi siempre al mínimo. Queda a 35 cm del muro y no hay ningún mueble en el metro y medio frente a ella. Las distancias son del manual de otra estufa Amesti: mandan las del modelo que se compre. Necesita enchufe: sin luz no funciona
 63. Ducto de la estufa: 80 mm, sube derecho por dentro entre dos vigas y sale 60 cm más arriba que el punto más alto del techo. Donde cruza el cielo y el panel del techo lleva un paso aislado, porque el poliestireno del panel no resiste el calor, y una bota que lo selle contra la lluvia
 64. Ducto y árbol: la salida queda a unos 3,5 m del tronco que se conserva y su copa mide cerca de 5 m. Hay que podar las ramas de ese lado y poner un sombrerete con malla contra chispas. California pide 3 m (10 pies) sin ramas alrededor de un ducto; no encontré una regla chilena para casas
-65. Ventanas: solo termopanel, sin marco ni PVC, apretado contra rodones de madera (Andrés). Por dentro, rodón de pino natural; por fuera, madera cubierta con forro negro, porque al frente no hay alero. El vidrio se apoya en calzos de goma, con 5 mm libres por lado y una salida para el agua abajo: si queda en agua, el termopanel se empaña. Las once hojas que se abren sí llevan un bastidor de madera de 5 cm. En los paños que parten a menos de 80 cm del piso, vidrio templado. La ventana del baño 2 queda dentro de la ducha y la de la suite sobre la tina: ahí la madera se moja a diario y conviene un rodón de aluminio o cerámica hasta el vidrio
+65. Ventanas: solo termopanel, sin marco ni PVC, apretado contra rodones de madera (Andrés). Por dentro, rodón de pino natural; por fuera, madera cubierta con forro negro, porque al frente no hay alero. El vidrio se apoya en calzos de goma, con 5 mm libres por lado y una salida para el agua abajo: si queda en agua, el termopanel se empaña. Las once hojas que se abren sí llevan un bastidor de madera de 5 cm. Ningún paño parte a menos de 80 cm del piso, así que ninguno va templado por altura. La ventana del baño 2 queda dentro de la ducha y la de la suite sobre la tina: ahí la madera se moja a diario y conviene un rodón de aluminio o cerámica hasta el vidrio
 66. Plano eléctrico: es un anteproyecto para cotizar y conversar. Lo tiene que revisar, calcular y declarar ante la SEC (trámite TE1) un instalador autorizado. Sigue los pliegos RIC 03, 10 y 11 de la SEC; la ubicación de cada punto es propuesta
 67. Altura de los puntos: interruptores a 1,10 m y, los que se usan desde la cama, a 0,85 m; enchufes a 0,30 m, sobre los veladores a 0,65 m, sobre escritorios a 0,90 m y sobre los mesones a 1,10 m
 68. Baños: ningún enchufe ni interruptor queda a menos de 60 cm de la tina o la ducha, ni a menos de 30 cm del lavamanos a baja altura. En la norma el vidrio de la ducha no cuenta como separación. El baño de visitas va sin enchufe

@@ -22,6 +22,15 @@ test('V42: las tres ventanas del living y el comedor parten a la misma altura y 
   assert.deepEqual(sin(v42), sin(v41)); assert.deepEqual(v42.muebles, v41.muebles);
 });
 
+test('V43: todas las ventanas de abajo del frente van en una sola línea, de 0,80 a 2,20 m', () => {
+  const v43 = leer('v43'), bajas = v43.muros.find((w) => w.id === 'frente').vanos.filter((v) => v.ante < 1.9);
+  assert.deepEqual(bajas.map((v) => v.recinto), ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3', 'Living', 'Comedor']);
+  for (const v of bajas) assert.deepEqual([v.ante, v.dintel], [0.8, 2.2], v.recinto);
+  // Lo único que cambia desde la V42 es esa ventana.
+  const muros = v42.muros.map((w) => ({ ...w, vanos: w.vanos.map((v) => (w.id === 'frente' && v.recinto === 'Dormitorio principal' ? { ...v, ante: 0.8 } : v)) }));
+  assert.deepEqual(v43.muros, muros); assert.deepEqual(v43.muebles, v42.muebles); assert.deepEqual(v43.electrico, v42.electrico);
+});
+
 for (const m of versiones) {
   const e = m.electrico, c = circuitos(m), n = m.nombre;
   test(`${n}: cada punto va en un muro, fuera de puertas, ventanas y clósets`, () => {
