@@ -1,0 +1,4 @@
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+/** Reparte casos entre 7 hilos. Cada caso: { v, o, zonas: {nombre: [caja, normal, N]}, C } */
+export function correr(casos) { return new Promise((ok, mal) => { const sal = Array(casos.length); let i = 0, listos = 0; const n = Math.min(7, casos.length); for (let k = 0; k < n; k++) { const w = new Worker(new URL('./paralelo.mjs', import.meta.url)); const dar = () => (i < casos.length ? w.postMessage([i, casos[i++]]) : w.terminate()); w.on('message', ([j, r]) => { sal[j] = r; if (++listos === casos.length) ok(sal); dar(); }); w.on('error', mal); dar(); } }); }
+if (!isMainThread) { const { modelo, armar, zona, cambiar } = await import('./motor.mjs'); parentPort.on('message', ([j, c]) => { const S = armar(cambiar(modelo(c.v), c.o), c.o); parentPort.postMessage([j, Object.fromEntries(Object.entries(c.zonas).map(([k, [z, n, N]]) => [k, zona(S, z, n, N, c.C ?? [])]))]); }); }

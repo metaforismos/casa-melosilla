@@ -51,7 +51,7 @@ Promedio en el piso del pasillo, cielo nublado y puertas cerradas (`calculos/luz
 | Dos lucarnas | 1,36 a 1,39 % | 10 veces |
 | Corte a todo el largo, con el vidrio mirando arriba, 6,40 × 0,60 m | 6,1 % | 40 veces |
 
-El vidrio del escalón mira de lado, al cerro y al bosque; el de una lucarna mira al cielo. Con sol y puertas cerradas, el cálculo del 3D da en el pasillo 283 lux contra 116 al mediodía de verano, y 250 contra 147 en invierno. En las tardes de verano entra sol directo si el bosque lo deja pasar.
+El vidrio del escalón mira de lado, al cerro y al bosque; el de una lucarna mira al cielo. Con sol y puertas cerradas, el cálculo del 3D da en el pasillo 283 lux contra 116 al mediodía de verano, y 250 contra 147 en invierno. Entra sol directo entre 1 y 2 horas casi todo el año, sobre los muros.
 
 ## Por qué quedó distinto de lo que describió Andrés
 1. **75 cm de escalón y no 30.** El techo mide 24 cm de espesor: con 30 de diferencia quedan 6 de vidrio. Son 24 de techo, 10 de forro contra la lluvia, 30 de vidrio y 11 de dintel.
@@ -61,9 +61,43 @@ El vidrio del escalón mira de lado, al cerro y al bosque; el de una lucarna mir
 
 ## Qué cambia en la obra (sin cotizar)
 1. Living comedor y dormitorio principal ganan 75 cm de alto; el frente llega a 4,78 m sobre el piso, 5,90 m sobre el suelo.
-2. Más muro exterior: cerca de 23 m² entre frente y costados, más la banda del escalón.
+2. Más muro exterior: 39 m² con la banda del escalón (medido en el modelo por el arquitecto de obra), y 25 m² de tabique.
 3. Una viga de unos 5,30 m sobre la cocina que recibe los dos techos, escondida en el escalón: la define el calculista. Sobre el pasillo el escalón se apoya en el muro, y eso responde la pregunta de quién sostiene ahí el techo.
 4. El agua del techo alto cae sobre el bajo: el forro del encuentro es el punto delicado.
 
 ## Precios vistos (25-dic, sin instalación)
 Túnel solar Velux para cubierta ondulada $519.990, flexible para techo plano $614.990, extensión de 124 cm $131.990 ([Sodimac](https://www.sodimac.cl/sodimac-cl/b/tunel-solar)). Una lucarna instalada, cerca de $1,4 M (estimación anterior, 0,60 × 0,60 m).
+
+# Techo en dos alturas o lucarnas: qué dicen los arquitectos (25-dic-2026)
+
+Andrés: «Qué dicen los arquitectos?». Tres agentes de IA con rol de arquitecto (luz, vivienda, obra), por separado. Compararon el techo en dos alturas de la V53 de prueba contra dos lucarnas fijas de 0,60 × 0,90 m. **Los tres eligen las lucarnas. Andrés todavía no decide.**
+
+| | Hoy | Dos alturas | Una lucarna | Dos lucarnas |
+|---|---|---|---|---|
+| Luz en el pasillo, cielo nublado | 0,18 % | 0,42 % | 0,98 % | 1,53 % |
+| Nublado de invierno, 13:00, tramo más oscuro | 4 lux | unos 35 lux | unos 75 lux | unos 185 lux |
+| Costo contra la V52, **sin cotizar** | | $7 a 11 M (centro $8 M) | cerca de $1,5 M | $2,1 a 4,4 M (centro $2,4 M) |
+| Trabajo de la cuadrilla | | unos 21 días | unos 3 a 4 | unos 6 |
+
+Con unos 50 lux se cruza sin prender la luz (criterio del arquitecto). Las lucarnas van con el cielo del pasillo pegado al techo. A la cifra del arquitecto de obra le sumé $0,33 M por subir los muros del pasillo hasta el techo, que él dejó aparte. La columna de una lucarna es cálculo de Claude con los modelos de ellos (`una.mjs`, centrada en x = 6,2).
+
+## Por qué
+1. **Luz:** el vidrio del escalón mira a las copas, que tapan el cielo hasta unos 44°. Probó el bosque más alto y más bajo, y las lucarnas ganan siempre, entre 1,5 y 4 veces. Subir el techo no aclara living ni dormitorios (entre −2 y +4 %).
+2. **Vivienda:** por el vidrio del escalón no se ve afuera desde el centro del pasillo. El pasillo queda de 3,9 m de alto por 1,20 de ancho. Al frente suma 75 cm de muro ciego: los vidrios altos quedan donde están.
+3. **Obra:** la estructura se resuelve en los dos casos, porque los muros del pasillo pueden subir hasta el techo y recibirlo. Dos tercios del techo botan el agua justo sobre el vidrio del escalón.
+
+## Cuidados de la lucarna
+1. **El agua es su punto débil.** El techo tiene 6,8° de caída: brocal de 15 a 20 cm, desvío de agua por arriba y un hojalatero que lo garantice. La guía neozelandesa pide diseño específico bajo 10° ([BRANZ 567](https://d39d3mj7qio96p.cloudfront.net/media/documents/BU567_E2_AS1_flashing_requirements.pdf)).
+2. **Vidrio, no domo acrílico:** templado afuera y laminado adentro, por las brasas. Se limpia de hojas antes del verano.
+3. **Calor:** dos lucarnas meten unos 5 kWh en un día despejado de diciembre; una, cerca de la mitad. Vidrio con control solar.
+
+## Si Andrés quiere el living alto por gusto
+Ahí el techo en dos alturas se justifica, con arreglos: subir los vidrios altos del frente junto con el techo, canaleta en el borde del techo alto y forro de 15 cm. Vivienda propone además bajar la pendiente del techo del frente de 12 a 5 %, para que no pese tanto; **sin revisar por obra**.
+
+## Supuestos y vacíos
+1. Alto del bosque leído de dos fotos: cambia cuánto ganan las lucarnas, no quién gana. Los lux pueden errar al doble.
+2. Costos con mano de obra supuesta. Que Franklin cotice las dos.
+3. Vigas y sismo, predimensionados: los define el calculista. La viga sobre la cocina con techo de una sola caída (dos de 12 × 28 cm, tapadas por el cielo) queda sin holgura.
+4. La lucarna no está dibujada, y el código todavía no sabe hacerlo.
+
+Cálculos: `calculos/luz/lucarna-o-escalon/` y `calculos/escalon/`.

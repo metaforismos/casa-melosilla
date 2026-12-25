@@ -36,7 +36,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. **El 25-dic Andrés y Franklin prefirieron el techo en dos alturas con vidrio fijo**, dibujado en la V53 de prueba: da 3 veces la luz de hoy; dos lucarnas, 10 veces. Se le contó a Andrés; falta que diga con cuál se queda.
+1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. **El 25-dic Andrés y Franklin prefirieron el techo en dos alturas con vidrio fijo**, dibujado en la V53 de prueba: da 2 a 3 veces la luz de hoy. **Consultados otra vez, los tres arquitectos eligen lucarnas** (más luz y cerca de la cuarta parte del costo); con una basta según el cálculo. Falta que Andrés diga con cuál se queda (`revision/luz-del-pasillo.md`, última parte).
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. Construye **Franklin** (decidido el 24-dic). Falta su precio por la mano de obra y si Andrés compra los materiales, como supone hoy la página de costos.
