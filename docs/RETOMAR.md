@@ -22,8 +22,9 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 - Lo elegido se marca en el sitio (`/api/elecciones`) o en la página privada (colección `elecciones`): leer los dos antes de tocar precios.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
-- **La piscina está fuera** de la V52 hasta que el terreno esté validado; en la V53 de prueba va una de 7 × 3 m, con lugar y medida de propuesta.
+- **La piscina está fuera** de la V52 hasta que el terreno esté validado; en la V53 de prueba va una de 7 × 3 m, con lugar y medida de propuesta. El lugar puede cambiar (Franklin y Andrés, 25-dic).
 - La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V52 (cerca de $193 M con imprevistos; la V51, $198 M; con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales. Incluye mover unos 780 m³ de tierra y no incluye sostener el corte ni rellenar el cauce.
+- **Sistema solar: propuesta en `revision/inversor-y-baterias.md` (25-dic), falta que Andrés diga si cambia el plano.** Franklin propone comprarlo ya, con 10 a 15 kW, 16 paneles, 4 baterías y la conexión del auto; tendrá reunión con sus proveedores para sostener precios. Los tres expertos recomiendan 8 kW (monofásico) o 10 kW (trifásico), 10 paneles preparados para 16, una batería de 16 kWh y no comprar hasta conocer el empalme. El plano y la lista siguen con 6 kW y dos de 5 kWh.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
@@ -49,7 +50,8 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
     - **Antes de decidir el fondo o el giro** (calculista, 25-dic): perfil del cerro en tres líneas (suite, centro y autos), desde el árbol gris hasta 15 m detrás del muro del fondo, un punto cada 2 m; hacia dónde corre el pie del cerro; dos calicatas de 3 m en la línea del muro del fondo; y por dónde corre el agua en invierno.
-2. Origen y litros de agua (el pasto de la V53 de prueba, 230 m², pide unos 1.200 a 1.400 litros al día en verano, estimación propia, y la piscina se llena con unos 29 m³); distancia al empalme de luz.
+2. Origen y litros de agua (el pasto de la V53 de prueba, 230 m², pide unos 1.200 a 1.400 litros al día en verano, estimación propia, y la piscina se llena con unos 29 m³).
+    - **Luz:** la casa tiene acceso a la red eléctrica convencional (Andrés, 25-dic). Falta saber si ahí llega monofásica o trifásica, a qué distancia queda el poste y qué empalme se puede pedir: de eso depende qué inversor comprar.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
 5. **Permiso para sacar árboles nativos:** la corta de bosque nativo se autoriza antes en CONAF ([ChileAtiende](https://www.chileatiende.gob.cl/fichas/83637-solicitar-planes-de-manejo-de-bosque-nativo), 90 días hábiles). No sé si rige para árboles sueltos en este claro: preguntarlo antes de cortar el 1, el 2 o los del cerro.

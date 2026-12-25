@@ -1,0 +1,72 @@
+# Sistema solar: inversor, paneles y baterías (25-dic-2026)
+
+Pedido de Andrés: «Cotiza sistema fotovoltaico y pidele opinion a agentes expertos». Franklin propuso comprarlo ya, «para evitar aumento de precio», con inversor de 10 a 15 kW, 16 paneles, 4 baterías («20kw o mas») y todo preinstalado, incluida la conexión para el auto.
+
+Lo hicieron tres agentes de IA (precios, tamaño, norma) y la sesión comprobó los precios principales, volvió a correr el cálculo y leyó las citas que deciden. No reemplaza a un instalador autorizado por la SEC. **Nada de esto está en el plano ni en la lista de materiales.**
+
+## Recomendación
+1. **No comprar equipos todavía.** Pedirle a Franklin que consiga el precio por escrito, sin pagar.
+2. **El empalme decide el inversor:** 8 kW si llega monofásica, 10 kW si llega trifásica. 15 kW, en ningún caso.
+3. **Una batería de 16 kWh** en vez de dos o cuatro de 5. Sirve para los dos inversores.
+4. **Partir con 10 paneles** sobre los autos y dejar tubos y espacio para 16. Los 6 que faltan van en la franja del frente del techo de la casa: sobre los autos no caben (43 m² contra 36).
+
+## Los tres sistemas
+
+| | Lista actual | Recomendado | Franklin, 10 kW | Franklin, 15 kW |
+|---|---|---|---|---|
+| Paneles | 10 | 10 | 16 | 16 |
+| Batería | 2 × 5 kWh | 1 × 16 kWh | 4 × 5 kWh | 4 × 5 kWh |
+| Costo instalado | $10,1 M | $10,5 M (mono, 8 kW) · $10,8 M (tri, 10 kW) | $14,6 M | $15,2 M |
+| Ahorro al año | $1,43 M | $1,45 M | $1,91 M | $1,90 M |
+| Horas con lo básico, sin sol | 36 | 55 | 68 | 64 |
+
+1. Precios publicados el 25-dic, con IVA. Instalación y tablero de respaldo, $4,3 M, son los de la lista; colocar cada panel sobre los 10 ($150.000) y el cable más grueso son supuestos. No incluye el cargador del auto (cerca de $1,1 a 1,3 M instalado) ni el empalme.
+2. El ahorro usa la tarifa simple de sep-2026. Con la baja estimada para enero queda en $1,25, $1,28 y $1,63 M. Con empalme de más de 10 kW la casa pasa a otra tarifa (TRBT3, con cobro por potencia) y hay que recalcularlo.
+3. Con 16 paneles el sistema recomendado cuesta $12,4 M (8 kW) y ahorra lo mismo que el de Franklin: los 6 paneles se pagan en 4 a 6 años si la distribuidora paga el saldo.
+4. **Referencia de mercado:** Rayssa publica 9,9 kW, 16 paneles y 15 kWh instalado en $8,75 M con IVA (lo leyó el agente; la sesión no pudo volver a abrir la página). Por partes, algo así suma $13,5 M: hay espacio para negociar.
+
+## En qué acierta Franklin y en qué no
+1. **6 kW queda corto: sí.** El de 8 cuesta lo mismo ($1.724.310 contra $1.737.400).
+2. **16 paneles: sí, después.** Son lo que más suma.
+3. **10 kW: sí, si hay trifásica.** El GoodWe trifásico de 48 V cuesta $1.977.990.
+4. **15 kW: no.** Los paneles nunca pasan de 9,4 kW, los autorizados son todos trifásicos y en un corte dan 5 kW por fase.
+5. **Cuatro baterías en el muro: no.** Suman 20,48 kWh y sobre 20 la SEC pide un lugar cerrado (RGR 06/2024, 7.10). Tres de 5 o una de 16 sí se pueden.
+6. **Comprar ya por el alza: no.** Solo hay evidencia en las baterías: China quita el 1-ene-2027 el último 6 % de devolución de IVA, unos $140.000 en la de 16 kWh. Para que convenga guardarlo 18 meses tendría que subir cerca de 20 %.
+
+## Por qué esperar
+1. La garantía de GoodWe corre desde la instalación o desde 6 meses después de fabricado, lo primero que ocurra. La de Pylontech dice lo mismo en su documento europeo.
+2. La batería se guarda 6 meses como máximo sin recargarla.
+3. La parcela no está elegida y no se sabe si llega monofásica o trifásica.
+
+## Empalme
+| Empalme | Inversor (GoodWe, 48 V) | ¿Pagan lo que sobra? |
+|---|---|---|
+| Monofásico 40 A, 8 kW | GW8000-ES-C10; en monofásico el sistema debe ser menor a 10 kW | Sí |
+| Trifásico 32 A, 19 kW | GW10K-ET-L-G10 | Sí, hasta 20 kW |
+| Trifásico 40 A o más | GW10K-ET-L-G10 | Solo si el sistema no deja saldo |
+
+1. La casa pide 17,9 kW según el plano: apunta a trifásico de 32 A, o a poner límite de potencia a la encimera. Con cargador de auto pide 21,6 a 25,3 kW; un cargador con control de carga podría evitar pasar de 32 A (que lo calcule el instalador).
+2. Un inversor monofásico de 6 u 8 kW no va en un empalme trifásico: el desbalance máximo es 5 kVA por fase.
+3. Los dos modelos figuran autorizados en el buscador de la SEC (resoluciones 32700 y 36471 de 2025).
+
+## Dejar hecho en la obra
+Tubos del muro al tablero, a los dos techos y al auto; tubo de datos; tablero general con espacio; tablero de respaldo aparte; tierra única; base en el piso para la batería (122 kg) y perfiles de acero para el inversor. Nada colgado del fibrocemento.
+
+## Preguntas para Franklin
+1. ¿Llega monofásica o trifásica a las parcelas, y a qué distancia queda el poste?
+2. ¿Qué modelo exacto de inversor y batería propones, y son compatibles según GoodWe?
+3. ¿Tu proveedor sostiene el precio por escrito, sin abono y con entrega cuando la pidamos?
+4. ¿Desde qué día corre la garantía?
+5. ¿Quién firma el TE1 y el TE4? Con baterías se pide licencia A o B.
+
+## Supuestos y vacíos
+- Red trifásica, distancia y transformador → impacto: alto, elige el inversor → preguntar a la distribuidora por parcela
+- «Potencia conectada» = la nominal del empalme → impacto: alto, decide si pagan el saldo → preguntar a la distribuidora
+- La tienda declara la batería compatible con GoodWe serie ES; falta la lista de GoodWe para los modelos ES-C10 y ET-L → impacto: alto → carta del vendedor
+- Los picos de la casa salen de hábitos supuestos → impacto: medio → proyecto eléctrico
+- Costo de instalación igual en los tres → impacto: medio → precio de Franklin
+
+## Fuentes
+Precios: [8 kW](https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-8kw-goodwe-gw8000-es-c10) · [10 kW trifásico](https://www.prodalam.cl/inversor-hibrido-10kw-et-lv-trifasico-48v/p) · [15 kW trifásico](https://www.prodalam.cl/inversor-hibrido-15kw-et-lv-trifasico-48v/p) · [batería de 16 kWh](https://dmu.cl/bateria-litio-16kwh-fidus-l16-pro-pylontech) · [Rayssa](https://www.rayssa.cl/products/kit-solar-on-grid-hibrido-9360wp).
+Norma: [RGR 06/2024](https://www.sec.cl/sitio-web/wp-content/uploads/2025/07/RGR_N_06-2024_v4_REX_33038.pdf) · [DS 57, art. 60](https://www.diariooficial.interior.gob.cl/publicaciones/2020/09/24/42763/01/1819801.pdf) · [RIC 01](https://www.sec.cl/sitio-web/wp-content/uploads/2021/01/RIC-N01-Empalmes.pdf) · [garantía GoodWe](https://en.goodwe.com/Skippower/downloadFileF?id=23&mid=1803).
+Informes completos y cálculo en `calculos/fotovoltaico/`: `2026-12-25-precios.md`, `2026-12-25-tamano.md`, `2026-12-25-norma.md` y `dimension.py` (24 segundos, `python3 -I`). **Donde el de tamaño dice que el GoodWe de 15 kW es de alto voltaje o usa $3,2 M, está corregido aquí:** hay uno de 48 V a $2.319.490.
