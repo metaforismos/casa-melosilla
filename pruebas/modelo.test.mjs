@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cajas, techosCostado, paneles, perfiles, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoTerreno, aLaObra, seQueda, fondoCasa, dentroDe, centroFuego, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { cajas, techosCostado, paneles, perfiles, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoTerreno, aLaObra, seQueda, fondoCasa, largoCasa, dentroDe, centroFuego, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 import { plantar, ESPECIES, PROPIOS } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { ceramicas, espaldaDe, lisos } from '../publico/enseres.js';
@@ -103,7 +103,7 @@ test('La ficha de la casa está al día con la última versión y cuadra', () =>
 /* ---------- La planta ---------- */
 test('La casa es un rectángulo, sin galería ni patio interior', () => {
   assert.equal(hoy.cuerpos.length, 1);
-  assert.deepEqual(hoy.huella, [[0, 0], [19, 0], [19, 9], [0, 9]]);
+  assert.deepEqual(hoy.huella, [[0, 0], [18, 0], [18, 9], [0, 9]]);
   assert.ok(hoy.exterior.every((e) => !['jardin', 'patio'].includes(e.tipo)));
   assert.ok(!hoy.recintos.some((r) => /galer/i.test(r.nombre)) && !paradas(hoy).some((p) => p.id === 'patio'));
   assert.ok(!/galería|patio/i.test(JSON.stringify([hoy.miradas.filter((q) => !q.quita), hoy.cortes, hoy.fachadas, hoy.muros])));
@@ -297,26 +297,26 @@ test('Estudio: escritorio de muro a muro, cama con el respaldo hacia el pasillo,
 });
 
 test('Cocina en L con ventana al quincho y recibidor abierto en la entrada', () => {
-  const [, ala] = hoy.muebles.filter((q) => q.tipo === 'meson' && q.rect[0] > 12.8), v = vano('autos', 'Cocina, al quincho'), entrada = vano('autos', 'Entrada');
-  assert.ok(v.de >= ala.rect[1] && v.a <= ala.rect[3] && v.ante >= 1 && !v.abre && !v.hoja, 'fija y sobre el mesón'); assert.ok(hoy.quincho.fuego[0] - 19.1 >= 2.5, 'lejos del fuego');
+  const [, ala] = hoy.muebles.filter((q) => q.tipo === 'meson' && q.rect[0] > 12.8), v = vano('autos', 'Cocina, al quincho'), entrada = vano('autos', 'Entrada'), L = largoCasa(hoy);
+  assert.ok(v.de >= ala.rect[1] && v.a <= ala.rect[3] && v.ante >= 1 && !v.abre && !v.hoja, 'fija y sobre el mesón'); assert.ok(hoy.quincho.fuego[0] - L - 0.1 >= 2.5, 'lejos del fuego');
   // Andrés: ventanas menos altas, para dejar muro de trabajo sobre el mesón.
   for (const w of [v, vano('norte', 'Cocina')]) { cerca(w.ante - 0.9, 0.5, 'muro sobre el mesón'); cerca(w.ante, 0.9 + hoy.interior.salpicadero, 'la cerámica termina donde parte la ventana'); assert.ok(!w.hoja || w.hoja.ante === w.ante); }
   assert.ok(ala.rect[0] - hoy.muebles.find((q) => q.tipo === 'isla').rect[2] >= 1.2, 'paso entre la isla y el ala');
   // Desde la puerta se alcanzan los percheros, y se pasa a la cocina y al pasillo sin topar.
-  const adentro = hoy.muebles.filter((q) => !q.fuera && !q.sobre && q.tipo !== 'auto').map((q) => q.rect), ancho = entrada.a - entrada.de, muro = [17.3, 2.96, 19, 3.08];
-  for (const q of adentro) assert.ok(!seTopan(q, [18.9 - ancho, entrada.de, 18.9, entrada.a]), `la puerta topa con ${q}`);
+  const adentro = hoy.muebles.filter((q) => !q.fuera && !q.sobre && q.tipo !== 'auto').map((q) => q.rect), ancho = entrada.a - entrada.de, muro = [L - 1.7, 2.96, L, 3.08];
+  for (const q of adentro) assert.ok(!seTopan(q, [L - 0.1 - ancho, entrada.de, L - 0.1, entrada.a]), `la puerta topa con ${q}`);
   const libre = (x, y) => Math.min(...[...adentro, muro].map((q) => Math.hypot(Math.max(0, q[0] - x, x - q[2]), Math.max(0, q[1] - y, y - q[3]))));
-  for (const [x, y] of [[18, 4.3], [16.8, 4], [16.8, 3], [17.25, 2], [14.5, 4], [11.5, 3.9]]) assert.ok(libre(x, y) >= 0.45, `paso angosto en ${x}, ${y}: ${libre(x, y).toFixed(2)}`);
+  for (const [x, y] of [[L - 1, 4.3], [L - 2.2, 4], [L - 2.2, 3], [L - 1.45, 2], [14.5, 4], [11.5, 3.9]]) assert.ok(libre(x, y) >= 0.45, `paso angosto en ${x}, ${y}: ${libre(x, y).toFixed(2)}`);
   assert.equal(entrada.bisagra, 'a', 'la hoja gira hacia el living y no tapa los percheros');
   // La cerámica rodea la ventana nueva y llega a la esquina.
-  const c = ceramicas(hoy).filter((q) => q.x0 > 12 && q.z0 >= 0.9); assert.ok(c.some((q) => q.y1 < 0.2 && q.x1 > 18.88) && c.some((q) => q.x1 > 18.88 && q.y0 < 0.11));
-  for (const q of c.filter((x) => x.x0 > 18.8)) assert.ok(q.y1 <= v.de + 1e-6 || q.y0 >= v.a - 1e-6 || q.z1 <= v.ante + 1e-6, 'tapa la ventana al quincho');
+  const c = ceramicas(hoy).filter((q) => q.x0 > 12 && q.z0 >= 0.9); assert.ok(c.some((q) => q.y1 < 0.2 && q.x1 > L - 0.12) && c.some((q) => q.x1 > L - 0.12 && q.y0 < 0.11));
+  for (const q of c.filter((x) => x.x0 > L - 0.2)) assert.ok(q.y1 <= v.de + 1e-6 || q.y0 >= v.a - 1e-6 || q.z1 <= v.ante + 1e-6, 'tapa la ventana al quincho');
 });
 
 test('El refrigerador va en la esquina de la terraza, lejos de la puerta de la logia y sin tapar la ventana', () => {
   const q = hoy.muebles.find((x) => x.tipo === 'refrigerador').rect, v = hoy.muros.find((w) => w.id === 'autos').vanos.find((x) => x.recinto === 'Cocina, al quincho');
   const [, cerro, ala] = hoy.muebles.filter((x) => x.tipo === 'meson').sort((p, k) => p.rect[0] - k.rect[0]).map((x) => x.rect);
-  assert.ok(18.9 - q[2] < 0.06 && 2.96 - q[3] >= 0.099 && 2.96 - q[3] < 0.15, 'en la esquina, con lugar para abrir'); assert.ok(q[0] - 12.78 > 5, 'lejos de la puerta de la logia');
+  assert.ok(largoCasa(hoy) - 0.1 - q[2] < 0.06 && 2.96 - q[3] >= 0.099 && 2.96 - q[3] < 0.15, 'en la esquina, con lugar para abrir'); assert.ok(q[0] - 12.78 > 4, 'lejos de la puerta de la logia');
   assert.ok(v.a <= q[1] - 0.05 && v.de >= ala[1] && v.a <= ala[3], 'la ventana sobre el mesón y no tras el refrigerador'); assert.ok(v.a < 2.8 && v.a - v.de >= 1.7 - 1e-9, 'corrida hacia el cerro');
   assert.ok(q[1] - ala[3] < 0.06 && ala[1] === cerro[1], 'mesón corrido hasta el refrigerador');
   const isla = hoy.muebles.find((x) => x.tipo === 'isla').rect; assert.ok(q[0] - isla[2] >= 1.2, 'paso frente al refrigerador');
@@ -466,6 +466,20 @@ test('V48: fuera de eso, la casa es la V47', () => {
     x.muebles = x.muebles.filter((q) => q.tipo !== 'estufa').map((q) => (['mesa', 'silla'].includes(q.tipo) && !q.fuera && q.rect[0] > 15 ? { ...q, rect: [l(q.rect[2] - q.rect[0]), l(q.rect[3] - q.rect[1])] } : q));
     for (const k of ['interruptores', 'puntos']) x.electrico[k] = x.electrico[k].filter((p) => !(p.donde === 'Baño 2' || (/^(Toallero|Secadora|Congelador|Estufa a pellet|Frente de la casa)/.test(p.para ?? '')))); return x; };
   assert.deepEqual(igual(v48), igual(v47));
+});
+
+test('V51: el espacio común baja a 7,20 m, lo de afuera se corre un metro y lo demás es la V50 (Andrés)', () => {
+  const v50 = leer('v50.json'), v51 = leer('v51.json'), l = (n) => +n.toFixed(3), corre = (q) => [l(q[0] - 1), q[1], l(q[2] - 1), q[3]];
+  cerca(largoCasa(v50) - largoCasa(v51), 1, 'un metro menos'); const [, r] = v51.recintos.find((q) => q.id === 'comun').rects; cerca(r[2] - r[0], 7.04, 'entre las caras de los muros');
+  // Dormitorios, baños, pasillo y logia no cambian, ni el terreno ni dónde están los árboles.
+  const privado = (m) => ({ recintos: m.recintos.filter((q) => q.id !== 'comun'), muebles: m.muebles.filter((q) => q.rect[2] < 11), vanos: m.muros.map((w) => w.vanos.filter((v) => w.id !== 'autos' && v.a < 12.6)), vigas: m.vigas.tramos.filter(([x]) => x < 10.8), focos: m.cieloRaso.focos.filter(([x]) => x < 10.8), luces: m.electrico.circuitos, alturas: m.alturas, interior: m.interior });
+  assert.deepEqual(privado(v51), privado(v50)); assert.deepEqual([v51.terreno, v51.claro, v51.arboles.map((q) => q.en)], [v50.terreno, v50.claro, v50.arboles.map((q) => q.en)]);
+  // El muro de los autos y lo que va detrás son los mismos, un metro más acá.
+  const muro = (m) => m.muros.find((w) => w.id === 'autos').vanos; assert.deepEqual(muro(v51), muro(v50));
+  const fuera = (m, f) => [m.exterior, m.muebles.filter((q) => q.fuera || q.tipo === 'auto'), m.electrico.equipos.filter((q) => q.rect[0] > 18), m.quincho, m.divisor, { rect: m.techoAutos.rect }, { rect: m.techoAutos.plancha }].flat().map((q) => f(q.rect));
+  assert.deepEqual(fuera(v51, (q) => q), fuera(v50, corre));
+  // Tres personas y visitas: mesa para seis.
+  const sillas = v51.muebles.filter((q) => q.tipo === 'silla' && !q.fuera && q.rect[0] > 11), mesa = v51.muebles.find((q) => q.tipo === 'mesa' && !q.fuera).rect; assert.equal(sillas.length, 6); cerca(mesa[3] - mesa[1], 1.8, 'largo de la mesa');
 });
 
 test('V50: la casa va contra el cerro, desde el árbol gris, y la casa misma es la de la V49', () => {

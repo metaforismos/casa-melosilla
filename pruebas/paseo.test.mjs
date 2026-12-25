@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { RADIO, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, despejado, esRueda, ruta } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
 import { ultima } from '../herramientas/ficha.mjs';
+import { largoCasa } from '../publico/geometria.js';
 
 const versiones = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url))));
 const hoy = versiones.find((m) => m.id === ultima());
@@ -54,13 +55,13 @@ for (const v of versiones) test(`${v.id}: de los autos se entra por la puerta y 
 });
 
 test('Un clic en el piso lleva ahí; en una puerta, al otro lado mirando hacia adentro; en un muro, antes de tocarlo', () => {
-  const s = solidos(hoy), p = puertas(hoy).find((q) => q.centro[0] === 19), [x, y] = p.centro, afuera = [22.5, y];
-  assert.deepEqual(destino(hoy, s, afuera, [21, 5.2, -0.02]), { en: [21, 5.2], piso: true });
+  const s = solidos(hoy), L = largoCasa(hoy), p = puertas(hoy).find((q) => q.centro[0] === L), [x, y] = p.centro, afuera = [L + 3.5, y];
+  assert.deepEqual(destino(hoy, s, afuera, [L + 2, 5.2, -0.02]), { en: [L + 2, 5.2], piso: true });
   const d = destino(hoy, s, afuera, [x + 0.05, y, 1.2]);
   assert.ok(d.en[0] < x - 0.8 && Math.cos(d.giro) < -0.8, JSON.stringify(d));
   const vuelta = destino(hoy, s, d.en, [x, y, 1.2]);
   assert.ok(vuelta.en[0] > x + 0.8 && vuelta.giro === 0);
-  const muro = destino(hoy, s, [22.5, 5.6], [x + 0.1, 5.6, 1.5]);
+  const muro = destino(hoy, s, [L + 3.5, 5.6], [x + 0.1, 5.6, 1.5]);
   assert.ok(muro.en[0] > x + 0.7 && !muro.piso);
   assert.equal(destino(hoy, s, [15, 4], [15.5, 5, 3.3]), null); // el cielo no lleva a ninguna parte
 });

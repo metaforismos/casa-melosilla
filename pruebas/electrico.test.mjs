@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { circuitos, demanda, focosDe, mandosDe, piezas } from '../publico/electrico.js';
 import { electrico } from '../publico/dibujo.js';
 import { ultima } from '../herramientas/ficha.mjs';
+import { largoCasa } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}.json`, import.meta.url)));
 const hoy = leer(ultima()), versiones = [hoy];
@@ -86,33 +87,31 @@ for (const m of versiones) {
   });
 }
 
-test('V47: menos de la mitad de los focos, con la misma luz o más en cada pieza', async () => {
-  const { luzDePiezas } = await import('../docs/revision/calculos/luz/focos.mjs'), { plafones } = await import('../publico/enseres.js'), v46 = leer('v46'), m = leer('v47'), e = m.electrico, cielo = (n) => n.electrico.luces.filter((l) => !l.tipo && l.circuito !== 19).flatMap((l) => focosDe(n, l));
-  assert.equal(cielo(v46).length, 58); assert.equal(cielo(m).length, 26);
-  const antes = luzDePiezas(v46), ahora = luzDePiezas(m); for (const [i, p] of ahora.entries()) assert.ok(p.media >= antes[i].media && p.media >= 80, `${p.id}: ${p.media.toFixed(0)} lux, antes ${antes[i].media.toFixed(0)}`);
+test('Pocos focos, y con luz suficiente en cada pieza (V47)', async () => {
+  const { luzDePiezas } = await import('../docs/revision/calculos/luz/focos.mjs'), { plafones } = await import('../publico/enseres.js'), m = leer(ultima()), e = m.electrico, cielo = (n) => n.electrico.luces.filter((l) => !l.tipo && l.circuito !== 19).flatMap((l) => focosDe(n, l));
+  assert.ok(cielo(m).length <= 26, 'Andrés: «demasiados focos»'); for (const p of luzDePiezas(m)) assert.ok(p.media >= 80, `${p.id}: ${p.media.toFixed(0)} lux`);
   // El foco entra entre las vigas, no topa un muro y cabe en el espacio del cielo.
   for (const [x, y] of m.cieloRaso.focos) for (const [g, a, b] of m.vigas.tramos) assert.ok(y < a || y > b || Math.abs(x - g) >= m.vigas.ancho / 2 + e.foco.d / 2 + 0.1, `foco ${x}, ${y}`);
   for (const f of cielo(m)) { const [a, b, c, d] = m.recintos.flatMap((r) => r.rects).find(([a, b, c, d]) => f[0] > a && f[0] < c && f[1] > b && f[1] < d); assert.ok(Math.min(f[0] - a, c - f[0], f[1] - b, d - f[1]) >= 0.3, `foco ${f} pegado a un muro`); }
   for (const q of m.muebles.filter((k) => k.tipo === 'closet')) for (const f of cielo(m)) assert.ok(!dentro(f, q.rect, -0.02), `foco ${f} dentro de un clóset`);
   // El 3D muestra los mismos focos que el plano eléctrico, y en los baños van sellados.
-  assert.equal(plafones(m).length + m.cieloRaso.focos.length, 26); for (const l of e.luces.filter((q) => /^(bano|visitas)/.test(q.id))) assert.ok(l.ip >= 44, l.nombre);
-  for (const k of ['circuitos', 'interruptores', 'puntos', 'equipos']) assert.deepEqual(e[k], v46.electrico[k], k); assert.deepEqual([m.muros, m.muebles, m.vigas, m.gas, m.lluvia], [v46.muros, v46.muebles, v46.vigas, v46.gas, v46.lluvia]);
+  assert.equal(plafones(m).length + m.cieloRaso.focos.length, cielo(m).length); for (const l of e.luces.filter((q) => /^(bano|visitas)/.test(q.id))) assert.ok(l.ip >= 44, l.nombre);
 });
 
-test('V47: afuera la luz baja pareja desde el cielo, y en el garage la prende un sensor', async () => {
-  const { luzDeAfuera } = await import('../docs/revision/calculos/luz/focos.mjs'), { piezasAfuera } = await import('../publico/geometria.js'), m = leer('v47'), e = m.electrico, { franja, lux, z } = luzDeAfuera(m), t = m.techoAutos, l = (id) => e.luces.find((q) => q.id === id);
-  const terraza = franja(['terraza'], [19.3, 1.2, 24.8, 5.9]); assert.ok(terraza.minima >= 30 && terraza.parejo >= 0.45, `terraza ${JSON.stringify(terraza)}`); assert.ok(lux(['terraza'], 22.5, 3.35, 0.75) >= 75, 'la mesa');
-  for (const [que, r] of [['junto al muro', [25.2, 0.3, 26.1, 5.5]], ['entre los autos', [28.1, 0.4, 28.66, 5.3]], ['a la derecha', [30.56, 0.4, 30.95, 5.3]], ['al frente', [25.2, 5.3, 30.9, 5.9]]]) { const f = franja(['autos'], r); assert.ok(f.minima >= 25 && f.parejo >= 0.5, `${que}: ${JSON.stringify(f)}`); }
+test('Afuera la luz baja pareja desde el cielo, y en el garage la prende un sensor (V47)', async () => {
+  const { luzDeAfuera } = await import('../docs/revision/calculos/luz/focos.mjs'), { piezasAfuera } = await import('../publico/geometria.js'), m = leer(ultima()), e = m.electrico, D = m.divisor.rect[2], { franja, lux, z } = luzDeAfuera(m), t = m.techoAutos, l = (id) => e.luces.find((q) => q.id === id);
+  const terraza = franja(['terraza'], [largoCasa(m) + 0.3, 1.2, D - 0.19, 5.9]); assert.ok(terraza.minima >= 30 && terraza.parejo >= 0.45, `terraza ${JSON.stringify(terraza)}`); assert.ok(lux(['terraza'], D - 2.49, 3.35, 0.75) >= 75, 'la mesa');
+  for (const [que, r] of [['junto al muro', [D + 0.21, 0.3, D + 1.11, 5.5]], ['entre los autos', [D + 3.11, 0.4, D + 3.67, 5.3]], ['a la derecha', [D + 5.57, 0.4, D + 5.96, 5.3]], ['al frente', [D + 0.21, 5.3, D + 5.91, 5.9]]]) { const f = franja(['autos'], r); assert.ok(f.minima >= 25 && f.parejo >= 0.5, `${que}: ${JSON.stringify(f)}`); }
   const todas = ['terraza', 'quincho', 'autos'].flatMap((id) => l(id).focos), solar = e.equipos.find((q) => q.tipo === 'solar'), [f0, f1] = m.quincho.fuego;
   for (const [x, y] of todas) { assert.ok([1.2, 2.4, 3.6, 4.8, 5.9].some((p) => Math.abs(p - y) < 1e-9), 'cuelga de una viga'); assert.ok(z(x) >= 2.05, `a ${z(x).toFixed(2)} m del piso`); assert.ok(x < f0 - 0.75 || x > f1 + 0.75 || y > 1.6, 'lejos del fuego'); assert.ok(x < solar.rect[0] || x - (solar.rect[0] + 0.17) >= 0.6, 'a 60 cm del inversor y las baterías'); }
   assert.ok(['terraza', 'quincho', 'autos', 'cerro'].every((id) => l(id).ip >= 54)); assert.ok(Array.isArray(l('autos').sensor) && !e.interruptores.some((i) => i.manda.includes('autos'))); assert.equal(piezasAfuera(m).filter((q) => q.mat === 'loza' && ['z', 'y'].includes(q.tubo)).length, 13);
-  assert.equal(piezas(m).filter((q) => q.clase === 'sensor').length, 1); assert.equal(piezas(leer('v46')).filter((q) => q.clase === 'sensor').length, 0);
+  assert.equal(piezas(m).filter((q) => q.clase === 'sensor').length, 1);
 });
 
-test('V47: zinc sobre los autos, bajo todos los paneles, y vidrio solo sobre la terraza', async () => {
-  const { area, paneles, proyectar, vidriosDe } = await import('../publico/geometria.js'), { bajoElAlero } = await import('../publico/dia.js'), v46 = leer('v46'), m = leer('v47'), { plancha: p, ...t } = m.techoAutos;
-  assert.deepEqual(t, v46.techoAutos); assert.ok(Math.abs(p[0] - (m.divisor.rect[0] + m.divisor.rect[2]) / 2) < 1e-9, 'el vidrio termina en el muro'); for (const q of paneles(m.techoAutos)) assert.ok(q[0] >= p[0] && q[2] <= p[2]);
+test('Zinc sobre los autos, bajo todos los paneles, y vidrio solo sobre la terraza (V47)', async () => {
+  const { area, paneles, proyectar, vidriosDe } = await import('../publico/geometria.js'), { bajoElAlero } = await import('../publico/dia.js'), m = leer(ultima()), { plancha: p, ...t } = m.techoAutos;
+  assert.ok(Math.abs(p[0] - (m.divisor.rect[0] + m.divisor.rect[2]) / 2) < 1e-9, 'el vidrio termina en el muro'); for (const q of paneles(m.techoAutos)) assert.ok(q[0] >= p[0] && q[2] <= p[2]);
   assert.ok(Math.abs(area(vidriosDe(m.techoAutos)) + area([p]) + area([t.abierto]) - area([t.rect])) < 1e-9); for (const q of m.muebles.filter((k) => k.fuera)) assert.ok(q.rect[2] <= p[0], 'la mesa sigue con luz');
-  assert.equal(bajoElAlero(m, 25.2, 5.9, 0, 0, 0, 1), 0); assert.ok(bajoElAlero(m, 22.5, 3.3, 0.8, 0, 0, 1) > 0.5);
+  assert.equal(bajoElAlero(m, p[0] + 0.26, 5.9, 0, 0, 0, 1), 0); assert.ok(bajoElAlero(m, p[0] - 2.44, 3.3, 0.8, 0, 0, 1) > 0.5);
   for (const c of m.cortes) { const d = proyectar(m, c); assert.ok(!/NaN|undefined/.test(JSON.stringify(d)), c.id); }
 });

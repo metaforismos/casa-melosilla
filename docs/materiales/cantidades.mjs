@@ -82,9 +82,10 @@ export function lista(m) {
   mo('mo-sip', 'Montar los paneles', 'Muros y techo', k.muros + k.techo, PLANO);
 
   const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2;
-  abre('madera', 'casa', 'Vigas y madera', { pie: 'Las cinco vigas del living miden 8,80 m y no resisten sin un apoyo al medio. La viga de apoyo está sumada, pero la define el calculista.' });
+  const comun = m.recintos.find((q) => q.id === 'comun').rects.flatMap((q) => [q[0], q[2]]), cruza = Math.max(...comun) - Math.min(...comun) + 0.06, largas = m.vigas.tramos.filter((q) => q[2] - q[1] > 8).length;
+  abre('madera', 'casa', 'Vigas y madera', { pie: `Las ${['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'][largas]} vigas del living que cruzan toda la casa miden 8,80 m y no resisten sin un apoyo al medio. La viga de apoyo está sumada, pero la define el calculista.` });
   r('viga-laminada-m3', 'Vigas laminadas de 12 × 28 cm', `${k.vigasN} vigas ocultas, ${fmt(k.vigas)} m en total`, k.vigasM3, 5, PLANO);
-  r('viga-laminada-m3', 'Viga de apoyo de 14 × 42 cm', 'Cruza el living por el medio, 8,10 m', 8.1 * 0.14 * 0.42, 5, EST);
+  r('viga-laminada-m3', 'Viga de apoyo de 14 × 42 cm', `Cruza el living por el medio, ${fmt(cruza)} m`, cruza * 0.14 * 0.42, 5, EST);
   r('pino-2x8', 'Pino de 2 × 8"', 'Vigas ocultas sobre dormitorios 2 y 3, pasillo y piezas del cerro, cada 1,22 m', 6 * 4.5 * 2 + 11 * 4.5, 8, EST);
   r('pino-solera', 'Pino impregnado de 2 × 4"', 'Soleras, bordes de vanos y postes en la unión de los paneles', cimiento * 2 + k.bordeVanos + uniones, 8, CALC);
   r('pino-2x6', 'Pino de 2 × 6"', 'Uniones y bordes de los paneles del techo', (Math.ceil(k.largoFuera / 1.22) - 1) * (k.techo / k.largoFuera) + 2 * (k.largoFuera + k.techo / k.largoFuera), 8, CALC);

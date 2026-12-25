@@ -23,3 +23,6 @@ for w in (.6, .7): print(f'paso libre de una hoja de {w:.2f} x 1,40: {w-.17:.2f}
 # V32: la hoja de la cocina baja a 0,90 x 0,80 y la del baño 2 pasa a 0,60 x 0,90.
 c32, b32 = hoja(.9, .8), hoja(.6, .9)
 print(f'V32, living con dos hojas al frente: de día {viento(ser(c32+logia, 2*cuarto), DIA)/v["living"]:.1f} con la logia abierta y {viento(ser(c32, 2*cuarto), DIA)/v["living"]:.1f} cerrada; dormitorios de Alicia y 3 con la puerta abierta {viento(ser(abatible, (cuarto+b32)/2, 1.9), DIA)/v["dormitorio"]:.1f}')
+# V51: el espacio común baja a 7,20 m y la hoja de la cocina mide 0,60 x 0,80. Las dos del frente siguen iguales.
+v51, c51 = 15.97*2.61+39.99*3.14, hoja(.6, .8)
+print(f'V51, living con dos hojas al frente: de día {viento(ser(c51+logia, 2*cuarto), DIA)/v51:.1f} con la logia abierta y {viento(ser(c51, 2*cuarto), DIA)/v51:.1f} cerrada')
