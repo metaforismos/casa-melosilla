@@ -56,7 +56,7 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre ocho pilotes.
 3. Con talud de 45° se sacan 360 m³ en vez de 780.
 4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
-5. **Las ventanas de salida de los dormitorios del frente quedan a cerca de 1,9 m del suelo**: hace falta un peldaño o una plataforma afuera. Sin dibujar.
+5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
 7. Falta: cierre del espacio de abajo, aislación del piso por debajo, y rehacer cantidades y costo.
 

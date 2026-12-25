@@ -56,8 +56,14 @@ for (const m of altas) {
     assert.ok(piezasAfuera(m).length > 10);
   });
 
-  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos y lo que la sostiene`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera']) delete x[k]; delete x.claro.rotulos; x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+  test(`${m.id}: todas las ventanas que se abren son proyectantes (Andrés), y cada dormitorio tiene la suya`, () => {
+    const abren = m.muros.filter((w) => w.ext).flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana' && (v.hoja || v.abre)); assert.equal(abren.length, 12);
+    for (const v of abren) assert.ok(((v.hoja ?? v).abre ?? 'proyectante') === 'proyectante' && !(v.hoja ?? v).bisagra, v.recinto);
+    for (const r of ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3']) assert.ok(abren.some((v) => v.recinto === r), r);
+  });
+
+  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene y cómo se abren tres ventanas`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera']) delete x[k]; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }

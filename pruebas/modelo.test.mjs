@@ -241,7 +241,8 @@ test('Casi todo el vidrio es fijo y se abre lo justo para que el aire cruce', ()
   for (const id of ['norte', 'frente', 'costado']) assert.ok(abren.filter((v) => v.muro === id).length >= 2, id);
 });
 
-test('Cada dormitorio tiene una hoja que se abre de lado y deja salir', () => {
+// Hasta la V52. Después van todas proyectantes (Andrés, 25-dic: «Haz las ventanas proyectantes, no como salida de emergencia»).
+test('Cada dormitorio tiene una hoja que se abre de lado y deja salir', { skip: Number(hoy.id.slice(1)) > 52 }, () => {
   const vs = hoy.muros.filter((w) => w.ext).flatMap((w) => w.vanos.filter((v) => v.tipo === 'ventana').map((v) => ({ ...v, w })));
   const salidas = vs.filter((v) => (v.hoja ?? v).abre === 'abatible');
   assert.deepEqual(salidas.map((v) => v.recinto).sort(), ['Dormitorio 3', 'Dormitorio Alicia', 'Dormitorio principal'], 'una por dormitorio');
