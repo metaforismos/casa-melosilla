@@ -40,13 +40,15 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 5. Qué arreglos de los expertos se dibujan, de los que siguen valiendo.
 6. Hoja de salida también en el estudio, que tiene una cama y hoy solo una proyectante. Ya se le preguntó: no repetir.
 7. **Convención de ventanas** (la pidió el 24-dic; propuesta contada en el chat, sin respuesta, no repetir la pregunta). Todas terminan a 2,20 m. Parten a 0,80 en living, comedor y dormitorio principal (decidido por Andrés, V42 y V43), los otros dormitorios, paso de la suite y estudio, y 1,40 en cocina, logia y baños; la del espejo, a 1,80. Cambios sobre la V40 (revisar con las medidas de la V41): living a la terraza 2,20 × 1,80; frente del dormitorio principal de un solo paño (el alto ya está); paso de la suite 0,70 × 1,40; estudio 2,20; cocina al quincho 1,80; logia 1,20 × 0,80 entera; baño 2 1,80 × 0,80 con hoja de 0,90; tina 1,20 × 0,80; espejo 1,80 × 0,40. Probada en una copia: 48,9 → 48,2 m² de vidrio, living 7,1 renovaciones, luz de la logia −33 % y del baño 2 −14 %.
+8. **¿Fondo de 9 o de 8 m, y cómo corre la fachada?** (lo preguntó el 25-dic; evaluación de calculista y arquitecto en `revision/fondo-8m.md`). La casa de 8 m funciona, pero el metro es la palanca más débil contra el cerro: baja el corte 0,35 m y cuesta 19 m². Pesan más medir el cerro, girar la casa como en su croquis (la fachada del árbol gris hacia donde quedó el auto, unos 19°: de 800 a 230 m³), subir el piso o un muro a 1 m. Sostener el corte cuesta entre $25 M y $90 M y no está en el costo de la V50. Recomendado: no bajar a 8 m antes de medir. Si se baja, 0,70 m de los dormitorios y 0,30 m del lado del cerro.
 
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
+    - **Antes de decidir el fondo o el giro** (calculista, 25-dic): perfil del cerro en tres líneas (suite, centro y autos), desde el árbol gris hasta 15 m detrás del muro del fondo, un punto cada 2 m; hacia dónde corre el pie del cerro; dos calicatas de 3 m en la línea del muro del fondo; y por dónde corre el agua en invierno.
 2. Origen y litros de agua; distancia al empalme de luz.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
-5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m.
+5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m. Y las vigas: las de pino de 2 × 8" cada 1,22 m que estima la lista de materiales sobre los dormitorios (luz de 4,5 m) no pasan, y las cinco del living piden 12 × 39 a 12 × 42 cm sin apoyo (`revision/fondo-8m.md`).
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
