@@ -115,3 +115,7 @@ fila('C. Casa de 15,24 m, sola', tam); fila('A + B + C', a2 + t2 + tam); console
 base = leerModelo('v51'); base.terreno.inicio -= 3; lista = presupuesto(base, precios); TOTAL = suma(lista);
 const v3 = menores(); console.log(`\nCasa 3 m hacia el frente: la excavación baja ${M(total0 - TOTAL)}; el ahorro de relleno pasa de ${M(v.relleno)} a ${M(v3.relleno)}`);
 console.log('Mesón en la casa de 15,24 m:', kc.meson ?? '', mc.muebles.filter((o) => ['meson', 'isla'].includes(o.tipo)).map((o) => o.rect.map((q) => q.toFixed(2)).join(' ')).join(' | '), '· renglón cocina', pc.find((p) => p.id === 'cocina').renglones.find((q) => q.clave === 'muebles-cocina').para);
+
+// Andrés pasó el techo de la terraza a policarbonato acanalado (25-dic, V52): «vidrio» sale de las sumas, porque ya no hay vidrio que cambiar por zinc.
+console.log('\n== Sumas sin el punto del vidrio (V52 en adelante) ==');
+fila('B sin el vidrio', t - v.vidrio); fila('A + B sin el vidrio', a + t - v.vidrio); fila('A + B + C sin el vidrio', a2 + t2 + tam - v2.vidrio);

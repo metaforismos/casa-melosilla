@@ -1,6 +1,6 @@
 # Dónde se puede ahorrar en la V51 (25-dic-2026)
 
-Andrés pidió buscar todas las optimizaciones de recursos posibles: materiales, decisiones constructivas y tamaños. **Es un análisis: no hay nada decidido ni dibujado.**
+Andrés pidió buscar todas las optimizaciones de recursos posibles: materiales, decisiones constructivas y tamaños. **Es un análisis: no hay nada decidido ni dibujado**, salvo el techo de la terraza: el mismo día Andrés lo pasó de vidrio a policarbonato acanalado en otra sesión, que dibuja la V52. Por eso B1 quedó superado y está fuera de las sumas.
 
 Cifras con IVA y **sin** imprevistos, salvo donde se indica; para compararlas con los $198 M, sumarles 12 %. Se recalculan con `calculos/optimizacion/`. «Estimado» quiere decir que el precio nuevo lo supuse yo, sin cotización.
 
@@ -11,11 +11,11 @@ La V51 cuesta $176,8 M, $198,0 M con 12 % de imprevistos. **Eso no incluye soste
 | | Baja | Con imprevistos | La obra queda en (con imprevistos) |
 |---|---|---|---|
 | A. Lo que no cambia la casa | $10,8 M | $12,1 M | $185,9 M |
-| A + B, terraza y su techo más simples | $16,1 M | $18,0 M | $180,0 M |
-| A + B + C, casa de 15,24 m sin dormitorio 3 ni baño de visitas | $29,2 M | $32,7 M | $165,2 M |
+| A + B, piso de la terraza más simple | $13,5 M | $15,1 M | $182,8 M |
+| A + B + C, casa de 15,24 m sin dormitorio 3 ni baño de visitas | $26,7 M | $29,9 M | $168,1 M |
 | Aparte: D, el lugar de la casa en el cerro | $16 a 18 M menos de muro con 3 m hacia el frente | | el muro no está en los $198 M |
 
-Las sumas descuentan lo que se repite entre filas. Un revisor de números independiente recalculó todo el 25-dic; sus correcciones ya están aquí.
+El techo acanalado baja la obra aparte de estas filas; la cifra sale del presupuesto de la V52. Las sumas descuentan lo que se repite entre filas. Un revisor de números independiente recalculó todo el 25-dic; sus correcciones ya están aquí.
 
 ## D. El lugar de la casa: lo que más pesa
 
@@ -55,11 +55,11 @@ La suma es $10,8 M y no $11,0 M porque descuenta un split en oferta y el adhesiv
 
 | # | Qué | Baja | Qué se pierde |
 |---|---|---|---|
-| B1 | Vidrio solo en los 2,38 m junto a la casa; el resto, zinc | $2,5 M | Se conserva 98 a 100 % de la luz de cocina, comedor y living, salvo el 21 de junio a las 16 h (comedor 71 %). El techo no llega a la ventana del comedor, así que ese vidrio casi no alumbra la casa. Menos cielo a la vista desde la terraza, y menos calor en verano. Toca la V19 |
+| ~~B1~~ | **Superado por el policarbonato acanalado: no sumar.** Era vidrio solo en los 2,38 m junto a la casa y zinc en el resto | ~~$2,5 M~~ | Se conservaba 98 a 100 % de la luz de cocina, comedor y living, salvo el 21 de junio a las 16 h (comedor 71 %). El techo no llega a la ventana del comedor, así que ese vidrio casi no alumbra la casa. Menos cielo a la vista desde la terraza, y menos calor en verano. Toca la V19 |
 | B2 | Hormigón peinado en vez de pastelón encima del radier | $1,9 M | Terminación más simple. Estimado |
 | B3 | Los 3,1 m sin techo, en maicillo | $1,0 M | 18 m² de piso duro |
 
-Con todo zinc la cocina baja hasta 17 % de su luz en junio: no conviene.
+Con todo zinc la cocina baja hasta 17 % de su luz en junio: no conviene. Sirve también para la V52: lo que alumbra la casa es el tramo junto al muro, y ahí la plancha tiene que dejar pasar luz.
 
 ## C. Tamaño: la casa de 15,24 × 9 m
 
@@ -100,7 +100,7 @@ Con todo zinc la cocina baja hasta 17 % de su luz en junio: no conviene.
 
 1. Sostener el corte: $30 a 90 M con la casa de 9 m donde está (`fondo-8m.md`).
 2. Las vigas: las de 2 × 8" no pasan y las largas del living son más grandes que lo estimado.
-3. El relleno del cauce, el empalme trifásico si hace falta y el toldo si queda todo el vidrio.
+3. El relleno del cauce, el empalme trifásico si hace falta y la sombra de verano de la terraza.
 4. Las 12 ventanas que se abren: están con precio estimado, sin cotizar.
 5. Los precios de obra. En la revisión de la casa en U, el mercado llave en mano salía 24 % más caro que la cubicación propia.
 
