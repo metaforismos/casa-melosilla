@@ -23,7 +23,7 @@
     <button type="button" data-vista="fachada">Fachadas</button>
     <button type="button" data-vista="corte">Cortes</button>
     <button type="button" data-vista="materiales" hidden>Materiales</button>
-    <button type="button" id="mas-vistas" class="en-chico">Más</button>
+    <button type="button" id="mas-vistas"><span class="en-chico">Más</span><span class="en-grande">Notas y superficies <b id="abiertas" hidden></b></span></button>
   </nav>
 </header>
 <main>
@@ -33,7 +33,6 @@
       <svg id="lienzo" role="img" aria-label="Plano"></svg>
       <div id="tresd" hidden>
         <p id="gesto"></p>
-        <button type="button" id="centrar" hidden></button>
         <svg id="mapa" role="img" aria-label="Plano: dónde estás. Haz clic para ir a un lugar"></svg>
         <form id="luz" aria-label="Luz del día" hidden>
           <div class="fila-luz"><strong id="luz-hora"></strong><button type="button" id="luz-no" aria-label="Volver a la luz de siempre">×</button></div>
@@ -43,16 +42,10 @@
           <p id="luz-dice" aria-live="polite"></p>
           <p class="supone">Con cielo despejado y el frente al oriente.</p>
         </form>
-        <div id="flechas" role="group" aria-label="Moverse por la casa">
-          <button type="button" id="como" aria-label="Cómo moverse">?</button>
-          <button type="button" data-tecla="ArrowUp" aria-label="Avanzar"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
-          <button type="button" data-tecla="ArrowLeft" aria-label="Girar a la izquierda"><svg viewBox="0 0 16 16"><path d="M13 8H3m4.5-4.5L3 8l4.5 4.5"/></svg></button>
-          <button type="button" data-tecla="ArrowDown" aria-label="Retroceder"><svg viewBox="0 0 16 16"><path d="M8 3v10m-4.5-4.5L8 13l4.5-4.5"/></svg></button>
-          <button type="button" data-tecla="ArrowRight" aria-label="Girar a la derecha"><svg viewBox="0 0 16 16"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button>
-        </div>
+        <button type="button" id="como" aria-label="Cómo moverse">?</button>
       </div>
       <div id="lista" hidden></div>
-      <div id="utiles" class="en-chico" role="toolbar" aria-label="Opciones del 3D"></div>
+      <div id="utiles" role="toolbar" aria-label="Opciones del 3D"></div>
       <section id="ficha" aria-label="Material" hidden></section>
       <div id="barra" role="toolbar" aria-label="Herramientas del dibujo">
         <button type="button" id="medir" aria-pressed="false">Medir</button>
@@ -66,9 +59,10 @@
       <p id="aviso" role="status" hidden></p>
     </div>
     <div id="recorrido" hidden>
+      <button type="button" id="lugar" aria-haspopup="true" aria-expanded="false"></button>
       <p aria-live="polite"></p>
+      <button type="button" id="centrar" hidden></button>
       <button type="button" id="antes">Anterior</button>
-      <button type="button" id="lugar" class="en-chico" aria-haspopup="true"></button>
       <button type="button" id="despues"></button>
     </div>
     <div id="guia" hidden><svg id="mini" role="img" aria-label="Planta guía: desde dónde se mira"></svg></div>

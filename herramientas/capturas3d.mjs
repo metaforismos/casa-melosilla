@@ -12,14 +12,14 @@ try {
   if (version === 'todas') {
     for (const v of JSON.parse(await js(`JSON.stringify([...document.querySelector('#version').options].map(o=>o.value))`))) {
       const antes = errores.length; await elegir(js, v, 1300);
-      console.log(v, await js(`document.querySelectorAll('#opciones button').length`), 'botones,', errores.length - antes, 'errores');
+      console.log(v, await js(`document.querySelectorAll('#opciones button, #utiles button').length`), 'botones,', errores.length - antes, 'errores');
     }
   } else {
     mkdirSync(carpeta, { recursive: true }); await elegir(js, version);
-    const nombres = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#opciones button')].map(b=>b.textContent))`));
+    const nombres = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#opciones button, #utiles button')].map(b=>b.textContent))`));
     for (const p of paradas === '*' ? nombres : paradas.split(',')) {
       if (!nombres.includes(p)) { console.log(`NO EXISTE la parada «${p}». Hay: ${nombres.join(', ')}`); continue; }
-      await js(`[...document.querySelectorAll('#opciones button')].find(b=>b.textContent==='${p}').click()`); await nitida(js);
+      await js(`[...document.querySelectorAll('#opciones button, #utiles button')].find(b=>b.textContent==='${p}').click()`); await nitida(js);
       const c = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 88 }), archivo = `${carpeta}/${version}-${p.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')}.jpg`;
       writeFileSync(archivo, Buffer.from(c.data, 'base64')); console.log(archivo);
     }

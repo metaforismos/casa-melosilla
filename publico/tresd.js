@@ -116,9 +116,6 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   const r = new THREE.WebGLRenderer({ antialias: false });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.append(r.domElement);
-  const nota = document.createElement('p');
-  nota.className = 'nota-3d';
-  el.append(nota);
 
   const escena = new THREE.Scene();
   escena.background = pintarCielo();
@@ -358,7 +355,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   const apretar = (t) => { viaje = null; sinAro(); teclas.add(t); if (e.aire || t === 'ArrowLeft' || t === 'ArrowRight') alMirar(); else caminar(); pedir(); };
   addEventListener('keydown', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return teclas.clear();
-    if (el.hidden || !TECLAS.includes(ev.code) || ev.target.closest?.('input, textarea, select')) return;
+    if (el.hidden || !TECLAS.includes(ev.code) || ev.target.closest?.('input, textarea, select, #opciones')) return;
     ev.preventDefault(); apretar(ev.code);
   });
   addEventListener('keyup', (ev) => teclas.delete(ev.code));
@@ -700,8 +697,6 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (casa) { escena.remove(casa); casa.traverse((o) => { o.userData.soltar?.(); if (!sitio.compartidas.has(o.geometry)) o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
     modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
     fijos = solidos(m); hojas = []; armarios = []; luz.cambio();
-    nota.textContent = m.claro ? 'Claro, árboles y huella medidos en fotos del lugar, ±1 m cerca de la casa' : 'Bosque y suelo según fotos del lugar; posiciones y cerro aproximados';
-    nota.title = m.claro ? 'El cerro sube cerca de 35 % detrás de la casa, leído en las fotos' : 'El cerro sube 24 m en 100 m, como la parcela 32 en el plano de venta, hasta ubicar la casa';
     const { losa, cielo } = m.alturas, de = (que, f) => { const n = casa.children.length; f(); for (const o of casa.children.slice(n)) o.userData.de = que; }; // cada pieza sabe de qué parte del modelo salió
     let campo = new THREE.CircleGeometry(170, 64);
     if (m.piscina) {
@@ -842,5 +837,5 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, apretar, soltar: (t) => teclas.delete(t), ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
 }
