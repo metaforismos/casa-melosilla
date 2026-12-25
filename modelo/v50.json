@@ -295,7 +295,7 @@
     {"n": 1, "nombre": "Árbol que se conserva", "especie": "parece peumo", "destino": "se queda", "nota": "el relleno le tapa la base", "margen": 1, "forma": "living", "en": [15.7, 17.8], "alto": 6.8, "copa": 5.3, "tronco": 0.6, "rotulo": [15.7, 18.55]},
     {"n": 2, "nombre": "Árbol inclinado", "especie": "maitén o quillay", "destino": "se saca", "nota": "entrada de los camiones", "margen": 1.5, "forma": "arco", "en": [14.9, 24.5], "alto": 8.5, "copa": 5, "tronco": 0.55, "rotulo": [14.9, 25.3]},
     {"n": 3, "nombre": "Árbol torcido", "destino": "se queda", "margen": 2.5, "forma": "torcido", "en": [24.9, 23.2], "alto": 5.5, "copa": 3.6, "tronco": 0.35, "rotulo": [24.9, 24.0]},
-    {"n": 4, "nombre": "Árbol gris", "destino": "se queda", "nota": "marca la esquina del dormitorio", "margen": 1, "forma": "gris", "en": [-1.2, 8.5], "alto": 10, "copa": 6.5, "tronco": 0.9, "rotulo": [-3.6, 10.4]},
+    {"n": 4, "nombre": "Árbol gris", "destino": "se queda", "nota": "marca la esquina del dormitorio", "margen": 1, "forma": "gris", "en": [-1.2, 8.5], "alto": 10, "copa": 6.5, "tronco": 0.9, "rotulo": [0.2, 12.5]},
     {"n": 5, "nombre": "Arbusto grande", "destino": "se saca", "margen": 0.5, "forma": "mata", "en": [9.2, 6.7], "alto": 4.2, "copa": 5, "tronco": 0.6, "rotulo": [9.2, 5.1]},
     {"n": 6, "nombre": "Arbusto amarillo", "destino": "se saca", "margen": 1, "forma": "amarilla", "en": [3, 8.5], "alto": 1.7, "copa": 2.4, "tronco": 0.4, "rotulo": [4.2, 6.7]},
     {"n": 7, "nombre": "Árbol alto", "especie": "puede ser quillay", "destino": "por definir", "nota": "cae en el muro de la casa", "margen": 2.5, "forma": "gris", "en": [18.9, 3.8], "alto": 13, "copa": 8, "tronco": 0.4, "rotulo": [17.2, 1.7]},

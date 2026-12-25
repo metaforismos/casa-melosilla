@@ -341,7 +341,7 @@ async function dibujar(ajustar) {
 function deCerca(m, [x, y, w, h]) {
   const largo = Math.max(...m.cuerpos.map((c) => c.rect[2])), fondo = Math.max(...m.cuerpos.map((c) => c.rect[3]));
   if (est.vista === 'agua') return [-1.6, -4.4, largo + 3.4, fondo + 5.4];
-  if (est.vista === 'terreno') return [-4, -6.5, 41, 33.5];
+  if (est.vista === 'terreno') { const ys = m.claro.borde.map((p) => p[1]), y0 = Math.min(Math.min(...ys) - 1.4, -6.5); return [-4, y0, 41, Math.max(...ys) + 1.2 - y0]; } // del corte del cerro a la entrada: desde la V50 el claro queda más al frente
   if (['planta', 'electrico'].includes(est.vista)) return [-0.7, -1, largo + 1.2, fondo + 1.8];
   return [x, y, w, h];
 }
