@@ -259,7 +259,7 @@
     {"id": "F4", "nombre": "Costado de los autos", "eje": "x", "pos": 33, "hacia": -1, "cotas": [0, 9]}
   ],
   "miradas": [
-    {"id": "llegada", "de": [19.3, 23.4, 1.65], "a": [14.4, 6.8, 2.2], "texto": "Así se llega por la huella: el árbol que se conserva queda frente al living comedor y los autos siguen a la derecha.", "fov": 52, "ancho": 66},
+    {"id": "llegada", "de": [19.3, 29.4, 1.65], "a": [14.4, 6.8, 2.2], "texto": "Así se llega por la huella: el árbol que se conserva queda frente al living comedor y los autos siguen a la derecha.", "fov": 52, "ancho": 66},
     {"id": "autos", "tras": "llegada", "nombre": "Autos y entrada", "de": [26.6, 5.6, 1.6], "a": [25.3, 4.85, 1.55], "fov": 66, "texto": "Los autos quedan bajo un techo de zinc negro y se sigue a cubierto hasta la puerta de entrada. A la derecha, el muro separa los autos de la mesa y el quincho."},
     {"id": "inversor", "tras": "autos", "nombre": "Inversor y baterías", "de": [25.95, 3.45, 1.55], "a": [25.05, 1.9, 1.12], "fov": 70, "texto": "En el muro de los autos, sobre fibrocemento: dos baterías y el inversor. Por el otro lado, el mismo muro es de madera."},
     {"id": "entrada", "tras": "inversor", "nombre": "Entrada", "de": [16.9, 4.75, 1.6], "a": [17.95, 3.5, 1.4], "fov": 74, "texto": "Al entrar, a la derecha: percheros a dos alturas, la de abajo para Alicia, y un mueble para dejar las llaves."},
@@ -282,7 +282,8 @@
     {"id": "bano-suite", "tras": "vestidor", "nombre": "Baño suite", "de": [2.0, 2.9, 1.6], "a": [1.15, 1.85, 1.3], "fov": 86, "texto": "El baño de la suite: tina de 1,80 m, WC y lavamanos sobre la misma pared, y el otro lado libre."},
     {"id": "terraza", "tras": "bano-suite", "nombre": "Terraza", "de": [21, 9, 1.6], "a": [21.14, 8.01, 1.58], "fov": 66, "texto": "La terraza va entre la casa y los autos, separada de ellos por un muro de madera. Al fondo, la mesa junto al quincho, con un ala de trabajo a cada lado del fuego."},
     {"id": "gas", "tras": "terraza", "nombre": "Calefont y gas", "de": [11.35, -1.3, 1.6], "a": [13.1, -0.3, 1.62], "fov": 66, "texto": "Detrás de la casa, contra el cerro: el calefont en su gabinete, al otro lado de la logia. Más allá, detrás de la cocina, los dos balones de gas."},
-    {"id": "claro", "tras": "gas", "nombre": "El claro", "de": [9.6, 16.4, 1.65], "a": [14.4, 9.2, 2.1], "fov": 66, "ancho": 78, "texto": "El claro frente a la casa. A la derecha, el árbol que se conserva y la huella de los autos."},
+    {"id": "claro", "tras": "gas", "nombre": "El claro", "de": [9.6, 22.4, 1.65], "a": [14.4, 9.2, 2.1], "fov": 66, "ancho": 78, "texto": "El claro frente a la casa. A la derecha, el árbol que se conserva y la huella de los autos."},
+    {"id": "gris", "tras": "claro", "nombre": "Árbol gris", "de": [6.5, 15.5, 1.65], "a": [0.2, 8.7, 3.2], "fov": 60, "ancho": 70, "texto": "El árbol gris queda en la esquina del dormitorio principal. De ahí hacia el frente sigue la entrada natural al bosque."},
     {"id": "costado", "de": [34.6, 10.4, 5.2], "a": [15, 2.3, 1.6], "fov": 50, "ancho": 64, "texto": "Desde el fondo del pasillo de los autos: los autos, la terraza y el cerro que sube detrás."},
     {"id": "aire", "de": [27, 33.8, 31], "a": [12, 5.3, 0], "fov": 40, "ancho": 62}
   ],

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { cajas, techosCostado, paneles, perfiles, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoTerreno, aLaObra, seQueda, fondoCasa, dentroDe, centroFuego, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
-import { plantar, ESPECIES } from '../publico/bosque.js';
+import { plantar, ESPECIES, PROPIOS } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { ceramicas, espaldaDe, lisos } from '../publico/enseres.js';
 import { terreno, excavacion, guia } from '../publico/dibujo.js';
@@ -170,6 +170,11 @@ test('El terreno: los autos entran por la huella y llegan a su techo sin topar c
   const frente = [(acceso[0] + acceso[2]) / 2, acceso[3]], cerca = h.slice(1).flatMap((q, i) => [0, 0.25, 0.5, 0.75, 1].map((t) => [0, 1].map((k) => h[i][k] + (q[k] - h[i][k]) * t))).sort((u, v) => Math.hypot(u[0] - frente[0], u[1] - frente[1]) - Math.hypot(v[0] - frente[0], v[1] - frente[1]))[0];
   assert.ok(Math.hypot(cerca[0] - frente[0], cerca[1] - frente[1]) < 7, 'de la huella a los autos, menos de 7 m');
   for (const a of hoy.arboles.filter(seQueda)) assert.ok(alTramo(a.en, frente, cerca) > ancho / 2 + a.tronco / 2, `${a.nombre} estorba la llegada a los autos`);
+});
+
+test('El terreno: todo árbol con nombre que se queda tiene su forma en el 3D', () => {
+  // El árbol gris pasó a quedarse en la V50 y no se dibujaba: Andrés tomó por él un árbol del relleno, lejos de la esquina.
+  for (const v of archivos.map(leer)) for (const a of (v.arboles ?? []).filter(seQueda)) assert.ok(PROPIOS[a.forma ?? 'living'], `${v.id}: ${a.nombre} (${a.forma})`);
 });
 
 test('El terreno: los árboles que se quedan tienen el tronco a 1 m o más de la obra, y los que caen dentro no se quedan', () => {
@@ -466,8 +471,11 @@ test('V48: fuera de eso, la casa es la V47', () => {
 test('V50: la casa va contra el cerro, desde el árbol gris, y la casa misma es la de la V49', () => {
   // Cambia el lugar, no la casa: todo lo medido en el terreno se corre 6 m hacia el frente.
   const v49 = leer('v49.json'), v50 = leer('v50.json'), d = v50.terreno.inicio - v49.terreno.inicio, corre = ([x, y]) => [x, +(y + d).toFixed(2)];
-  const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'claro', 'arboles', 'terreno']) delete x[k]; return x; };
+  const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'claro', 'arboles', 'terreno', 'miradas']) delete x[k]; return x; };
   assert.deepEqual(igual(v50), igual(v49)); assert.ok(Math.abs(d - 6) < 1e-9);
+  // Las paradas de afuera siguen al lugar: la llegada y el claro se miran desde 6 m más al frente, y se suma la del árbol gris.
+  const afuera = (q) => (['llegada', 'claro'].includes(q.id) ? { ...q, de: [q.de[0], +(q.de[1] + d).toFixed(2), q.de[2]] } : q);
+  assert.deepEqual(v50.miradas.filter((q) => q.id !== 'gris'), v49.miradas.map(afuera));
   assert.deepEqual(v50.claro.borde, v49.claro.borde.map(corre)); assert.deepEqual(v50.claro.huellas, v49.claro.huellas.map((h) => h.map(corre)));
   for (const a of v49.arboles) assert.deepEqual(v50.arboles.find((q) => q.nombre === a.nombre).en, corre(a.en), a.nombre);
 });

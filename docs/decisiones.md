@@ -98,7 +98,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 4. Los arbustos del claro se sacan (Andrés, 25-dic: «arbustos se remueven»).
 5. El terreno se trabaja con las fotos del 23-dic, sin volver a medir por ahora (Andrés, 25-dic). Cada árbol lleva escrito cuánto puede errar su lugar.
 6. **La casa va contra el cerro, usando todo el borde de la ladera** (Andrés y Franklin, 25-dic, con dos croquis sobre las fotos; V50): la esquina del frente del dormitorio principal queda casi en el árbol gris y de ahí son 9 m hacia la ladera; la terraza y los autos siguen por el pie del cerro. No se tapa la entrada natural al bosque, que va del árbol gris hacia el frente.
-7. El árbol gris se queda. El árbol inclinado se saca para que entren los camiones que rellenan el cauce (Franklin, 25-dic).
+7. El árbol gris se queda: es «el más bello» y va justo en la esquina del dormitorio principal, para no entrar más al cerro (Andrés, 25-dic, con una foto desde atrás del árbol y su croquis: `local/fotos/2026-12-25-croquis-fachada-desde-el-arbol-gris.jpg`). El árbol inclinado se saca para que entren los camiones que rellenan el cauce (Franklin, 25-dic).
 8. El cauce se rellena, y el relleno deja la base del árbol que se conserva enterrada casi hasta el nivel del piso (Franklin, 25-dic). Sin decidir: si se le deja un anillo sin relleno alrededor del tronco.
 
 ## La página
