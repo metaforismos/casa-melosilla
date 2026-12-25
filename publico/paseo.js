@@ -22,7 +22,7 @@ export function solidos(m) {
   for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || ['tina', 'bodega'].includes(q.tipo)) s.push([c.x0, c.y0, c.x1, c.y1]);
   if (m.divisor) s.push(m.divisor.rect);
   if (m.quincho) s.push(m.quincho.rect);
-  if (m.gas) s.push(m.gas.gabinete.rect);
+  if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
   for (const { en: [x, y], tronco: t, choca } of m.arboles ?? []) if (!choca) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);
   return s;

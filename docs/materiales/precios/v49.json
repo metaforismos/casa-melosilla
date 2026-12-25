@@ -1,0 +1,33 @@
+[
+ {
+  "id": "gabinete-calefont",
+  "producto": "Gabinete galvanizado 12-15 litros con toldo, 0,4 mm Aceros de la Rivera",
+  "marca": "Aceros de la Rivera",
+  "formato": "1 un",
+  "precio": 76990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/gabinete-galvanizado-12-15-litros-con-toldo-04-mm-aceros-de-la-rivera-1202825/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-25",
+  "nota": "45 × 28,5 × 81 cm. La tienda dice que sirve a la intemperie. Confirmar la ventilación y por dónde sale el ducto",
+  "corto": "Galvanizado con toldo, 12 a 15 litros"
+ },
+ {
+  "id": "helada-calefont",
+  "producto": "Aislación de cañerías y llave de purga para el calefont",
+  "marca": "",
+  "formato": "1 un",
+  "precio": 25000,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-25",
+  "nota": "Precio supuesto. En Casablanca hiela: la protección la define el instalador"
+ }
+]

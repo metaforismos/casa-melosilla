@@ -394,10 +394,10 @@ test('En la suite, tina, WC y lavamanos van en la misma pared, con las distancia
 });
 
 test('Lavadora y secadora lado a lado con un mueble encima, y el pellet y el congelador siguen en la logia', () => {
-  const [L, S] = hoy.muebles.filter((q) => q.tipo === 'lavadora'), a = hoy.muebles.find((q) => q.tipo === 'aereo' && q.espalda === 'S'), meson = hoy.muebles.find((q) => q.pellet), c = hoy.muebles.find((q) => q.tipo === 'congelador'), cf = hoy.muebles.find((q) => q.tipo === 'calefont'), [e, , g] = hoy.recintos.find((r) => r.id === 'logia').rects[1];
+  const [L, S] = hoy.muebles.filter((q) => q.tipo === 'lavadora'), a = hoy.muebles.find((q) => q.tipo === 'aereo' && q.espalda === 'S'), meson = hoy.muebles.find((q) => q.pellet), c = hoy.muebles.find((q) => q.tipo === 'congelador'), [e, , g] = hoy.recintos.find((r) => r.id === 'logia').rects[1];
   assert.ok(L.rect[2] <= S.rect[0] && L.rect[1] === S.rect[1] && L.rect[0] >= e && S.rect[2] <= g, 'caben una al lado de la otra'); for (const q of [L, S]) assert.ok(q.rect[2] - q.rect[0] >= 0.6 && !hoy.muebles.some((x) => x !== q && x !== a && x.rect[0] < q.rect[2] && x.rect[2] > q.rect[0] && x.rect[1] < q.rect[1] && x.rect[3] > q.rect[1] - 1), 'un metro libre para abrirlas');
   assert.ok(a.rect[0] <= L.rect[0] + 0.01 && a.rect[2] >= S.rect[2] - 0.01 && a.base - 0.85 >= 0.5 && a.alto < hoy.alturas.cielo, 'el mueble cubre las dos');
-  const { de, a: fin, sacos } = meson.pellet; assert.ok(Math.floor((fin - de - 0.04) / 0.38) * Math.floor(0.76 / 0.12) >= sacos, 'caben los sacos'); assert.ok(cf.rect[0] - fin >= 0.15, 'lejos del calefont'); assert.ok(c.bajo && c.rect[0] >= fin && c.rect[2] <= meson.rect[2] - 0.14, 'congelador bajo el mesón, con lugar para las cañerías');
+  const { de, a: fin, sacos } = meson.pellet; assert.ok(Math.floor((fin - de - 0.04) / 0.38) * Math.floor(0.76 / 0.12) >= sacos, 'caben los sacos'); assert.ok(c.bajo && c.rect[0] >= fin && c.rect[2] <= meson.rect[2] - 0.14, 'congelador bajo el mesón, con lugar para las cañerías');
 });
 
 test('El vestidor tiene una ventana que se abre, libre del clóset y del muro', () => {
@@ -444,4 +444,10 @@ test('V48: fuera de eso, la casa es la V47', () => {
     x.muebles = x.muebles.filter((q) => q.tipo !== 'estufa').map((q) => (['mesa', 'silla'].includes(q.tipo) && !q.fuera && q.rect[0] > 15 ? { ...q, rect: [l(q.rect[2] - q.rect[0]), l(q.rect[3] - q.rect[1])] } : q));
     for (const k of ['interruptores', 'puntos']) x.electrico[k] = x.electrico[k].filter((p) => !(p.donde === 'Baño 2' || (/^(Toallero|Secadora|Congelador|Estufa a pellet|Frente de la casa)/.test(p.para ?? '')))); return x; };
   assert.deepEqual(igual(v48), igual(v47));
+});
+
+test('V49: el calefont sale de la logia, y lo demás es la V48', () => {
+  const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'fuente', 'supuestos', 'miradas']) delete x[k];
+    x.muebles = x.muebles.filter((q) => q.tipo !== 'calefont'); x.electrico.puntos = x.electrico.puntos.filter((p) => !/^Calefont/.test(p.para ?? '')); delete x.gas.calefont; delete x.gas.caneria; for (const k of x.lluvia.canaletas) k.bajadas = k.bajadas.map(([a]) => a); return x; };
+  assert.deepEqual(igual(leer('v49.json')), igual(leer('v48.json')));
 });

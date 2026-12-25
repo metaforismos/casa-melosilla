@@ -108,7 +108,7 @@ function quinchoPlanta({ rect: [a, b, c, d], fuego: [e, f], muro: g, campana, du
 }
 
 /** Gabinete del gas con sus dos balones. */
-const gasPlanta = (m) => { const [a, b, c, d] = m.gas.gabinete.rect, y = (b + d) / 2; return rect(a, b, c, d, 'mueble mat-bloque') + [a + (c - a) * 0.27, a + (c - a) * 0.73].map((x) => `<circle class="balon" cx="${n(x)}" cy="${n(y)}" r=".19"/>`).join(''); };
+const gasPlanta = (m) => { const [a, b, c, d] = m.gas.gabinete.rect, y = (b + d) / 2; return rect(a, b, c, d, 'mueble mat-bloque') + [a + (c - a) * 0.27, a + (c - a) * 0.73].map((x) => `<circle class="balon" cx="${n(x)}" cy="${n(y)}" r=".19"/>`).join('') + (m.gas.calefont ? rect(...m.gas.calefont.rect, 'mueble mat-bloque') : ''); };
 
 /** Rectángulo de la piscina con su borde. */
 const conBorde = ({ rect: [a, b, c, d], borde: g }) => [a - g, b - g, c + g, d + g];
@@ -172,7 +172,7 @@ export function planta(m) {
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.
-  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('') + (t.abierto ? rect(...t.abierto, 'proyeccion') + texto((t.abierto[0] + t.abierto[2]) / 2, t.abierto[1] - 0.2, 'Techo abierto', 't-m t-suave halo') : '') + (t.plancha ? texto((t.plancha[0] + t.plancha[2]) / 2, t.plancha[1] - 0.2, 'Techo de zinc', 't-m t-suave halo') : '')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') : '');
+  const autos = [...techosCostado(m), tp, tt].filter(Boolean).map((t) => rect(...t.rect, 'proyeccion') + t.pilares.map((p) => rect(...p, 'poche')).join('') + paneles(t).map((p) => rect(...p, 'panel-planta')).join('') + (t.abierto ? rect(...t.abierto, 'proyeccion') + texto((t.abierto[0] + t.abierto[2]) / 2, t.abierto[1] - 0.2, 'Techo abierto', 't-m t-suave halo') : '') + (t.plancha ? texto((t.plancha[0] + t.plancha[2]) / 2, t.plancha[1] - 0.2, 'Techo de zinc', 't-m t-suave halo') : '')).join('') + (m.quincho ? quinchoPlanta(m.quincho) : '') + (m.gas ? gasPlanta(m) + texto(m.gas.gabinete.rect[2] + 0.12, (m.gas.gabinete.rect[1] + m.gas.gabinete.rect[3]) / 2, 'Gas, 2 × 45 kg', 't-suave halo', 'dy=".35em"') + (m.gas.calefont ? texto(m.gas.calefont.rect[2] + 0.12, (m.gas.calefont.rect[1] + m.gas.calefont.rect[3]) / 2, 'Calefont', 't-suave halo', 'dy=".35em"') : '') : '');
   const vigas = (m.vigas?.tramos ?? []).filter((v) => !vigaOculta(m, v)).map(([x, y0, y1]) => linea(x, y0, x, y1, 'viga-planta')).join('');
   const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
   const sol = m.electrico?.equipos.find((q) => q.aparatos), vertical = (x, y, t) => texto(x, y, t, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(x)} ${n(y)})"`);
@@ -254,7 +254,7 @@ const fondoTenue = (m, techado) => `<g class="tenue">${m.exterior.filter((q) => 
 /* ---------- Agua y gas (V44) ---------- */
 /** Por dónde corre el agua lluvia y por dónde el gas. */
 export function agua(m) {
-  const { canaletas, bajada, dren, cerrado, corona, pozos } = m.lluvia, { gabinete: { rect: g }, libre, caneria } = m.gas, [tr] = techos(m), T = m.techoAutos, cf = m.muebles.find((q) => q.tipo === 'calefont'), es = m.muebles.find((q) => q.tipo === 'estufa' && q.ducto.muro), pe = lugarPellet(m);
+  const { canaletas, bajada, dren, cerrado, corona, pozos } = m.lluvia, { gabinete: { rect: g }, libre, caneria } = m.gas, [tr] = techos(m), T = m.techoAutos, cf = m.gas.calefont ?? m.muebles.find((q) => q.tipo === 'calefont'), es = m.muebles.find((q) => q.tipo === 'estufa' && q.ducto.muro), pe = lugarPellet(m);
   const trazo = (p, c) => `<polyline class="${c}" points="${p.map((q) => `${n(q[0])},${n(q[1])}`).join(' ')}"/>`;
   const flecha = ([a, b], [c, d], cl, k = 0.2) => { const l = Math.hypot(c - a, d - b), u = (c - a) / l, v = (d - b) / l; return linea(a, b, c - u * k, d - v * k, cl) + `<polygon class="${cl} punta" points="${[[c, d], [c - u * k * 1.7 - v * k * 0.75, d - v * k * 1.7 + u * k * 0.75], [c - u * k * 1.7 + v * k * 0.75, d - v * k * 1.7 - u * k * 0.75]].map((q) => q.map(n).join()).join(' ')}"/>`; };
   /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
@@ -273,7 +273,7 @@ export function agua(m) {
       + `<rect class="libre" x="${n(a - libre)}" y="${n(b - libre)}" width="${n(c - a + 2 * libre)}" height="${n(d - b + 2 * libre)}" rx="${libre}"/>` + gasPlanta(m) + trazo(caneria, 'gas-linea') + rect(...cf.rect, 'gas-equipo') + linea(cf.ducto.en[0], (cf.rect[1] + cf.rect[3]) / 2, ...cf.ducto.en, 'gas-humo') + linea(es.ducto.en[0], es.rect[1], es.ducto.en[0], fondoCasa(m) + 0.45, 'gas-humo') + rect(...es.rect, 'gas-equipo') + rect(...pe, 'gas-equipo')
       + nota(tr.rect[2] / 2, 7.65, `El techo cae ${porciento(m.alturas.pendiente)} hacia el cerro`) + nota(T.rect[0] + 8.4, 3.1, `Cae ${porciento(T.pendiente)} hacia afuera`)
       + nota(6.3, -0.42, 'Tres bajadas') + nota(pozos[0][0] + 0.8, pozos[0][1], 'Pozo que infiltra', 'n-agua', 'dy=".35em"') + nota(pozos[1][0], pozos[1][1] + 1.05, 'Pozo que infiltra')
-      + nota((a + c) / 2, b - libre - 0.2, `Gas: 2 balones de 45 kg, con ${libre} m libre`, 'n-gas') + nota(cf.rect[0] - 0.75, 1.12, 'Calefont', 'n-gas') + nota(es.ducto.en[0], fondoCasa(m) + 1.05, 'La estufa bota por el muro', 'n-gas') + (m.muebles.some((q) => q.tipo === 'bodega') ? nota(pe[2] + 0.12, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'dy=".35em"') : nota((pe[0] + pe[2]) / 2, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'text-anchor="middle" dy=".35em"'))
+      + nota((a + c) / 2, b - libre - 0.2, `Gas: 2 balones de 45 kg, con ${libre} m libre`, 'n-gas') + nota(cf.rect[0] - 0.75, m.gas.calefont ? -0.42 : 1.12, 'Calefont', 'n-gas') + nota(es.ducto.en[0], fondoCasa(m) + 1.05, 'La estufa bota por el muro', 'n-gas') + (m.muebles.some((q) => q.tipo === 'bodega') ? nota(pe[2] + 0.12, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'dy=".35em"') : nota((pe[0] + pe[2]) / 2, (pe[1] + pe[3]) / 2, 'Pellet', 'n-gas', 'text-anchor="middle" dy=".35em"'))
       + leyenda,
     leyenda,
   };

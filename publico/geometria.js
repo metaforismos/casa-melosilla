@@ -41,6 +41,12 @@ export function piezasAfuera(m) {
     pieza(radier, -m.alturas.losa, z0, 'bloque'); pieza([a, b, c, d], z0, z1 - 0.03); pieza([a - 0.03, b - 0.03, c + 0.03, d], z1 - 0.03, z1);
     for (const [u, v] of [[a + 0.03, medio - 0.01], [medio + 0.01, c - 0.03]]) for (const [z, y] of [[z0 + 0.12, 0.12], [z1 - 0.3, 0.12], [z0 + 0.32, 0.72]]) pieza([u, b - 0.012, v, b], z, z + y, 'marco'); // dos puertas, cada una con ventilación abajo y arriba
     es = 'caneria'; caneria.slice(1).forEach((p, i) => tubo(caneria[i], p, 0.011));
+    if (m.gas.calefont) { // afuera (V49): gabinete con toldo, puerta con ventilación abajo y arriba, y el ducto que sube y bota hacia el cerro
+      const { rect: [e, f, g, h], z: [q0, q1], ducto: { en: [x, y], alto } } = m.gas.calefont, y0 = (f + h) / 2; es = 'gabinete-calefont';
+      pieza([e, f, g, h], q0, q1 - 0.03, 'acero'); pieza([e - 0.03, f - 0.06, g + 0.03, h], q1 - 0.03, q1, 'acero');
+      for (const [z, k] of [[q0 + 0.06, 0.08], [q0 + 0.2, 0.38], [q1 - 0.17, 0.08]]) pieza([e + 0.04, f - 0.012, g - 0.04, f], z, z + k, k < 0.1 ? 'marco' : 'acero');
+      es = 'calefont'; tubo([x, y0, q1], [x, y0, alto], 0.04, 'acero'); tubo([x, y0, alto], [x, y, alto], 0.04, 'acero');
+    }
   }
   for (const { rect: [a, b, c, d], z: [z0, z1], bajadas } of m.lluvia?.canaletas ?? []) { es = 'canaleta'; pieza([a, b, c, d], z0, z1); es = 'bajada'; for (const [x, y] of bajadas) tubo([x, y, -m.alturas.losa], [x, y, z0], m.lluvia.bajada / 2); }
   for (const { rect: [a], aparatos } of (m.electrico?.equipos ?? []).filter((q) => q.aparatos)) { // inversor y baterías, colgados del muro de los autos (V46)
@@ -548,6 +554,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor, m.gas?.gabinete].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor, m.gas?.gabinete, m.gas?.calefont].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }

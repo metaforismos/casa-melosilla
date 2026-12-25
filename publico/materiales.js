@@ -33,7 +33,7 @@ function deVano({ ext }, v, mat, hoja) {
   if (ext) return v.negra ? 'puerta-logia-alt' : 'puerta-entrada';
   return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : 'puerta-enchapada';
 }
-export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont' };
+export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
 const QUINCHO = { oscuro: 'parrilla', acero: 'parrilla' };
 const SUELTO = { zinc: 'zinc-negro', pared: 'tabla-interior', ceramica: 'ceramica-muro', maderato: 'piso-maderato', banoPiso: 'porcelanato-bano', terraza: 'pavimento-terraza', autos: 'gravilla', acceso: 'gravilla', losa: { partida: 'Fundación y radier' }, divisor: 'pino-muro-cara', canto: 'pino-muro-cara', fibro: 'fibrocemento-8', ranura: 'fibrocemento-8' };
 const TECHO = { cubierta: 'zinc-negro', zinc: 'zinc-negro', blanco: 'pintura-cielo', vidrio: 'vidrio-techo', marco: 'acero-tubular', panel: 'panel-solar' };
@@ -57,6 +57,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
  */
 export function loQueLleva(m, clave, { p, de = {}, techo = false }) {
   if (/^(piso-|porcelanato-|pavimento-)/.test(clave)) return { titulo: 'Debajo va', partida: 'Fundación y radier' };
+  if (de.afuera === 'gabinete-calefont') return { titulo: 'Adentro va', claves: ['calefont'] };
   if (!p || de.mueble || de.vano || de.afuera || de.quincho || !/^(zinc-negro|tabla-interior|ceramica-muro|pintura-cielo)$/.test(clave)) return null;
   const w = m.muros.filter((q) => { const t = tramo(q), [l, f] = t.h ? p : [p[1], p[0]]; return Math.abs(f - t.fijo) < q.esp / 2 + 0.06 && l > t.ini - q.esp && l < t.fin + q.esp; }).sort((a, b) => !!b.ext - !!a.ext)[0];
   if (techo) return p[0] < m.huella[1][0] + 0.2 && p[1] < m.huella[2][1] + 0.2 ? { titulo: 'El techo lleva, de afuera hacia adentro', claves: ['zinc-negro', 'pino-2x2', 'membrana', 'sip-162-alt', 'viga-laminada-m3', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] } : null;

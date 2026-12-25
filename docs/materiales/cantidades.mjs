@@ -333,13 +333,15 @@ export function lista(m) {
   mo('inst-split', 'Instalar los splits', '', estufa ? 3 : 4, EST);
   if (m.gas) {
     const tubo = m.gas.caneria, largo = tubo.slice(1).reduce((s, q, i) => s + Math.hypot(...q.map((v, j) => v - tubo[i][j])), 0);
-    abre('gas', 'casa', 'Gas y agua caliente', { pie: 'Lo instala y lo declara (TC6) alguien autorizado por la SEC. Conviene un calefont de cámara estanca, que toma el aire de afuera: no encontré uno de 13 o 14 litros con precio en Chile, así que el de la lista es de tiro forzado. Los balones llenos se compran aparte: cada uno cuesta entre $64.000 y $115.000.' });
-    r('calefont', 'Calefont de 13 a 14 litros', 'En la logia. Con más litros la norma puede pedir más balones', 1, 0, PLANO);
-    r('ducto-calefont', 'Ducto y salida por el muro', 'Bajo la canaleta, a 2,35 m', 1, 0, EST);
+    abre('gas', 'casa', 'Gas y agua caliente', { pie: 'Lo instala y lo declara (TC6) alguien autorizado por la SEC. El calefont va afuera, en un gabinete ventilado: hay que confirmar que el fabricante lo permita a la intemperie. Los balones llenos se compran aparte: cada uno cuesta entre $64.000 y $115.000.' });
+    r('calefont', 'Calefont de 13 a 14 litros', 'Afuera, contra el muro del cerro. Con más litros la norma puede pedir más balones', 1, 0, PLANO);
+    r('gabinete-calefont', 'Gabinete para el calefont', 'Metálico, para la intemperie', 1, 0, PLANO);
+    r('helada-calefont', 'Protección contra heladas', 'Cañerías aisladas y llave para vaciar el calefont', 1, 0, EST);
+    r('ducto-calefont', 'Ducto de salida', 'Sube del gabinete y bota hacia el cerro, a 2,35 m', 1, 0, EST);
     r('gabinete-gas', 'Gabinete para dos balones', 'Metálico, con ventilación, detrás de la cocina', 1, 0, PLANO);
     r('envase-gas', 'Balones de 45 kg vacíos', 'Uno en uso y otro de reserva', 2, 0, PLANO);
     r('regulador-gas', 'Regulador, flexibles y llaves', '', 1, 0, EST);
-    r('cobre-gas', 'Cañería de cobre', 'Por fuera, del gabinete a la logia', largo, 10, PLANO);
+    r('cobre-gas', 'Cañería de cobre', 'Por fuera, de los balones al calefont', largo, 10, PLANO);
     mo('inst-calefont', 'Instalar el calefont', '', 1, EST);
     mo('inst-gas', 'Red de gas y declaración TC6', 'Incluye el radier del gabinete', 1, EST);
   }
@@ -404,7 +406,7 @@ export function lista(m) {
   mo('mo-respaldo', 'Tablero de respaldo y conexión de las baterías', 'Estufa, refrigerador, internet, luces y bomba de agua', 1, EST);
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
-  mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa (90 m³, cálculo propio con las fotos) y sacar 20 cm de tierra del bosque. Supone que la tierra se queda en la parcela', 90 + (k.planta + k.ext.terraza) * RELLENO, EST);
+  mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa (90 m³, cálculo propio con las fotos) y sacar 20 cm de tierra del bosque. La tierra se queda en la parcela', 90 + (k.planta + k.ext.terraza) * RELLENO, EST);
   if (ll) {
     const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + Math.abs(este.at(-2)[0] - ll.canaletas[1].bajadas[0][0]);
     mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);
