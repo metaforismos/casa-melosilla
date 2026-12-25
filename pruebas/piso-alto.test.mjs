@@ -124,13 +124,23 @@ for (const m of altas) {
     assert.ok(m.plantas.alto <= m.terreno.piso, 'no tapan las ventanas');
   });
 
-  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo, la viga de fierro del living y cómo se abren tres ventanas`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas y cómo se abren tres ventanas`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E')); x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }
+
+test('Dormitorio de visitas: TV centrada frente a la cama, con su enchufe detrás, sin topar la puerta ni a quien pasa por los pies', () => {
+  for (const m of altas) {
+    const [a, b, c, d] = m.recintos.find((r) => r.id === 'dorm-3').rects[0], suyos = m.muebles.filter((q) => q.rect[0] >= a && q.rect[2] <= c && q.rect[1] >= b && q.rect[3] <= d), tv = suyos.find((q) => q.tipo === 'tv'), cama = suyos.find((q) => q.tipo === 'cama').rect, [x0, y0, x1, y1] = tv.rect;
+    assert.ok(Math.abs((y0 + y1) / 2 - (cama[1] + cama[3]) / 2) < 1e-9, 'al centro de la cama'); assert.ok(c - x1 < 0.05 && tv.z[0] >= 1 && x0 - cama[2] >= 0.45, 'colgada, y se pasa por los pies');
+    assert.ok(Math.abs(Math.hypot(y1 - y0, tv.z[1] - tv.z[0]) / 0.0254 - 43) < 1, 'pulgadas');
+    assert.ok(m.electrico.puntos.some((q) => q.tipo === 'enchufe' && q.en[0] === c && q.en[1] > y0 && q.en[1] < y1 && q.alto > tv.z[0] && q.alto < tv.z[1]), 'enchufe detrás');
+    const p = m.muros.find((w) => w.id === 'pasillo-frente').vanos.find((v) => v.recinto === 'Dormitorio 3'); assert.ok(y0 >= b + p.a - p.de + 0.3, 'la puerta abre sin toparla');
+  }
+});
 
 test('La viga de fierro del living queda oculta, no topa un foco y sus postes caben en los muros, lejos de puertas y ventanas', () => {
   for (const m of altas.filter((q) => q.vigas.apoyo)) {

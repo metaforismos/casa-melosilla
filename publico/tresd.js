@@ -29,7 +29,7 @@ function relieve(h, t) {
   return t;
 }
 /** Tablas de `paso` metros con su veta, su nudo y su propio tono; con `veta` en cero, planchas lisas de zinc. La textura va en metros. */
-function tablas(base, junta, paso = 0.18, veta = 1, largo = 0) { // `largo`: tablas de ese largo, con su junta corrida al azar
+function tablas(base, junta, paso = 0.18, veta = 1) {
   const n = 8, l = 1024, c = document.createElement('canvas'), r = azar(Math.round(paso * 1000) + 7), h = alturas(l), r2 = azar(Math.round(paso * 1000) + 31);
   c.width = c.height = l;
   const g = c.getContext('2d'), w = l / n;
@@ -46,10 +46,9 @@ function tablas(base, junta, paso = 0.18, veta = 1, largo = 0) { // `largo`: tab
     if (veta) { h.fillStyle = '#000'; h.fillRect(x, 0, 5, l); } else { const q = h.createLinearGradient(x, 0, x + 26, 0); q.addColorStop(0, '#808080'); q.addColorStop(0.27, '#fff'); q.addColorStop(0.73, '#fff'); q.addColorStop(1, '#808080'); h.fillStyle = q; h.fillRect(x, 0, 26, l); }
     if (veta) { g.fillStyle = junta; g.fillRect(x, 0, 5, l); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 5, 0, 2, l); } else { g.fillStyle = junta; g.fillRect(x, 0, 11, l); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 11, 0, 5, l); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 16, 0, 9, l); }
   }
-  if (largo) { g.fillStyle = junta; h.fillStyle = '#000'; for (let i = 0; i < n; i++) { const y = r() * (l - 4); g.fillRect(i * w, y, w, 3); h.fillRect(i * w, y, w, 3); } }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1 / (paso * n), 1 / (largo || paso * n)); t.userData.metros = true;
+  t.repeat.set(1 / (paso * n), 1 / (paso * n)); t.userData.metros = true;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return relieve(h, t);
@@ -78,6 +77,43 @@ const porcelanato = (base, junta, w, h) => tela(w * 2, base, (g, l, r, alto) => 
   for (let i = 0; i < 16000; i++) { const [u, v, t] = [r() * l, r() * l, r()]; g.fillStyle = `rgba(${t < 0.5 ? '92,80,74' : '255,252,248'},${0.05 + r() * 0.1})`; g.fillRect(u, v, 1.4, 1.4); z.fillStyle = t < 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.16)'; z.fillRect(u, v, 2, 2); }
   for (const [q, color] of [[g, junta], [z, '#4a4a4a']]) { q.fillStyle = color; for (let i = 0; i <= 2; i++) q.fillRect(i * a - 1.3, 0, 2.6, l); for (let j = 0; j <= n; j++) q.fillRect(0, j * b - 1.3, l, 2.6); }
 });
+/**
+ * Piso de la casa: gres Klipen Maderato Almendro mate (KPG-10-1197), 20 × 120 cm, medido en la foto de MK (25-dic). Cuatro estampas que se giran, como salen de la caja: veta que rodea los nudos,
+ * manchas pardas y rizos claros. Es liso: solo se hunde la junta, de 3 mm. Entre filas las tablas se corren 20 cm, lo máximo que pide MK para un gres hecho en América (viene de Perú).
+ */
+const CORRE = [0, 1, 2, 1, 2, 3, 4, 3, 4, 5, 0, 5]; // de a 20 cm; la última fila calza con la primera
+const gres = () => tela(2.4, '#a9967c', (g, l, r, alto) => {
+  const N = 256, dado = Float32Array.from({ length: N * N }, r), W = Math.round(l / 2), H = Math.round(l / 12), junta = (0.003 * l) / 2.4, z = alto();
+  const ruido = (x, y) => { const a = Math.floor(x), b = Math.floor(y); let u = x - a, v = y - b; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); const i = a & 255, j = (b & 255) * N, i1 = (a + 1) & 255, j1 = ((b + 1) & 255) * N; return (dado[j + i] * (1 - u) + dado[j + i1] * u) * (1 - v) + (dado[j1 + i] * (1 - u) + dado[j1 + i1] * u) * v; };
+  const paso = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Los nudos de cada estampa, en centímetros: a lo largo, a lo ancho y porte.
+  const estampas = [[[64, 14, 0.95], [37, 6, 0.4], [1, 9, 0.6]], [[90, 4, 0.7]], [[29, 2, 0.6], [103, 14, 0.5]], [[50, 18, 0.45]]].map((nudos, n) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), a = q.createImageData(W, H), d = a.data, o = n * 61.7;
+    for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i += 4) {
+      const x = (k / W) * 120, y = (j / H) * 20; let v = y + (ruido(x * 0.035 + o, y * 0.09 + o) - 0.5) * 3, mancha = 0, cerca = 0;
+      for (const [nx, ny, t] of nudos) { const u = (x - nx) / (15 * t + 4), w = (y - ny) / (2.6 * t + 1), e = Math.exp(-u * u); v += e * 1.8 * t * Math.tanh(w); cerca = Math.max(cerca, Math.exp(-u * u * 0.35 - w * w * 0.12)); mancha = Math.max(mancha, t ** 0.4 * Math.exp(-u * u * 2.6 - w * w * 0.9)); }
+      const ancha = ruido(x * 0.045 + o, v * 0.55 + o) * 0.6 + ruido(x * 0.11 + o, v * 1.5) * 0.4, fibra = ruido(x * 0.4 + o, v * 5.5), fina = ruido(x * 1.1, v * 15 + o);
+      const oscuro = paso(0.42, 0.85, ancha) * 0.42 + paso(0.55, 0.95, fibra) * 0.2 + paso(0.6, 1, fina) * 0.16 + (mancha > 0.04 ? paso(0.12, 1, mancha + (fibra - 0.5) * 0.35 + (ancha - 0.5) * 0.7) * 1.1 : 0);
+      const rizo = cerca < 0.1 ? 0 : paso(0.55, 0.95, Math.sin(v * 4.4 + ruido(x * 0.2 + o, y * 0.7) * 11)) * paso(0.1, 0.5, cerca) * paso(0.35, 0.6, ruido(x * 0.07 + 9, y * 0.3 + o)), claro = paso(0.45, 0.1, ancha) * 0.45 + paso(0.4, 0.05, fibra) * 0.25 + rizo * 0.8;
+      const t = Math.min(1, oscuro), s = Math.min(1, claro) * (1 - t);
+      d[i] = 175 - 50 * t + 18 * s; d[i + 1] = 156 - 50 * t + 20 * s; d[i + 2] = 130 - 48 * t + 23 * s; d[i + 3] = 255;
+    }
+    q.putImageData(a, 0, 0); return c;
+  });
+  // Se dibuja acostado y queda parado: las tablas corren a lo largo de la textura.
+  g.setTransform(0, 1, 1, 0, 0, 0); z.setTransform(0, 0.5, 0.5, 0, 0, 0);
+  const h = l / 12; let antes = -1;
+  CORRE.forEach((c, j) => { for (const i of [0, 1]) {
+    let n; do n = Math.floor(r() * 4); while (n === antes); antes = n;
+    const x = ((c / 12 + i / 2) % 1) * l, vuelta = r() < 0.5, tono = (r() - 0.5) * 0.09;
+    for (const u of x + l / 2 > l ? [x, x - l] : [x]) {
+      g.save(); g.translate(u + l / 4, (j + 0.5) * h); if (vuelta) g.rotate(Math.PI); g.drawImage(estampas[n], -l / 4, -h / 2, l / 2, h);
+      g.fillStyle = tono > 0 ? `rgba(255,248,236,${tono})` : `rgba(74,56,36,${-tono})`; g.fillRect(-l / 4, -h / 2, l / 2, h); g.restore();
+    }
+    for (const [q, color] of [[g, '#7d6b53'], [z, '#3c3c3c']]) { q.fillStyle = color; q.fillRect(x - junta / 2, j * h, junta, h); if (x === 0) q.fillRect(l - junta / 2, j * h, junta / 2, h); }
+  } });
+  for (const [q, color] of [[g, '#7d6b53'], [z, '#3c3c3c']]) { q.fillStyle = color; for (let j = 0; j <= 12; j++) q.fillRect(0, j * h - junta / 2, l, junta); }
+}, 2048);
 /** Grano fino de hormigón o estuco, también en metros. */
 function grano(base, fuerza = 0.1) {
   const l = 512, c = document.createElement('canvas'), r = azar(91), h = alturas(l);
@@ -139,7 +175,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#444c4f', '#1f2527', 0.2, 0), roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), blanco: mate('#f3f0ea'), cubierta: mate('#ffffff', { map: girada(tablas('#55625f', '#3a4341', 0.2, 0)), side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, ...brilla(0.7) }),
-    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#ffffff', { map: tablas('#a3907a', '#6f604e', 0.2, 1, 1.2), roughness: 0.6, ...brilla(0.3) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#d0d5dc', { map: porcelanato('#cdc3be', '#a39a94', 0.6, 0.3), roughness: 0.82 }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
+    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#f6e7d0', { map: gres(), roughness: 0.7, ...brilla(0.2) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#d0d5dc', { map: porcelanato('#cdc3be', '#a39a94', 0.6, 0.3), roughness: 0.82 }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.06, ...brilla(1.1) }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#14202f', { roughness: 0.12, metalness: 0.6, ...brilla(1) }), marco: mate('#2b3230', { roughness: 0.45, metalness: 0.4, ...brilla(0.6) }), puerta: mate('#ffffff', { map: tablas('#b98a55', '#7c5429', 0.12) }), vidrio: conLuzReal(new THREE.MeshPhysicalMaterial({ color: '#2c3f3d', transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false, ior: 2.3, ...brilla(5) }), 'ventana'), // `ior`: de frente refleja como un termopanel, con sus cuatro caras traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#ffffff', { map: tablas('#c69d68', '#a87f4d', 0.3), roughness: 0.6 }), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#fafafa', { roughness: 0.2, ...brilla(0.6) }), oscuro: mate('#23302d'), auto: mate('#9aa4a7', { roughness: 0.28, metalness: 0.6, ...brilla(1) }), autoVidrio: mate('#1d2426', { roughness: 0.06, ...brilla(1.2) }),
     canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), fibro: mate('#cfd0cb', { roughness: 0.85 }), tubo: mate('#8f979a', { roughness: 0.3, metalness: 0.55, ...brilla(0.7) }), ranura: mate('#7d807b'), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
