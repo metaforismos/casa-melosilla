@@ -65,6 +65,34 @@ function tela(metros, base, dibuja, l = 1024) {
 const tablaPintada = (paso) => tela(paso * 8, '#f4f2ec', (g, l, r, alto) => { const h = alto(), r2 = azar(53); for (let i = 0; i < 8; i++) { const y = (i * l) / 8; h.fillStyle = gris(128 + (r2() - 0.5) * 10); h.fillRect(0, y, l, l / 8); h.fillStyle = '#2c2c2c'; h.fillRect(0, y, l, 6); g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '120,110,95'},${0.02 + r() * 0.035})`; g.fillRect(0, y, l, l / 8); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, y + 6, l, 3); g.fillStyle = '#a9a59b'; g.fillRect(0, y, l, 4); g.fillStyle = '#cfcbc1'; g.fillRect(0, y + 4, l, 2); } });
 const maderaLisa = (base, veta) => tela(1.3, base, (g, l, r) => { for (let i = 0; i < 190; i++) { const x = r() * l, d = (r() - 0.5) * 26; g.strokeStyle = `rgba(${r() < 0.6 ? veta : '255,238,208'},${0.03 + r() * 0.07})`; g.lineWidth = 0.8 + r() * 3; for (const k of [-l, 0, l]) { g.beginPath(); g.moveTo(x + k, 0); g.bezierCurveTo(x + k + d, l * 0.33, x + k - d, l * 0.66, x + k, l); g.stroke(); } } });
 const palmetas = (base, junta, w, h) => tela(w * 2, base, (g, l, r, alto) => { const f = (w * 2) / h, a = l / 2, b = l / f, z = alto(); z.strokeStyle = '#4a4a4a'; z.lineWidth = 4; for (let j = 0; j < f; j++) for (let i = -1; i < 2; i++) { const x = i * a + (j % 2 ? a / 2 : 0), y = j * b; g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '70,60,48'},${r() * 0.05})`; g.fillRect(x, y, a, b); g.strokeStyle = junta; g.lineWidth = 3; g.strokeRect(x, y, a, b); z.strokeRect(x, y, a, b); } });
+/** Pastelón de gravilla lavada (San Carlos Piedra Serena, el que marcó Andrés): piezas de `lado` metros con piedras redondas de 1 a 3 cm a la vista. Los colores salen de la foto de la tienda. */
+const PIEDRAS = ['#524d5a', '#75585a', '#6a4042', '#453540', '#6a4042', '#7f757c', '#9e6a60', '#676571', '#75585a', '#a69390', '#8f504a', '#9d7f7a', '#453540', '#ba8a77', '#c0a69b', '#a8583a', '#46566c', '#6b7258', '#8d7148', '#d3c4b0'];
+const gravillaLavada = (lado, n = 2) => tela(lado * n, '#a5a5aa', (g, l, r, alto) => {
+  const h = alto(), u = l / (lado * n), pieza = l / n, borde = 0.002 * u, junta = 0.004 * u;
+  for (let i = 0; i < l * 14; i++) { const v = r(); g.fillStyle = v < 0.5 ? `rgba(70,68,78,${r() * 0.3})` : `rgba(225,225,230,${r() * 0.3})`; g.fillRect(r() * l, r() * l, 1 + r() * 2, 1 + r() * 2); } // arena del hormigón
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const [x0, y0] = [a * pieza, b * pieza], celda = 0.03 * u, cols = Math.ceil(pieza / celda) + 2, puestas = Array.from({ length: cols * cols }, () => []);
+    // De las piedras grandes a las chicas: cada una cae donde no topa con las que ya están.
+    for (const [mm, veces] of [[13, 220], [11, 700], [9, 1700], [7, 2600], [5, 3000], [3.2, 2200]]) for (let i = 0; i < veces; i++) {
+      const k = (mm / 1000) * u * (0.88 + r() * 0.24), chata = 0.54 + r() * 0.36, giro = r() * 3.1416, m = borde + junta / 2 + k, x = x0 + m + r() * (pieza - 2 * m), y = y0 + m + r() * (pieza - 2 * m), radio = k * (0.5 + chata / 2);
+      const casilla = Math.floor((x - x0) / celda) + 1 + (Math.floor((y - y0) / celda) + 1) * cols; let topa = false;
+      for (let v = -1; v < 2 && !topa; v++) for (let w = -1; w < 2 && !topa; w++) for (const q of puestas[casilla + v * cols + w] ?? []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < (q[2] + radio + 0.0003 * u) ** 2) { topa = true; break; }
+      if (topa) continue;
+      puestas[casilla].push([x, y, radio]);
+      const lados = Array.from({ length: 7 }, (_, j) => { const t = (j / 7) * 6.2832, e = 0.88 + r() * 0.2; return [Math.cos(t) * k * e, Math.sin(t) * k * chata * e]; }), medio = (j) => { const [p, q] = [lados[j % 7], lados[(j + 1) % 7]]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+      const luz = r() - 0.5;
+      for (const q of [g, h]) {
+        q.save(); q.translate(x, y); q.rotate(giro); q.beginPath(); q.moveTo(...medio(6)); for (let j = 0; j < 7; j++) q.quadraticCurveTo(...lados[j], ...medio(j)); q.closePath();
+        if (q === h) { const c = h.createRadialGradient(0, 0, 0, 0, 0, k); c.addColorStop(0, '#dcdcdc'); c.addColorStop(0.55, '#cfcfcf'); c.addColorStop(1, '#8c8c8c'); h.fillStyle = c; h.fill(); } else {
+          g.fillStyle = PIEDRAS[Math.floor(r() * PIEDRAS.length)]; g.fill(); g.fillStyle = luz > 0 ? `rgba(255,246,235,${luz * 0.3})` : `rgba(20,14,20,${-luz * 0.35})`; g.fill(); g.strokeStyle = 'rgba(40,34,40,.28)'; g.lineWidth = 1; g.stroke();
+          if (k > 0.008 * u) { g.clip(); const pinta = r() < 0.45; for (let j = 0; j < (pinta ? 9 : 3); j++) { g.fillStyle = `rgba(${pinta ? '235,222,205' : '30,24,30'},${0.12 + r() * 0.3})`; g.fillRect((r() - 0.5) * 2 * k, (r() - 0.5) * 2 * k * chata, 1 + r(), 1 + r()); } }
+        }
+        q.restore();
+      }
+    }
+  }
+  for (let a = 0; a <= n; a++) for (const [q, color] of [[g, '#5f5b5a'], [h, '#3c3c3c']]) { q.fillStyle = color; q.fillRect(a * pieza - junta / 2, 0, junta, l); q.fillRect(0, a * pieza - junta / 2, l, junta); }
+}, 512 * n);
 /** Grano fino de hormigón o estuco, también en metros. */
 function grano(base, fuerza = 0.1) {
   const l = 512, c = document.createElement('canvas'), r = azar(91), h = alturas(l);
@@ -129,7 +157,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
 
   const M = {
     tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#444c4f', '#1f2527', 0.2, 0), roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), blanco: mate('#f3f0ea'), cubierta: mate('#ffffff', { map: girada(tablas('#55625f', '#3a4341', 0.2, 0)), side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, ...brilla(0.7) }),
-    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#ffffff', { map: tablas('#a3907a', '#6f604e', 0.2, 1, 1.2), roughness: 0.6, ...brilla(0.3) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#ffffff', { map: tablas('#b99a72', '#4e3a26', 0.14) }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
+    piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#ffffff', { map: tablas('#a3907a', '#6f604e', 0.2, 1, 1.2), roughness: 0.6, ...brilla(0.3) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#cfd0d1', { map: gravillaLavada(0.5) }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.06, ...brilla(1.1) }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#14202f', { roughness: 0.12, metalness: 0.6, ...brilla(1) }), marco: mate('#2b3230', { roughness: 0.45, metalness: 0.4, ...brilla(0.6) }), puerta: mate('#ffffff', { map: tablas('#b98a55', '#7c5429', 0.12) }), vidrio: conLuzReal(new THREE.MeshPhysicalMaterial({ color: '#2c3f3d', transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false, ior: 2.3, ...brilla(5) }), 'ventana'), // `ior`: de frente refleja como un termopanel, con sus cuatro caras traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#ffffff', { map: tablas('#c69d68', '#a87f4d', 0.3), roughness: 0.6 }), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#fafafa', { roughness: 0.2, ...brilla(0.6) }), oscuro: mate('#23302d'), auto: mate('#9aa4a7', { roughness: 0.28, metalness: 0.6, ...brilla(1) }), autoVidrio: mate('#1d2426', { roughness: 0.06, ...brilla(1.2) }),
     canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), fibro: mate('#cfd0cb', { roughness: 0.85 }), tubo: mate('#8f979a', { roughness: 0.3, metalness: 0.55, ...brilla(0.7) }), ranura: mate('#7d807b'), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
