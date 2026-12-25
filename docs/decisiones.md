@@ -58,7 +58,8 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 3. Baño de la suite con puerta normal que abre hacia adentro, no corredera (V10).
 4. Tina en el baño de la suite y shower door en el otro (V27). **La tina, de 1,80 m** (V32): Carla quiere darse baños de tina.
 5. Zinc negro por fuera (V10).
-6. Tres dormitorios y la oficina, que puede ser el cuarto (V08).
+6. Tres dormitorios y la oficina, que puede ser el cuarto (V08). **El dormitorio 3 y el estudio se quedan los dos** (Andrés, 25-dic: «son cosas distintas»): con visitas, el estudio le permite trabajar o tener reuniones, o recibir a dos visitas mientras él trabaja en la terraza. No volver a proponer juntarlos.
+    - De los ahorros de `revision/optimizaciones.md`, Andrés tomó **solo el del policarbonato** (V52). Los demás no se dibujan ni se vuelven a proponer.
 7. **Paredes interiores de tablas horizontales de 5 pulgadas pintadas blancas** (V31). Los cielos siguen lisos. Propuesta mía, por confirmar: cerámica en vez de tabla en la ducha, la tina y el muro del mesón, y el yeso-cartón se mantiene detrás por el fuego y el ruido.
 8. **Puertas lisas** (V31; desde la V48 van escondidas, punto 22): «no se distinguen bien al tener muchas lineas de madera». Hoja de madera sin tablas, marco y manilla negra.
 9. **El dormitorio 2 es el dormitorio de Alicia** (V32): cama de 1,05 × 2,00 m con el respaldo hacia el living y un escritorio. Al abrir la puerta, la cama no se ve atravesada; feng shui «en lo posible». **Es más grande que el dormitorio 3** (V33): «es importante que alicia tenga más espacio, juguetes, etc.».

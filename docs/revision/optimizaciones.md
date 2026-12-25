@@ -1,6 +1,8 @@
 # Dónde se puede ahorrar en la V51 (25-dic-2026)
 
-Andrés pidió buscar todas las optimizaciones de recursos posibles: materiales, decisiones constructivas y tamaños. **Es un análisis: no hay nada decidido ni dibujado**, salvo el techo de la terraza: el mismo día Andrés lo pasó de vidrio a policarbonato acanalado en otra sesión, que dibuja la V52. Por eso B1 quedó superado y está fuera de las sumas.
+> **Decidido el 25-dic: Andrés toma solo el ahorro del policarbonato (V52).** El dormitorio 3 y el estudio se quedan los dos. El resto queda como referencia.
+
+Andrés pidió buscar todas las optimizaciones de recursos posibles: materiales, decisiones constructivas y tamaños. Andrés pasó el techo de la terraza el mismo día de vidrio a policarbonato acanalado, en la V52. Por eso B1 quedó superado y está fuera de las sumas.
 
 Cifras con IVA y **sin** imprevistos, salvo donde se indica; para compararlas con el total de la obra, sumarles 12 %. Se recalculan con `calculos/optimizacion/`. «Estimado» quiere decir que el precio nuevo lo supuse yo, sin cotización.
 
@@ -63,7 +65,9 @@ Con todo zinc la cocina baja hasta 17 % de su luz en junio: no conviene. Sirve t
 
 ## C. Tamaño: la casa de 15,24 × 9 m
 
-1. **El dormitorio 3 y el estudio hacen lo mismo**: los dos tienen cama de visita. Sin el dormitorio 3 ni el baño de visitas la casa pasa de 167 a 142 m² por fuera y baja **$15,1 M**.
+**Descartado por Andrés (25-dic):** «son cosas distintas». Con visitas, el estudio le permite trabajar o tener reuniones.
+
+1. El dormitorio 3 y el estudio tienen los dos cama de visita. Sin el dormitorio 3 ni el baño de visitas la casa pasa de 167 a 142 m² por fuera y baja **$15,1 M**.
 2. De eso, el baño de visitas solo son $1,9 M.
 3. El corte del cerro también se acorta 2,76 m.
 4. Se pierde: una pieza (si Alicia lleva invitados y hay visitas, el estudio no alcanza), el baño de visitas y 1,7 m de mesón, que queda de 4,6 m más la isla. El estudio queda 0,5 m más angosto (2,76 m) y su escritorio de 3,18 m no cabe.
