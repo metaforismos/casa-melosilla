@@ -108,10 +108,47 @@ export const perfiles = ({ rect: [a, b, c, d], modulos }, caida = 'y') => { cons
  * Mientras la casa no tenga lugar en una parcela, la pendiente es la de la 32 en el plano de venta (24 m en 100 m).
  */
 export function altoTerreno(m, y, x) {
-  const { pendiente = 0.24, inicio = -1.6, curva = 3, corte } = m.terreno ?? {};
-  const d = Math.max(0, inicio - y), h = pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2);
+  const { pendiente = 0.24, inicio = -1.6, curva = 3, corte, piso = 0 } = m.terreno ?? {}; // `piso`: cuánto sube la casa sobre el plano del frente
+  const d = Math.max(0, inicio - y), h = pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2) - piso;
   // Donde la casa entra en el cerro, el terreno se corta: plano hasta 1 m de lo construido y después un talud. Sin `x` se pide el terreno natural.
-  return h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
+  const queda = h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
+  return piso && x !== undefined ? Math.max(queda, ...m.exterior.filter((e) => ['autos', 'acceso'].includes(e.tipo)).map((e) => relleno(e, x, y))) : queda;
+}
+/** Cuánto baja una zona de afuera en rampa (`baja`, en metros, de atrás hacia el frente) hasta la línea `y`. */
+export const desnivel = ({ rect: [, b, , d], baja = 0 }, y) => (baja ? -baja * Math.min(1, Math.max(0, (y - b) / (d - b))) : 0);
+/** Tierra que se pone bajo los autos y su rampa cuando la casa va en alto: 30 cm parejos alrededor y después un talud de 45°. */
+const relleno = (e, x, y) => { const [a, b, c, d] = e.rect; return desnivel(e, y) - Math.max(0, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) - 0.3); };
+
+/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, vigas, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
+export function piezasPiso(m) {
+  const { pilotes: p, baranda: q, escalera: s } = m, base = -m.alturas.losa, l = [];
+  const pieza = (es, r, z0, z1, mat = 'marco', r1 = r) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es });
+  if (p) {
+    const [x0, x1] = [p.x[0], p.x.at(-1)], k = p.lado / 2, [va, vh] = p.viga, suelo = (y) => altoTerreno(m, y) + base;
+    pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
+    pieza('viga', [x0 - k, p.y - va / 2, x1 + k, p.y + va / 2], base - vh, base);
+    for (const x of p.x) {
+      pieza('viga', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base);
+      pieza('dado', [x - p.dado / 2, p.y - p.dado / 2, x + p.dado / 2, p.y + p.dado / 2], suelo(p.y) - 0.3, suelo(p.y) + 0.1, 'bloque');
+      pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh);
+    }
+  }
+  if (q) for (const [a, b, c, d] of q.tramos) { // tramos rectos por el borde: pasamanos, larguero abajo, postes y barrotes verticales
+    const h = b === d, largo = h ? c - a : d - b, e = 0.02, r = (u, v, g = e) => (h ? [a + u, b - g, a + v, b + g] : [a - g, b + u, a + g, b + v]), n = Math.max(1, Math.round(largo / 1.5)), v = Math.ceil(largo / q.cada);
+    pieza('baranda', r(0, largo, 0.025), q.alto - 0.04, q.alto); pieza('baranda', r(0, largo, 0.012), 0.06, 0.085);
+    for (let i = 0; i <= n; i++) { const u = (largo - 0.04) * (i / n); pieza('baranda', r(u, u + 0.04), -0.02, q.alto - 0.04); }
+    for (let i = 1; i < v; i++) { const u = (largo * i) / v; pieza('barrote', r(u - 0.006, u + 0.006, 0.006), 0.085, q.alto - 0.04); }
+  }
+  if (s) {
+    const { rect: [a, b, c, d], peldanos: n } = s, suelo = altoTerreno(m, d) + base, alto = (-0.02 - suelo) / n, paso = (d - b) / (n - 1), y = (i) => b + i * paso;
+    for (let i = 0; i < n - 1; i++) pieza('peldano', [a, y(i), c, y(i + 1) + 0.02], -0.02 - alto * (i + 1) - 0.04, -0.02 - alto * (i + 1), 'terraza');
+    for (const x of [a, c - 0.05]) pieza('zanca', [x, d - 0.2, x + 0.05, d], suelo, -0.02 - alto - 0.04, 'marco', [x, b, x + 0.05, b + 0.2]);
+    for (const x of [a, c - 0.04]) { // pasamanos inclinado, con un poste abajo
+      pieza('baranda', [x, d - 0.06, x + 0.04, d], suelo + 0.9, q.alto, 'marco', [x, b, x + 0.04, b + 0.06]); pieza('baranda', [x, d - 0.04, x + 0.04, d], suelo, suelo + 0.93);
+      for (let i = 0; i < n - 1; i++) for (const f of [0.25, 0.75]) { const yy = y(i) + paso * f, t = (yy - b) / (d - b); pieza('barrote', [x + 0.014, yy - 0.006, x + 0.026, yy + 0.006], -0.02 - alto * (i + 1), q.alto + (suelo + 0.9 - q.alto) * t); }
+    }
+  }
+  return l;
 }
 /** ¿El árbol sigue en pie con la casa hecha? Desde que llevan `destino` (V50) manda eso; antes, los que topaban con la obra (`choca`) no iban. */
 export const seQueda = (a) => (a.destino ? a.destino === 'se queda' : !a.choca);
@@ -353,7 +390,15 @@ export function proyectar(m, vista) {
     }
   }
 
-  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m)]) {
+  // Con el piso en alto se ven el canto de la terraza y lo que la sostiene; mirando desde el cerro, el suelo lo tapa.
+  const enAlto = m.terreno?.piso && !(eje === 'y' && hacia > 0 && altoTerreno(m, pos) > -0.05);
+  if (m.terreno?.piso) for (const e of m.exterior) {
+    const { rect: [a, b, c, d] } = e, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1)), z = (l) => desnivel(e, eje === 'x' ? l : pos) - 0.02;
+    if (Math.max(hondo(q0), hondo(q1)) <= 0) continue;
+    if (cerca < 0) cortado.push({ clase: 'losa-cortada', pts: P([[l0, z(l0) - losa + 0.02], [l1, z(l1) - losa + 0.02], [l1, z(l1)], [l0, z(l0)]]) });
+    else if (e.tipo === 'terraza' && enAlto) lejos.push({ clase: 'zocalo', hondo: cerca, pts: rectP(l0, l1, -losa, -0.02) });
+  }
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
     const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };

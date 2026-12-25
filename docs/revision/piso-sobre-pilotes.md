@@ -1,6 +1,6 @@
 # Subir el piso y apoyar la casa en pilotes (idea de Franklin, 25-dic-2026)
 
-**Nada decidido ni dibujado.** Sale de los comentarios de Franklin por WhatsApp a Andrés.
+**Dibujado como prueba, sin decidir:** V53 de prueba (`modelo/v53p.json`), en https://casa-melosilla.up.railway.app/?version=v53p. Andrés: «sí, dibuja la versión con el piso 1 m más arriba»; a Franklin le escribió «me gusta bastante». Sale de los comentarios de Franklin por WhatsApp a Andrés.
 
 ## Qué dijo Franklin
 1. Hay que sostener la tierra con contención: «eso haremos».
@@ -42,10 +42,28 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 3. **Menos destrucción del cerro: cierto.** De 471 a 220 m³ con +1 m, y a 65 con +2 m.
 4. **Altura: cierto**, con el costo de los escalones y la baranda.
 
+### Tercer mensaje: pilotes y radier mezclados, y los árboles
+1. Andrés le preguntó si habría «partes con pilotes y otras directo a radier» según la pendiente: «Así mismo. De igual forma decide la curva de valores». **Es lo que dibuja la V53 de prueba.**
+2. «Hacer radier y hacer pilotes no siempre uno es más económico que el otro»: calza con la tabla de arriba.
+3. «Con pilote podemos meter los árboles en la casa. Con el radier hay que sacarlos.» **Cierto solo donde el piso queda en el aire.** Con +1 m:
+    - Árbol alto (7): no se salva así. Cae en la parte de atrás de la terraza, donde el cerro pasa 50 cm sobre la base del piso y hay que cortar justo en sus raíces. Para dejarlo, el piso tendría que subir cerca de 1,7 m en vez de 1 (su lugar tiene ±2,5 m de error, así que puede ser menos o mucho más), o bajar el fondo de la terraza. Además habría que abrirle paso en el techo de policarbonato, y queda a 90 cm del muro de la casa.
+    - Árbol delgado (8): queda fuera, a 1,7 m de la terraza. Se puede dejar con o sin pilotes.
+    - Arbustos 5 y 6: caen bajo dormitorios y Andrés ya decidió sacarlos.
+    - Dentro de la casa no conviene ninguno: el tronco crece y se mueve, y el paso por el techo es una gotera. En la terraza sí se puede, con holgura.
+
+## Lo que mostró el dibujo (V53 de prueba)
+1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
+2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre ocho pilotes.
+3. Con talud de 45° se sacan 360 m³ en vez de 780.
+4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
+5. **Las ventanas de salida de los dormitorios del frente quedan a cerca de 1,9 m del suelo**: hace falta un peldaño o una plataforma afuera. Sin dibujar.
+6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
+7. Falta: cierre del espacio de abajo, aislación del piso por debajo, y rehacer cantidades y costo.
+
 ## Con qué choca
 1. «Un piso, integrada a la ladera, sin escalones» (`decisiones.md`, «Idea de la casa» 1).
 2. El plano del frente para la piscina queda más abajo que el living: con +2 m, a 2 m.
-3. La terraza y los autos van a nivel con la casa. Falta decidir si suben también (rampa, relleno, baranda) o si quedan abajo con escalera. **No está en las cifras.**
+3. La terraza y los autos van a nivel con la casa. Falta decidir si suben también (rampa, relleno, baranda; así está en la V53 de prueba) o si quedan abajo con escalera. **No está en las cifras.**
 
 ## A favor, además de la plata
 1. El agua que baja del cerro pasa por debajo en vez de chocar con el muro del fondo, y la casa queda más alta que el cauce.

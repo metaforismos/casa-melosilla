@@ -172,3 +172,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V50 | La casa de la V49 contra el cerro, desde el árbol gris. Árboles numerados en el mapa y el cauce que se rellena. |
 | V51 | Living, comedor y cocina de 7,20 m en vez de 8,20: la casa queda de 18 × 9 m. Mesa para seis, isla de 1,55 m y ventanas del frente de 2,10 m, simétricas con la estufa. |
 | V52 | Techo de la terraza de policarbonato acanalado opal en vez de vidrio, con zinc a los dos lados del fuego. |
+| V53 de prueba (`v53p`) | **Sin decidir.** La V52 con el piso 1 m más arriba (idea de Franklin): atrás apoyada en el cerro, adelante sobre pilotes de fierro; autos y terraza suben con la casa, con rampa, baranda y escalera. |

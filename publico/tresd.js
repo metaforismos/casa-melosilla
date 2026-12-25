@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { MARCO, tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { MARCO, tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -596,6 +596,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   function ladera(m) {
     const inicio = m.terreno?.inicio ?? -1.6, corta = !!m.terreno?.corte, v = [], ix = [], ys = [], xs = [];
     if (corta) for (let y = inicio; y > -9; y -= 0.4) ys.push(y);
+    if (m.terreno?.piso) { const fin = Math.max(...m.exterior.map((e) => e.rect[3])) + 2; for (let y = inicio + 0.4; y < fin; y += 0.4) ys.unshift(y); } // la rampa de los autos va más allá del cerro
     const y0 = corta ? -9 : inicio; for (let j = 0; j <= 60; j++) ys.push(y0 - 110 * (j / 60) ** 2);
     if (corta) { xs.push(-90, -50, -20); for (let x = -12; x <= 50; x += 0.5) xs.push(x); xs.push(60, 80, 115); } else xs.push(-90, 115);
     ys.forEach((y, j) => xs.forEach((x, i) => { const k = j * xs.length + i; v.push(x, altoTerreno(m, y, x) - m.alturas.losa, y); if (i && j) ix.push(k - xs.length - 1, k - xs.length, k - 1, k - xs.length, k, k - 1); }));
@@ -607,10 +608,11 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
 
   /** Bloque que va de un rectángulo a otro más arriba: sirve para muros y para la campana, que se angosta. */
-  function bloque({ r0, r1, z0, z1, mat }) {
-    const v = [[r0, z0], [r1, z1]].flatMap(([[a, b, c, d], z]) => [[a, z, b], [c, z, b], [c, z, d], [a, z, d]]), caras = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])), 3));
+  const bloque = (q) => bloques([q], q.mat);
+  /** Varios bloques del mismo material en una sola malla: una baranda tiene cientos de barrotes. */
+  function bloques(l, mat) {
+    const caras = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(l.flatMap(({ r0, r1, z0, z1 }) => { const v = [[r0, z0], [r1, z1]].flatMap(([[a, b, c, d], z]) => [[a, z, b], [c, z, b], [c, z, d], [a, z, d]]); return caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])); }), 3));
     g.computeVertexNormals();
     return malla(g, M[mat]);
   }
@@ -701,10 +703,10 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       casa.add(caja(a, b, z - h - g, c, d, z - h, M.vaso), caja(a, b, z - agua - 0.01, c, d, z - agua, M.agua, false));
     }
     const suelo = malla(campo, sitio.suelo, false);
-    suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005, 5);
+    suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005 - (m.terreno?.piso ?? 0), 5);
     const entorno = [suelo, ladera(m), sitio.poner(m, paradas(m).filter((q) => q.ancho))];
     casa.add(...entorno);
-    for (const e of m.exterior) { const [a, b, c, d] = e.rect; casa.add(caja(a, b, -losa, c, d, e.tipo === 'jardin' ? -losa + 0.012 : -0.02, e.tipo === 'jardin' ? sitio.pasto : M[e.tipo], false)); }
+    for (const e of m.exterior) { const [a, b, c, d] = e.rect; if (e.baja) { casa.add(inclinada(e.rect, (y) => desnivel(e, y) - 0.02, losa - 0.02, M[e.tipo], false)); continue; } casa.add(caja(a, b, -losa, c, d, e.tipo === 'jardin' ? -losa + 0.012 : -0.02, e.tipo === 'jardin' ? sitio.pasto : M[e.tipo], false)); }
     for (const { en: [x, y], radio, alto } of m.arbustos ?? []) {
       const q = malla(new THREE.IcosahedronGeometry(1, 3), M.mata), h = (alto + losa) / 2, pos = q.geometry.attributes.position;
       // Esfera aplastada hacia un cubo: así se lee como arbusto y no como huevo.
@@ -740,6 +742,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) de({ mueble: q }, () => { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(mueble(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); });
     if (m.quincho) for (const q of partesQuincho(m.quincho)) de({ quincho: true }, () => casa.add(bloque(q)));
+    const sosten = piezasPiso(m); // piso en alto: pilotes, vigas, baranda y escalera
+    de({ piso: true }, () => { for (const mat of ['marco', 'bloque']) { const l = sosten.filter((q) => q.mat === mat); if (l.length) casa.add(bloques(l, mat)); } for (const { r0: [a, b, c, d], z0, z1 } of sosten.filter((q) => q.mat === 'terraza')) casa.add(caja(a, b, z0, c, d, z1, M.terraza)); });
     for (const q of piezasAfuera(m)) de({ afuera: q.es }, () => casa.add(q.tubo ? redondo(q) : bloque(q)));
     if (m.divisor) {
       const { rect: [a, b, c, d], base, alto, fibro = 0 } = m.divisor, cara = (x0, x1, mat) => placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], x0, x1, mat);

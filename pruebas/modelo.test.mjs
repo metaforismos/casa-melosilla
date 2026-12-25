@@ -10,13 +10,13 @@ import { terreno, excavacion, guia } from '../publico/dibujo.js';
 import { ficha, ultima } from '../herramientas/ficha.mjs';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url)));
-const archivos = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)), hoy = leer(`${ultima()}.json`);
+const archivos = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+p?\.json$/.test(f)), hoy = leer(`${ultima()}.json`);
 const cerca = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.006, `${msg}: ${a} ≠ ${b}`);
 const seTopan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
 const pieza = (id) => hoy.recintos.find((r) => r.id === id).rects[0], vano = (id, recinto) => hoy.muros.find((w) => w.id === id).vanos.find((v) => v.recinto === recinto);
 const suyos = (id) => { const [a, b, c, d] = pieza(id); return hoy.muebles.filter(({ rect: [e, f, g, h] }) => e >= a - 0.01 && f >= b - 0.01 && g <= c + 0.01 && h <= d + 0.01); }, uno = (l, tipo) => l.find((q) => q.tipo === tipo).rect;
 
-test('Se guardan las últimas cinco versiones (Andrés)', () => { assert.ok(archivos.length <= 5, `hay ${archivos.length}: borrar la más vieja, queda en git`); });
+test('Se guardan las últimas cinco versiones (Andrés)', () => { const l = archivos.filter((f) => !/p\.json$/.test(f)); assert.ok(l.length <= 5, `hay ${l.length}: borrar la más vieja, queda en git`); /* las de prueba (v53p) no cuentan */ });
 
 /* ---------- Reglas para cada versión ---------- */
 test('Ningún vidrio alto toca una viga', () => {

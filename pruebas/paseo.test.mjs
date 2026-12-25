@@ -7,7 +7,7 @@ import { paradas } from '../publico/tresd.js';
 import { ultima } from '../herramientas/ficha.mjs';
 import { largoCasa } from '../publico/geometria.js';
 
-const versiones = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url))));
+const versiones = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+p?\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(`../modelo/${f}`, import.meta.url))));
 const hoy = versiones.find((m) => m.id === ultima());
 const adentro = (s, [x, y], e = 0) => s.some(([a, b, c, d]) => x > a - e && x < c + e && y > b - e && y < d + e);
 const recinto = (m, id) => m.recintos.find((r) => r.id === id);

@@ -517,8 +517,8 @@ async function cargarVersion(id) {
 }
 async function listar(elegida) {
   const ids = await pedir('/api/versiones'), sel = $('version');
-  sel.replaceChildren(...ids.reverse().map((id) => { const o = crear('option', '', id.toUpperCase()); o.value = id; return o; }));
-  sel.value = ids.includes(elegida) ? elegida : ids[0];
+  sel.replaceChildren(...ids.reverse().map((id) => { const o = crear('option', '', id.toUpperCase().replace(/^(V\d+)P$/, '$1 · prueba')); o.value = id; return o; }));
+  sel.value = ids.includes(elegida) ? elegida : ids.find((id) => /\d$/.test(id)); // una de prueba (v53p) se elige a mano o con ?version=v53p
   return sel.value;
 }
 $('version').onchange = async (e) => { e.target.blur(); est.circuito = null; await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D
@@ -543,7 +543,7 @@ async function latido() {
     else if (s.notas !== a.notas) { est.notas = await pedir('/api/notas'); pintarNotas(); pintarEncima(); }
   } catch { /* servidor apagado: se reintenta en el próximo latido */ }
 }
-await cargarVersion(await listar());
+await cargarVersion(await listar(new URLSearchParams(location.search).get('version')));
 est.notas = await pedir('/api/notas');
 await leerMateriales();
 const sigue = JSON.parse(sessionStorage.getItem('sigue') ?? 'null'), inicial = location.hash.slice(1); sessionStorage.removeItem('sigue');

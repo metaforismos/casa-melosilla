@@ -1,5 +1,5 @@
 // Caminar por el 3D: qué frena el paso y a dónde lleva un clic. Solo cálculo, en metros del plano (x, y) y sin pantalla.
-import { tramo, altoTerreno, cajas, seQueda } from './geometria.js';
+import { tramo, altoTerreno, desnivel, cajas, seQueda } from './geometria.js';
 
 export const OJOS = 1.6; // altura de la mirada sobre el piso
 export const RADIO = 0.3; // lo más cerca que se llega a un muro
@@ -22,6 +22,8 @@ export function solidos(m) {
   for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || ['tina', 'bodega'].includes(q.tipo)) s.push([c.x0, c.y0, c.x1, c.y1]);
   if (m.divisor) s.push(m.divisor.rect);
   if (m.quincho) s.push(m.quincho.rect);
+  for (const [a, b, c, d] of m.baranda?.tramos ?? []) s.push([a - 0.03, b - 0.03, c + 0.03, d + 0.03]);
+  if (m.escalera) { const [a, b, c, d] = m.escalera.rect; s.push([a - 0.02, b, a + 0.04, d], [c - 0.04, b, c + 0.02, d]); } // sus dos pasamanos
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
   for (const { en: [x, y], tronco: t } of (m.arboles ?? []).filter(seQueda)) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);
@@ -62,7 +64,8 @@ export function librar(s, [x, y]) {
 /** Nivel del piso bajo un punto: la casa, las terrazas o el terreno. */
 export function nivel(m, x, y) {
   if (m.cuerpos.some((c) => enRect(c.rect, x, y))) return 0;
-  if (m.exterior.some((e) => e.tipo !== 'jardin' && enRect(e.rect, x, y))) return -0.02;
+  const zona = m.exterior.find((e) => e.tipo !== 'jardin' && enRect(e.rect, x, y)); if (zona) return -0.02 + desnivel(zona, y);
+  if (m.escalera && enRect(m.escalera.rect, x, y)) { const [, b, , d] = m.escalera.rect, abajo = altoTerreno(m, d) - m.alturas.losa; return -0.02 + ((abajo + 0.02) * (y - b)) / (d - b); }
   return altoTerreno(m, y, x) - m.alturas.losa;
 }
 export const bajoTecho = (m, x, y) => m.cuerpos.some((c) => enRect(c.rect, x, y));
