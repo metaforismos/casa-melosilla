@@ -1,6 +1,6 @@
 // La luz de un momento real: dónde está el sol y cuánta luz de día llega a cada muro, piso y cielo de la casa, con sus rebotes.
 // Es cálculo puro, sin pantalla: corre aparte (`dia-obrero.js`) y también en las pruebas. Cielo despejado siempre.
-import { MARCO, tramo, altoVano, altoAutos, paneles, franjasDe, seQueda } from './geometria.js';
+import { MARCO, tramo, altoTecho, altoVano, altoAutos, paneles, franjasDe, seQueda } from './geometria.js';
 
 export const ANCHO = 16, ALTO = 12, TOPE = 3.7; // cada cara de una pieza se calcula en 16 × 12 puntos; los muros, hasta 3,70 m de alto
 export const LUGAR = [-33.3, -71.4]; // Casablanca
@@ -48,10 +48,10 @@ function conMarco(m, v) {
 
 /** Cada rectángulo de cada recinto, con su cielo y los vanos de sus cuatro lados. `abierta(clave)` dice si esa puerta está abierta. */
 export function piezas(m, abierta = () => false) {
-  const { cielo, techoAlto, pendiente, espesorTecho, salto } = m.alturas;
+  const { cielo, techoAlto, pendiente, espesorTecho } = m.alturas;
   const P = m.recintos.flatMap((r) => r.rects.map((rect) => {
     const inclinado = m.cieloInclinado?.includes(r.id), baja = m.cieloRaso?.recintos.includes(r.id) ? m.cieloRaso.bajo : 0;
-    return { id: r.id, rect, a: rect[0], b: rect[1], c: rect[2], d: rect[3], c0: inclinado ? techoAlto - espesorTecho - baja + (salto && (rect[1] + rect[3]) / 2 > salto.y ? salto.alto : 0) : cielo, c1: inclinado ? -pendiente : 0, piso: r.piso, vanos: [[], [], [], []] };
+    return { id: r.id, rect, a: rect[0], b: rect[1], c: rect[2], d: rect[3], c0: inclinado ? techoAlto - espesorTecho - baja : cielo, c1: inclinado ? -pendiente : 0, piso: r.piso, vanos: [[], [], [], [], [], []] };
   })), fuera = [];
   const pieza = (x, y) => P.findIndex(({ rect: [a, b, c, d] }) => x > a - ROCE && x < c + ROCE && y > b - ROCE && y < d + ROCE);
   const techoDe = (p, y) => P[p].c0 + P[p].c1 * y;
@@ -71,7 +71,7 @@ export function piezas(m, abierta = () => false) {
   for (const w of m.muros) { const t = tramo(w); w.vanos.forEach((v, n) => {
     const clave = `${w.id}:${n}`, vidrio = v.tipo === 'ventana' || v.vidriada;
     if (!vidrio && !abierta(clave)) return;
-    const medio = (v.de + v.a) / 2, lado = (s) => pieza(...(t.h ? [medio, t.fijo + s * (t.esp / 2 + 0.05)] : [t.fijo + s * (t.esp / 2 + 0.05), medio])), [p, q] = [/[NO]/.test(w.ext ?? '') ? -1 : lado(-1), /[SE]/.test(w.ext ?? '') ? -1 : lado(1)]; // un muro de afuera da al aire aunque abajo haya una pieza (el vidrio alto del techo)
+    const medio = (v.de + v.a) / 2, lado = (s) => pieza(...(t.h ? [medio, t.fijo + s * (t.esp / 2 + 0.05)] : [t.fijo + s * (t.esp / 2 + 0.05), medio])), [p, q] = [lado(-1), lado(1)];
     const base = { de: v.de, a: v.a, z0: v.ante ?? 0, z1: v.dintel, z1b: v.dintelA ?? v.dintel, esp: t.esp, clave };
     for (const [i, j, k] of [[p, q, t.h ? 3 : 1], [q, p, t.h ? 2 : 0]]) if (i >= 0) {
       const o = { ...base, va: j, t: !vidrio ? 1 : j >= 0 ? 0.85 : (v.traslucido ? 0.5 : 0.62) * conMarco(m, v) }; // lo que pasa por el vidrio, con su marco y algo de polvo
@@ -79,6 +79,11 @@ export function piezas(m, abierta = () => false) {
       P[i].vanos[k].push(o);
     }
   }); }
+  // Lucarnas: un vano en el cielo, con el pozo que sube hasta el vidrio. Pasa menos que por una ventana (0,49): junto al marco, acostado junta hojas y polvo.
+  for (const { rect: [de, b, a, d], brocal } of m.lucarnas ?? []) {
+    const p = pieza((de + a) / 2, (b + d) / 2), v = { de, a, z0: b, z1: d, z1b: d, esp: altoTecho(m, b) + brocal - techoDe(p, b), va: -1, t: 0.49, luz: fuera.length };
+    fuera.push({ pieza: p, lado: 5, v }); P[p].vanos[5].push(v);
+  }
   return { P, fuera, pieza, techoDe };
 }
 
@@ -97,6 +102,10 @@ function trazar(P, p, x, y, z, dx, dy, dz) {
     if (t < 0) t = 0;
     x += dx * t; y += dy * t; z += dz * t;
     hp = p; hf = f; hx = x; hy = y; hz = z;
+    if (f === 5) for (const v of r.vanos[5]) if (x > v.de && x < v.a && y > v.z0 && y < v.z1) { // sube por el pozo: si toca su costado, ahí termina
+      const k = v.esp / sube, x1 = x + dx * k, y1 = y + dy * k; if (!(x1 > v.de && x1 < v.a && y1 > v.z0 && y1 < v.z1)) return;
+      ht *= v.t; hp = -1; hv = v.luz; hx = x1; hy = y1; hz = z + dz * k; return;
+    }
     if (f > 3) return;
     const l = f < 2 ? y : x, dl = f < 2 ? dy : dx, dn = Math.abs(f < 2 ? dx : dy), lista = r.vanos[f];
     let v = null;
@@ -171,7 +180,7 @@ export function repartir({ m, abiertas = [], dir, solLux, cieloLux, copas: C = [
   const FOLLAJE = [0.05, 0.065, 0.035].map((v) => (v * (cieloLux + solLux * 0.35)) / Math.PI), TIERRA = [0.2, 0.17, 0.13].map((v) => (v * (cieloLux * 0.8 + solLux * Math.max(0, sz) * 0.5)) / Math.PI);
   // Lo que se ve desde cada ventana, en 48 × 16 direcciones: cielo, copas o suelo.
   const AZ = 48, EL = 16, vista = fuera.map(({ pieza, lado, v }) => {
-    const r = P[pieza].rect, l = (v.de + v.a) / 2, z = (v.z0 + v.z1) / 2, x = lado > 1 ? l : lado ? r[2] + v.esp : r[0] - v.esp, y = lado < 2 ? l : lado === 3 ? r[3] + v.esp : r[1] - v.esp, q = new Float32Array(AZ * EL);
+    const r = P[pieza].rect, l = (v.de + v.a) / 2, medio = (v.z0 + v.z1) / 2, z = lado === 5 ? P[pieza].c0 + P[pieza].c1 * medio + v.esp : medio, x = lado > 1 ? l : lado ? r[2] + v.esp : r[0] - v.esp, y = lado === 5 ? medio : lado < 2 ? l : lado === 3 ? r[3] + v.esp : r[1] - v.esp, q = new Float32Array(AZ * EL);
     for (let j = 0; j < EL; j++) for (let i = 0; i < AZ; i++) { const e = ((j + 0.5) / EL) * 1.5708, a = ((i + 0.5) / AZ) * 6.28319, c = Math.cos(e), dx = c * Math.cos(a), dy = c * Math.sin(a), dz = Math.sin(e); q[j * AZ + i] = dz < -dy * pend ? 0 : entreHojas(C, x, y, z, dx, dy, dz) * bajoElAlero(m, x, y, z, dx, dy, dz); }
     return q;
   });
@@ -195,14 +204,14 @@ export function repartir({ m, abiertas = [], dir, solLux, cieloLux, copas: C = [
   for (let p = 0, o = 0; p < P.length; p++) for (let f = 0; f < 6; f++) for (let j = 0; j < ALTO; j++) for (let i = 0; i < ANCHO; i++, o++) {
     const [nx, ny, nz] = N[f];
     for (const [k, saltos] of llega[p]) {
-      const w = fuera[k], { v, lado } = w, r = P[w.pieza].rect, veces = saltos ? Math.max(1, CIELOS >> 1) : CIELOS;
+      const w = fuera[k], { v, lado } = w, { rect: r, c0, c1 } = P[w.pieza], arriba = lado === 5, veces = saltos ? Math.max(1, CIELOS >> 1) : CIELOS;
       for (let s = 0; s < veces; s++) {
         punto(p, f, i, j); const x = qx, y = qy, z = qz, l = v.de + azar() * (v.a - v.de), z1 = v.z1 + ((v.z1b - v.z1) * (l - v.de)) / (v.a - v.de), h = v.z0 + ((s + azar()) / veces) * (z1 - v.z0);
-        let dx = (lado > 1 ? l : lado ? r[2] : r[0]) - x, dy = (lado < 2 ? l : lado === 3 ? r[3] : r[1]) - y, dz = h - z; const r2 = Math.max(0.04, dx * dx + dy * dy + dz * dz), g = Math.hypot(dx, dy, dz) || 1; dx /= g; dy /= g; dz /= g;
+        let dx = (lado > 1 ? l : lado ? r[2] : r[0]) - x, dy = (arriba ? h : lado < 2 ? l : lado === 3 ? r[3] : r[1]) - y, dz = (arriba ? c0 + c1 * h : h) - z; const r2 = Math.max(0.04, dx * dx + dy * dy + dz * dz), g = Math.hypot(dx, dy, dz) || 1; dx /= g; dy /= g; dz /= g;
         const coseno = dx * nx + dy * ny + dz * nz; if (coseno <= 0) continue;
         trazar(P, p, x, y, z, dx, dy, dz); if (hp >= 0 || hv !== k) continue;
         mirarAfuera(k, dx, dy, dz);
-        const e = (ht * coseno * Math.abs(lado < 2 ? dx : dy) * (v.a - v.de) * (z1 - v.z0)) / r2 / veces;
+        const e = (ht * coseno * Math.abs(arriba ? dz - c1 * dy : lado < 2 ? dx : dy) * (v.a - v.de) * (z1 - v.z0)) / r2 / veces;
         for (let c = 0; c < 3; c++) directa[o * 3 + c] += cielo[c] * e;
       }
     }

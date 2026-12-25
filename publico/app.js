@@ -511,8 +511,9 @@ function pintarFicha() {
 
 /* ---------- Carga y refresco ---------- */
 async function cargarVersion(id) {
+  const c = est.corte, antes = c && est.m?.cortes.find((q) => q.eje === c.eje && q.hacia === c.hacia && Math.abs(q.pos - c.pos) < 0.005);
   est.m = await pedir('/api/modelo/' + id);
-  est.corte ??= { ...est.m.cortes[0] };
+  if (!c || antes) est.corte = { ...(est.m.cortes.find((q) => q.id === antes?.id) ?? est.m.cortes[0]) }; // el mismo corte puede pasar por otro lado en otra versión
   pintarFicha();
 }
 async function listar(elegida) {

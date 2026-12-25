@@ -2,11 +2,11 @@
 // Uso: node docs/revision/calculos/luz/focos.mjs [v47]. Es una guía para decidir cuántos poner, no un estudio de iluminación.
 import { readFileSync } from 'node:fs';
 import { focosDe } from '../../../../publico/electrico.js';
-import { altoAutos, altoCieloRaso } from '../../../../publico/geometria.js';
+import { altoAutos, altoCielo } from '../../../../publico/geometria.js';
 
 const MANTENCION = 0.8, REBOTE = 0.55, PLANO = 0.75; // pérdida con los años, reflexión media (tabla y cielo blancos, piso y muebles) y alto de medida
 export function luzDePiezas(m, lumen = (l) => l.lumen ?? (l.ip ? m.electrico.sellado?.lumen : m.electrico.foco?.lumen) ?? 450) {
-  const alto = ([x, y], r) => (m.cieloRaso?.recintos.includes(r.id) ? altoCieloRaso(m, y) : m.alturas.cielo);
+  const alto = ([, y], r) => altoCielo(m, r, y);
   return m.recintos.map((r) => {
     const en = ([x, y]) => r.rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d), luces = m.electrico.luces.filter((l) => !l.tipo).flatMap((l) => focosDe(m, l).filter(en).map((f) => ({ f, lm: lumen(l) * MANTENCION, z: alto(f, r) })));
     const piso = r.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0), h = r.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b) * alto([0, (b + d) / 2], r), 0) / piso, muros = r.rects.reduce((s, [a, b, c, d]) => s + 2 * (c - a + d - b), 0) * h;

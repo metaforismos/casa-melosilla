@@ -5,9 +5,7 @@ export const fmt = (n) => n.toFixed(2).replace('.', ',');
 export const area = (rects) => rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
 
 /** Alto del borde superior del techo sobre el piso terminado. `techoAlto` se mide en el bosque (y = 0); con pendiente positiva baja hacia el frente y con negativa, hacia el bosque. */
-export const altoTecho = (m, y, en = y) => m.alturas.techoAlto - m.alturas.pendiente * y + (m.alturas.salto && en > m.alturas.salto.y - 1e-6 ? m.alturas.salto.alto : 0);
-/** Techo en dos alturas (`alturas.salto`: desde `y` hacia el frente va `alto` metros más arriba). Parte un tramo donde cambia; `en`, en las funciones de alto, es cualquier punto del tramo que se está mirando. */
-export const tramosTecho = (m, p, q) => { const s = m.alturas.salto?.y; return s > p + 0.01 && s < q - 0.01 ? [[p, s], [s, q]] : [[p, q]]; };
+export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y;
 
 /** Techo de los autos: plano aparte, que baja al alejarse de la casa. Con `modulos` es de vidrio (V14). */
 export const altoAutos = ({ rect, alto, pendiente }, x) => alto - pendiente * (x - rect[0]);
@@ -87,12 +85,17 @@ export function lugarPellet(m) {
 
 /** Lo que queda de un tramo [p, q] al sacarle el hueco [e, f]. */
 export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
+/** Un rectángulo sin el hueco que lleva adentro: hasta cuatro pedazos. */
+export const alrededor = ([a, b, c, d], [e, f, g, h]) => [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
+/** Lucarnas (`lucarnas`, V53 de prueba): vidrio fijo en el techo. `rect` es el hueco libre y `brocal`, cuánto sube su base sobre la plancha, con la misma caída. `conHuecos` le saca a un rectángulo los que caen adentro y `porFuera` da el contorno del brocal. */
+export const conHuecos = (m, r) => (m.lucarnas ?? []).filter(({ rect: q }) => q[0] > r[0] && q[1] > r[1] && q[2] < r[2] && q[3] < r[3]).reduce((l, { rect: q }) => l.flatMap((p) => (q[0] >= p[0] && q[1] >= p[1] && q[2] <= p[2] && q[3] <= p[3] ? alrededor(p, q) : [p])), [r]);
+export const porFuera = ({ rect: [a, b, c, d] }, k = 0.05) => [a - k, b - k, c + k, d + k];
 /** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45) y llega hasta la `plancha` de los autos (V47). */
 export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha, lamina }) {
   const c = plancha ? plancha[0] : borde;
   if (!abierto) return [[a, b, c, d]];
   if (lamina) return [[a, abierto[3], c, d]];
-  const [e, f, g, h] = abierto; return [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
+  return alrededor([a, b, c, d], abierto);
 }
 
 /** Con techo de policarbonato (`lamina`, V52), lo que queda a los dos lados del fuego va de zinc acanalado: el policarbonato se ablanda con el calor. */
@@ -190,13 +193,11 @@ export function tramo(w) {
 }
 
 /** Alto del muro en un punto del plano. Los exteriores llegan al techo; los tabiques, al cielo, salvo los que dan a un recinto con cielo inclinado. Con un número en `alto`, llega hasta ahí. */
-export const altoMuro = (m, w, y, en = y) => (typeof w.alto === 'number' ? w.alto : w.ext || w.alto === 'techo' ? altoTecho(m, y, en) - m.alturas.espesorTecho : m.alturas.cielo);
-/** Borde de arriba de un muro entre `p` y `q`, a lo largo: `[largo, alto]`, con su escalón si el techo cambia de altura. */
-export const cumbre = (m, w, p, q) => { const t = tramo(w); return t.h ? [p, q].map((l) => [l, altoMuro(m, w, t.fijo)]) : tramosTecho(m, p, q).flatMap(([a, b]) => [a, b].map((l) => [l, altoMuro(m, w, l, (a + b) / 2)])); };
+export const altoMuro = (m, w, y) => (typeof w.alto === 'number' ? w.alto : w.ext || w.alto === 'techo' ? altoTecho(m, y) - m.alturas.espesorTecho : m.alturas.cielo);
 
 /** Cielo raso inclinado (V25): sigue la pendiente del techo por debajo de las vigas, que quedan ocultas. `bajo` es lo que baja desde la cara de abajo del techo. */
-export const altoCieloRaso = (m, y, en = y) => altoTecho(m, y, en) - m.alturas.espesorTecho - m.cieloRaso.bajo;
-/** ¿La pieza lleva luces de techo sueltas? Sí con cielo plano, y también si sigue el techo sin cielo raso (el pasillo con vidrio alto). */
+export const altoCieloRaso = (m, y) => altoTecho(m, y) - m.alturas.espesorTecho - m.cieloRaso.bajo;
+/** ¿La pieza lleva luces de techo sueltas? Sí con cielo plano, y también si sigue el techo sin cielo raso (el pasillo con lucarna). */
 export const conPlafon = (m, r) => !m.cieloInclinado?.includes(r.id) || !!(m.cieloRaso && !m.cieloRaso.recintos.includes(r.id));
 /** Alto del cielo de una pieza en `y`. */
 export const altoCielo = (m, r, y) => (!m.cieloInclinado?.includes(r?.id) ? m.alturas.cielo : m.cieloRaso?.recintos.includes(r.id) ? altoCieloRaso(m, y) : altoTecho(m, y) - m.alturas.espesorTecho);
@@ -212,11 +213,13 @@ export const esAlta = (v) => (v.ante ?? 0) >= 1.9;
 /** Techo en tres cuerpos que comparten el mismo plano inclinado. */
 export function techos(m) {
   const mitad = 0.1 + m.alturas.alero;
-  return m.cuerpos.flatMap(({ id, rect: [a, b, c, d], bordes }) => tramosTecho(m, b - (bordes.includes('N') ? mitad : 0), d + (bordes.includes('S') ? mitad : 0)).map(([y0, y1], i) => ({
+  return m.cuerpos.map(({ id, rect: [a, b, c, d], bordes }) => ({
     id,
-    rect: [a - (bordes.includes('O') ? mitad : 0), y0 - (i ? 0.06 : 0), c + (bordes.includes('E') ? mitad : 0), y1], // el de arriba asoma sobre el vidrio
-    en: (y0 + y1) / 2,
-  })));
+    rect: [
+      a - (bordes.includes('O') ? mitad : 0), b - (bordes.includes('N') ? mitad : 0),
+      c + (bordes.includes('E') ? mitad : 0), d + (bordes.includes('S') ? mitad : 0),
+    ],
+  }));
 }
 
 /** Cada mueble como cajas simples [x0,y0,z0,x1,y1,z1] con su material. */
@@ -334,7 +337,7 @@ function tramosCielo(m, { eje, pos }, dentro) {
     }
     if (fin - 0.2 > l + 0.05) out.push({ l0: l, l1: fin - 0.2, inclinado: false });
   }
-  return eje === 'x' ? out.flatMap((t) => tramosTecho(m, t.l0, t.l1).map(([l0, l1], i) => ({ ...t, l0: i && t.inclinado ? l0 + tabique : l0, l1 }))) : out;
+  return out;
 }
 
 /**
@@ -356,6 +359,7 @@ export function proyectar(m, vista) {
 
   for (const w of m.muros) {
     const t = tramo(w), base = w.base ?? 0;
+    const alto = (l) => altoMuro(m, w, t.h ? t.fijo : l);
     // ¿El muro corre de lado a lado de la vista (se ve de frente) o hacia el fondo (se ve de canto)?
     const deFrente = eje === 'y' ? t.h : !t.h;
     if (deFrente) {
@@ -367,7 +371,7 @@ export function proyectar(m, vista) {
         clase: enPlano ? 'cortado' : afuera ? 'fachada' : w.ext ? 'muro-int' : 'tabique',
         // Cuenta la cara que se ve: así tapa la punta de los muros que llegan hasta él.
         hondo: f - t.esp / 2 - 0.01, muro: w.id,
-        pts: P([[t.ini, base], [t.fin, base], ...cumbre(m, w, t.ini, t.fin).reverse()]),
+        pts: P([[t.ini, base], [t.fin, base], [t.fin, alto(t.fin)], [t.ini, alto(t.ini)]]),
         vanos: w.vanos.map((v) => ({ ...v, pts: P([[v.de, v.ante ?? 0], [v.a, v.ante ?? 0], [v.a, altoVano(v, v.a)], [v.de, v.dintel]]) })),
       };
       (enPlano ? cortado : lejos).push(pieza);
@@ -425,7 +429,7 @@ export function proyectar(m, vista) {
 
   // Vigas a la vista: corren de y0 a y1 pegadas bajo el techo.
   if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos) {
-    const bajo = (y) => altoTecho(m, y, (y0 + y1) / 2) - et, x0 = x - m.vigas.ancho / 2, x1 = x + m.vigas.ancho / 2, g = m.vigas.alto;
+    const bajo = (y) => altoTecho(m, y) - et, x0 = x - m.vigas.ancho / 2, x1 = x + m.vigas.ancho / 2, g = m.vigas.alto;
     const [p0, p1] = eje === 'x' ? [x0, x1] : [y0, y1];
     const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1));
     if (fondo <= 0 || (cerca >= 0 && vigaOculta(m, [x, y0]))) continue;
@@ -434,13 +438,15 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'viga-cortada', pts }); else lejos.push({ clase: 'viga', hondo: cerca, pts });
   }
 
-  for (const { rect: [a, b, c, d], en } of techos(m)) {
-    const H = (y) => altoTecho(m, y, en);
+  const H = (y) => altoTecho(m, y);
+  const huecos = (m.lucarnas ?? []).filter(({ rect: [a, b, c, d] }) => (eje === 'x' ? pos > a && pos < c : pos > b && pos < d)); // lucarnas que cruza el corte
+  const partido = (l0, l1) => huecos.reduce((l, { rect: [a, b, c, d] }) => l.flatMap(([p, q]) => (eje === 'x' ? sinHueco(p, q, b, d) : sinHueco(p, q, a, c))), [[l0, l1]]);
+  for (const { rect: [a, b, c, d] } of techos(m)) {
     if (eje === 'x') {
       const cerca = Math.min(hondo(a), hondo(c)), fondo = Math.max(hondo(a), hondo(c));
-      const banda = P([[b, H(b) - et], [d, H(d) - et], [d, H(d)], [b, H(b)]]);
-      if (cerca < 0 && fondo > 0) cortado.push({ clase: 'techo-cortado', pts: banda });
-      else if (cerca >= 0) lejos.push({ clase: 'techo-borde', hondo: cerca, pts: banda });
+      const banda = (p, q) => P([[p, H(p) - et], [q, H(q) - et], [q, H(q)], [p, H(p)]]);
+      if (cerca < 0 && fondo > 0) for (const [p, q] of partido(b, d)) cortado.push({ clase: 'techo-cortado', pts: banda(p, q) });
+      else if (cerca >= 0) lejos.push({ clase: 'techo-borde', hondo: cerca, pts: banda(b, d) });
     } else {
       const corta = pos > b && pos < d;
       if (Math.max(hondo(b), hondo(d)) <= 0) continue;
@@ -449,7 +455,22 @@ export function proyectar(m, vista) {
       const z = H(yCerca);
       // Si el techo sube hacia el fondo se ve su cubierta; si baja, solo el borde.
       if (H(yLejos) > z) lejos.push({ clase: 'cubierta', hondo: Math.max(hondo(yCerca), 0), pts: rectP(a, c, z, H(yLejos)) });
-      (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: hondo(yCerca), pts: rectP(a, c, z - et, z) });
+      for (const [p, q] of corta ? partido(a, c) : [[a, c]]) (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'techo-borde', hondo: hondo(yCerca), pts: rectP(p, q, z - et, z) });
+    }
+  }
+  // Lucarnas: cortadas se ve el pozo hasta el vidrio; enteras, su base sobre el techo. Desde el lado alto las tapa el propio techo.
+  const pozos = [];
+  for (const q of m.lucarnas ?? []) {
+    const [a, b, c, d] = q.rect, [A, B, C, D] = porFuera(q), s = q.brocal, [p0, p1] = eje === 'x' ? [A, C] : [B, D], cerca = Math.min(hondo(p0), hondo(p1));
+    const banda = (p, r, z0, z1) => (eje === 'x' ? P([[p, H(p) + z0], [r, H(r) + z0], [r, H(r) + z1], [p, H(p) + z1]]) : rectP(p, r, H(pos) + z0, H(pos) + z1));
+    if (huecos.includes(q)) {
+      const [l0, l1, L0, L1] = eje === 'x' ? [b, d, B, D] : [a, c, A, C], z = (l) => H(eje === 'x' ? l : pos) + s;
+      pozos.push({ clase: 'aire', pts: banda(l0, l1, -et, s) });
+      cortado.push({ clase: 'techo-cortado', pts: banda(L0, l0, 0, s) }, { clase: 'techo-cortado', pts: banda(l1, L1, 0, s) }, { clase: 'vidrio-cortado', linea: P([[L0, z(L0)], [L1, z(L1)]]) });
+    } else if (cerca >= 0 && eje === 'x') lejos.push({ clase: 'techo-borde', hondo: cerca, pts: banda(B, D, 0, s) });
+    else if (cerca >= 0 && hacia * m.alturas.pendiente < 0) { // justo delante de la cubierta, que se pinta a ras del borde del techo
+      const h = Math.max(0, Math.min(...techos(m).map((t) => hondo(t.rect[hacia > 0 ? 1 : 3])))) - 0.005;
+      lejos.push({ clase: 'techo-borde', hondo: h, pts: rectP(A, C, H(hacia > 0 ? B : D), H(hacia > 0 ? D : B) + s) }, { clase: 'vidrio-techo', hondo: h - 0.001, pts: rectP(a, c, H(hacia > 0 ? b : d) + s, H(hacia > 0 ? d : b) + s) });
     }
   }
 
@@ -560,7 +581,7 @@ export function proyectar(m, vista) {
   // Cielo raso visto hacia el bosque: baja al alejarse. Va por franjas, para que cada cosa tape lo que tiene detrás.
   if (m.cieloRaso && eje === 'y' && hacia < 0) for (const [a, b, c, d] of rectsRaso(m)) for (let y = b, paso = 0.2; y < Math.min(d, pos) - 1e-6; y += paso) {
     const y1 = Math.min(y + paso, d, pos);
-    lejos.push({ clase: 'cielo-raso', hondo: pos - (y + y1) / 2, pts: rectP(a, c, altoCieloRaso(m, y, (b + d) / 2), altoCieloRaso(m, y1, (b + d) / 2) + 0.01) });
+    lejos.push({ clase: 'cielo-raso', hondo: pos - (y + y1) / 2, pts: rectP(a, c, altoCieloRaso(m, y), altoCieloRaso(m, y1) + 0.01) });
   }
 
   // La piscina va bajo el suelo del claro: solo se ve en los cortes que pasan por ella.
@@ -571,10 +592,10 @@ export function proyectar(m, vista) {
       { clase: 'agua', fuera: true, pts: rectP(l0, l1, z - h, z - agua) });
   }
 
-  const rangoZ = (l, en = l) => (eje === 'x' ? altoTecho(m, l, en) : altoTecho(m, pos)) - et;
+  const rangoZ = (l) => altoTecho(m, eje === 'x' ? l : pos) - et;
   const cielos = tramosCielo(m, vista, dentro);
-  const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1, (l0 + l1) / 2)], [l0, rangoZ(l0, (l0 + l1) / 2)]]) }));
-  for (const { l0, l1, raso } of cielos) if (raso) { const en = (l0 + l1) / 2, z = (l) => (eje === 'x' ? altoCieloRaso(m, l, en) : altoCieloRaso(m, pos)); entretecho.push({ clase: 'entretecho', pts: P([[l0, z(l0)], [l1, z(l1)], [l1, rangoZ(l1, en)], [l0, rangoZ(l0, en)]]) }); }
+  const entretecho = cielos.filter((c) => !c.inclinado).map(({ l0, l1 }) => ({ clase: 'entretecho', pts: P([[l0, cielo], [l1, cielo], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }));
+  for (const { l0, l1, raso } of cielos) if (raso) { const z = (l) => altoCieloRaso(m, eje === 'x' ? l : pos); entretecho.push({ clase: 'entretecho', pts: P([[l0, z(l0)], [l1, z(l1)], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) }); }
   // Focos embutidos: su borde, a ras del cielo. Mirando al frente el cielo sube y no se ven.
   // Solo los focos de las piezas que cruza el corte: los de otra quedan detrás de un muro.
   const cruzado = ([x, y]) => m.recintos.some((r) => m.cieloRaso.recintos.includes(r.id) && r.rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d) && r.rects.some(([a, b, c, d]) => (eje === 'x' ? pos > a && pos < c : pos > b && pos < d)));
@@ -584,19 +605,19 @@ export function proyectar(m, vista) {
   }
   const losas = dentro.map(([l0, l1]) => ({ clase: 'losa-cortada', pts: rectP(l0, l1, -losa, 0) }));
   const fondoInterior = dentro.map(([l0, l1]) => ({ clase: 'aire', pts: rectP(l0, l1, 0, cielo) }));
-  for (const { l0, l1, inclinado } of cielos) if (inclinado) fondoInterior.push({ clase: 'aire', pts: P([[l0, 0], [l1, 0], [l1, rangoZ(l1, (l0 + l1) / 2)], [l0, rangoZ(l0, (l0 + l1) / 2)]]) });
+  for (const { l0, l1, inclinado } of cielos) if (inclinado) fondoInterior.push({ clase: 'aire', pts: P([[l0, 0], [l1, 0], [l1, rangoZ(l1)], [l0, rangoZ(l0)]]) });
 
   // A igual profundidad, los muros van antes que lo que se apoya en ellos.
   const orden = { cubierta: 0, 'techo-borde': 1 };
   lejos.sort((p, q) => q.hondo - p.hondo || (orden[p.clase] ?? 2) - (orden[q.clase] ?? 2));
   const plintos = [];
   if (!dentro.length) {
-    for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0, salto: undefined } })) {
+    for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0 } })) {
       const [l0, l1, p0, p1] = eje === 'x' ? [b, d, a, c] : [a, c, b, d];
       if (Math.max(hondo(p0), hondo(p1)) > 0) plintos.push({ clase: 'zocalo', pts: rectP(l0, l1, -losa, 0) });
     }
   }
-  const piezas = [...fondoInterior, ...plintos, ...lejos, ...entretecho, ...losas, ...cortado];
+  const piezas = [...fondoInterior, ...pozos, ...plintos, ...lejos, ...entretecho, ...losas, ...cortado];
   const lim = recorte ? recorte.map(U).sort((p, q) => p - q) : null;
   return { piezas, dentro: dentro.map(([p, q]) => [U(p), U(q)].sort((x, y) => x - y)), limites: lim, U, su, cielos: cielos.map((c) => { const [p, q] = [U(c.l0), U(c.l1)].sort((x, y) => x - y); return { p, q, inclinado: c.inclinado, raso: c.raso }; }) };
 }

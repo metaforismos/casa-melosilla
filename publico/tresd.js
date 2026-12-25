@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { MARCO, tramo, cumbre, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -396,7 +396,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   function lamina(m, w, a0, a1, mat, recorte) {
     const t = tramo(w), ini = t.ini + recorte, fin = t.fin - recorte;
     const z0 = w.base ?? 0;
-    return placa(t, [[ini, z0], [fin, z0], ...cumbre(m, w, ini, fin).reverse()], a0, a1, mat, w.vanos.map((v) => bordeVano(v, v.ante ?? 0.0005)));
+    const alto = (l) => altoMuro(m, w, t.h ? t.fijo : l);
+    return placa(t, [[ini, z0], [fin, z0], [fin, alto(fin)], [ini, alto(ini)]], a0, a1, mat, w.vanos.map((v) => bordeVano(v, v.ante ?? 0.0005)));
   }
   function bordeVano(v, b, e = 0) {
     const alto = (l) => altoVano(v, l) - e;
@@ -574,7 +575,17 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
 
   /** Losa inclinada del techo sobre un rectángulo de la planta. */
-  const losaTecho = (m, { rect, en }) => inclinada(rect, (y) => altoTecho(m, y, en), m.alturas.espesorTecho, M.cubierta);
+  function losaTecho(m, r) {
+    const H = (y) => altoTecho(m, y), g = new THREE.Group();
+    for (const p of conHuecos(m, r)) { const x = inclinada(p, H, m.alturas.espesorTecho, M.cubierta), { groups: [, { start, count }], attributes: { uv } } = x.geometry; for (let i = start; i < start + count; i++) uv.setY(i, uv.getY(i) - (p[0] - r[0])); g.add(x); } // las costuras siguen de un pedazo al otro
+    return g;
+  }
+  /** Lucarna: pozo forrado en blanco, base negra que sube sobre la plancha y vidrio fijo con su borde. */
+  function lucarna(m, q) {
+    const H = (y) => altoTecho(m, y), s = q.brocal, et = m.alturas.espesorTecho, g = new THREE.Group(), anillo = (r, h, sube, alto, mat) => { for (const [a, b, c, d] of [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [h[0], r[1], h[2], h[1]], [h[0], h[3], h[2], r[3]]]) g.add(inclinada([a, b, c, d], (y) => H(y) + sube, alto, mat)); };
+    const forro = porFuera(q, 0.018), base = porFuera(q); anillo(forro, q.rect, s, s + et + 0.004, M.blanco); anillo(base, forro, s, s + 0.03, M.marco); anillo(porFuera(q, 0.06), q.rect, s + 0.035, 0.035, M.marco);
+    g.add(inclinada(q.rect, (y) => H(y) + s + 0.028, 0.02, M.vidrio, false)); return g;
+  }
   /** En un techo de plancha las costuras van en las caras grandes; los cantos de los costados quedan lisos. */
   const sinCostura = (geo, mat) => { if (mat.map?.rotation) { const { start, count } = geo.groups[0], uv = geo.attributes.uv; for (let i = start; i < start + count; i++) uv.setXY(i, 0, 0.1); } return geo; };
   function inclinada([a, b, c, d], H, et, mat, sombra) {
@@ -722,7 +733,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       t.castShadow = t.receiveShadow = true;
       casa.add(t, caja(a, b, alto - 0.04, c, d, alto, M.marco), caja(a, b, 0.03, c, d, 0.07, M.marco), ...[b, (b + d) / 2, d - 0.05].map((y) => caja(a + 0.025, y, -losa, c - 0.025, y + 0.05, alto, M.marco)));
     }
-    for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0, salto: undefined } })) casa.add(caja(a + 0.004, b + 0.004, -losa, c - 0.004, d - 0.004, -0.004, M.losa, false));
+    for (const { rect: [a, b, c, d] } of techos({ ...m, alturas: { ...m.alturas, alero: 0 } })) casa.add(caja(a + 0.004, b + 0.004, -losa, c - 0.004, d - 0.004, -0.004, M.losa, false));
     const piso = (rects, mat, z) => rects.forEach(([a, b, c, d]) => casa.add(caja(a, b, z - 0.004, c, d, z, mat, false)));
     const elegido = M[m.interior?.piso]; // el piso elegido va en toda la casa menos baños y logia
     piso(m.cuerpos.map((c) => c.rect), elegido ?? M.piso, 0);
@@ -731,13 +742,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     const pared = m.interior ? M.pared : M.blanco;
     const piel = m.revestimiento === 'zinc' ? M.zinc : M.tabla;
     for (const w of m.muros) {
-      const e = w.esp / 2, grupo = w.ext && w.base ? techo : casa; // el muro del vidrio alto se saca con el techo
+      const e = w.esp / 2;
       if (!w.ext) casa.add(lamina(m, w, -e, e, pared, 0));
       else {
         const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
-        grupo.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
+        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
       }
-      w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(grupo, w, v, n)));
+      w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     }
     if (m.interior) for (const c of lisos(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.blanco, false));
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
@@ -750,7 +761,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       const { rect: [a, b, c, d], base, alto, fibro = 0 } = m.divisor, cara = (x0, x1, mat) => placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], x0, x1, mat);
       if (fibro) { casa.add(cara((c - a) / 2 - fibro, (c - a) / 2, M.fibro)); for (let y = b + 1.2; y < d - 0.1; y += 1.2) casa.add(caja(c, y - 0.003, base, c + 0.001, y + 0.003, alto, M.ranura, false)); } // planchas de 1,20 m hacia los autos
       casa.add(cara((a - c) / 2, (c - a) / 2 - fibro, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
-    for (const t of techos(m)) techo.add(losaTecho(m, t));
+    for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
+    for (const q of m.lucarnas ?? []) techo.add(lucarna(m, q));
     for (const t of techosCostado(m)) {
       const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
       // Este techo cae en x: se dibuja de frente y se estira en y.
@@ -787,10 +799,10 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       for (const [e, f, i, j] of t.pilares) techo.add(caja(e, f, -losa, i, j, H(j) - t.espesor, M.marco));
     }
     // Cielo: plano en toda la casa, o por recinto cuando alguno sigue la inclinación del techo.
-    const bajo = (y, en) => altoTecho(m, y, en) - m.alturas.espesorTecho - 0.004;
+    const bajo = (y) => altoTecho(m, y) - m.alturas.espesorTecho - 0.004;
     if (!m.cieloInclinado) for (const { rect: [a, b, c, d] } of m.cuerpos) techo.add(caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
-    else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(m.cieloInclinado.includes(r.id) ? inclinada([a - 0.01, b - 0.01, c + 0.01, d + 0.01], m.cieloRaso?.recintos.includes(r.id) ? (y) => altoCieloRaso(m, y, (b + d) / 2) + 0.02 : (y) => bajo(y, (b + d) / 2), 0.02, M.blanco) : caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false));
-    if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos.filter((v) => !vigaOculta(m, v))) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y, (y0 + y1) / 2) - 0.01, m.vigas.alto, M.madera));
+    else for (const r of m.recintos) for (const [a, b, c, d] of r.rects) techo.add(...(m.cieloInclinado.includes(r.id) ? conHuecos(m, [a - 0.01, b - 0.01, c + 0.01, d + 0.01]).map((p) => inclinada(p, m.cieloRaso?.recintos.includes(r.id) ? (y) => altoCieloRaso(m, y) + 0.02 : (y) => bajo(y) + 0.02, 0.02, M.blanco)) : [caja(a, b, cielo, c, d, cielo + 0.02, M.blanco, false)]));
+    if (m.vigas) for (const [x, y0, y1] of m.vigas.tramos.filter((v) => !vigaOculta(m, v))) techo.add(inclinada([x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], (y) => bajo(y) - 0.01, m.vigas.alto, M.madera));
     // Focos embutidos: aro del color del marco y luz, a ras del cielo inclinado.
     const ficha = m.electrico?.foco, aro = ficha ? [[ficha.d / 2, 0.006, M.loza], [ficha.d / 2 - 0.018, 0.01, M.foco]] : null;
     for (const [x, y] of m.cieloRaso?.focos ?? []) for (const [r, h, mat] of aro ?? [[0.065, 0.006, M.loza], [0.05, 0.01, M.foco]]) {
