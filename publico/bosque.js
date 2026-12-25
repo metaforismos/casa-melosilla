@@ -1,7 +1,7 @@
 // El lugar en el 3D, según las fotos que tomó Andrés el 23-dic-2026: hojarasca, bosque nativo cerrado que sube por el cerro y el árbol frente al living.
 // Las fotos no se publican. Todo se dibuja aquí con sus colores y proporciones, siempre igual (sin azar entre una visita y otra).
 import * as THREE from 'three';
-import { altoTerreno, centroFuego, dentroDe, seQueda } from './geometria.js';
+import { altoTerreno, areaDe, centroFuego, dentroDe, seQueda } from './geometria.js';
 
 const azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -128,13 +128,15 @@ export function cielo(conBosque) {
   return t;
 }
 
-/** Mapa del claro para pintar el suelo: rojo, cuánto bosque hay encima; verde, la huella pisada. Cubre `MAPA` metros. */
+/** Mapa del claro para pintar el suelo: rojo, cuánto bosque hay encima; verde, la huella pisada; azul, el pasto. Cubre `MAPA` metros. */
 const MAPA = [-24, -28, 86, 86];
 function mapaClaro(m) {
   const k = 6, [c, g] = lienzo(MAPA[2] * k, MAPA[3] * k), via = (l) => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - MAPA[0]) * k, (y - MAPA[1]) * k)); };
   g.fillStyle = '#f00'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${k}px)`; g.fillStyle = '#000'; via(m.claro.borde); g.closePath(); g.fill();
+  if (m.pasto) { via(m.pasto.borde); g.closePath(); g.fill(); }
   g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.strokeStyle = '#0f0';
   m.claro.huellas.forEach((l, i) => { via(l); g.lineWidth = k * m.claro.ancho * (i ? 0.45 : 0.85); g.stroke(); });
+  if (m.pasto) { g.filter = 'blur(1.5px)'; g.fillStyle = '#00f'; via(m.pasto.borde); g.closePath(); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.flipY = false;
   return t;
 }
@@ -279,10 +281,12 @@ vec2 en = ( q - vec2( -24., -28. ) ) / vec2( 86., 86. ); vec4 lugar = medido * t
 maleza *= 1. - max( lugar.g, lugar.r * .8 );
 tierra = mix( tierra, vec3( .165, .215, .085 ) * ( .5 + fino ), maleza );
 tierra = mix( tierra, vec3( .5, .37, .29 ) * ( .72 + .5 * nube( q * 7. ) * fino + .2 * n2 ), lugar.g * ( .35 + .5 * smoothstep( .3, .65, n1 ) ) ); // greda pisada
+tierra = mix( tierra, mix( vec3( .065, .13, .033 ), vec3( .155, .24, .075 ), fino * .65 + n2 * .35 ), smoothstep( .3, .7, lugar.b + ( fino - .5 ) * .35 ) ); // pasto
 diffuseColor.rgb *= tierra * mix( mix( 1., .5, smoothstep( -4., -13., vSitio.z ) ), mix( 1., .55, lugar.r ), medido );`);
   }, pasto ? 'pasto' : 'tierra');
   const suelo = tierra(false), pasto = tierra(true);
   const seca = new THREE.MeshLambertMaterial({ color: '#b7a48c', map: palo });
+  const brizna = uniforme(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }, 'brizna'); // las dos caras toman la luz del cielo
 
   const compartidas = new Set(Object.values(FORMAS).flat().flatMap((f) => Object.values(f)));
   const nada = () => {}; // el clic atraviesa las hojas y llega al suelo
@@ -310,13 +314,27 @@ diffuseColor.rgb *= tierra * mix( mix( 1., .5, smoothstep( -4., -13., vSitio.z )
     }
     if (claro.mapaClaro.value !== nadaEncima) claro.mapaClaro.value.dispose();
     claro.medido.value = m.claro ? 1 : 0; claro.mapaClaro.value = m.claro ? mapaClaro(m) : nadaEncima;
-    g.add(ramasCaidas(m, nivel));
+    g.add(ramasCaidas(m, nivel)); if (m.pasto) g.add(brotes(m, nivel));
     return g;
+  }
+  /** Las hojas del pasto, en matitas de 5 a 9 cm sobre el suelo ya pintado de verde. */
+  function brotes(m, nivel) {
+    const r = azar(43), b = m.pasto.borde, e = m.escalera?.rect, [x0, x1, y0, y1] = [0, 1].flatMap((k) => [Math.min, Math.max].map((f) => f(...b.map((q) => q[k])))), p = [], no = [], co = [];
+    for (let i = 0; i < 11; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * 0.09, x = Math.cos(a) * d, z = Math.sin(a) * d, t = r() * 6.283, w = 0.0035 + r() * 0.002, u = r() * 6.283, cae = 0.01 + r() * 0.035, h = 0.05 + r() * 0.04, k = 0.75 + r() * 0.4;
+      p.push(x - Math.cos(t) * w, 0, z - Math.sin(t) * w, x + Math.cos(t) * w, 0, z + Math.sin(t) * w, x + Math.cos(u) * cae, h, z + Math.sin(u) * cae);
+      no.push(0, 1, 0, 0, 1, 0, 0, 1, 0); co.push(0.1 * k, 0.17 * k, 0.035 * k, 0.1 * k, 0.17 * k, 0.035 * k, 0.21 * k, 0.33 * k, 0.1 * k);
+    }
+    const g = new THREE.BufferGeometry(); for (const [k, l] of [['position', p], ['normal', no], ['color', co]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, 3));
+    const n = Math.round(areaDe(b) * 75), q = new THREE.InstancedMesh(g, brizna, n);
+    for (let i = 0; i < n;) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), s = 0.8 + r() * 0.45; if (!dentroDe(b, x, y) || (e && x > e[0] && x < e[2] && y < e[3])) continue; q.setMatrixAt(i, k4.compose(V(x, nivel(y, x), y), giro.setFromAxisAngle(EJE, r() * 6.283), V(s, s, s))); q.setColorAt(i++, tinte.setRGB(0.85 + r() * 0.35, 0.9 + r() * 0.2, 0.8 + r() * 0.3)); }
+    q.receiveShadow = true; q.raycast = nada;
+    return q;
   }
   /** Ramas secas en el suelo del claro. */
   function ramasCaidas(m, nivel) {
     const r = azar(17), n = m.claro ? 420 : 170, q = new THREE.InstancedMesh(rama([V(-0.5, 0.012, 0), V(-0.1, 0.03, 0.07), V(0.5, 0.012, -0.03)], 0.014, 0.006, 4, 5), seca, n), obra = [...m.cuerpos, ...m.exterior, ...(m.piscina ? [m.piscina] : [])].map((o) => o.rect);
-    for (let i = 0; i < n;) { const x = -8 + r() * 54, y = -4 + r() * 42, l = 0.4 + r() ** 2 * 1.7; if (obra.some(([a, b, c, d]) => x > a - 1.2 && x < c + 1.2 && y > b - 1.2 && y < d + 1.2)) continue; q.setMatrixAt(i++, k4.compose(V(x, nivel(y, x), y), giro.setFromAxisAngle(EJE, r() * 6.283), V(l, 1 + l * 0.4, l))); }
+    for (let i = 0; i < n;) { const x = -8 + r() * 54, y = -4 + r() * 42, l = 0.4 + r() ** 2 * 1.7; if (obra.some(([a, b, c, d]) => x > a - 1.2 && x < c + 1.2 && y > b - 1.2 && y < d + 1.2) || (m.pasto && dentroDe(m.pasto.borde, x, y))) continue; q.setMatrixAt(i++, k4.compose(V(x, nivel(y, x), y), giro.setFromAxisAngle(EJE, r() * 6.283), V(l, 1 + l * 0.4, l))); }
     q.receiveShadow = true; q.raycast = nada;
     return q;
   }

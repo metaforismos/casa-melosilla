@@ -49,7 +49,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
     - **Antes de decidir el fondo o el giro** (calculista, 25-dic): perfil del cerro en tres líneas (suite, centro y autos), desde el árbol gris hasta 15 m detrás del muro del fondo, un punto cada 2 m; hacia dónde corre el pie del cerro; dos calicatas de 3 m en la línea del muro del fondo; y por dónde corre el agua en invierno.
-2. Origen y litros de agua; distancia al empalme de luz.
+2. Origen y litros de agua (el pasto de la V53 de prueba pide unos 700 a 900 litros al día en verano, estimación propia); distancia al empalme de luz.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
 5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m. Y las vigas: las de pino de 2 × 8" cada 1,22 m que estima la lista de materiales sobre los dormitorios (luz de 4,5 m) no pasan, y las cuatro largas del living piden 12 × 39 a 12 × 42 cm sin apoyo (`revision/fondo-8m.md`).

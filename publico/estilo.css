@@ -134,7 +134,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .pin { cursor: pointer; } .pin circle { fill: var(--marca); stroke: #fff; stroke-width: 1.5px; } .pin text { fill: #fff; font-weight: 640; text-anchor: middle; dominant-baseline: central; } .pin.activa circle { stroke: var(--tinta); stroke-width: 3px; } .pin.nuevo circle { fill: var(--tinta); }
 
 /* Terreno */
-.bosque { fill: #d3ddc6; } .claro { fill: #f3e9dc; stroke: #8da27a; stroke-width: 1.4px; stroke-dasharray: 6 4; } .curva { stroke: #a98d64; stroke-width: 1px; }
+.bosque { fill: #d3ddc6; } .pasto { fill: #cfddb0; } .claro { fill: #f3e9dc; stroke: #8da27a; stroke-width: 1.4px; stroke-dasharray: 6 4; } .curva { stroke: #a98d64; stroke-width: 1px; }
 .huella-autos { vector-effect: none; fill: none; stroke: #e3cfb4; stroke-linejoin: round; } .excava { fill: var(--marca); fill-opacity: .13; }
 .obra { fill: #fff; fill-opacity: .72; stroke: var(--tinta); stroke-width: 1px; } .obra.casa { fill-opacity: .82; stroke-width: 2.2px; }
 .copa { fill: #87a56f; fill-opacity: .5; stroke: #5f7d4a; stroke-width: 1px; } .tronco { fill: #6b4f3a; } .copa.choca { fill: none; stroke: var(--marca); stroke-width: 1.4px; stroke-dasharray: 5 4; } .lista-arboles { font-size: min(calc(var(--letra, .3px) * .8), .38px); } .tronco.choca { fill: var(--marca); }

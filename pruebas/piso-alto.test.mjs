@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { aLaObra, altoTerreno, desnivel, piezasAfuera, piezasPiso } from '../publico/geometria.js';
+import { aLaObra, altoTerreno, areaDe, dentroDe, desnivel, piezasAfuera, piezasPiso } from '../publico/geometria.js';
 import { corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
@@ -28,6 +28,7 @@ for (const m of altas) {
   test(`${m.id}: cada pilote va del suelo a la viga, bajo la casa o la terraza, y lejos del tronco de los árboles que se quedan`, () => {
     const l = de('pilote'); assert.equal(l.length, p.x.length);
     for (const q of l) { const [a, b, c, d] = q.r0; assert.ok(a >= -0.1 && c <= terraza[2] && d < 9.1); assert.ok(Math.abs(q.z1 - (base - p.viga[1])) < 1e-9 && q.z1 - q.z0 > 0.4); for (const t of m.arboles.filter((k) => k.destino === 'se queda')) assert.ok(Math.hypot((a + c) / 2 - t.en[0], (b + d) / 2 - t.en[1]) - t.tronco / 2 - p.dado / 2 >= 0.5, t.nombre); }
+    const v0 = p.vigas; assert.ok(p.x.every((x) => v0.includes(x)) && v0.slice(1).every((x, i) => x - v0[i] <= 2.5), 'la losa colaborante pide un apoyo cada 2,50 m o menos');
     // Simétricos respecto del centro del living comedor (Andrés: «simetría es importante»).
     const v = m.muros.filter((w) => w.ext === 'S').flatMap((w) => w.vanos).filter((k) => ['Living', 'Comedor'].includes(k.recinto)), centro = (Math.min(...v.map((k) => k.de)) + Math.max(...v.map((k) => k.a))) / 2;
     const s = p.x.filter((x) => x > 10.7 && x < 18.1); assert.ok(Math.abs((s[0] + s.at(-1)) / 2 - centro) < 0.05 && p.x.slice(1, 6).every((x, i, a) => !i || Math.abs(x - a[i - 1] - 3.6) < 1e-9));
@@ -56,6 +57,18 @@ for (const m of altas) {
     assert.ok(piezasAfuera(m).length > 10);
   });
 
+  test(`${m.id}: el pasto llega de la casa al sendero y deja libres los autos, el paso al bosque y los troncos`, () => {
+    const b = m.pasto.borde, [h] = m.claro.huellas, alTramo = ([x, y], [a, c], [d, e]) => { const u = d - a, v = e - c, t = Math.min(1, Math.max(0, ((x - a) * u + (y - c) * v) / (u * u + v * v))); return Math.hypot(x - a - t * u, y - c - t * v); };
+    const alBorde = (q) => (dentroDe(b, ...q) ? 0 : Math.min(...b.map((k, i) => alTramo(q, k, b[(i + 1) % b.length])))); assert.ok(Math.abs(areaDe(b) - 150) < 5);
+    for (let y = 0; y < 20; y += 0.1) for (let x = -4; x < 32; x += 0.1) if (dentroDe(b, x, y)) {
+      assert.ok(![...m.cuerpos, ...m.exterior].some(({ rect: [a, c, d, e] }) => x > a && x < d && y > c && y < e), `sobre la obra en ${x}, ${y}`);
+      assert.ok(h.slice(1).every((q, i) => alTramo([x, y], h[i], q) >= m.claro.ancho / 2), `sobre la bajada de los autos en ${x}, ${y}`);
+      assert.ok(!(x > 23.9 && x < 30.1), 'libre delante de la rampa');
+    }
+    for (const a of m.arboles.filter((k) => k.destino === 'se queda')) assert.ok(alBorde(a.en) >= 1.5, `${a.nombre}: pasto a ${alBorde(a.en).toFixed(2)} m`);
+    assert.ok(planta(m).svg.includes('Pasto, 150 m²'));
+  });
+
   test(`${m.id}: todas las ventanas que se abren son proyectantes (Andrés), y cada dormitorio tiene la suya`, () => {
     const abren = m.muros.filter((w) => w.ext).flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana' && (v.hoja || v.abre)); assert.equal(abren.length, 12);
     for (const v of abren) assert.ok(((v.hoja ?? v).abre ?? 'proyectante') === 'proyectante' && !(v.hoja ?? v).bisagra, v.recinto);
@@ -63,7 +76,7 @@ for (const m of altas) {
   });
 
   test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene y cómo se abren tres ventanas`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera']) delete x[k]; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto']) delete x[k]; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }

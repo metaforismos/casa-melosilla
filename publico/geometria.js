@@ -127,8 +127,8 @@ export function piezasPiso(m) {
     const [x0, x1] = [p.x[0], p.x.at(-1)], k = p.lado / 2, [va, vh] = p.viga, suelo = (y) => altoTerreno(m, y) + base;
     pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
     pieza('viga', [x0 - k, p.y - va / 2, x1 + k, p.y + va / 2], base - vh, base);
+    for (const x of p.vigas ?? p.x) pieza('viga', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base);
     for (const x of p.x) {
-      pieza('viga', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base);
       pieza('dado', [x - p.dado / 2, p.y - p.dado / 2, x + p.dado / 2, p.y + p.dado / 2], suelo(p.y) - 0.3, suelo(p.y) + 0.1, 'bloque');
       pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh);
     }
@@ -156,6 +156,8 @@ export const seQueda = (a) => (a.destino ? a.destino === 'se queda' : !a.choca);
 export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ...(m.gas ? [m.gas.gabinete] : [])].map(({ rect: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
 
 /** ¿El punto está dentro del polígono? */
+/** Metros cuadrados de un polígono. */
+export const areaDe = (pol) => Math.abs(pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return s + a * d - b * c; }, 0)) / 2;
 export const dentroDe = (pol, x, y) => pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return (b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a ? !s : s; }, false);
 
 /** Largo (hacia los autos) y fondo (hacia el frente) de la casa, entre ejes. */

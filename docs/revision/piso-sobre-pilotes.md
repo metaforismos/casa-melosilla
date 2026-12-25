@@ -51,6 +51,15 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
     - Arbustos 5 y 6: caen bajo dormitorios y Andrés ya decidió sacarlos.
     - Dentro de la casa no conviene ninguno: el tronco crece y se mueve, y el paso por el techo es una gotera. En la terraza sí se puede, con holgura.
 
+### Cuarto mensaje: losa colaborante, y el calce entre radier y pilotes
+1. **«Vamos a usar este estilo: losa colaborante o steel deck»** (Franklin). Es una plancha de acero nervada que hace de molde y trabaja con el hormigón de encima. Mi cifra del piso con fierro ya la suponía ($16.000 por m² de plancha): no cambia.
+2. **Pide un apoyo cada 2,50 m o menos** (manual Instadeck de Cintac, 0,8 mm, losa de 11,35 cm, un tramo; 3,06 m con dos). Los pilotes van cada 3,60 m, así que la V53 de prueba suma una viga al medio de cada tramo: cada 1,80 m.
+3. Andrés preguntó si en el calce hay «riesgo de desnivel o trizadura del radier». Franklin: «El riesgo es siempre riesgo. La diferencia es que vamos a hacer vigas de fundación y radier sobre material ideal para estructuras aéreas». **Lectura mía:** la viga de fundación evita el escalón si los dos se apoyan en ella, pero no la trizadura: uno descansa en el suelo y la otra en pilotes. Falta que definan:
+    - Amarrado con fierro sobre la viga, o junta marcada. Si hay junta, se repite en el porcelanato, o la cerámica se triza ahí.
+    - Dónde cae. Hoy está a 5,30 m del fondo, en medio de los dormitorios. Corrida a 4,48 m queda bajo el muro del pasillo y en los dormitorios no se ve; en el living comedor queda a la vista igual. Pide excavar un poco más.
+    - Que las bases de los pilotes lleguen al mismo suelo firme que el radier, no a la capa de hojas y tierra suelta.
+4. «Sobre el cerro sin golpearlo más de eso necesario» (Franklin), y a Andrés le gusta. La captura corta una parte donde Andrés le dice que sí a algo «en las paredes»: no se sabe qué es.
+
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre ocho pilotes.
