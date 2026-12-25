@@ -73,15 +73,17 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
-7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $28 M más que la V52. Piso en alto $12 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $12 M no son el costo neto.
+7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $30 M más que la V52. Piso en alto $12 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M, viga de fierro del living $1,5 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $12 M no son el costo neto.
 8. La lista supone 10 cm de lana mineral bajo la losa y vigas de fierro de 25 cm (22 kg por metro). Cada 10 kilos más de fierro por m² suman unos $4,6 M: lo define el calculista.
 
 ## Techo del living comedor (Andrés, 25-dic: «¿cómo se sostiene… sin un pilar?»)
 1. Son cuatro vigas de 8,80 m libres, laminadas de 12 × 28 cm. Aguantan el peso (80 %), pero solas se hunden 6 a 8 cm y el límite es 2,9.
 2. Por eso va una viga atravesada de 7,04 m, del muro del dormitorio 3 al de la terraza, sobre postes escondidos en esos muros. En la V53 caen sobre la viga de fundación (y ≈ 5,30) y no topan con puerta ni ventanas.
-3. La lista la trae de madera de 14 × 42 cm: se hunde 2,8 a 3,5 cm (límite 2,3) y asoma unos 14 cm bajo el cielo, contra «ninguna viga a la vista».
-4. **Propuesta, sin decidir:** de fierro IPE 270 (27 cm, 254 kg). Baja 1,5 a 1,8 cm y queda escondida entre las otras. Cerca de $1,3 a 1,9 M contra $0,65 M. Otra opción: vigas de 12 × 42 sin apoyo, que bajan el cielo.
-5. Predimensión de Claude: la define el calculista.
+3. En la V52 es de madera de 14 × 42 cm: se hunde 2,8 a 3,5 cm (límite 2,3) y asoma unos 14 cm bajo el cielo, contra «ninguna viga a la vista».
+4. **En la V53 es de fierro** (Andrés, 25-dic: «cambia la viga a fierro»): perfil WF 250 × 38,5 kg/m, de 26,2 cm de alto, 7,20 m y 277 kg. Baja 1,6 cm (límite 2,4) y queda escondida: con el techo inclinado ocupa 28,0 de los 28,7 cm que hay sobre el cielo. La IPE 270 que se había propuesto ocupa 28,6, sin holgura.
+5. Las seis vigas de madera que la cruzan se cortan ahí y se sujetan a ella: el tramo más largo queda de 5,20 m y baja 1 cm (límite 1,7). Sus dos postes, tubos de 7,5 × 7,5 cm, cargan unas 2 toneladas cada uno.
+6. Cuesta cerca de $2 M con mano de obra; la V53 sube $1,5 M respecto de la de madera. La viga se vende en barra de 12 m ([Prodalam](https://www.prodalam.cl/viga-acero-wf-250x38-5kg-m-12m/p), $563.790): sobran casi 5 m.
+7. Predimensión de Claude (`calculos/pilotes/viga-living.py`), sin nieve ni paneles solares: la define el calculista. Preguntarle también por la unión de las vigas de madera con la de fierro.
 
 ## Con qué choca
 1. «Un piso, integrada a la ladera, sin escalones» (`decisiones.md`, «Idea de la casa» 1).

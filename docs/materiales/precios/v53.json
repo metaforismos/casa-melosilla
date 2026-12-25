@@ -64,6 +64,42 @@
   "nota": "No se encontró stud Nelson con precio. $29.790 / 25 = $1.192 por perno, sin soldadura. No es un stud: validar con el calculista"
  },
  {
+  "id": "viga-apoyo",
+  "producto": "Viga Acero WF 250x38.5kg/m 12m",
+  "corto": "Viga WF 250 × 38,5 kg/m, 12 m",
+  "formato": "barra de 12 m",
+  "precio": 563790,
+  "rinde": 12,
+  "unidad": "m",
+  "url": "https://www.prodalam.cl/viga-acero-wf-250x38-5kg-m-12m/p",
+  "nota": "Mide 26,2 cm de alto y 14,7 de ancho según tabla. En 6 m no alcanza y sobran cerca de 5 m. IVA supuesto incluido",
+  "marca": "",
+  "iva_incluido": true,
+  "tienda": "Prodalam",
+  "tipo": "pagina",
+  "fecha": "2026-12-25"
+ },
+ {
+  "id": "poste-viga",
+  "producto": "Perfil Cuadrado 75x75x4mm 6m",
+  "corto": "Tubo cuadrado 75 × 75 × 4, 6 m",
+  "formato": "barra de 6 m",
+  "precio": 74290,
+  "rinde": 6,
+  "unidad": "m",
+  "url": "https://www.prodalam.cl/perfil-cuadrado-75x75x4mm-6m/p",
+  "nota": "Cabe en el tabique de 12 cm. IVA supuesto incluido",
+  "marca": "",
+  "iva_incluido": true,
+  "tienda": "Prodalam",
+  "tipo": "pagina",
+  "fecha": "2026-12-25"
+ },
+ {
+  "id": "anticorrosivo-viga",
+  "igual_a": "anticorrosivo"
+ },
+ {
   "id": "hormigon-losa",
   "igual_a": "hormigon-g25"
  },

@@ -207,6 +207,13 @@ const rectsRaso = (m) => m.recintos.filter((r) => m.cieloRaso?.recintos.includes
 /** Una viga queda oculta si parte dentro de un recinto con cielo raso. */
 export const vigaOculta = (m, [x, y0]) => rectsRaso(m).some(([a, b, c, d]) => x > a && x < c && y0 + 0.05 > b && y0 + 0.05 < d);
 
+/** Viga de fierro que sostiene a medio camino las vigas largas (`vigas.apoyo`): va a ras de ellas, bajo el techo, y se apoya en dos postes dentro de los muros. */
+export function vigaApoyo(m) {
+  const q = m.vigas?.apoyo; if (!q) return null;
+  const z1 = Math.min(altoTecho(m, q.y - q.ala / 2), altoTecho(m, q.y + q.ala / 2)) - m.alturas.espesorTecho;
+  return { ...q, z0: z1 - q.alto, z1, largo: q.x[1] - q.x[0] };
+}
+
 /** Borde de arriba de un vano: recto, o inclinado si trae `dintelA` (el alto en su extremo `a`). */
 export const altoVano = (v, l) => v.dintel + ((v.dintelA ?? v.dintel) - v.dintel) * ((l - v.de) / (v.a - v.de));
 /** Ventana alta: queda sobre las otras y no se ve en el corte de la planta. */
@@ -438,6 +445,12 @@ export function proyectar(m, vista) {
     const y = cerca < 0 ? pos : hacia > 0 ? y0 : y1;
     const pts = eje === 'x' ? P([[y0, bajo(y0) - g], [y1, bajo(y1) - g], [y1, bajo(y1)], [y0, bajo(y0)]]) : rectP(x0, x1, bajo(y) - g, bajo(y));
     if (cerca < 0) cortado.push({ clase: 'viga-cortada', pts }); else lejos.push({ clase: 'viga', hondo: cerca, pts });
+  }
+
+  const fe = vigaApoyo(m);
+  if (fe && eje === 'x' && pos > fe.x[0] && pos < fe.x[1]) { // el perfil doble T, cortado
+    const a = fe.ala / 2, e = 0.011, n = 0.005, y = fe.y;
+    cortado.push({ clase: 'fierro-cortado', pts: P([[y - a, fe.z0], [y + a, fe.z0], [y + a, fe.z0 + e], [y + n, fe.z0 + e], [y + n, fe.z1 - e], [y + a, fe.z1 - e], [y + a, fe.z1], [y - a, fe.z1], [y - a, fe.z1 - e], [y - n, fe.z1 - e], [y - n, fe.z0 + e], [y - a, fe.z0 + e]]) });
   }
 
   const H = (y) => altoTecho(m, y);

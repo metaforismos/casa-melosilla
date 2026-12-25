@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { altoMuro, area, areaPasto, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, piezasPiso, plantasDe, techosCostado, tramo, vidriosDe } from '../../publico/geometria.js';
+import { altoMuro, area, areaPasto, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, piezasPiso, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -120,14 +120,20 @@ export function lista(m) {
 
   const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2;
   const comun = m.recintos.find((q) => q.id === 'comun').rects.flatMap((q) => [q[0], q[2]]), cruza = Math.max(...comun) - Math.min(...comun) + 0.06, largas = m.vigas.tramos.filter((q) => q[2] - q[1] > 8).length;
-  abre('madera', 'casa', 'Vigas y madera', { pie: `Las ${['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'][largas]} vigas del living que cruzan toda la casa miden 8,80 m y no resisten sin un apoyo al medio. La viga de apoyo está sumada, pero la define el calculista.` });
+  const fe = vigaApoyo(m), cruzan = fe ? m.vigas.tramos.filter(([x, a, b]) => x > fe.x[0] && x < fe.x[1] && a < fe.y && b > fe.y).length : 0, kgFe = fe ? fe.largo * 38.5 * 1.1 : 0, altoPoste = fe ? fe.z0 + m.alturas.losa : 0;
+  abre('madera', 'casa', 'Vigas y madera', { pie: fe ? 'Las vigas largas del living se cortan y se apoyan en una viga de fierro escondida sobre el cielo, con sus postes dentro de los muros. Las medidas las confirma el calculista.' : `Las ${['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'][largas]} vigas del living que cruzan toda la casa miden 8,80 m y no resisten sin un apoyo al medio. La viga de apoyo está sumada, pero la define el calculista.` });
   r('viga-laminada-m3', 'Vigas laminadas de 12 × 28 cm', `${k.vigasN} vigas ocultas, ${fmt(k.vigas)} m en total`, k.vigasM3, 5, PLANO);
-  r('viga-laminada-m3', 'Viga de apoyo de 14 × 42 cm', `Cruza el living por el medio, ${fmt(cruza)} m`, cruza * 0.14 * 0.42, 5, EST);
+  if (fe) {
+    r('viga-apoyo', 'Viga de fierro de 26 cm de alto', `Cruza el living de muro a muro, ${fmt(fe.largo)} m, y sostiene ${cruzan} vigas. Se vende en barra de 12 m`, fe.largo, 0, PLANO);
+    r('poste-viga', 'Postes de fierro de 7,5 × 7,5 cm', 'Dos, escondidos en el muro del dormitorio 3 y en el de la terraza', 2 * altoPoste, 0, PLANO);
+    r('anticorrosivo-viga', 'Anticorrosivo', 'Dos manos en la viga y sus postes', 1, 0, EST);
+  } else r('viga-laminada-m3', 'Viga de apoyo de 14 × 42 cm', `Cruza el living por el medio, ${fmt(cruza)} m`, cruza * 0.14 * 0.42, 5, EST);
   r('pino-2x8', 'Pino de 2 × 8"', 'Vigas ocultas sobre dormitorios 2 y 3, pasillo y piezas del cerro, cada 1,22 m', 6 * 4.5 * 2 + 11 * 4.5, 8, EST);
   r('pino-solera', 'Pino impregnado de 2 × 4"', 'Soleras, bordes de vanos y postes en la unión de los paneles', cimiento * 2 + k.bordeVanos + uniones, 8, CALC);
   r('pino-2x6', 'Pino de 2 × 6"', 'Uniones y bordes de los paneles del techo', (Math.ceil(k.largoFuera / 1.22) - 1) * (k.techo / k.largoFuera) + 2 * (k.largoFuera + k.techo / k.largoFuera), 8, CALC);
-  r('conector', 'Conectores metálicos', 'Dos por viga', (k.vigasN + 17) * 2, 0, EST);
+  r('conector', 'Conectores metálicos', fe ? 'Dos por viga, y dos más donde se cortan en la de fierro' : 'Dos por viga', (k.vigasN + 17 + cruzan) * 2, 0, EST);
   mo('montaje-vigas', 'Montar vigas y postes', 'Vigas del living, del dormitorio principal y de los cielos planos', 1, EST, { fijo: 'vigas' });
+  if (fe) mo('mo-acero', 'Fabricar y montar la viga de fierro', 'Con sus postes, placas y pintura', kgFe + 2 * altoPoste * 8.6, PLANO);
 
   abre('piel', 'casa', 'Revestimiento de zinc negro', { pie: 'La lana va solo en el cerro y los dos costados, por fuego y ruido. Pedir acero prepintado negro: aguanta más el fuego que el zinc puro.' });
   r('membrana', 'Membrana que respira', 'Muros y techo', k.muros + k.techo, 12, PLANO);

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { aLaObra, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, piezasAfuera, piezasPiso, plantasDe, proyectar, techos } from '../publico/geometria.js';
+import { aLaObra, altoCieloRaso, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, piezasAfuera, piezasPiso, plantasDe, proyectar, techos, vigaApoyo } from '../publico/geometria.js';
 import { corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { enElPiso, repartir } from '../publico/dia.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
@@ -124,10 +124,24 @@ for (const m of altas) {
     assert.ok(m.plantas.alto <= m.terreno.piso, 'no tapan las ventanas');
   });
 
-  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo y cómo se abren tres ventanas`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo, la viga de fierro del living y cómo se abren tres ventanas`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }
+
+test('La viga de fierro del living queda oculta, no topa un foco y sus postes caben en los muros, lejos de puertas y ventanas', () => {
+  for (const m of altas.filter((q) => q.vigas.apoyo)) {
+    const v = vigaApoyo(m), medio = v.ala / 2;
+    for (const y of [v.y - medio, v.y + medio]) { assert.ok(v.z0 - altoCieloRaso(m, y) >= 0.0125, `asoma bajo el cielo: ${(v.z0 - altoCieloRaso(m, y)).toFixed(4)}`); assert.ok(v.z1 <= altoTecho(m, y) - m.alturas.espesorTecho + 1e-9, 'topa el techo'); }
+    for (const [x, y] of m.cieloRaso.focos) assert.ok(x < v.x[0] || Math.abs(y - v.y) >= medio + m.electrico.foco.d / 2 + 0.1, `foco ${x}, ${y}`);
+    for (const x of v.x) {
+      const w = m.muros.find((q) => q.de[0] === x && q.a[0] === x && Math.min(q.de[1], q.a[1]) < v.y - 0.1 && Math.max(q.de[1], q.a[1]) > v.y + 0.1);
+      assert.ok(w && w.esp >= v.poste + 0.04, `el poste no cabe en el muro de x ${x}`); for (const h of w.vanos ?? []) assert.ok(v.y < h.de - 0.2 || v.y > h.a + 0.2, `poste en un vano de ${w.id}`);
+    }
+    assert.ok(piezasPiso(m).some((q) => q.es === 'cimiento' && v.y - v.poste / 2 > q.r0[1] && v.y + v.poste / 2 < q.r0[3]), 'los postes caen en la viga de fundación');
+    for (const [, a, b] of m.vigas.tramos.filter(([x]) => x > v.x[0])) assert.ok(v.y - a <= 5.25 && b - v.y <= 5.25, 'ningún tramo pasa de 5,25 m');
+  }
+});
