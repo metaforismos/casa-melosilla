@@ -177,7 +177,7 @@ export function planta(m) {
     ...m.exterior.filter((e) => e.rotulo).map((e) => texto(...e.rotulo, e.nombre, 't-m t-suave t-fuerte halo-no')),
     ...m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre + (r.nota ? `, ${r.nota}` : ''), 't-m t-fuerte', 'dy=".35em"')),
     ...(m.piscina ? [texto((m.piscina.rect[0] + m.piscina.rect[2]) / 2, (m.piscina.rect[1] + m.piscina.rect[3]) / 2, `${m.piscina.nombre}, ${fmt(m.piscina.rect[2] - m.piscina.rect[0])} × ${fmt(m.piscina.rect[3] - m.piscina.rect[1])}`, 't-m t-fuerte', 'dy=".35em"')] : []),
-    ...(m.lucarnas ?? []).flatMap((q) => [q.nombre, `${fmt(q.rect[2] - q.rect[0])} × ${fmt(q.rect[3] - q.rect[1])}`].map((t, i) => texto(q.rotulo[0], q.rotulo[1] + 0.42 * i, t, 't-m t-suave halo-no', 'dy=".35em"'))),
+    ...(m.lucarnas ?? []).filter((q) => q.rotulo).flatMap((q) => [q.nombre, `${fmt(q.rect[2] - q.rect[0])} × ${fmt(q.rect[3] - q.rect[1])}`].map((t, i) => texto(q.rotulo[0], q.rotulo[1] + 0.42 * i, t, 't-m t-suave halo-no', 'dy=".35em"'))),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(largoCasa(m) / 2, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(m.huella.length > 4 ? largoCasa(m) / 2 : 6, Math.max(fondoCasa(m) + (m.huella.length > 4 ? 0.95 : 2), ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
     ...techosCostado(m).map((t) => texto(t.rotulo ?? (t.rect[0] + t.rect[2]) / 2, 7.15, `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),

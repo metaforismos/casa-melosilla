@@ -73,7 +73,15 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
-7. Falta: aislación del piso por debajo, y rehacer cantidades y costo (tampoco están en las cifras la lucarna, la piscina, los listones ni las plantas).
+7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $28 M más que la V52. Piso en alto $12 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $12 M no son el costo neto.
+8. La lista supone 10 cm de lana mineral bajo la losa y vigas de fierro de 25 cm (22 kg por metro). Cada 10 kilos más de fierro por m² suman unos $4,6 M: lo define el calculista.
+
+## Techo del living comedor (Andrés, 25-dic: «¿cómo se sostiene… sin un pilar?»)
+1. Son cuatro vigas de 8,80 m libres, laminadas de 12 × 28 cm. Aguantan el peso (80 %), pero solas se hunden 6 a 8 cm y el límite es 2,9.
+2. Por eso va una viga atravesada de 7,04 m, del muro del dormitorio 3 al de la terraza, sobre postes escondidos en esos muros. En la V53 caen sobre la viga de fundación (y ≈ 5,30) y no topan con puerta ni ventanas.
+3. La lista la trae de madera de 14 × 42 cm: se hunde 2,8 a 3,5 cm (límite 2,3) y asoma unos 14 cm bajo el cielo, contra «ninguna viga a la vista».
+4. **Propuesta, sin decidir:** de fierro IPE 270 (27 cm, 254 kg). Baja 1,5 a 1,8 cm y queda escondida entre las otras. Cerca de $1,3 a 1,9 M contra $0,65 M. Otra opción: vigas de 12 × 42 sin apoyo, que bajan el cielo.
+5. Predimensión de Claude: la define el calculista.
 
 ## Con qué choca
 1. «Un piso, integrada a la ladera, sin escalones» (`decisiones.md`, «Idea de la casa» 1).
@@ -88,5 +96,5 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 1. Cerro leído de fotos, ±1 a 1,5 m. Precios MINVU sin cotizar, ±30 %.
 2. La losa es un predimensionamiento mío: 15 cm, vigas de 20 × 40 y pilotes de 30 cm cada 3 m con zapata; unos $149.000 por m² contra $88.000 del radier.
 3. Los kilos de fierro por m² son supuestos: los da el calculista. El precio por kilo es el del techo de la terraza en la lista. Con piso liviano (madera o SIP) en vez de hormigón pesaría y costaría menos; sin costear.
-4. Sin estudiar: protección del fierro contra óxido y fuego; sismo con pilotes de distinto alto (los cortos se llevan la mayor carga), aislación del piso por abajo, y cierre de ese espacio contra incendio, hojas y animales. Los define el calculista.
+4. Sin estudiar: protección del fierro contra óxido y fuego; sismo con pilotes de distinto alto (los cortos se llevan la mayor carga), y con qué se cierra el espacio bajo la casa contra incendio, hojas y animales (dibujado: listones y malla). Los define el calculista.
 5. Se recalcula con `calculos/pilotes/pilotes.py`.

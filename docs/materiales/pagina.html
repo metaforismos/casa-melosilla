@@ -164,7 +164,7 @@ $('#lista').addEventListener('click', (e) => {
   else if (d.usar) { const c = cots.find((x) => x.id === d.usar), choca = (o) => o.id !== c.id && o.usar && o.partida === c.partida && (o.cubre === c.cubre || o.cubre === 'todo' || c.cubre === 'todo'); guarda(async () => { if (!c.usar) for (const o of cots.filter(choca)) await db.doc(`${COL}/${o.id}`).update({ usar: false }); await db.doc(`${COL}/${c.id}`).update({ usar: !c.usar }); }); }
   else if (d.borrar) { if (b.dataset.seguro) guarda(() => db.doc(`${COL}/${d.borrar}`).delete()); else { b.dataset.seguro = 1; b.textContent = '¿Borrar? Toca otra vez'; } }
 });
-$('#pie').textContent = `Las cantidades salen del plano ${D.version}: si el plano cambia, se vuelven a calcular. Los precios son de tiendas y guías chilenas, leídos el 23 y el 24 de diciembre de 2026. Usé el precio normal, no la oferta, salvo los pisos de MK, que van al precio de hoy.`;
+$('#pie').textContent = `Las cantidades salen del plano ${D.version}: si el plano cambia, se vuelven a calcular. Los precios son de tiendas y guías chilenas, leídos entre el 23 y el 25 de diciembre de 2026. Usé el precio normal, no la oferta, salvo los pisos de MK, que van al precio de hoy.`;
 
 const parte = (s) => { abiertas = new Set(s?.abiertas ?? []); borrador = s?.borrador ?? null; mirando = new Set(s?.mirando ?? []); dibuja(); };
 window.claude?.hot?.snapshot(() => ({ abiertas: [...abiertas], borrador, mirando: [...mirando] }));

@@ -5,7 +5,7 @@ import { leerModelo, lista, medidas, panos } from '../docs/materiales/cantidades
 import { cargarPrecios, presupuesto } from '../docs/materiales/armar.mjs';
 import { TABLA, tablas } from '../docs/materiales/tablas.mjs';
 
-const m = leerModelo(), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
+const V53 = leerModelo('v53p'), m = leerModelo(), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
 
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);
@@ -24,7 +24,15 @@ test('Materiales: cada renglón tiene precio, tipo y fuente', () => {
     assert.ok(Number.isInteger(x.precio) && x.precio > 0, `${x.id}: precio`); assert.ok(['pagina', 'buscador', 'estimado'].includes(x.tipo), `${x.id}: tipo`);
     if (x.tipo === 'estimado') assert.ok(x.nota, `${x.id}: un estimado explica de dónde sale`); else assert.match(x.url, /^https:\/\/[^/]+/, `${x.id}: link al producto`);
   }
-  for (const p of presupuesto(m)) for (const x of p.renglones) assert.ok(x.total > 0 && Number.isFinite(x.total), `${p.nombre}: ${x.que}`);
+  for (const v of [m, V53]) for (const p of presupuesto(v)) for (const x of p.renglones) assert.ok(x.total > 0 && Number.isFinite(x.total), `${v.id}, ${p.nombre}: ${x.que}`);
+});
+
+test('Materiales V53: el piso se reparte entre radier y losa, y lo de afuera sale del plano', () => {
+  const de = (partida, precio) => lista(V53).find((p) => p.id === partida).renglones.find((x) => x.precio === precio)?.q, cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.02, `${t}: ${a} ≠ ${b}`), n = medidas(V53);
+  cerca(de('fundacion', 'malla-acma') + de('terraza', 'malla-acma') + de('piso-aire', 'losa-colaborante'), n.planta + n.ext.terraza, 'radier más losa'); cerca(de('fundacion', 'malla-acma'), 18.2 * 5.4, 'radier de la casa');
+  cerca(de('piscina', 'piscina-impermeabilizante'), 7 * 3 + 2 * (7 + 3) * 1.5, 'fondo y muros de la piscina'); cerca(de('lucarnas', 'vidrio-lucarna'), 2 * 0.7 * 1, 'vidrio de las lucarnas'); cerca(de('jardin', 'pasto-rollo'), 230.47, 'pasto');
+  assert.equal(de('ventanas', 'ventana-abatible'), undefined, 'ninguna abre de lado (Andrés)'); cerca(de('ventanas', 'ventana-proyectante'), n.abre, 'las que se abren');
+  assert.ok(!JSON.stringify(lista(V53)).includes('salida de emergencia'), 'ninguna ventana es salida de emergencia (Andrés)');
 });
 
 test('Materiales: las tablas se cuentan pared por pared y sin los baños', () => {
@@ -38,7 +46,7 @@ test('Materiales: las tablas se cuentan pared por pared y sin los baños', () =>
 });
 
 test('Materiales: cada alternativa reemplaza a un precio en uso y se mide igual', () => {
-  const precios = cargarPrecios(), todos = presupuesto(m).flatMap((p) => p.renglones), clase = (u) => ({ 'm lineal': 'm', kg: 'kg' })[u] ?? u;
+  const precios = cargarPrecios(), todos = [m, V53].flatMap((v) => presupuesto(v)).flatMap((p) => p.renglones), clase = (u) => ({ 'm lineal': 'm', kg: 'kg' })[u] ?? u;
   for (const x of precios.values()) for (const id of x.opcion_de ?? []) {
     const base = precios.get(id), r = todos.find((y) => y.clave === id); if (base && !r) continue; // lo que la última versión dejó de usar
     assert.ok(base && r?.opciones, `${x.id} es opción de ${id}, que no está en la lista`);

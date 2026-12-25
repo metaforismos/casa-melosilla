@@ -3,7 +3,7 @@
 Punto de partida para seguir otro día. Al 25-dic-2026.
 
 ## Dónde quedó
-- **V53 de prueba** publicada el 25-dic en https://casa-melosilla.up.railway.app, que abre directo en ella (Andrés: «Deja la última versión en la url home»): el piso 1 m más arriba, una lucarna fija que da luz al pasillo, piscina, pasto en todo el claro (sin el árbol que quedaba frente a ella) y los pilotes tapados con listones y plantas. Sin decidir. La lista de materiales sigue siendo la de la V52: para verla hay que elegir esa versión.
+- **V53 de prueba** publicada el 25-dic en https://casa-melosilla.up.railway.app, que abre directo en ella (Andrés: «Deja la última versión en la url home»): el piso 1 m más arriba, dos lucarnas fijas que dan luz al pasillo, piscina, pasto en todo el claro (sin el árbol que quedaba frente a ella) y los pilotes tapados con listones y plantas. Sin decidir. Desde el 25-dic tiene su propia lista de materiales con precios: cerca de $28 M más que la V52 ($12 M el piso en alto, $10 M la piscina, $4 M el pasto y las plantas, $2 M las lucarnas; con mano de obra, sin imprevistos).
 - **V52** publicada el 25-dic en https://casa-melosilla.up.railway.app/?version=v52, sin clave: el techo de la terraza pasa de vidrio a policarbonato acanalado (Andrés: «usa la acanalada»). Baja $4,3 M, $4,9 M con imprevistos. **Riesgo:** DVP pide 10 % de caída como mínimo y el techo tiene 5 %, porque con más no pasan los autos; va con 20 cm de traslape y butilo en las uniones, y Franklin lo confirma. El color lo puso Claude (opal); bronce cuesta casi lo mismo y deja ver hacia afuera. En la cocina la luz baja como máximo 31 %, a la una de la tarde en junio (cálculo propio). De la plancha opal de 3,66 m Prodalam mostraba 10 y se necesitan 7.
 - La **V51**: living, comedor y cocina bajan de 8,20 a 7,20 m de largo y la mesa es para seis (Andrés: «Sí, con 7,20 m», «es una casa para 3 personas»). Se achican la isla (1,55 m), las dos ventanas del frente (2,10 m), la ventana del cerro de la cocina (1,60 m, por los balones de gas) y el mueble aéreo (73 cm). Terraza, autos y gas se corren 1 m; el terreno no.
 - La **V50** puso la casa donde la imaginan Andrés y Franklin. La esquina del frente del dormitorio principal queda en el árbol gris y de ahí la casa entra 9 m en el cerro; terraza y autos siguen por el pie de la ladera. El mapa (vista «Terreno») trae ocho árboles numerados, ubicados solo con las fotos, y el cauce que se rellena. Falta decidir: cómo se sostiene el corte del cerro (2,8 m en el muro del fondo con la pendiente de las fotos, talud hasta cerca de 5 m; puede ser más), por dónde llegan los autos desde el cauce relleno (quedan 6 m sin dibujar), y los árboles 7 (alto; con la V51 cae en la terraza, a 80 cm del muro y frente a la puerta de entrada, ±2,5 m) y 8 (delgado, a 1,7 m de la terraza). Una medida del cerro y una huincha desde el árbol gris los dejan fijos.
@@ -36,7 +36,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. El 25-dic se dibujó el techo en dos alturas (Andrés y Franklin), los tres arquitectos prefirieron lucarnas y **Andrés pidió dibujar una lucarna en su lugar**: 0,60 × 0,90 m, fija, en la V53 de prueba. Da cerca de 5 veces la luz de hoy (`revision/luz-del-pasillo.md`, última parte). Falta: contárselo a Franklin, que había mandado la referencia del corte de techo; cotizarla a medida, con un hojalatero que garantice el agua (la que se vende lista es más chica y con domo acrílico); y las ventanas altas de los dormitorios, que siguen sin decidir.
+1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. El 25-dic se dibujó el techo en dos alturas (Andrés y Franklin), los tres arquitectos prefirieron lucarnas y **Andrés pidió dibujar una lucarna en su lugar** y después otra: dos de 0,60 × 0,90 m, fijas, en la V53 de prueba. En el tramo más oscuro del pasillo dan el doble de luz que una sola (`revision/luz-del-pasillo.md`, última parte). Falta: contárselo a Franklin, que había mandado la referencia del corte de techo; cotizarlas a medida, con un hojalatero que garantice el agua (la que se vende lista es más chica y con domo acrílico); y las ventanas altas de los dormitorios, que siguen sin decidir.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. Construye **Franklin** (decidido el 24-dic). Falta su precio por la mano de obra y si Andrés compra los materiales, como supone hoy la página de costos.
@@ -53,7 +53,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
 5. **Permiso para sacar árboles nativos:** la corta de bosque nativo se autoriza antes en CONAF ([ChileAtiende](https://www.chileatiende.gob.cl/fichas/83637-solicitar-planes-de-manejo-de-bosque-nativo), 90 días hábiles). No sé si rige para árboles sueltos en este claro: preguntarlo antes de cortar el 1, el 2 o los del cerro.
-5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m. Y las vigas: las de pino de 2 × 8" cada 1,22 m que estima la lista de materiales sobre los dormitorios (luz de 4,5 m) no pasan, y las cuatro largas del living piden 12 × 39 a 12 × 42 cm sin apoyo (`revision/fondo-8m.md`).
+5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m. Y las vigas: las de pino de 2 × 8" cada 1,22 m que estima la lista de materiales sobre los dormitorios (luz de 4,5 m) no pasan, y las cuatro largas del living piden 12 × 39 a 12 × 42 cm sin apoyo (`revision/fondo-8m.md`). Andrés preguntó el 25-dic cómo se sostiene ese techo sin pilar: respuesta y opciones en `revision/piso-sobre-pilotes.md`, «Techo del living comedor».
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
@@ -70,7 +70,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
 | Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
-| Materiales, precios y cotizaciones de la V52 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
+| Materiales, precios y cotizaciones | Sin mano de obra: vista «Materiales» del sitio, la V53 de prueba y la V52 cada una con la suya. Completo, página privada (muestra la V53 de prueba): https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |
@@ -84,7 +84,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 
 ## Herramientas
 - `npm test`: medidas, vanos, muebles y vistas.
-- `node docs/materiales/armar.mjs`: cruza las cantidades del modelo con `docs/materiales/precios/*.json` y arma `local/materiales/index.html` (privada) y `publico/materiales.json` (la del sitio). Ver `docs/materiales/README.md`.
+- `node docs/materiales/armar.mjs`: cruza las cantidades del modelo con `docs/materiales/precios/*.json` y arma `local/materiales/index.html` (privada) y `publico/materiales.json` (la del sitio). Con `v53p` al final arma la de la versión de prueba. Ver `docs/materiales/README.md`.
 - `node herramientas/ficha.mjs`: escribe `docs/ficha.md` desde la última versión. `npm test` falla si quedó atrás.
 - `node herramientas/capturas3d.mjs v30 <carpeta> 'Dormitorio 2,El claro'`: imágenes del 3D por parada. Con `todas` carga cada versión y cuenta los errores.
 - `node herramientas/fluidez.mjs v30`: cuadros por segundo, como el MacBook o como un teléfono.

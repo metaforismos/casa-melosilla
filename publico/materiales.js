@@ -1,7 +1,7 @@
 // Qué material es lo que se toca en el 3D. Las claves son las de `materiales.json`, que sale de docs/materiales (node docs/materiales/armar.mjs).
 // Sin pantalla: lo usan el 3D y las pruebas.
 
-import { altoVano, fmt, tramo } from './geometria.js';
+import { altoVano, enPasto, fmt, tramo } from './geometria.js';
 
 const SIN_PRECIO = { cama: 'Cama', velador: 'Velador', tv: 'TV', escritorio: 'Escritorio', silla: 'Silla', juguetero: 'Repisa de juguetes', alfombra: 'Alfombra', divan: 'Cama', torre: 'Lavadora y secadora', lavadora: 'Lavadora', congelador: 'Congelador', refrigerador: 'Refrigerador', mesa: 'Mesa', auto: 'Auto', sofa: 'Sofá', repisa: 'Repisa' };
 const dentro = ([a, b, c, d], [x, y], k = 0.02) => x > a - k && x < c + k && y > b - k && y < d + k;
@@ -34,6 +34,10 @@ function deVano({ ext }, v, mat, hoja) {
   return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : 'puerta-enchapada';
 }
 export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
+const PISO = { cimiento: { partida: 'Fundación y radier' }, dado: { partida: 'Fundación y radier' }, viga: 'viga-acero', pilote: 'pilote-acero', celosia: 'liston-celosia', malla: 'malla-celosia', baranda: 'acero-baranda', barrote: 'acero-baranda', peldano: 'acero-baranda', zanca: 'acero-baranda' };
+const LUCARNA = { vidrio: 'vidrio-lucarna', blanco: 'base-lucarna', marco: 'forro-lucarna' }, PISCINA = { vaso: 'piscina-revestimiento', agua: { partida: 'Piscina' }, terraza: 'borde-piscina' };
+/** Desde aquí hacia el frente el piso va en el aire, sobre losa colaborante (V53). */
+const enElAire = (m, p) => !!m.pilotes && p?.[1] > m.pilotes.desde;
 const QUINCHO = { oscuro: 'parrilla', acero: 'parrilla' };
 const SUELTO = { zinc: 'zinc-negro', pared: 'tabla-interior', ceramica: 'ceramica-muro', maderato: 'piso-maderato', banoPiso: 'porcelanato-bano', terraza: 'pavimento-terraza', autos: 'gravilla', acceso: 'gravilla', losa: { partida: 'Fundación y radier' }, divisor: 'pino-muro-cara', canto: 'pino-muro-cara', fibro: 'fibrocemento-8', ranura: 'fibrocemento-8' };
 const TECHO = { cubierta: 'zinc-negro', zinc: 'zinc-negro', blanco: 'pintura-cielo', vidrio: 'vidrio-techo', opal: 'policarbonato-onda', onda: 'zinc-terraza', marco: 'acero-tubular', panel: 'panel-solar' };
@@ -47,7 +51,13 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.vano) return deVano(de.muro, de.vano, mat, hoja);
   if (de.afuera) return AFUERA[de.afuera];
   if (de.quincho) return QUINCHO[mat] ?? 'bloque-hormigon';
+  if (de.piso) return PISO[de.piso];
+  if (de.lucarna) return LUCARNA[mat];
+  if (de.piscina) return PISCINA[mat];
+  if (de.jardin === 'pasto-rollo') return enPasto(m, p[0], p[1]) ? de.jardin : undefined;
+  if (de.jardin) return m.plantas && Math.abs(p[1] - m.plantas.y) < 0.2 ? 'planta-frente' : de.jardin; // las matas no se tocan: se toca la grava de su fila
   if (techo) return mat === 'foco' || mat === 'loza' ? (m.interior?.lisos?.includes(recinto(m, p)?.id) ? 'foco-sellado-eglo' : 'foco-eglo') : TECHO[mat];
+  if (mat === 'losa' && enElAire(m, p)) return { partida: 'Piso en el aire' };
   return SUELTO[mat];
 }
 
@@ -56,9 +66,9 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
  * `{ titulo, claves }`, o `{ titulo, partida }` si es un conjunto con su total.
  */
 export function loQueLleva(m, clave, { p, de = {}, techo = false }) {
-  if (/^(piso-|porcelanato-|pavimento-)/.test(clave)) return { titulo: 'Debajo va', partida: 'Fundación y radier' };
+  if (/^(piso-|porcelanato-|pavimento-)/.test(clave)) return { titulo: 'Debajo va', partida: enElAire(m, p) ? 'Piso en el aire' : 'Fundación y radier' };
   if (de.afuera === 'gabinete-calefont') return { titulo: 'Adentro va', claves: ['calefont'] };
-  if (!p || de.mueble || de.vano || de.afuera || de.quincho || !/^(zinc-negro|tabla-interior|ceramica-muro|pintura-cielo)$/.test(clave)) return null;
+  if (!p || de.mueble || de.vano || de.afuera || de.quincho || de.lucarna || !/^(zinc-negro|tabla-interior|ceramica-muro|pintura-cielo)$/.test(clave)) return null;
   const w = m.muros.filter((q) => { const t = tramo(q), [l, f] = t.h ? p : [p[1], p[0]]; return Math.abs(f - t.fijo) < q.esp / 2 + 0.06 && l > t.ini - q.esp && l < t.fin + q.esp; }).sort((a, b) => !!b.ext - !!a.ext)[0];
   if (techo) return p[0] < m.huella[1][0] + 0.2 && p[1] < m.huella[2][1] + 0.2 ? { titulo: 'El techo lleva, de afuera hacia adentro', claves: ['zinc-negro', 'pino-2x2', 'membrana', 'sip-162-alt', 'viga-laminada-m3', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] } : null;
   if (!w) return null;
@@ -75,7 +85,7 @@ export function panosDe(v) {
   return l.filter(([de, a, z0, z1, z2]) => a - de > 0.01 && Math.max(z1, z2) - z0 > 0.01);
 }
 /** Se compran por unidad, pero una sola no dice nada: la ficha muestra el total. */
-const A_GRANEL = new Set(['tabla-interior', 'bloque-hormigon', 'ladrillo-refractario']);
+const A_GRANEL = new Set(['tabla-interior', 'bloque-hormigon', 'ladrillo-refractario', 'planta-frente']);
 const ventanas = (m) => m.muros.flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana'), hojaDe = (v) => v.hoja ?? (v.abre ? v : null);
 /**
  * Lo propio de lo que se tocó, para no mostrar el total de la casa como si fuera de esa pieza: su nombre, su medida, cuánto lleva del material (`q`, en la unidad

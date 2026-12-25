@@ -400,8 +400,10 @@ for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => {
    La lista sale de docs/materiales y lo elegido se guarda en el servidor: lo que se marca tocando el 3D aparece en la lista, y al revés. */
 let mats = null, fichas = new Map(), abierta = null, prueba = null;
 const hayMateriales = () => !!mats && est.m?.id === mats.version;
+// La última decidida usa `materiales.json`; una de prueba (V53p) lleva la suya aparte.
 async function leerMateriales() {
-  try { mats = await pedir('/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { /* sin lista, el 3D funciona igual */ }
+  const id = est.m.id; if (mats?.version === id) return;
+  try { mats = await pedir(/p$/.test(id) ? `/materiales-${id}.json` : '/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { mats = null; /* sin lista, el 3D funciona igual */ }
 }
 async function leerElegidos() { est.elegidos = await pedir('/api/elecciones'); repintarMateriales(); }
 const pesos = (v) => `$${Math.round(v).toLocaleString('es-CL')}`, UNIDAD = { m2: 'm²', m3: 'm³', un: 'unidad', gl: 'global', kg: 'kilo', m: 'm', 'm lineal': 'm' }, cifra = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: v < 10 ? 1 : 0 }), cifra2 = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: 2 });
@@ -521,6 +523,7 @@ async function cargarVersion(id) {
   const c = est.corte, antes = c && est.m?.cortes.find((q) => q.eje === c.eje && q.hacia === c.hacia && Math.abs(q.pos - c.pos) < 0.005);
   est.m = await pedir('/api/modelo/' + id);
   if (!c || antes) est.corte = { ...(est.m.cortes.find((q) => q.id === antes?.id) ?? est.m.cortes[0]) }; // el mismo corte puede pasar por otro lado en otra versión
+  await leerMateriales(); if (!hayMateriales()) quitarFicha(); else if (abierta) pintarFichaMaterial();
   pintarFicha();
 }
 async function listar(elegida) {
@@ -553,7 +556,6 @@ async function latido() {
 }
 await cargarVersion(await listar(new URLSearchParams(location.search).get('version')));
 est.notas = await pedir('/api/notas');
-await leerMateriales();
 const sigue = JSON.parse(sessionStorage.getItem('sigue') ?? 'null'), inicial = location.hash.slice(1); sessionStorage.removeItem('sigue');
 if (VISTAS.includes(inicial)) est.vista = inicial;
 const acomodar = () => { (chico.matches ? $('otras') : document.querySelector('header')).insertBefore(document.querySelector('.version'), chico.matches ? null : $('vistas')); };

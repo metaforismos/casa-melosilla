@@ -49,10 +49,12 @@ async function guardarNotas(notas) {
 const archivoElegidos = join(dirname(archivoNotas), 'elecciones.json');
 const leerElegidos = async () => JSON.parse(await readFile(archivoElegidos, 'utf8').catch((e) => { if (e.code === 'ENOENT') return '{}'; throw e; }));
 async function elegir({ clave, opcion }) {
-  const f = JSON.parse(await readFile(join(publico, 'materiales.json'), 'utf8')).partidas.flatMap((p) => p.filas).find((x) => x.clave === clave);
-  if (!f || (opcion !== null && !f.opciones.some((o) => o.id === opcion))) throw Object.assign(new Error('Ese material no está en la lista'), { estado: 400 });
+  // Cada versión tiene su lista (la de prueba, aparte) y lo elegido vale para todas.
+  const listas = await Promise.all((await readdir(publico)).filter((a) => /^materiales.*\.json$/.test(a)).map(async (a) => JSON.parse(await readFile(join(publico, a), 'utf8'))));
+  const f = listas.flatMap((l) => l.partidas).flatMap((p) => p.filas).filter((x) => x.clave === clave);
+  if (!f.length || (opcion !== null && !f.some((x) => x.opciones.some((o) => o.id === opcion)))) throw Object.assign(new Error('Ese material no está en la lista'), { estado: 400 });
   return enFila(async () => {
-    const l = await leerElegidos(); l[clave] = opcion === null ? { opcion: f.clave, elegido: false } : { opcion, elegido: true, fecha: new Date().toISOString() };
+    const l = await leerElegidos(); l[clave] = opcion === null ? { opcion: clave, elegido: false } : { opcion, elegido: true, fecha: new Date().toISOString() };
     await writeFile(archivoElegidos + '.tmp', JSON.stringify(l, null, 1) + '\n'); await rename(archivoElegidos + '.tmp', archivoElegidos); return l;
   });
 }

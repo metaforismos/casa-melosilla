@@ -1,5 +1,6 @@
 // Junta las cantidades del modelo con los precios y arma la página privada de materiales y cotizaciones.
-// Uso: node docs/materiales/armar.mjs [v30]   → local/materiales/index.html (página privada en Claude: lleva mano de obra y total) y publico/materiales.json (lo que muestra la página de la casa)
+// Uso: node docs/materiales/armar.mjs [v53p]   → local/materiales/index.html (página privada en Claude: lleva mano de obra y total) y publico/materiales.json (lo que muestra la página de la casa).
+// Una versión de prueba escribe la suya, publico/materiales-v53p.json, sin tocar la de la última decidida.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { leerModelo, lista, medidas } from './cantidades.mjs';
@@ -14,6 +15,8 @@ export function cargarPrecios() {
     if (p.has(x.id)) throw new Error(`Precio repetido: ${x.id} (${f})`);
     p.set(x.id, x);
   }
+  // `igual_a`: el mismo producto en otra partida, para que su total no se mezcle (el hormigón de la piscina no es del radier).
+  for (const [id, x] of p) if (x.igual_a) { const { opcion_de, elegido, ...base } = p.get(x.igual_a); p.set(id, { ...base, ...x }); }
   return p;
 }
 
@@ -66,7 +69,7 @@ if (process.argv[1]?.endsWith('armar.mjs')) {
   const datos = { version: m.nombre, imprevistos: IMPREVISTOS, planta: Math.round(k.planta), partidas };
   datos.elecciones = await elegidos();
   mkdirSync(SALIDA, { recursive: true });
-  if (!process.env.PRECIOS) writeFileSync(aqui('../../publico/materiales.json'), JSON.stringify(paraLaCasa(m)) + '\n');
+  if (!process.env.PRECIOS) writeFileSync(aqui(`../../publico/materiales${/p$/.test(m.id) ? `-${m.id}` : ''}.json`), JSON.stringify(paraLaCasa(m)) + '\n');
   const busca = (id) => todas.find((r) => r.precio === id), ven = partidas.find((p) => p.id === 'ventanas'), un = (v) => (v / 1e6).toFixed(1).replace('.', ',');
   const MAESTROS = /^(mo-|inst-(ventana|split|estufa)|colocar-puerta|montaje-vigas)/, imp = 1 + IMPREVISTOS / 100, maestros = todas.filter((r) => MAESTROS.test(r.precio)).reduce((s, r) => s + r.total, 0);
   // Con constructora: 1,24 a 1,53 veces la obra sin el profesional a cargo (docs/revision/informe-constructor.md, sección 5).

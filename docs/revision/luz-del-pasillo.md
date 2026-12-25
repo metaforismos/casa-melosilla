@@ -111,12 +111,23 @@ Andrés, al verla: «Está buenísima la lucarna… el pasillo gana muchísima l
 
 Orden de la obra, antes de poner el zinc: hueco entre dos vigas con travesaños · base de madera aislada, 20 cm sobre la plancha · zinc doblado que sube por la base, metido bajo la plancha de arriba y sobre la de abajo, con desvío de agua al lado del cerro · vidrio con sello y tapa de aluminio con goterón · forro blanco liso por dentro.
 
+## Dos lucarnas (Andrés, 25-dic: «añade otra lucarna»)
+Dos iguales de 0,60 × 0,90 m, simétricas: a 2 m de cada extremo del pasillo. Lux de invierno a las 13 h en el tramo más oscuro, con la base de 20 cm:
+
+| Pasillo | Lux |
+|---|---|
+| V52, sin lucarna | 4 |
+| Una lucarna | 75 |
+| **Dos lucarnas** | **148** (116 con hojas y polvo) |
+
+Costo de las dos: cerca de $1,9 M con mano de obra, todo estimado y sin cotizar. Cálculo: `calculos/luz/lucarna-o-escalon/dos.mjs`.
+
 Fuentes: ficha de Sodimac y [catálogo Velux de cubierta plana](https://documentacion.generadordeprecios.info/documentaciontecnica/velux/velux_vent_cubp_cat.pdf) (superficie efectiva de iluminación por medida), vistos el 25-dic.
 
 ## Supuestos y vacíos
 1. Alto del bosque leído de dos fotos: cambia cuánto ganan las lucarnas, no quién gana. Los lux pueden errar al doble.
 2. Costos con mano de obra supuesta. Que Franklin cotice las dos.
 3. Vigas y sismo, predimensionados: los define el calculista. La viga sobre la cocina con techo de una sola caída (dos de 12 × 28 cm, tapadas por el cielo) queda sin holgura.
-4. La lucarna no está cotizada ni en la lista de materiales, que es la de la V52.
+4. Las lucarnas están en la lista de materiales de la V53 de prueba con precios estimados; falta cotizarlas.
 
 Cálculos: `calculos/luz/lucarna-o-escalon/` y `calculos/escalon/`. Los del techo en dos alturas leen ese modelo: correrlos en el commit `9876814`.

@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { altoMuro, area, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, techosCostado, tramo, vidriosDe } from '../../publico/geometria.js';
+import { altoMuro, area, areaPasto, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, piezasPiso, plantasDe, techosCostado, tramo, vidriosDe } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -59,6 +59,10 @@ export function lista(m) {
 
   // Lo que pidió agregar quien construye (24-dic): relleno compactado, emplantillado y despejar el terreno. Los 20 cm son un supuesto.
   const RELLENO = 0.2;
+  // V53: atrás la casa y la terraza se apoyan en el cerro, con radier; de `pilotes.desde` hacia el frente van en el aire, sobre losa colaborante.
+  const pil = m.pilotes, atras = pil && pil.desde + 0.1, enSuelo = pil ? k.largoFuera * atras : k.planta, tz = m.exterior.find((x) => x.tipo === 'terraza').rect, tzSuelo = pil ? (tz[2] - tz[0]) * (pil.desde - tz[1]) : k.ext.terraza, aire = k.planta - enSuelo, tzAire = k.ext.terraza - tzSuelo;
+  const sosten = piezasPiso(m), largoDePieza = (es) => sosten.filter((q) => q.es === es).reduce((s, { r0: [a, b, c, d], r1, z0, z1 }) => s + Math.hypot(Math.max(c - a, d - b, z1 - z0), r1[1] - b), 0);
+  if (pil) enElAire(); else {
   abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la casa (${Math.round(k.planta)} m²) y la terraza (${Math.round(k.ext.terraza)} m²). Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'El dibujo muestra una losa de 15 cm. Aquí va radier de 10 cm sobre cimiento, que cuesta menos. Lo confirma el calculista con el estudio de suelo.' });
   r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo la casa, compactado por capas: 20 cm en lugar de la tierra del bosque. Lo confirma el estudio de suelo', k.planta * RELLENO, 0, EST);
   r('emplantillado', 'Emplantillado', 'Hormigón pobre de 5 cm bajo los cimientos', (cimiento + central) * 0.4 * 0.05, 0, EST);
@@ -73,6 +77,39 @@ export function lista(m) {
   r('moldaje', 'Terciado para moldaje', 'Bordes y sobrecimiento, usado tres veces', (cimiento * 0.9) / 3, 10, EST);
   r('anclaje', 'Pernos de anclaje', 'Sujetan los muros al cimiento, uno cada 80 cm', Math.ceil(cimiento / 0.8) + 8, 5, CALC);
   mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar', k.planta, PLANO);
+  }
+  function enElAire() {
+    const zapata = 2 * atras + 2 * k.largoFuera + (tz[2] - tz[0]), n = pil.x.length, toda = aire + tzAire, KGM = { viga: 22.3, pilote: 18 }, vigas = largoDePieza('viga'), pilotes = sosten.filter((q) => q.es === 'pilote').reduce((s, q) => s + q.z1 - q.z0, 0);
+    abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la parte de atrás de la casa (${Math.round(enSuelo)} m²), que se apoya en el cerro, y las bases de los pilotes. El radier de la terraza está en su partida. Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'Radier de 10 cm sobre cimiento, y una viga de fundación donde empieza la losa colaborante. Lo confirma el calculista con el estudio de suelo.' });
+    r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo el radier, compactado por capas: 20 cm en lugar de la tierra del bosque. Lo confirma el estudio de suelo', enSuelo * RELLENO, 0, EST);
+    r('emplantillado', 'Emplantillado', 'Hormigón pobre de 5 cm bajo los cimientos y las bases de los pilotes', (zapata + central) * 0.4 * 0.05 + n * 0.64 * 0.05, 0, EST);
+    r('hormigon-g20', 'Hormigón G20', `Cimiento de 40 × 40 cm (${fmt(zapata)} m, con la viga de fundación) y bajo el tabique central`, zapata * 0.16 + central * 0.09, SOBRA.hormigon, CALC);
+    r('hormigon-g25', 'Hormigón G25', `Radier de 10 cm, sobrecimiento y ${n} bases de pilote, de 80 × 80 × 40 cm con su dado`, enSuelo * 0.1 + zapata * 0.0675 + n * (0.64 * 0.4 + pil.dado ** 2 * 0.4), SOBRA.hormigon, CALC);
+    r('fierro-10', 'Fierro estriado', 'Cimiento, viga de fundación y bases de los pilotes', zapata * 5 + central * 3.5 + n * 25, 7, EST);
+    r('alambre', 'Alambre negro', 'Amarras', 6, 0, EST);
+    r('malla-acma', 'Malla electrosoldada', 'Radier', enSuelo, 10, CALC);
+    r('ripio-10', 'Cama de ripio de 10 cm', 'Bajo el radier, puesta y compactada', enSuelo, 0, CALC);
+    r('eps-radier', 'Poliestireno de alta densidad, 5 cm', 'Aislación bajo el radier y en su borde: solo se puede poner ahora', enSuelo + (2 * atras + k.largoFuera) * 0.3, 5, CALC);
+    r('polietileno', 'Polietileno 0,2 mm', 'Barrera contra la humedad del suelo', enSuelo, 15, CALC);
+    r('moldaje', 'Terciado para moldaje', 'Bordes, sobrecimiento y dados, usado tres veces', (zapata * 0.9 + n * 4 * pil.dado * 0.5) / 3, 10, EST);
+    r('anclaje', 'Pernos de anclaje', 'Sujetan los muros al cimiento y a la losa, uno cada 80 cm, y cuatro por pilote', Math.ceil(cimiento / 0.8) + 8 + n * 4, 5, CALC);
+    mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar, con las bases de los pilotes', enSuelo + n * 0.64, PLANO);
+
+    const kgV = vigas * KGM.viga, kgP = (pilotes + n * 0.1) * KGM.pilote + n * 12;
+    abre('piso-aire', 'casa', 'Piso en el aire', { incluye: `Pilotes, vigas y losa colaborante bajo el frente de la casa (${Math.round(aire)} m²) y de la terraza (${Math.round(tzAire)} m²). Falta la mano de obra.`, pie: `Las medidas del fierro son supuestas: ${Math.round((kgV + kgP) / toda)} kilos por m². Las da el calculista: cada 10 kilos más por m² suman unos $4,6 millones, con su mano de obra.` });
+    r('pilote-acero', 'Pilotes de fierro', `${n}, de 15 × 15 cm, con su placa de apoyo`, kgP, 5, EST);
+    r('viga-acero', 'Vigas de fierro de 25 cm de alto', `${fmt(vigas)} m: una por el frente y ${pil.vigas.length} hacia el cerro, con sus placas y refuerzos`, kgV, 15, PLANO);
+    r('losa-colaborante', 'Plancha colaborante de 0,8 mm', 'Hace de molde y trabaja con el hormigón de encima', toda, 8, PLANO);
+    r('conector-losa', 'Pernos conectores', 'Soldados a las vigas, uno cada 30 cm: amarran la losa', Math.ceil(vigas / 0.3), 5, EST);
+    r('hormigon-losa', 'Hormigón G25', 'Losa de 11 cm: por las ondas de la plancha lleva unos 85 litros por m²', toda * 0.085, SOBRA.hormigon, CALC);
+    r('malla-losa', 'Malla electrosoldada', 'Dentro de la losa, contra las grietas', toda, 10, PLANO);
+    r('lana-piso', 'Lana mineral rígida, 10 cm', 'Dos capas bajo la losa de la casa: el piso en el aire es frío. La terraza no lleva', aire * 2, 5, PLANO);
+    r('anticorrosivo-piso', 'Anticorrosivo', 'Galones, dos manos en pilotes y vigas', Math.ceil((vigas * 0.92 + pilotes * 0.56) * 2 / 30), 0, CALC);
+    mo('mo-acero', 'Fabricar y montar pilotes y vigas', 'Con la pintura', kgV + kgP, EST);
+    mo('mo-plancha', 'Poner la plancha y los conectores', '', toda, PLANO);
+    mo('mo-losa', 'Hormigonar la losa', '', toda, PLANO);
+    mo('mo-lana-piso', 'Poner la lana por debajo', 'Entre las vigas, sujeta con malla', aire, PLANO);
+  }
 
   abre('sip', 'casa', 'Paneles SIP', { pie: 'Comprar con plan de corte: sin él se bota cerca de 40 % en vez de 15 %. Pedir el certificado de resistencia al fuego.' });
   r('sip-114', 'Panel SIP de 114 mm', 'Muros exteriores', k.muros, 15, PLANO);
@@ -106,6 +143,16 @@ export function lista(m) {
   r('tornillo-madera', 'Tornillos y clavos', 'Zinc, listones y tabiques', 1, 0, EST, { fijo: 'tornillos' });
   mo('mo-zinc', 'Poner membrana, listones y plancha', 'Muros y techo', k.muros + k.techo, PLANO);
 
+  const luc = m.lucarnas ?? [];
+  if (luc.length) {
+    const [a, b, c, d] = luc[0].rect, n = luc.length;
+    abre('lucarnas', 'casa', 'Lucarnas del pasillo', { pie: `Las hace un hojalatero, que garantice por escrito que no se llueven. Alternativa: una ventana de techo hecha, con su propio sello, pide más caída que la de esta casa (${Math.round(-m.alturas.pendiente * 100)} %) o una base que la incline.` });
+    r('vidrio-lucarna', 'Termopanel para techo', `${n === 2 ? 'Dos' : n}, de ${fmt(c - a)} × ${fmt(d - b)} m más 5 cm por lado: por fuera templado, por dentro laminado, con control solar`, n * (c - a + 0.1) * (d - b + 0.1), 0, PLANO);
+    r('base-lucarna', 'Base de madera, aislación y forro blanco', `Sube ${Math.round(luc[0].brocal * 100)} cm sobre el techo. Con sus sellos`, n, 0, EST);
+    r('forro-lucarna', 'Zinc liso y forros', 'Con el desvío para el agua, hasta la cumbrera', n, 0, EST);
+    mo('mo-lucarna', 'Hacer y sellar las lucarnas', 'Abrir el techo, armar la base, forrar y poner el vidrio', n, EST);
+  }
+
   const lin = (v) => { const h = k.hojas.find((x) => x.v === v); return `${v.id} · ${v.recinto} (${LADO[v.lado]}): ${fmt(v.a - v.de)} × ${v.dintelA ? `${fmt(v.dintel - v.ante)} a ${fmt(v.dintelA - v.ante)}` : fmt(v.dintel - v.ante)} m, ${!h ? 'fija' : v.hoja ? `fija con hoja ${h.abre ?? 'proyectante'} de ${fmt(h.a - h.de)} × ${fmt(k.altoV(h))}` : v.abre}${v.traslucido ? ', vidrio satinado' : ''}${esAlta(v) ? ', alta' : ''}`; };
   if (m.interior?.ventanas === 'rodon') {
     const g = panos(k), bajas = k.vent.filter((v) => v.ante < 0.8).reduce((s, v) => s + k.m2(v), 0);
@@ -115,7 +162,7 @@ export function lista(m) {
       abre('ventanas', 'casa', 'Ventanas', { pie: `Los ${g.fijos.length} paños fijos son solo termopanel, sin marco, entre rodones de madera. Las ${k.hojas.length} ventanas que se abren llevan su propio marco, de PVC nogal o de madera. Cotizarlas con las medidas tomadas en obra.`, pedido: ['Paños fijos: solo el termopanel, cortado a medida y con el canto sellado, sin marco. Los que se abren: ventana completa con marco, de PVC folio nogal y, aparte, de madera. Precio con y sin colocación y con control solar en las del frente.', ...k.vent.map(lin)] });
       r('termopanel-m2', 'Termopanel solo, sin marco', `${g.fijos.length} paños fijos; el más grande, de ${fmt(g.mayor.w)} × ${fmt(g.mayor.z)} m`, fijas, 0, PLANO);
       r('ventana-proyectante', 'Ventanas con marco que abren hacia arriba', `${proy.length}, con su termopanel: ${lista(proy)}`, m2(proy), 0, PLANO);
-      r('ventana-abatible', 'Ventanas con marco que abren de lado', `${abat.length}, una por dormitorio, con su termopanel: sirven de salida de emergencia`, m2(abat), 0, PLANO);
+      if (abat.length) r('ventana-abatible', 'Ventanas con marco que abren de lado', `${abat.length}, una por dormitorio, con su termopanel: sirven de salida de emergencia`, m2(abat), 0, PLANO);
       r('recargo-control-solar', 'Vidrio con control solar', 'Solo las ventanas del frente', frente, 0, PLANO);
       r('cerco-ventana', 'Pino cepillado de 2 × 6"', 'Forra los vanos con paños fijos y separa los paños', g.cerco - enteras + g.pies, 15, CALC);
       r('rodon-ventana', 'Rodón de madera de 20 mm', 'Por dentro y por fuera de cada paño fijo', 2 * g.contorno, 12, CALC);
@@ -377,10 +424,10 @@ export function lista(m) {
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
   abre('terraza', 'afuera', div.fibro ? 'Piso de la terraza, muro y autos' : 'Piso de la terraza, muro de madera y autos');
-  r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo la terraza, compactado', k.ext.terraza * RELLENO, 0, EST);
-  r('hormigon-g20', 'Hormigón G20', 'Base de 8 cm de la terraza', k.ext.terraza * 0.08, SOBRA.hormigon, CALC);
-  r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', k.ext.terraza, 10, PLANO);
-  r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', k.ext.terraza, 0, CALC);
+  r('relleno-estabilizado', 'Relleno estabilizado', pil ? 'Bajo la parte de la terraza que se apoya en el cerro, compactado' : 'Bajo la terraza, compactado', tzSuelo * RELLENO, 0, EST);
+  r('hormigon-g20', 'Hormigón G20', pil ? `Base de 8 cm de la terraza, ${Math.round(tzSuelo)} m². El resto va sobre losa colaborante` : 'Base de 8 cm de la terraza', tzSuelo * 0.08, SOBRA.hormigon, CALC);
+  r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', tzSuelo, 10, PLANO);
+  r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', tzSuelo, 0, CALC);
   r('pavimento-terraza', 'Piso de la terraza', `${fmt(k.ext.terraza)} m², antideslizante y que no se quema`, k.ext.terraza, SOBRA.piso, PLANO);
   r('adhesivo', 'Adhesivo', '', k.ext.terraza, 5, PLANO);
   r('frague', 'Fragüe', '', k.ext.terraza, 5, PLANO);
@@ -398,7 +445,7 @@ export function lista(m) {
   r('gravilla', 'Gravilla', 'Autos y entrada, 10 cm', (autos + k.ext.acceso) * 0.1, 10, PLANO);
   r('solerilla', 'Solerilla', 'Borde de los autos y la entrada', 28, 5, EST);
   if (k.mueble('bodega').length) r('bodega-pellet', 'Mueble para el pellet', 'De madera y cerrado, para unos 40 sacos', 1, 0, EST);
-  mo('mo-losa', 'Hormigonar la base de la terraza', '', k.ext.terraza, PLANO);
+  mo('mo-losa', 'Hormigonar la base de la terraza', '', tzSuelo, PLANO);
   mo('mo-porcelanato', 'Poner el porcelanato', '', k.ext.terraza, PLANO);
 
   abre('quincho', 'afuera', 'Quincho');
@@ -411,6 +458,42 @@ export function lista(m) {
   if (abierto) r('tapa-fuego', 'Tapa de acero para el fuego', 'Queda bajo la lluvia', 1, 0, EST);
   mo('mo-quincho', 'Construir el quincho', '', 1, EST);
 
+  if (pil) {
+    const tubos = largoDePieza('baranda') * 2.4 + largoDePieza('barrote') * 1.13, zancas = m.escalera ? 60 + 6 * 14 : 0, kg = tubos + zancas, listones = largoDePieza('celosia'), frenteM2 = sosten.filter((q) => q.es === 'malla').reduce((s, { r0: [a, b, c, d], z0, z1 }) => s + Math.max(c - a, d - b) * (z1 - z0), 0);
+    abre('baranda', 'afuera', 'Baranda, escalera y listones');
+    r('acero-baranda', 'Fierro para la baranda y la escalera', `Baranda negra de ${Math.round(m.baranda.alto * 100)} cm con barrotes, y escalera de ${m.escalera.peldanos} alturas hacia el pasto`, kg, 8, EST);
+    r('esmalte-baranda', 'Anticorrosivo y esmalte negro', 'Galones', 2, 0, EST);
+    r('liston-celosia', 'Listones de madera', 'Tapan los pilotes: verticales, uno cada 9 cm, y dos largueros', listones, 10, PLANO);
+    r('malla-celosia', 'Malla metálica fina', 'Detrás de los listones: no deja entrar brasas ni animales bajo la casa', frenteM2, 10, PLANO);
+    r('protector-listones', 'Protector contra humedad y fuego', 'Galones, para los listones', Math.ceil(listones * 2 * (0.045 + 0.022) * 2 / 40), 0, EST);
+    mo('mo-acero', 'Fabricar y poner la baranda y la escalera', '', kg, EST);
+    mo('mo-tabla', 'Poner los listones y la malla', '', frenteM2, PLANO);
+  }
+  if (m.piscina) {
+    const { rect: [a, b, c, d], hondo, muro, borde } = m.piscina, w = c - a, h = d - b, agua = w * h * (hondo - m.piscina.agua), caras = w * h + 2 * (w + h) * hondo, hormigon = (w + 2 * muro) * (h + 2 * muro) * 0.2 + 2 * (w + h + 2 * muro) * muro * hondo, orilla = (w + 2 * borde) * (h + 2 * borde) - w * h;
+    abre('piscina', 'afuera', 'Piscina', { pie: `Es la piscina dibujada: ${fmt(w)} × ${fmt(h)} m y ${fmt(hondo)} m de hondo, unos ${Math.round(agua)} m³ de agua. No incluye cierre, cubierta ni calefacción. Una de fibra ya hecha puede costar menos.` });
+    r('hormigon-piscina', 'Hormigón G25', 'Fondo y muros de 20 cm', hormigon, SOBRA.hormigon, CALC);
+    r('fierro-piscina', 'Fierro estriado', 'Unos 80 kilos por m³ de hormigón. Lo define el calculista', hormigon * 80, 7, EST);
+    r('moldaje-piscina', 'Terciado para moldaje', 'Una cara de los muros, usado dos veces', ((w + h) * 2 * hondo) / 2, 10, EST);
+    r('piscina-impermeabilizante', 'Impermeabilizante', 'Fondo y muros', caras, 5, CALC);
+    r('piscina-revestimiento', 'Terminación por dentro', 'Fondo y muros', caras, 8, CALC);
+    r('borde-piscina', 'Borde de porcelanato', `${Math.round(borde * 100)} cm alrededor, el mismo de la terraza`, orilla, 10, PLANO);
+    r('piscina-bomba', 'Bomba y filtro', '', 1, 0, EST);
+    r('piscina-accesorios', 'Skimmer, retornos y cañerías', '', 1, 0, EST);
+    mo('excavacion', 'Excavar la piscina', 'La tierra se queda en la parcela', (w + 1) * (h + 1) * (hondo + 0.3), CALC);
+    mo('mo-piscina', 'Construir la piscina', 'Enfierrar, hormigonar, impermeabilizar, revestir y conectar la bomba', 1, EST);
+  }
+  if (m.pasto) {
+    const m2 = areaPasto(m), g = m.grava && area([m.grava]), matas = m.plantas ? plantasDe(m).length : 0;
+    abre('jardin', 'afuera', 'Pasto y plantas', { pie: `En verano, ${Math.round(m2)} m² de pasto piden unos 1.200 a 1.400 litros de agua al día. Sembrarlo cuesta menos que ponerlo en rollo, pero demora unos dos meses en cerrar.` });
+    r('tierra-pasto', 'Tierra preparada', 'Capa de 5 cm bajo el pasto', m2 * 0.05, 0, EST);
+    r('pasto-rollo', 'Pasto', `Todo el claro frente a la casa, menos la entrada de los autos`, m2, 5, PLANO);
+    r('riego-pasto', 'Riego automático', 'Programador, válvulas, aspersores y cañerías', 1, 0, EST);
+    if (g) { r('geotextil', 'Malla contra la maleza', 'Bajo la grava', g, 10, PLANO); r('grava-frente', 'Grava', 'Franja junto a la casa, 7 cm', g * 0.07, 5, PLANO); }
+    if (matas) r('planta-frente', 'Plantas', 'Una fila frente a los listones, cada 45 cm', matas, 5, PLANO);
+    mo('mo-pasto', 'Emparejar, poner el pasto y el riego', 'Con la grava y las plantas', m2 + (g || 0), EST);
+  }
+
   abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. Marca y modelo los define Franklin: el inversor y las baterías tienen que ser compatibles y estar autorizados por la SEC.` });
   r('panel-solar', 'Paneles de unos 600 W', m.gas ? 'Con el agua a gas y la estufa a pellet bastarían unos 5; los otros dejan margen para un auto eléctrico' : 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
   r('inversor-hibrido', 'Inversor híbrido de 6 kW', 'Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
@@ -421,7 +504,8 @@ export function lista(m) {
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
   const tierra = Math.round(excavacion(m).volumen / 10) * 10; // desde la V50 la casa entra 9 m en el cerro
-  mo('excavacion', 'Movimiento de tierra', `Cortar el cerro donde entra la casa (${tierra} m³ con la pendiente que se ve en las fotos, sin medir) y sacar 20 cm de tierra del bosque. No incluye sostener el corte. La tierra se queda en la parcela`, tierra + (k.planta + k.ext.terraza) * RELLENO, EST);
+  mo('excavacion', 'Movimiento de tierra', `Cortar el cerro donde entra la casa (${tierra} m³ con la pendiente que se ve en las fotos, sin medir) y sacar 20 cm de tierra del bosque. No incluye sostener el corte. La tierra se queda en la parcela`, tierra + (enSuelo + tzSuelo) * RELLENO, EST);
+  if (pil) mo('excavacion', 'Rampa de los autos', 'Relleno compactado con la misma tierra de la excavación', 18, EST);
   if (ll) {
     const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + Math.abs(este.at(-2)[0] - ll.canaletas[1].bajadas[0][0]);
     mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);
@@ -443,7 +527,7 @@ export function lista(m) {
 
   abre('faena', 'casa', 'Faena y dirección', { pie: 'Supone 8 meses y que tú compras los materiales. Con constructora esto va dentro de su precio, que es mayor.' });
   mo('bano-quimico', 'Baño químico', 'Meses', 8, EST);
-  mo('flete', 'Fletes', 'Dos viajes con los paneles y cinco con el resto', 7, EST);
+  mo('flete', 'Fletes', pil ? 'Dos viajes con los paneles, uno con el fierro del piso y cinco con el resto' : 'Dos viajes con los paneles y cinco con el resto', pil ? 8 : 7, EST);
   mo('direccion', 'Profesional a cargo, por visitas', 'Meses', 8, EST, { fijo: 'direccion' });
   mo('herramientas', 'Andamios, herramientas y retiro de escombros', '', 1, EST, { fijo: 'herramientas' });
   return P;

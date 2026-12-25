@@ -699,7 +699,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     fijos = solidos(m); hojas = []; armarios = []; luz.cambio();
     const { losa, cielo } = m.alturas, de = (que, f) => { const n = casa.children.length; f(); for (const o of casa.children.slice(n)) o.userData.de = que; }; // cada pieza sabe de qué parte del modelo salió
     let campo = new THREE.CircleGeometry(170, 64);
-    if (m.piscina) {
+    if (m.piscina) de({ piscina: true }, () => {
       // El suelo se abre donde va la piscina, para que se vea el fondo bajo el agua.
       const { rect: [a, b, c, d], hondo: h, muro: g, borde: o, agua } = m.piscina, z = altoTerreno(m, d) - losa, forma = new THREE.Shape().absarc(0, 0, 170, 0, Math.PI * 2);
       forma.holes.push(new THREE.Path([[a, b], [a, d], [c, d], [c, b]].map(([x, y]) => new THREE.Vector2(x - 12.5, 5 - y))));
@@ -707,9 +707,9 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       const anillo = (k, z0, z1, mat) => casa.add(caja(a - k, b - k, z0, c + k, b, z1, mat), caja(a - k, d, z0, c + k, d + k, z1, mat), caja(a - k, b, z0, a, d, z1, mat), caja(c, b, z0, c + k, d, z1, mat));
       anillo(g, z - h, z - 0.01, M.vaso); anillo(o, z - 0.004, z + 0.03, M.terraza);
       casa.add(caja(a, b, z - h - g, c, d, z - h, M.vaso), caja(a, b, z - agua - 0.01, c, d, z - agua, M.agua, false));
-    }
-    if (m.grava) { const [a, b, c, d] = m.grava, z = altoTerreno(m, d) - losa; casa.add(caja(a, b, z, c, d, z + 0.03, M.acceso, false)); }
-    const suelo = malla(campo, sitio.suelo, false);
+    });
+    if (m.grava) de({ jardin: 'grava-frente' }, () => { const [a, b, c, d] = m.grava, z = altoTerreno(m, d) - losa; casa.add(caja(a, b, z, c, d, z + 0.03, M.acceso, false)); });
+    const suelo = malla(campo, sitio.suelo, false); suelo.userData.de = { jardin: 'pasto-rollo' }; // solo donde hay pasto: lo mira `loQueEs`
     suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005 - (m.terreno?.piso ?? 0), 5);
     const entorno = [suelo, ladera(m), sitio.poner(m, paradas(m).filter((q) => q.ancho))];
     casa.add(...entorno);
@@ -750,14 +750,14 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     for (const q of m.muebles) de({ mueble: q }, () => { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(mueble(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); });
     if (m.quincho) for (const q of partesQuincho(m.quincho)) de({ quincho: true }, () => casa.add(bloque(q)));
     const sosten = piezasPiso(m); // piso en alto: pilotes, vigas, baranda y escalera
-    de({ piso: true }, () => { for (const mat of ['marco', 'bloque', 'canto']) { const l = sosten.filter((q) => q.mat === mat); if (l.length) casa.add(bloques(l, mat)); } for (const { r0: [a, b, c, d], z0, z1 } of sosten.filter((q) => q.mat === 'terraza')) casa.add(caja(a, b, z0, c, d, z1, M.terraza)); });
+    for (const es of new Set(sosten.map((q) => q.es))) de({ piso: es }, () => { const l = sosten.filter((q) => q.es === es), { mat } = l[0]; if (mat !== 'terraza') casa.add(bloques(l, mat)); else for (const { r0: [a, b, c, d], z0, z1 } of l) casa.add(caja(a, b, z0, c, d, z1, M.terraza)); });
     for (const q of piezasAfuera(m)) de({ afuera: q.es }, () => casa.add(q.tubo ? redondo(q) : bloque(q)));
     if (m.divisor) {
       const { rect: [a, b, c, d], base, alto, fibro = 0 } = m.divisor, cara = (x0, x1, mat) => placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], x0, x1, mat);
       if (fibro) { casa.add(cara((c - a) / 2 - fibro, (c - a) / 2, M.fibro)); for (let y = b + 1.2; y < d - 0.1; y += 1.2) casa.add(caja(c, y - 0.003, base, c + 0.001, y + 0.003, alto, M.ranura, false)); } // planchas de 1,20 m hacia los autos
       casa.add(cara((a - c) / 2, (c - a) / 2 - fibro, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
-    for (const q of m.lucarnas ?? []) techo.add(lucarna(m, q));
+    for (const q of m.lucarnas ?? []) { const l = lucarna(m, q); l.userData.de = { lucarna: true }; techo.add(l); }
     for (const t of techosCostado(m)) {
       const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
       // Este techo cae en x: se dibuja de frente y se estira en y.

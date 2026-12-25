@@ -60,7 +60,7 @@ export function armar(m0, o = {}) {
   for (const f of m.muebles.filter((u) => !u.fuera)) { const [a, b, c, d] = f.rect, h = f.tipo === 'closet' ? 2.55 : ALTOS[f.tipo]; if (h) caja(a, b, 0, c, d, h, f.tipo === 'closet' ? q.muro : q.mueble); }
   const ta = m.techoAutos; { const [a, b, c, d] = ta.plancha, z = ta.alto - ta.pendiente * (a + 3 - 18.1); caja(a, b, z - 0.1, c, d, z, q.zinc); S.vid.push([2, ta.alto - 0.15, 0, ta.rect[0], a, ta.rect[1], ta.rect[3], 0.5]); }
   // Lucarnas: pozo recto forrado en blanco, brocal de 10 cm sobre el techo y vidrio con la misma caída; `abre` lo ensancha abajo
-  for (const [a, b, c, d] of luc) { const e = 0.012, z0 = pasInc ? T0 - A.espesorTecho + B * c - 0.0 : A.cielo, z1 = T0 + 0.1;
+  for (const [a, b, c, d] of luc) { const e = 0.012, z0 = pasInc ? T0 - A.espesorTecho + B * c - 0.0 : A.cielo, z1 = T0 + (q.brocal ?? 0.1);
     for (const l of [[a, c, a + e, d], [b - e, c, b, d], [a, c, b, c + e], [a, d - e, b, d]]) caja(l[0], l[1], z0, l[2], l[3], z1, q.cielo, 0, B);
     for (const l of [[a - 0.03, c - 0.03, a, d + 0.03], [b, c - 0.03, b + 0.03, d + 0.03], [a, c - 0.03, b, c], [a, d, b, d + 0.03]]) caja(l[0], l[1], T0 + (pasInc ? -0.02 : -0.1), l[2], l[3], z1, q.zinc, B, B);
     if (!pasInc) for (const l of [[a - 0.03, c - 0.03, a, d + 0.03], [b, c - 0.03, b + 0.03, d + 0.03], [a, c - 0.03, b, c], [a, d, b, d + 0.03]]) caja(l[0], l[1], z0, l[2], l[3], T0 - 0.1, q.cielo, 0, B);

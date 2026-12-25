@@ -12,8 +12,9 @@ import { ultima } from '../herramientas/ficha.mjs';
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
 const altas = readdirSync(new URL('../modelo/', import.meta.url)).filter((f) => /^v\d+p?\.json$/.test(f)).map((f) => leer(f.slice(0, -5))).filter((m) => m.terreno?.piso);
 
-test('Una versión de prueba no reemplaza a la última: la página abre en la decidida y los materiales son de esa', () => {
+test('Una versión de prueba no reemplaza a la última: la página abre en la decidida y cada una tiene sus materiales', () => {
   assert.match(ultima(), /^v\d+$/); assert.equal(JSON.parse(readFileSync(new URL('../publico/materiales.json', import.meta.url))).version, ultima());
+  for (const m of altas.filter((q) => q.id.endsWith('p'))) assert.equal(JSON.parse(readFileSync(new URL(`../publico/materiales-${m.id}.json`, import.meta.url))).version, m.id);
   assert.equal(piezasPiso(leer(ultima())).length, altas.some((m) => m.id === ultima()) ? piezasPiso(leer(ultima())).length : 0);
 });
 
@@ -80,25 +81,28 @@ for (const m of altas) {
     for (const r of ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3']) assert.ok(abren.some((v) => v.recinto === r), r);
   });
 
-  test(`${m.id}: una lucarna fija da luz al pasillo (Andrés), con base contra el agua y sin nada que se le cruce`, () => {
-    assert.equal(m.lucarnas.length, 1); const [{ rect: [a, b, c, d], brocal }] = m.lucarnas, [e, f, g, h] = m.recintos.find((r) => r.id === 'pasillo').rects[0], muro = (id) => m.muros.find((w) => w.id === id);
-    assert.ok(Math.abs(c - a - 0.6) < 1e-9 && Math.abs(d - b - 0.9) < 1e-9 && Math.abs((b + d) / 2 - (f + h) / 2) < 1e-9 && a > e + 0.3 && c < (e + g) / 2, 'centrada en el ancho y hacia el fondo'); assert.ok(brocal >= 0.15);
+  test(`${m.id}: dos lucarnas fijas dan luz al pasillo (Andrés), simétricas, con base contra el agua y sin nada que se les cruce`, () => {
+    const [e, f, g, h] = m.recintos.find((r) => r.id === 'pasillo').rects[0], muro = (id) => m.muros.find((w) => w.id === id), [u, v] = m.lucarnas.map((q) => q.rect);
+    assert.equal(m.lucarnas.length, 2); assert.ok(Math.abs(u[0] - e - (g - v[2])) < 1e-9 && v[0] - u[2] > 1, 'a la misma distancia de cada extremo (Andrés: «simetría es importante»)');
+    for (const { rect: [a, b, c, d], brocal } of m.lucarnas) {
+    assert.ok(Math.abs(c - a - 0.6) < 1e-9 && Math.abs(d - b - 0.9) < 1e-9 && Math.abs((b + d) / 2 - (f + h) / 2) < 1e-9 && a > e + 0.3 && c < g - 0.3, 'centrada en el ancho'); assert.ok(brocal >= 0.15);
     const lejos = ([x, y]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
     for (const l of [...m.electrico.luces.flatMap((q) => q.focos ?? []), ...m.electrico.puntos.filter((q) => ['humo', 'red'].includes(q.tipo)).map((q) => q.en)]) assert.ok(lejos(l) >= 0.3, `${l} bajo la lucarna`);
     for (const [x, y0, y1] of m.vigas.tramos) assert.ok(x < a - 0.1 || x > c + 0.1 || y1 < b || y0 > d, 'ninguna viga la cruza');
     for (const id of ['pasillo-cerro', 'pasillo-frente', 't-suite', 'sobre-pasillo']) assert.equal(muro(id).alto, 'techo', `${id} cierra hasta el techo`);
     for (const l of [0, 3, 9]) assert.equal(altoTecho(m, l), altoTecho(leer('v52'), l), 'el techo es el de siempre');
     // El hueco va de lado a lado del techo, y se ve en el corte que lo cruza.
-    const area = (l) => l.reduce((s, [p, q, r, t]) => s + (r - p) * (t - q), 0), [{ rect: techo }] = techos(m), sin = conHuecos(m, techo); assert.ok(sin.length === 4 && Math.abs(area([techo]) - area(sin) - 0.54) < 1e-9);
-    const cruzan = m.cortes.filter((k) => (k.eje === 'x' ? k.pos > a && k.pos < c : k.pos > b && k.pos < d)); assert.ok(cruzan.some((k) => k.eje === 'x') && cruzan.some((k) => k.eje === 'y')); for (const k of cruzan) assert.ok(proyectar(m, k).piezas.some((p) => p.clase === 'vidrio-cortado' && Math.min(...p.linea.map((q) => q[1])) > altoTecho(m, b) + brocal - 0.02), k.id);
-    for (const t of ['>Lucarna<', '>0,60 × 0,90<']) assert.ok(planta(m).svg.includes(t));
+    const area = (l) => l.reduce((s, [p, q, r, t]) => s + (r - p) * (t - q), 0), [{ rect: techo }] = techos(m), sin = conHuecos(m, techo); assert.ok(Math.abs(area([techo]) - area(sin) - 1.08) < 1e-9);
+    const cruzan = m.cortes.filter((k) => (k.eje === 'x' ? k.pos > a && k.pos < c : k.pos > b && k.pos < d)); assert.ok(cruzan.some((k) => k.eje === 'y') && m.cortes.some((k) => k.eje === 'x' && k.pos > u[0] && k.pos < u[2])); for (const k of cruzan) assert.ok(proyectar(m, k).piezas.some((p) => p.clase === 'vidrio-cortado' && Math.min(...p.linea.map((q) => q[1])) > altoTecho(m, b) + brocal - 0.02), k.id);
+    }
+    for (const t of ['>Dos lucarnas<', '>0,60 × 0,90<']) assert.ok(planta(m).svg.includes(t));
   });
 
-  test(`${m.id}: con la lucarna el fondo del pasillo tiene varias veces la luz de la V52, y esa luz no sale de la nada`, () => {
+  test(`${m.id}: con las lucarnas el pasillo tiene varias veces la luz de la V52, y esa luz no sale de la nada`, () => {
     const nublado = (n) => repartir({ m: n, dir: [0, 0, -1], solLux: 0, cieloLux: 10000, rayos: 0.5 }), medio = (r) => { const l = []; for (let x = 4.6; x < 10.6; x += 0.4) l.push(enElPiso(r, x, 3.82).cielo); return l; };
     const con = medio(nublado(m)), sin = medio(nublado(leer('v52'))), prom = (l) => l.reduce((s, v) => s + v, 0) / l.length; assert.ok(prom(con.slice(0, 9)) > 4 * prom(sin.slice(0, 9)), `${prom(con.slice(0, 9)).toFixed(0)} contra ${prom(sin.slice(0, 9)).toFixed(0)}`); assert.ok(Math.min(...con) > 4 * Math.min(...sin), 'el punto más oscuro');
-    // Lo que cae en el piso no puede ser más que lo que cruza el vidrio: 0,54 m² con todo el cielo encima.
-    assert.ok(prom(con) * 1.2 * 6.64 < 10000 * 0.54 * 0.49 * 1.05 + prom(sin) * 1.2 * 6.64);
+    // Lo que cae en el piso no puede ser más que lo que cruzan los dos vidrios: 0,54 m² cada uno, con todo el cielo encima.
+    assert.ok(prom(con) * 1.2 * 6.64 < 10000 * 1.08 * 0.49 * 1.05 + prom(sin) * 1.2 * 6.64);
   });
 
   test(`${m.id}: la piscina (Andrés) queda a ras del pasto, al centro del living, lejos de troncos y pilotes, y deja libres los autos`, () => {
@@ -120,7 +124,7 @@ for (const m of altas) {
     assert.ok(m.plantas.alto <= m.terreno.piso, 'no tapan las ventanas');
   });
 
-  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, la lucarna del pasillo y cómo se abren tres ventanas`, () => {
+  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo y cómo se abren tres ventanas`, () => {
     const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
