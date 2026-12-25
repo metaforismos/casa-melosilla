@@ -20,7 +20,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V49 (cerca de $199 M con imprevistos, con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V50 (cerca de $204 M con imprevistos, con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales. Sube unos $5 M contra la V49 solo por el movimiento de tierra (de 90 a 800 m³) y no incluye sostener el corte ni rellenar el cauce.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
@@ -63,7 +63,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
 | Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
-| Materiales, precios y cotizaciones de la V49 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
+| Materiales, precios y cotizaciones de la V50 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |
