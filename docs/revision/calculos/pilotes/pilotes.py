@@ -69,3 +69,37 @@ for nombre, p in (('Cerro de 35 % (fotos)', .35), ('Cerro de 49 % (marcas de las
 print(f'\nLosa con pilotes de 1 m: ${losa(1):,.0f} por m2, contra ${RADIER:,.0f} del radier')
 for corre in (6, 7.6):
     print(f'Casa entrando {INI - corre:.1f} m al cerro y a nivel: alto a sostener {.35 * ((INI - corre + 1.1) - 1.5):.2f} m')
+
+# Franklin, 25-dic: pilotes y vigas de fierro sobre fundaciones de hormigón, con el radier encima. Kilos por m2 supuestos (25 a 35, malla de 3 m
+# con pilotes y arriostres); $5.007 por kilo puesto y pintado es lo que paga la lista por el acero del techo de la terraza.
+KG, PUESTO = (25, 35), 5007
+encima = (.12 * (c.HORM + 40 * c.FIERRO) + .3 * c.MOLDAJE) * c.UF * c.IVA + 16000   # losa de 12 cm, borde, y placa colaborante de $16.000 (supuesta)
+zap = (1 / 9) * (.8 * .8 * .4 * (c.HORM + 60 * c.FIERRO) + 1.28 * c.MOLDAJE + .64 * c.EXC) * c.UF * c.IVA
+aislar = 950612 / 167.44                                                            # el aislante del radier, que sigue haciendo falta
+fierro = [k * PUESTO + encima + zap + aislar for k in KG]
+print(f'\nPiso de hormigón sobre estructura de fierro: ${fierro[0]:,.0f} a ${fierro[1]:,.0f} por m2 (losa y placa ${encima:,.0f}, zapatas ${zap:,.0f}), contra ${RADIER:,.0f} del radier')
+for nombre, p in (('35 %', .35), ('49 %', 4 / 8.1)):
+    base = None
+    for z in (0, 1, 2):
+        _, mu = corte(p, z)
+        ys = [-.1 + (k + .5) * .02 for k in range(460)]
+        f = sum(z - alto(y, p) > .05 for y in ys) / len(ys) if z else 0
+        H, ret = alto(-1.1, p) - z, 0
+        while alto(-1.1 + ret, p) - z > .3:
+            ret += .05
+        r = c.costo(H, ret)
+        out = []
+        for parte in ((f, 1) if z else (0,)):
+            out.append([[(r[k] + mu * 5950 + 167.44 * parte * (q - RADIER)) / 1e6 for q in fierro] for k in ('gv', 'ha')])
+        txt = ' | '.join(f'{t}: gaviones ${o[0][0]:.0f} a {o[0][1]:.0f} M, hormigón ${o[1][0]:.0f} a {o[1][1]:.0f} M' for t, o in zip(('solo la parte en el aire', 'toda la casa'), out))
+        print(f'  cerro {nombre}, piso +{z} m ({f*100:.0f} % en el aire) · {txt}')
+
+# ¿Entra más luz? Cielo que ve una ventana de atrás (centro a 1,80 m del piso), según lo que tapa el corte: con muro a 1 m o con talud de 45°.
+print('\nCielo que ven las ventanas del lado del cerro (100 = sin nada delante)')
+for nombre, p in (('35 %', .35), ('49 %', 4 / 8.1)):
+    for z in (0, 1, 2):
+        def tapa(perfil):
+            return max(math.atan2(perfil(d) - z - 1.8, d) for d in [k * .05 for k in range(20, 800)])
+        muro = tapa(lambda d: alto(-.1 - d, p))
+        talud = tapa(lambda d: min(alto(-.1 - d, p), z + max(0, d - 1)))
+        print(f'  cerro {nombre}, piso +{z} m: con muro {100 * (1 - math.sin(max(0, muro))):.0f}, con talud {100 * (1 - math.sin(max(0, talud))):.0f}')
