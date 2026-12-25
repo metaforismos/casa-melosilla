@@ -73,6 +73,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 | Costos que se pueden recalcular | `docs/revision/costos/` |
 | Sol, calor, paneles, guardado y pasos libres | `docs/revision/calculos/` |
 | Ventanas altas, ventana interior y lucarna: qué opinan los arquitectos | `docs/revision/luz-del-pasillo.md` |
+| Dónde se puede ahorrar en la V51: lugar, tamaño, terraza, materiales (25-dic, nada decidido) | `docs/revision/optimizaciones.md` |
 | Terraza, privacidad, humo e incendio | `docs/terraza-y-asado.md` |
 | Medidas de cada versión y lo que se supuso | `modelo/vNN.json` (`supuestos`) |
 | Fotos del terreno, plano de venta, presentación del loteo y clave | `local/` (no se sube) |
