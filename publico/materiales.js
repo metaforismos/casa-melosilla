@@ -36,7 +36,7 @@ function deVano({ ext }, v, mat, hoja) {
 export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
 const QUINCHO = { oscuro: 'parrilla', acero: 'parrilla' };
 const SUELTO = { zinc: 'zinc-negro', pared: 'tabla-interior', ceramica: 'ceramica-muro', maderato: 'piso-maderato', banoPiso: 'porcelanato-bano', terraza: 'pavimento-terraza', autos: 'gravilla', acceso: 'gravilla', losa: { partida: 'Fundación y radier' }, divisor: 'pino-muro-cara', canto: 'pino-muro-cara', fibro: 'fibrocemento-8', ranura: 'fibrocemento-8' };
-const TECHO = { cubierta: 'zinc-negro', zinc: 'zinc-negro', blanco: 'pintura-cielo', vidrio: 'vidrio-techo', marco: 'acero-tubular', panel: 'panel-solar' };
+const TECHO = { cubierta: 'zinc-negro', zinc: 'zinc-negro', blanco: 'pintura-cielo', vidrio: 'vidrio-techo', opal: 'policarbonato-onda', onda: 'zinc-terraza', marco: 'acero-tubular', panel: 'panel-solar' };
 
 /**
  * La clave del material tocado, `{ partida }` si es un conjunto (el radier no es solo su hormigón), `{ nombre }` si no está en la lista, o nada si no es de la casa.

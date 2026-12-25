@@ -1,6 +1,6 @@
-# Ficha de la casa, V51
+# Ficha de la casa, V52
 
-Sale del modelo `modelo/v51.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v52.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -124,7 +124,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 3. Losa de 15 cm sobre una plataforma plana; donde la casa entra en el cerro el terreno se corta, plano hasta 1 m de los muros y con un talud de 45°. La forma de sostenerlo la define el cálculo
 4. Luz del pasillo: no tiene ventana propia. Le llega desde el living, que queda abierto, y desde el fondo si la puerta de la suite está abierta
 5. Techo de la casa: un solo plano con la misma pendiente de antes. Parte en 2,95 m hacia el cerro y llega a 4,03 m al frente, 29 cm menos que en la U porque la casa es menos profunda
-6. Techo de la terraza y los autos: uno solo, de 11,9 × 6 m, que baja 5 % desde la casa hasta el final de los autos. Parte a 2,87 m, bajo el borde del techo de la casa, y deja 2,13 m libres al final: con más caída no se podría pasar. Una canaleta al final, con su bajada en la esquina del frente; pilares al medio y al borde. Sobre los autos es de zinc negro, la misma plancha de la casa (Andrés). Sobre el fuego del quincho va abierto y sobre la mesa es de vidrio y no da sombra: en verano necesita un toldo o cañas, que no están dibujados
+6. Techo de la terraza y los autos: uno solo, de 11,9 × 6 m, que baja 5 % desde la casa hasta el final de los autos. Parte a 2,87 m, bajo el borde del techo de la casa, y deja 2,13 m libres al final: con más caída no se podría pasar. Una canaleta al final, con su bajada en la esquina del frente; pilares al medio y al borde. Sobre los autos es de zinc negro, la misma plancha de la casa (Andrés). Sobre el fuego del quincho va abierto y sobre la mesa es de policarbonato acanalado opal (Andrés), que deja pasar cerca de la mitad de la luz: da sombra suave, pero no se ven el cielo ni las copas
 7. Living, comedor, cocina, hall y dormitorio principal: cielo raso liso que sigue la pendiente del techo. En la cocina parte en 2,42 m; en el dormitorio principal, en 2,95 m; los dos llegan a 3,48 m al frente. El resto, con cielo plano a 2,55 m. Ninguna viga queda a la vista
 8. Vigas de 12 × 28 cm, de referencia: van del cerro al frente, ocultas sobre el cielo. Las cuatro del espacio común que miden 8,80 m necesitan un apoyo al medio o más altura: lo define el cálculo
 9. Vidrios altos del frente: de 2,60 a 3,34 m, los tres a la misma altura. Quedan 14 cm de muro entre el vidrio y el cielo, y 40 cm sobre las ventanas de abajo. El del dormitorio principal va en un solo paño (Andrés): 2,90 × 0,74 m, unos 54 kg en dos vidrios de 5 mm. Dos vigas del techo llegan sobre él, tapadas por el cielo: la que las recibe la calcula el ingeniero
@@ -142,7 +142,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 21. Dormitorio 3: 2,64 × 4,36 m (11,5 m²). Cama de plaza y media, de 1,05 × 2,00 m (Andrés), igual a la de Alicia: queda 1,00 m hasta el clóset, 1,65 m hasta la ventana y 60 cm a los pies. Su clóset queda de 1,34 m
 22. Estudio: escritorio de muro a muro de 3,18 m y cama de 2,00 × 0,92 m a lo largo del pasillo, con el respaldo contra ese muro. Quedan 1,38 m libres entre la cama y el escritorio
 23. Zinc negro sobre cámara ventilada, por el calor
-24. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo vidrio, salvo el paño abierto sobre el fuego, y el resto a cielo abierto. De un material que no se queme
+24. Terraza: 5,90 × 9,10 m a nivel del piso de la casa, 53,7 m²: los primeros 6 m bajo policarbonato, salvo el paño abierto sobre el fuego, y el resto a cielo abierto. De un material que no se queme
 25. Puerta de entrada: 1,12 m de ancho, en el muro de la terraza y bajo techo, casi en línea con el pasillo. Abre hacia adentro y hacia el living, así al entrar quedan a mano los percheros. Es también la salida a la terraza
 26. Autos: dos, uno al lado del otro, al costado de la terraza y a nivel con ella, sin escalón
 27. Paso de los autos a la puerta: 6 m en línea recta y bajo techo, de 1,53 m de ancho. La mesa de la terraza se acerca al quincho y deja 1,50 m frente al fuego. Las visitas cruzan la terraza y hacen el último tramo bajo techo
@@ -209,3 +209,4 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 88. Frente a los balones el dren va cerrado y tapado: el gas pesa más que el aire y no debe encontrar por dónde bajar
 89. Pellet: va en la logia, bajo el mesón (Andrés). Ocupa 81 cm del mueble, con dos puertas, y caben 12 sacos de 15 kg (sacos de 38 × 52 × 12 cm); eran 18 hasta que el congelador pasó bajo el mesón. La estufa gasta unos 40 al año, así que se compra tres o cuatro veces; en pleno invierno 12 sacos duran unos 40 días (cálculo propio). Queda en el extremo de la puerta al cerro. Los 15 cm del rincón son para las cañerías; el aseo va en el mueble sobre la lavadora. La humedad echa a perder el pellet: los sacos van cerrados, a 10 cm del piso, y la secadora conviene de condensación o con salida hacia afuera
 90. Lluvia por el paño abierto: moja el fuego, el ala del lado de la casa y 40 cm de la otra; la mesa y la entrada quedan secas. El borde del paño lleva un forro que desvía el agua del techo. El mesón va sellado, el fuego con tapa y el piso de ahí cae hacia atrás, al dren. Forro, tapa y caída son propuesta
+91. Policarbonato de la terraza: plancha acanalada opal de 0,5 mm (Andrés), en siete filas de dos planchas, con costaneras cada 65 cm como pide el fabricante. DVP pide al menos 10 % de caída, y 20 % en zonas de lluvia; aquí hay 5 %, porque con más no pasan los autos. Por eso las uniones van con 20 cm de traslape y sello de butilo, y con lluvia fuerte y viento igual puede gotear: lo confirma quien construye. A los dos lados del fuego va zinc acanalado, porque el policarbonato se ablanda cerca de los 145 °C. El fabricante da 10 años de garantía

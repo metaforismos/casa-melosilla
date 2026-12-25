@@ -19,7 +19,7 @@ before(async () => { disco = await mkdtemp(join(tmpdir(), 'casa-')); proceso = a
 after(async () => { proceso.p.kill('SIGTERM'); assert.equal(await proceso.fin, 0, 'se apaga limpio'); });
 
 test('sin clave no se ve nada', async () => {
-  for (const r of ['/', '/index.html', '/app.js', '/vendor/three.core.js', '/api/versiones', '/api/modelo/v47', '/api/notas', '/api/sello', '/no-existe']) {
+  for (const r of ['/', '/index.html', '/app.js', '/vendor/three.core.js', '/api/versiones', '/api/modelo/v48', '/api/notas', '/api/sello', '/no-existe']) {
     const x = await fetch(url + r), t = await x.text();
     assert.equal(x.status, 401, r);
     assert.deepEqual(JSON.parse(t), { error: 'Falta la clave' }, r);
@@ -61,7 +61,7 @@ test('las notas parten del repositorio, se guardan en el disco fijo y no se pisa
   const antes = JSON.parse(await readFile(join(raiz, 'datos', 'notas.json'), 'utf8'));
   assert.deepEqual(await (await fetch(url + '/api/notas', { headers: basico })).json(), antes);
   const crear = (b, r = '') => fetch(url + '/api/notas' + r, { method: 'POST', headers: { ...basico, 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((x) => x.json());
-  const n = await crear({ version: 'v47', x: 1, y: 2, texto: 'De prueba' });
+  const n = await crear({ version: 'v48', x: 1, y: 2, texto: 'De prueba' });
   assert.equal(n.mensajes[0].de, 'Andrés');
   const m = await crear({ de: 'Claude', texto: 'Contestada', estado: 'resuelta' }, '/' + n.id);
   assert.deepEqual([m.estado, m.mensajes[1].de], ['resuelta', 'Claude']);

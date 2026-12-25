@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { altoMuro, area, esAlta, fmt, fondoCasa, largoCasa, techosCostado, tramo } from '../../publico/geometria.js';
+import { altoMuro, area, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, techosCostado, tramo, vidriosDe } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -349,20 +349,31 @@ export function lista(m) {
   }
 
   const T = k.techoF, tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos;
-  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
+  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
-  r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa - abierto, 5, PLANO);
-  r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
+  const poli = T.lamina ? area(vidriosDe(T)) + area(franjasDe(T)) : 0;
+  if (T.lamina) {
+    // Plancha de 0,81 m: cada fila tapa 0,696 porque se monta onda y media sobre la otra. A lo largo, 20 cm de traslape al medio.
+    const [[a, b, c, d]] = vidriosDe(T), ancho = d - b, filas = Math.ceil((ancho - 0.81) / 0.696 - 1e-6) + 1, tornillos = costanerasDe(T).length * Math.ceil(ancho / 0.076 / 2);
+    r('policarbonato-onda', 'Policarbonato acanalado', `Sobre la terraza: ${filas} filas de dos planchas, con 20 cm de traslape`, filas, 0, PLANO);
+    r('zinc-terraza', 'Plancha acanalada negra', 'A los dos lados del fuego, donde el policarbonato se ablandaría', area(franjasDe(T)), 20, PLANO);
+    r('tornillo-techo', 'Tornillos con golilla', 'En la cresta, onda por medio', tornillos, 5, CALC);
+    r('tope-onda', 'Topes para la onda', 'Uno bajo cada tornillo', tornillos, 5, CALC);
+    r('cinta-butilo', 'Cinta de butilo', 'Sella las uniones entre planchas y con el zinc de los autos', (filas - 1) * (c - a) + ancho + T.rect[3] - T.rect[1], 5, CALC);
+  } else {
+    r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa - abierto, 5, PLANO);
+    r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
+  }
   if (T.plancha) r('zinc-negro', 'Plancha prepintada negra', 'Sobre los autos, la misma de la casa', autos, 20, PLANO);
   else r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : placa ? 'Bajo los paneles y sobre el fuego del quincho' : 'Bajo los paneles', autos + placa, 20, PLANO);
   r('canaleta', 'Canaleta', 'Al final del techo', T.rect[3] - T.rect[1], 5, PLANO);
   if (ll) r('bajada-110', 'Bajada de 110 mm', 'En la esquina del frente', ll.canaletas[1].z[0] + m.alturas.losa, 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22, EST);
   if (abierto) r('hojalateria', 'Forro del paño abierto', 'Su borde, sobre el fuego del quincho', 2 * (T.abierto[2] - T.abierto[0] + T.abierto[3] - T.abierto[1]), 10, PLANO);
-  mo('mo-plancha', 'Poner la plancha', '', autos + placa, PLANO);
+  mo('mo-plancha', 'Poner la plancha', T.lamina ? 'El zinc y el policarbonato' : '', autos + placa + poli, PLANO);
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
   abre('terraza', 'afuera', div.fibro ? 'Piso de la terraza, muro y autos' : 'Piso de la terraza, muro de madera y autos');

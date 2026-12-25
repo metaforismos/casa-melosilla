@@ -1,6 +1,6 @@
 // La luz de un momento real: dónde está el sol y cuánta luz de día llega a cada muro, piso y cielo de la casa, con sus rebotes.
 // Es cálculo puro, sin pantalla: corre aparte (`dia-obrero.js`) y también en las pruebas. Cielo despejado siempre.
-import { MARCO, tramo, altoVano, altoAutos, paneles, seQueda } from './geometria.js';
+import { MARCO, tramo, altoVano, altoAutos, paneles, franjasDe, seQueda } from './geometria.js';
 
 export const ANCHO = 16, ALTO = 12, TOPE = 3.7; // cada cara de una pieza se calcula en 16 × 12 puntos; los muros, hasta 3,70 m de alto
 export const LUGAR = [-33.3, -71.4]; // Casablanca
@@ -137,13 +137,13 @@ function entreHojas(C, x, y, z, dx, dy, dz) {
   }
   return pasa;
 }
-/** Techo de la terraza y los autos: el vidrio deja pasar casi toda la luz; la plancha y los paneles, nada; el paño abierto, toda. */
+/** Techo de la terraza y los autos: el vidrio deja pasar casi toda la luz y el policarbonato opal, la mitad; la plancha y los paneles, nada; el paño abierto, toda. */
 export function bajoElAlero(m, x, y, z, dx, dy, dz) {
   const t = m.techoAutos; if (!t || dz <= 0) return 1;
   const u = (altoAutos(t, x) - z) / (dz + t.pendiente * dx); if (u < 0) return 1;
   const X = x + dx * u, Y = y + dy * u, en = ([a, b, c, d]) => X > a && X < c && Y > b && Y < d;
   if (!en(t.rect) || (t.abierto && en(t.abierto))) return 1;
-  return !t.modulos || (t.placa && en(t.placa)) || (t.plancha && en(t.plancha)) || paneles(t).some(([a, b, c, d]) => en([a, b, c, d])) ? 0 : 0.72;
+  return !t.modulos || (t.placa && en(t.placa)) || (t.plancha && en(t.plancha)) || franjasDe(t).some(en) || paneles(t).some(([a, b, c, d]) => en([a, b, c, d])) ? 0 : t.lamina ? 0.5 : 0.72;
 }
 
 /* ---------- Luz en cada superficie ---------- */

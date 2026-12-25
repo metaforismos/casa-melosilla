@@ -48,7 +48,7 @@ test('todo mueble, ventana, puerta y pieza de afuera lleva a un material de la l
   for (const q of piezasAfuera(m)) { assert.ok(q.es && AFUERA[q.es], `una pieza de afuera sin nombre: ${JSON.stringify(q.r0)}`); esta(loQueEs(m, { mat: q.mat, de: { afuera: q.es } }), q.es); }
   for (const mat of ['bloque', 'oscuro', 'acero', 'ladrillo']) esta(loQueEs(m, { mat, de: { quincho: true } }), `quincho, ${mat}`);
   for (const mat of ['zinc', 'pared', 'ceramica', 'maderato', 'banoPiso', 'terraza', 'autos', 'acceso', 'losa', 'divisor', 'fibro']) esta(loQueEs(m, { mat, p: [1, 1, 1] }), mat);
-  assert.ok(techosCostado(m).length); for (const mat of ['cubierta', 'zinc', 'blanco', 'vidrio', 'marco', 'panel', 'foco']) esta(loQueEs(m, { mat, p: [1, 1, 2.5], techo: true }), `techo, ${mat}`);
+  assert.ok(techosCostado(m).length); for (const mat of ['cubierta', 'zinc', 'blanco', 'opal', 'onda', 'marco', 'panel', 'foco']) esta(loQueEs(m, { mat, p: [1, 1, 2.5], techo: true }), `techo, ${mat}`);
   assert.equal(loQueEs(m, { mat: 'hoja-de-arbol', p: [40, 20, 3] }), undefined, 'un árbol no es de la lista');
 });
 

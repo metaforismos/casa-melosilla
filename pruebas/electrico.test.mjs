@@ -108,10 +108,12 @@ test('Afuera la luz baja pareja desde el cielo, y en el garage la prende un sens
   assert.equal(piezas(m).filter((q) => q.clase === 'sensor').length, 1);
 });
 
-test('Zinc sobre los autos, bajo todos los paneles, y vidrio solo sobre la terraza (V47)', async () => {
-  const { area, paneles, proyectar, vidriosDe } = await import('../publico/geometria.js'), { bajoElAlero } = await import('../publico/dia.js'), m = leer(ultima()), { plancha: p, ...t } = m.techoAutos;
-  assert.ok(Math.abs(p[0] - (m.divisor.rect[0] + m.divisor.rect[2]) / 2) < 1e-9, 'el vidrio termina en el muro'); for (const q of paneles(m.techoAutos)) assert.ok(q[0] >= p[0] && q[2] <= p[2]);
-  assert.ok(Math.abs(area(vidriosDe(m.techoAutos)) + area([p]) + area([t.abierto]) - area([t.rect])) < 1e-9); for (const q of m.muebles.filter((k) => k.fuera)) assert.ok(q.rect[2] <= p[0], 'la mesa sigue con luz');
-  assert.equal(bajoElAlero(m, p[0] + 0.26, 5.9, 0, 0, 0, 1), 0); assert.ok(bajoElAlero(m, p[0] - 2.44, 3.3, 0.8, 0, 0, 1) > 0.5);
+test('Zinc sobre los autos, bajo todos los paneles (V47), y policarbonato acanalado solo sobre la terraza (V52)', async () => {
+  const { area, costanerasDe, franjasDe, paneles, proyectar, vidriosDe } = await import('../publico/geometria.js'), { bajoElAlero } = await import('../publico/dia.js'), m = leer(ultima()), { plancha: p, ...t } = m.techoAutos;
+  assert.ok(Math.abs(p[0] - (m.divisor.rect[0] + m.divisor.rect[2]) / 2) < 1e-9, 'el policarbonato termina en el muro'); for (const q of paneles(m.techoAutos)) assert.ok(q[0] >= p[0] && q[2] <= p[2]);
+  assert.equal(t.lamina, 'policarbonato'); assert.ok(Math.abs(area(vidriosDe(m.techoAutos)) + area(franjasDe(m.techoAutos)) + area([p]) + area([t.abierto]) - area([t.rect])) < 1e-9); for (const q of m.muebles.filter((k) => k.fuera)) assert.ok(q.rect[2] <= p[0], 'la mesa sigue con luz');
+  assert.equal(bajoElAlero(m, p[0] + 0.26, 5.9, 0, 0, 0, 1), 0); assert.equal(bajoElAlero(m, p[0] - 2.44, 3.3, 0.8, 0, 0, 1), 0.5, 'el opal deja pasar la mitad');
+  // A los lados del fuego, zinc: ahí no pasa luz. Y las costaneras, cada 65 cm como máximo, que es lo que pide el fabricante.
+  for (const [a, b, c, d] of franjasDe(m.techoAutos)) assert.equal(bajoElAlero(m, (a + c) / 2, (b + d) / 2, 1, 0, 0, 1), 0); const k = costanerasDe(m.techoAutos); assert.ok(k.slice(1).every((x, i) => x - k[i] <= 0.65 + 1e-9) && Math.abs(k.at(-1) - p[0]) < 1e-9);
   for (const c of m.cortes) { const d = proyectar(m, c); assert.ok(!/NaN|undefined/.test(JSON.stringify(d)), c.id); }
 });

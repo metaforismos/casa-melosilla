@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, seQueda, techos, vidriosDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -269,7 +269,7 @@ export function agua(m) {
   /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
   const corre = (p, cl) => p.slice(1).map((q, i) => { const a = p[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 1.5) return ''; const f = (t) => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]; return Array.from({ length: Math.max(1, Math.round(l / 6)) }, (_, j) => { const t = (j + 0.6) / Math.max(1, Math.round(l / 6)); return flecha(f(t - 0.3 / l), f(t), cl, 0.17); }).join(''); }).join('');
   const caida = Array.from({ length: 5 }, (_, i) => { const x = tr.rect[0] + ((tr.rect[2] - tr.rect[0]) * (i + 0.5)) / 5; return flecha([x, 7.1], [x, 4.9], 'cae'); }).join('') + [1.5, 4.5].map((y) => flecha([T.rect[0] + 7.2, y], [T.rect[0] + 9.6, y], 'cae')).join('');
-  const techo = rect(...tr.rect, 'cae-techo') + [...vidriosDe(T), ...(T.plancha ? [T.plancha] : [])].map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
+  const techo = rect(...tr.rect, 'cae-techo') + [...vidriosDe(T), ...franjasDe(T), ...(T.plancha ? [T.plancha] : [])].map((p) => rect(...p, 'cae-techo')).join('') + (T.abierto ? rect(...T.abierto, 'proyeccion') + texto((T.abierto[0] + T.abierto[2]) / 2, 1.55, 'Abierto sobre el fuego', 't-m halo n-agua') : ''), pie = ([x, y]) => (x < largoCasa(m) + 1 ? [[x, y], [x, dren[0][0][1]]] : [[x, y], [dren[1].at(-2)[0], y]]);
   const nota = (x, y, t, c = 'n-agua', extra) => texto(x, y, t, `${extra === undefined ? 't-m ' : ''}halo ${c}`, extra), [a, b, c, d] = g;
   const filas = [['agua-canal', 'Canaleta'], ['agua-tubo', 'Agua del techo, por un tubo cerrado'], ['agua-dren', 'Dren de grava: junta el agua que se filtra del cerro'], ['agua-corona', 'Zanja sobre el talud: desvía el agua que baja del cerro'], ['gas-linea', 'Cañería de gas, por fuera']];
   const leyenda = filas.map(([k, t], i) => { const x = 3.4 + (i % 2) * 15.5, y = 12.6 + Math.floor(i / 2) * 0.85; return linea(x, y, x + 1.1, y, k) + texto(x + 1.4, y, t, '', 'dy=".35em"'); }).join('');

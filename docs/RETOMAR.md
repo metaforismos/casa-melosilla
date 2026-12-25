@@ -3,7 +3,8 @@
 Punto de partida para seguir otro día. Al 25-dic-2026.
 
 ## Dónde quedó
-- **V51** publicada el 25-dic en https://casa-melosilla.up.railway.app, sin clave: living, comedor y cocina bajan de 8,20 a 7,20 m de largo y la mesa es para seis (Andrés: «Sí, con 7,20 m», «es una casa para 3 personas»). Se achican la isla (1,55 m), las dos ventanas del frente (2,10 m), la ventana del cerro de la cocina (1,60 m, por los balones de gas) y el mueble aéreo (73 cm). Terraza, autos y gas se corren 1 m; el terreno no.
+- **V52** publicada el 25-dic en https://casa-melosilla.up.railway.app, sin clave: el techo de la terraza pasa de vidrio a policarbonato acanalado (Andrés: «usa la acanalada»). Baja $4,3 M, $4,9 M con imprevistos. **Riesgo:** DVP pide 10 % de caída como mínimo y el techo tiene 5 %, porque con más no pasan los autos; va con 20 cm de traslape y butilo en las uniones, y Franklin lo confirma. El color lo puso Claude (opal); bronce cuesta casi lo mismo y deja ver hacia afuera. En la cocina la luz baja como máximo 31 %, a la una de la tarde en junio (cálculo propio). De la plancha opal de 3,66 m Prodalam mostraba 10 y se necesitan 7.
+- La **V51**: living, comedor y cocina bajan de 8,20 a 7,20 m de largo y la mesa es para seis (Andrés: «Sí, con 7,20 m», «es una casa para 3 personas»). Se achican la isla (1,55 m), las dos ventanas del frente (2,10 m), la ventana del cerro de la cocina (1,60 m, por los balones de gas) y el mueble aéreo (73 cm). Terraza, autos y gas se corren 1 m; el terreno no.
 - La **V50** puso la casa donde la imaginan Andrés y Franklin. La esquina del frente del dormitorio principal queda en el árbol gris y de ahí la casa entra 9 m en el cerro; terraza y autos siguen por el pie de la ladera. El mapa (vista «Terreno») trae ocho árboles numerados, ubicados solo con las fotos, y el cauce que se rellena. Falta decidir: cómo se sostiene el corte del cerro (2,8 m en el muro del fondo con la pendiente de las fotos, talud hasta cerca de 5 m; puede ser más), por dónde llegan los autos desde el cauce relleno (quedan 6 m sin dibujar), y los árboles 7 (alto; con la V51 cae en la terraza, a 80 cm del muro y frente a la puerta de entrada, ±2,5 m) y 8 (delgado, a 1,7 m de la terraza). Una medida del cerro y una huincha desde el árbol gris los dejan fijos.
 - **Rectángulo de 18 × 9 m, 162 m²** (19 × 9 hasta la V50), decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida. La V31 no cambia la planta: paredes interiores de tabla blanca de 5", puertas lisas y una parada del 3D en cada espacio, con baños, cocina y logia dibujados.
 - La V32 trae lo que pidió el 24-dic: dormitorio de Alicia, estudio, cocina en L, recibidor, tina de 1,80 m y más ventana en los baños. Se van la despensa y el clóset de abrigos, unos 5,6 m³ de guardado; el ala de mesón y los clósets nuevos devuelven cerca de 1,4 m³. Si hace falta más, caben muebles altos en la cocina.
@@ -21,7 +22,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
 - **La piscina está fuera** hasta que el terreno esté validado.
-- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V51 (cerca de $198 M con imprevistos, $5,5 M menos que la V50; con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales. Incluye mover unos 780 m³ de tierra y no incluye sostener el corte ni rellenar el cauce.
+- La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V52 (cerca de $193 M con imprevistos; la V51, $198 M; con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales. Incluye mover unos 780 m³ de tierra y no incluye sostener el corte ni rellenar el cauce.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
@@ -53,7 +54,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida la planta de la V51, el plano eléctrico, el de agua y gas y el mapa del terreno (lugar de la casa, corte del cerro, llegada de los autos, árboles 7 y 8), y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+1. Andrés valida la planta de la V52, el plano eléctrico, el de agua y gas y el mapa del terreno (lugar de la casa, corte del cerro, llegada de los autos, árboles 7 y 8), y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
     - Con Franklin: cuánto relleno pide el terreno (la lista supone 20 cm), medida de las vigas de fundación y qué quiso decir con reforzar (`docs/decisiones.md`). La tierra que se saca queda en la parcela y el calefont va afuera: decidido por Andrés.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
@@ -66,7 +67,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 |---|---|
 | Cómo se trabaja y cómo está hecho | `CLAUDE.md` |
 | Medidas, recintos, ventanas, puertas, cantidades y supuestos de la última versión | `docs/ficha.md` (se genera) |
-| Materiales, precios y cotizaciones de la V51 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
+| Materiales, precios y cotizaciones de la V52 | Sin mano de obra: vista «Materiales» del sitio. Completo, página privada: https://claude.ai/artifact/274jn5SDtUFBVQQx8GjAvU. Fuente: `docs/materiales/` |
 | Qué decidió Andrés, qué descartó y qué trajo cada versión | `docs/decisiones.md` |
 | Etapas, costos, permisos y arreglos propuestos | `docs/revision-expertos.md` |
 | Informe completo de cada experto | `docs/revision/informe-*.md` |

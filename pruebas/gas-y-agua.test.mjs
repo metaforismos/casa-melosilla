@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { altoTecho, area, centroFuego, esAlta, largoCasa, lugarPellet, paneles, perfiles, piezasAfuera, proyectar, techosCostado, vidriosDe } from '../publico/geometria.js';
+import { altoTecho, area, centroFuego, esAlta, largoCasa, lugarPellet, franjasDe, paneles, perfiles, piezasAfuera, proyectar, techosCostado, vidriosDe } from '../publico/geometria.js';
 import { agua, planta } from '../publico/dibujo.js';
 import { circuitos } from '../publico/electrico.js';
 import { solidos } from '../publico/paseo.js';
@@ -89,8 +89,8 @@ test('El techo se abre sobre el fuego y solo ahí (V45, Andrés)', () => {
   const m = leer(ultima()), t = m.techoAutos, [a, b, c, d] = t.abierto, q = m.quincho, [x, y] = centroFuego(q), cerrado = structuredClone(m); delete cerrado.techoAutos.abierto;
   assert.ok(!t.placa && a <= q.fuego[0] - 0.4 && c >= q.fuego[1] + 0.4 && b <= q.rect[1] && d >= q.rect[3] + 0.3, 'cubre el fuego con holgura');
   assert.ok(x - a > c - x, 'se alarga hacia donde sube el techo'); assert.ok([b, d].every((k) => perfiles(t, 'x').some((p) => Math.abs(p - k) < 1e-9)), 'de viga a viga');
-  // El vidrio que queda, el paño y el zinc suman el techo, y ningún vidrio va sobre el fuego.
-  assert.ok(Math.abs(area(vidriosDe(t)) + area([t.abierto]) + (t.plancha ? area([t.plancha]) : 0) - area([t.rect])) < 1e-9); for (const [e, f, g, h] of vidriosDe(t)) assert.ok(!(x > e && x < g && y > f && y < h));
+  // El policarbonato, el paño y el zinc suman el techo, y nada va sobre el fuego.
+  assert.ok(Math.abs(area(vidriosDe(t)) + area(franjasDe(t)) + area([t.abierto]) + (t.plancha ? area([t.plancha]) : 0) - area([t.rect])) < 1e-9); for (const [e, f, g, h] of [...vidriosDe(t), ...franjasDe(t)]) assert.ok(!(x > e && x < g && y > f && y < h));
   for (const p of paneles(t)) assert.ok(lejos(p, t.abierto) >= 1, 'panel solar');
   const seco = (r, k, que) => assert.ok(lejos(r, t.abierto) >= k, `${que} se moja`); for (const z of m.muebles.filter((k) => k.fuera && ['mesa', 'silla'].includes(k.tipo))) seco(z.rect, 0.9, z.tipo); const L = largoCasa(m) + 0.1; seco([L, 3.8, L + 1.2, 4.92], 2, 'la entrada');
   // El foco cuelga de la viga, no del aire.

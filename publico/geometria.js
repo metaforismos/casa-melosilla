@@ -86,11 +86,17 @@ export function lugarPellet(m) {
 /** Lo que queda de un tramo [p, q] al sacarle el hueco [e, f]. */
 export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
 /** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45) y llega hasta la `plancha` de los autos (V47). */
-export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha }) {
+export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha, lamina }) {
   const c = plancha ? plancha[0] : borde;
   if (!abierto) return [[a, b, c, d]];
+  if (lamina) return [[a, abierto[3], c, d]];
   const [e, f, g, h] = abierto; return [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
 }
+
+/** Con techo de policarbonato (`lamina`, V52), lo que queda a los dos lados del fuego va de zinc acanalado: el policarbonato se ablanda con el calor. */
+export const franjasDe = ({ rect: [a, b], abierto, plancha, lamina }) => (lamina && abierto ? [[a, b, abierto[0], abierto[3]], [abierto[2], b, plancha[0], abierto[3]]] : []);
+/** Costaneras bajo el policarbonato: a lo ancho y cada 65 cm como máximo, que es lo que pide el fabricante para 0,5 mm. */
+export const costanerasDe = ({ rect: [a], plancha, lamina }) => { if (!lamina) return []; const n = Math.ceil((plancha[0] - a) / 0.65); return Array.from({ length: n + 1 }, (_, i) => a + ((plancha[0] - a) * i) / n); };
 
 /** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
@@ -404,7 +410,7 @@ export function proyectar(m, vista) {
     }
     const cercano = corta ? pos : hacia > 0 ? s0 : s1, lejano = hacia > 0 ? s1 : s0, z = Math.min(H(cercano), H(lejano)), zl = Math.max(H(cercano), H(lejano));
     const barra = (x) => [Math.max(k0, x - pa / 2), Math.min(k1, x + pa / 2)];
-    lejos.push({ clase: 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
+    lejos.push({ clase: t.lamina ? 'vidrio-techo lamina' : 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
     for (const x of perfiles(t, caida)) lejos.push({ clase: 'perfil', hondo: h, pts: rectP(...barra(x), z, zl) });
     const chapa = t.plancha && pos > t.plancha[0]; if (chapa && hacia < 0) lejos.push({ clase: 'cubierta', hondo: h, pts: rectP(k0, k1, H(cercano), H(t.plancha[0])) });
     if (corta) {

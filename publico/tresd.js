@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { MARCO, tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, vidriosDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { MARCO, tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -139,6 +139,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     pared: mate('#ffffff', { roughness: 0.62 }), hoja: mate('#ffffff', { map: maderaLisa('#8c6a4a', '58,36,18'), roughness: 0.5, ...brilla(0.25) }), cerco: mate('#6e5139', { roughness: 0.55 }), pomo: mate('#c99a63', { roughness: 0.5 }), junta: mate('#77736b'), contorno: mate('#9b968c', { roughness: 0.8 }), nogal: mate('#ffffff', { map: maderaLisa('#5d3f2b', '34,20,12'), roughness: 0.5, ...brilla(0.25) }), mueble: mate('#ffffff', { map: maderaLisa('#bd9c70', '112,78,44'), roughness: 0.55, ...brilla(0.2) }), interiorMueble: mate('#e9e5dc'),
     ceramica: mate('#ffffff', { map: palmetas('#eef1ef', '#a9aeaa', 0.6, 0.3), roughness: 0.22, ...brilla(0.25) }), banoPiso: mate('#ffffff', { map: palmetas('#8f7f6e', '#6c6054', 0.6, 0.3), roughness: 0.6, ...brilla(0.12) }), cromo: mate('#8b9294', { roughness: 0.2, metalness: 0.85, ...brilla(0.9) }), acero: mate('#b9bfc1', { roughness: 0.38, metalness: 0.6, ...brilla(0.9) }),
     rodon: mate('#d3aa72', { roughness: 0.5 }), estufa: mate('#1f2423', { roughness: 0.55, metalness: 0.3, ...brilla(0.4) }), brasero: new THREE.MeshBasicMaterial({ color: '#2a1008' }), llama: new THREE.MeshBasicMaterial({ color: '#ff9a3c' }),
+    opal: mate('#f1f2ea', { transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5, ...brilla(0.4) }), onda: mate('#3a4245', { side: THREE.DoubleSide, roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), // plancha acanalada: policarbonato y zinc
     cristal: mate('#cfe3de', { transparent: true, opacity: 0.16, roughness: 0.03, depthWrite: false, ...brilla(1) }),
   });
   const NOMBRE = new Map(Object.entries(M).map(([k, v]) => [v, k])); // de un material a su nombre, para saber qué se tocó
@@ -571,6 +572,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     return x;
   }
 
+  /** Plancha acanalada de verdad: ondas de 7,6 cm y 1,8 de alto que corren con la caída, en x. */
+  function acanalada([a, b, c, d], H, mat) {
+    const n = Math.round(((d - b) / 0.076) * 8), g = new THREE.PlaneGeometry(1, 1, 1, n), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = i % 2 ? c : a, y = b + ((d - b) * (i >> 1)) / n; p.setXYZ(i, x, H(x) - 0.009 + 0.009 * Math.cos((y / 0.076) * 6.28319), y); }
+    g.computeVertexNormals(); return malla(g, mat);
+  }
+
   /** Ladera: malla que sigue el perfil del terreno. Donde se corta para la casa va más tupida, para que se lea el talud. */
   function ladera(m) {
     const inicio = m.terreno?.inicio ?? -1.6, corta = !!m.terreno?.corte, v = [], ix = [], ys = [], xs = [];
@@ -736,7 +744,9 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       if (!t.modulos) plano(a, b, c, d, 0, g, M.cubierta);
       else {
         const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
-        for (const p of vidriosDe(t)) plano(...p, 0, v, M.vidrio, false);
+        for (const p of vidriosDe(t)) if (t.lamina) { const x = acanalada(p, H, M.opal); x.userData.pasa = 0.5; techo.add(x); } else plano(...p, 0, v, M.vidrio, false);
+        for (const p of franjasDe(t)) techo.add(acanalada(p, H, M.onda));
+        for (const x of costanerasDe(t)) techo.add(caja(x - 0.02, t.abierto && x > t.abierto[0] && x < t.abierto[2] ? t.abierto[3] : b, H(x) - v - 0.05, x + 0.02, d, H(x) - v - 0.003, M.marco));
         if (t.plancha) plano(...t.plancha, 0, v, M.zinc); // zinc sobre los autos (V47)
         if (t.abierto) for (const x of [t.abierto[0], t.abierto[2]]) techo.add(caja(x - 0.025, t.abierto[1], H(x) - pg, x + 0.025, t.abierto[3], H(x) + 0.04, M.marco)); // borde del paño abierto
         techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
@@ -771,7 +781,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     }
     if (m.interior) for (const [x, y] of plafones(m)) for (const [r, h, mat] of aro ?? [[0.11, 0.022, M.loza], [0.095, 0.026, M.foco]]) { const f = malla(new THREE.CylinderGeometry(r, r, h, 32), mat, false); f.position.set(x, cielo - h / 2, y); techo.add(f); }
     verTecho();
-    casa.add(techo); escena.add(casa);
+    casa.add(techo); escena.add(casa); luz.media(techo.children.filter((x) => x.userData.pasa));
     reflejar(m, entorno);
     casa.updateMatrixWorld(true); casa.traverse((o) => { const q = o.userData.modulo; if (q) { const p = o.localToWorld(q.frente.clone()); q.en = [p.x, p.z]; armarios.push(o); } });
     if (dia) { if (m.interior) { llevarCasa(); verTecho(); } else luzDelDia(null); }

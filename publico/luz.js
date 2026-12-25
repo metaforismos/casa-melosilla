@@ -153,7 +153,7 @@ void main() {
   /** Dibuja ahora mismo, y si nadie se mueve sigue afinando la imagen. `techado`: adentro la luz rebota más. */
   function pintar(techado, techo, k = 1) {
     if (`${techo}` !== `${pieza}` || k !== claro) { pieza = techo ?? null; claro = k; adentro = null; }
-    cortar(); normal(!!techado); U.uDesdeAdentro.value = +!!techado;
+    cortar(); if (n) colar(0); normal(!!techado); U.uDesdeAdentro.value = +!!techado;
     // En movimiento la imagen baja de resolución si el equipo no alcanza los 60 cuadros; al detenerse vuelve completa.
     const ahora = performance.now(), dt = ahora - ultimo; ultimo = ahora;
     if (dt > 1000) escala = Math.min(1, escala + 0.12);
@@ -162,9 +162,12 @@ void main() {
     r.setRenderTarget(toma); r.render(escena, camara); mostrar(toma.texture); listo(false);
     espera = setTimeout(() => { n = 0; inicio = performance.now(); afinar(techado); }, 160);
   }
+  /** Lo que deja pasar una parte de la luz (`userData.pasa`, el policarbonato opal): hace sombra solo en esa parte de las tomas, y sumadas dan media sombra. */
+  let medias = [];
+  const colar = (k) => { for (const x of medias) x.castShadow = k > x.userData.pasa; };
   function afinar(techado) {
     if (!n) { if (suma.width !== medida.x || suma.height !== medida.y) suma.setSize(medida.x, medida.y); copiar.blendAlpha = 1; copiar.uniforms.fuerza.value = 0; pasar(copiar, toma.texture, suma); }
-    n++; movida = true;
+    n++; movida = true; colar(vanDerCorput(n, 7));
     const parte = techado ? 0.42 : 0.78, a = vanDerCorput(n, 2) * 6.2832, k = 0.022 * Math.sqrt(vanDerCorput(n, 3));
     poner(sol, d.copy(haciaElSol).addScaledVector(lado, Math.cos(a) * k).addScaledVector(alto, Math.sin(a) * k));
     // El cielo alumbra igual desde todos lados: un punto distinto en cada toma.
@@ -205,5 +208,5 @@ void main() {
     sol.intensity = DIA; escena.backgroundIntensity = COMUN.fondo; if (era) momento(era);
     adentro = null; movida = true; // la próxima vista vuelve a poner sus luces y sus sombras
   }
-  return { momento, exponer, alrededor, pintar, repasar() { if (ultima) mostrar(ultima); }, cambio() { movida = true; }, get tomas() { return n; }, get fin() { return fin; } };
+  return { momento, exponer, alrededor, pintar, repasar() { if (ultima) mostrar(ultima); }, cambio() { movida = true; }, media(l) { medias = l; colar(0); }, get tomas() { return n; }, get fin() { return fin; } };
 }

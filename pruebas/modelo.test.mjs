@@ -452,22 +452,6 @@ test('Todas las puertas interiores van escondidas en la pared, con pomo, y al ab
 });
 
 /* ---------- Lo que cambió desde la anterior: se borra cuando la anterior salga ---------- */
-test('V48: fuera de eso, la casa es la V47', () => {
-  const v47 = leer('v47.json'), v48 = leer('v48.json'), igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'fuente', 'supuestos', 'miradas']) delete x[k];
-    for (const w of x.muros) w.vanos = w.vanos.filter((v) => v.recinto !== 'Vestidor' && v.recinto !== 'Baño suite, sobre el espejo');
-    delete x.interior.hojas; const agua = (q) => q.rect[0] < 2.4 && q.rect[3] < 3.1, logia = (q) => q.rect[0] > 9.8 && q.rect[2] < 12.7 && q.rect[3] <= 3.1; // la suite y la logia tienen su propia prueba
-    x.muebles = x.muebles.filter((q) => !(['vanitorio', 'wc'].includes(q.tipo) && agua(q)) && !(['torre', 'lavadora', 'congelador', 'aereo', 'meson'].includes(q.tipo) && logia(q))); x.electrico.luces = x.electrico.luces.filter((l) => l.id !== 'espejo-suite');
-    for (const w of x.muros) w.vanos = w.vanos.map((v) => (v.tipo !== 'ventana' && !w.ext ? { recinto: v.recinto, de: v.de, a: v.a } : v)); // cambia cómo son las puertas interiores, no dónde van
-    for (const q of x.muebles) { delete q.adentro; if (q.tipo === 'isla') delete q.rotulo; } delete x.rotulos; // dónde se escribe un nombre no cambia la casa
-    // El frente del living comedor se corre para quedar centrado (tiene su propia prueba): aquí se compara que nada cambie de tamaño ni de alto.
-    for (const v of x.muros.flatMap((w) => w.vanos)) delete v.traslucido;
-    const l = (n) => +n.toFixed(3), f = x.muros.find((w) => w.id === 'frente'); f.vanos = f.vanos.map((v) => (v.de < 11 ? v : { ...v, de: 0, a: l(v.a - v.de), ...(v.hoja ? { hoja: { ...v.hoja, de: l(v.hoja.de - v.de), a: l(v.hoja.a - v.de) } } : {}) }));
-    x.vigas.tramos = x.vigas.tramos.filter(([k]) => k < 10.8); x.cieloRaso.focos = x.cieloRaso.focos.map(([k, y]) => [k < 10.8 ? k : 0, y]); x.cortes = x.cortes.filter((c) => c.id !== 'C');
-    x.muebles = x.muebles.filter((q) => q.tipo !== 'estufa').map((q) => (['mesa', 'silla'].includes(q.tipo) && !q.fuera && q.rect[0] > 15 ? { ...q, rect: [l(q.rect[2] - q.rect[0]), l(q.rect[3] - q.rect[1])] } : q));
-    for (const k of ['interruptores', 'puntos']) x.electrico[k] = x.electrico[k].filter((p) => !(p.donde === 'Baño 2' || (/^(Toallero|Secadora|Congelador|Estufa a pellet|Frente de la casa)/.test(p.para ?? '')))); return x; };
-  assert.deepEqual(igual(v48), igual(v47));
-});
-
 test('V51: el espacio común baja a 7,20 m, lo de afuera se corre un metro y lo demás es la V50 (Andrés)', () => {
   const v50 = leer('v50.json'), v51 = leer('v51.json'), l = (n) => +n.toFixed(3), corre = (q) => [l(q[0] - 1), q[1], l(q[2] - 1), q[3]];
   cerca(largoCasa(v50) - largoCasa(v51), 1, 'un metro menos'); const [, r] = v51.recintos.find((q) => q.id === 'comun').rects; cerca(r[2] - r[0], 7.04, 'entre las caras de los muros');
@@ -498,4 +482,8 @@ test('V49: el calefont sale de la logia, y lo demás es la V48', () => {
   const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'fuente', 'supuestos', 'miradas']) delete x[k];
     x.muebles = x.muebles.filter((q) => q.tipo !== 'calefont'); x.electrico.puntos = x.electrico.puntos.filter((p) => !/^Calefont/.test(p.para ?? '')); delete x.gas.calefont; delete x.gas.caneria; for (const k of x.lluvia.canaletas) k.bajadas = k.bajadas.map(([a]) => a); return x; };
   assert.deepEqual(igual(leer('v49.json')), igual(leer('v48.json')));
+});
+test('V52: solo cambia el techo de la terraza', () => {
+  const v51 = leer('v51.json'), v52 = leer('v52.json'), igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos']) delete x[k]; delete x.techoAutos.lamina; x.rotulos = x.rotulos.filter((r) => !/^Techo de/.test(r.texto)); return x; };
+  assert.deepEqual(igual(v52), igual(v51)); assert.ok(!v51.techoAutos.lamina);
 });

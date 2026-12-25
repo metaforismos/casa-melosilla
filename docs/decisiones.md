@@ -14,7 +14,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 ## Techos
 1. El techo de la casa baja hacia el bosque (V09).
 2. Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera (V22). Hacia adentro es «absurdo».
-3. Techo de vidrio sobre la terraza (V19) y **de zinc negro sobre los autos** (V47, Andrés: «no quedaríamos con zinc para mayor firmeza?»), con los paneles solares encima (V22). Antes el de los autos también era transparente (V14).
+3. Techo de **policarbonato acanalado sobre la terraza** (V52, Andrés: «eso tengo en Chiloé, funciona bien», «usa la acanalada»; de la V19 a la V51 era de vidrio) y **de zinc negro sobre los autos** (V47, Andrés: «no quedaríamos con zinc para mayor firmeza?»), con los paneles solares encima (V22). Antes el de los autos también era transparente (V14).
 
 ## Ventanas
 1. Vidrios altos en el living (V10) y el dormitorio principal (V11). «Las ventanas superiores jamas deben tocar las vigas» (V15).
@@ -169,3 +169,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V49 | La V48 con el calefont afuera, en un gabinete contra el muro del cerro. |
 | V50 | La casa de la V49 contra el cerro, desde el árbol gris. Árboles numerados en el mapa y el cauce que se rellena. |
 | V51 | Living, comedor y cocina de 7,20 m en vez de 8,20: la casa queda de 18 × 9 m. Mesa para seis, isla de 1,55 m y ventanas del frente de 2,10 m, simétricas con la estufa. |
+| V52 | Techo de la terraza de policarbonato acanalado opal en vez de vidrio, con zinc a los dos lados del fuego. |
