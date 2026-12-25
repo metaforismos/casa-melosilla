@@ -54,7 +54,7 @@ export function paraLaCasa(m, precios = cargarPrecios()) {
       if (ya) { for (const o of ya.opciones) { const x = ops.find((q) => q.id === o.id); o.cuantos += x.cuantos; o.total += x.total; } ya.q += r.q; continue; }
       const f = { clave: r.clave, que: r.que, para: r.para, q: r.q, unidad: r.unidad, opciones: ops, ...(r.elegido ? { elegido: true } : {}) }; filas.set(r.clave, f); suyas.push(f);
     }
-    if (suyas.length) partidas.push({ nombre: p.nombre, filas: suyas });
+    if (suyas.length) partidas.push({ nombre: p.nombre, ...(p.incluye ? { incluye: p.incluye } : {}), filas: suyas });
   }
   return { version: m.id, partidas };
 }

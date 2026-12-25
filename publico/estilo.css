@@ -171,6 +171,8 @@ svg * { vector-effect: non-scaling-stroke; }
 #ficha fieldset { border: 0; border-top: 1px solid var(--linea); margin: 10px 0 0; padding: 8px 0 0; } #ficha legend { float: left; width: 100%; padding: 0; font-weight: 620; } #ficha legend + * { clear: both; }
 #ficha label { display: grid; grid-template-columns: 20px 1fr auto; gap: 0 8px; align-items: start; padding: 7px 0; line-height: 1.35; cursor: pointer; } #ficha input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--tinta); } #ficha label b { font-weight: 500; }
 #ficha .pie { position: sticky; bottom: -16px; padding: 8px 0 16px; margin-bottom: -16px; background: var(--fondo); display: flex; align-items: center; gap: 14px; margin-top: 12px; } #ficha .pie strong { font-weight: 620; } #ficha .pie button { min-height: 44px; border-radius: 8px; color: var(--suave); } #ficha .pie .principal { flex: 1; background: var(--tinta); color: #fff; font-weight: 620; }
+#ficha .lleva { margin-top: 10px; } #ficha .lleva h3 { margin: 0; padding: 8px 0 4px; font-size: inherit; font-weight: 620; border-top: 1px solid var(--linea); }
+#ficha .lleva button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 5px 0; text-align: left; line-height: 1.35; border-bottom: 1px solid var(--linea); } #ficha .lleva button:hover { background: var(--velo); } #ficha .lleva b { font-weight: 500; white-space: nowrap; }
 #lista { position: absolute; inset: 0; overflow-y: auto; padding: 14px 24px 32px; background: var(--fondo); } #lista > * { max-width: 680px; }
 @media (min-width: 901px) { #dibujo:has(#ficha:not([hidden])) #lista { padding-right: 352px; } }
 #lista .total { margin: 0 0 6px; } #lista .total strong { font-size: 24px; font-weight: 640; }
@@ -206,7 +208,7 @@ svg * { vector-effect: non-scaling-stroke; }
   [data-hoja="mas"] aside, [data-hoja="nota"] aside { display: block; } [data-hoja="nota"] aside > :not(#nueva) { display: none; } #nueva { margin: 0; padding: 0; background: none; } .fila button { min-height: 44px; }
   #otras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; } #otras button { min-height: 48px; padding: 0 8px; border: 1px solid var(--linea); border-radius: 8px; } #otras .version { grid-column: 1 / -1; } .version select { width: 100%; max-width: none; min-height: 44px; font-size: 16px; }
   aside summary { min-height: 44px; display: list-item; align-content: center; } details { padding: 4px 0; }
-  #ficha { max-height: 48dvh; box-shadow: 0 -1px var(--linea); } #ficha label { min-height: 44px; }
+  #ficha { max-height: 48dvh; box-shadow: 0 -1px var(--linea); } #ficha :is(label, .lleva button) { min-height: 44px; }
   #lista { padding: calc(14px + env(safe-area-inset-top)) 16px 24px; }
 }
 @media (max-height: 500px) and (pointer: coarse) {

@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loQueEs, loSuyo, panosDe, AFUERA } from '../publico/materiales.js';
+import { loQueEs, loQueLleva, loSuyo, panosDe, AFUERA } from '../publico/materiales.js';
 import { piezasAfuera, techosCostado } from '../publico/geometria.js';
 import { ultima } from '../herramientas/ficha.mjs';
 import { paraLaCasa, presupuesto, cargarPrecios } from '../docs/materiales/armar.mjs';
 
 const m = JSON.parse(readFileSync(new URL('../modelo/' + `${ultima()}`.replace(/(\.json)?$/, '.json'), import.meta.url)));
 const crudo = readFileSync(new URL('../publico/materiales.json', import.meta.url), 'utf8'), lista = JSON.parse(crudo), filas = lista.partidas.flatMap((p) => p.filas), claves = new Set(filas.map((f) => f.clave));
-const esta = (q, de) => assert.ok(q && (q.nombre || claves.has(q)), `${de}: ${JSON.stringify(q)} no está en la lista`);
+const esta = (q, de) => assert.ok(q && (q.nombre || claves.has(q) || lista.partidas.some((p) => p.nombre === q.partida)), `${de}: ${JSON.stringify(q)} no está en la lista`);
 
 test('materiales.json está al día con la última versión', () => {
   assert.equal(lista.version, m.id);
@@ -50,4 +50,20 @@ test('todo mueble, ventana, puerta y pieza de afuera lleva a un material de la l
   for (const mat of ['zinc', 'pared', 'ceramica', 'maderato', 'banoPiso', 'terraza', 'autos', 'acceso', 'losa', 'divisor', 'fibro']) esta(loQueEs(m, { mat, p: [1, 1, 1] }), mat);
   assert.ok(techosCostado(m).length); for (const mat of ['cubierta', 'zinc', 'blanco', 'vidrio', 'marco', 'panel', 'foco']) esta(loQueEs(m, { mat, p: [1, 1, 2.5], techo: true }), `techo, ${mat}`);
   assert.equal(loQueEs(m, { mat: 'hoja-de-arbol', p: [40, 20, 3] }), undefined, 'un árbol no es de la lista');
+});
+
+test('el radier se muestra completo y cada muro, tabique y techo dice qué lleva por dentro', () => {
+  const [f] = lista.partidas, tiene = (l) => { for (const c of l) assert.ok(claves.has(c), c); };
+  assert.deepEqual(loQueEs(m, { mat: 'losa', p: [1, 9.1, -0.1] }), { partida: f.nombre }); assert.match(f.incluye, /mano de obra/);
+  tiene(['relleno-estabilizado', 'emplantillado', 'hormigon-g20', 'hormigon-g25', 'fierro-10', 'malla-acma', 'eps-radier', 'polietileno'].filter((c) => assert.ok(f.filas.some((x) => x.clave === c), `falta ${c}`) ?? true));
+  for (const c of ['piso-maderato', 'porcelanato-bano', 'pavimento-terraza']) assert.equal(loQueLleva(m, c, { p: [1, 1, 0] }).partida, f.nombre, c);
+  for (const w of m.muros) {
+    const h = w.de[1] === w.a[1], de = h ? w.de[0] : w.de[1], a = h ? w.a[0] : w.a[1], k = w.esp / 2, v = [...w.vanos, { de: a, a }][0], l = de + Math.max(0.05, (v.de - de) / 2);
+    for (const s of w.ext ? [{ N: 1, O: 1, S: -1, E: -1 }[w.ext]] : [1, -1]) { // por dentro
+      const x = loQueLleva(m, 'tabla-interior', { p: h ? [l, w.de[1] + s * k, 1] : [w.de[0] + s * k, l, 1] }); assert.ok(x, w.id); tiene(x.claves);
+      if (l > de + 0.3) assert.equal(x.claves.includes('sip-114'), !!w.ext, `${w.id}: solo los muros de afuera son de panel SIP`);
+    }
+  }
+  const techo = loQueLleva(m, 'pintura-cielo', { p: [5, 5, 2.5], techo: true }); tiene(techo.claves); assert.ok(techo.claves.includes('sip-162-alt'));
+  assert.equal(loQueLleva(m, 'zinc-negro', { p: [28, 3, 2.5], techo: true }), null, 'el techo de los autos es otra cosa');
 });

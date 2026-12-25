@@ -4,7 +4,7 @@ import { MARCO, tramo, altoMuro, altoVano, altoTecho, altoCieloRaso, vigaOculta,
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
-import { loQueEs, loSuyo } from './materiales.js';
+import { loQueEs, loQueLleva, loSuyo } from './materiales.js';
 import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, ruta, esRueda } from './paseo.js';
 
@@ -272,7 +272,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     const n = t.face.normal.clone().transformDirection(t.object.matrixWorld); if (n.dot(rayo.ray.direction) > 0) n.negate();
     marca.position.copy(t.point).addScaledVector(n, 0.01); marca.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
     marca.scale.setScalar(entre(t.distance * 0.022, 0.03, 0.8)); marca.visible = !!que; luz.repasar();
-    alTocar(que ?? null, typeof que === 'string' ? loSuyo(modelo, que, dato) : null);
+    alTocar(que ?? null, ...(typeof que === 'string' ? [loSuyo(modelo, que, dato), loQueLleva(modelo, que, dato)] : []));
   }
   function golpe(ev) {
     const { left, top, width, height } = r.domElement.getBoundingClientRect();

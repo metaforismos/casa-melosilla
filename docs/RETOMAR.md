@@ -52,6 +52,7 @@ Punto de partida para seguir otro día. Al 24-dic-2026.
 ## Qué sigue
 1. Andrés valida la planta de la V48, el plano eléctrico, el de agua y gas y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
+    - Con Franklin: cuánto relleno pide el terreno (la lista supone 20 cm), si la tierra que se saca queda en la parcela, medida de las vigas de fundación, y si el calefont va afuera (`docs/decisiones.md`).
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.
 
 Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarla). La 6 y la 8 se cerraron desde la página el 24-dic, pero siguen sin definir las canaletas, el drenaje entre la casa y el cerro, y la ubicación de la casa en la parcela.

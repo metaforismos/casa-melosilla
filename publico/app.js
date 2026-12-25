@@ -403,17 +403,24 @@ const pesos = (v) => `$${Math.round(v).toLocaleString('es-CL')}`, UNIDAD = { m2:
 function hoyVa(f) { const e = est.elegidos[f.clave], o = e?.elegido && f.opciones.find((x) => x.id === e.opcion); return { o: o || f.opciones.find((x) => x.id === f.clave) || f.opciones[0], elegido: !!o || (!e && !!f.elegido) }; }
 const cuanto = (f, o) => (o.unidad === 'gl' ? '' : o.entero && o.formato && o.unidad !== 'un' ? `${cifra(f.q)} ${UNIDAD[o.unidad] ?? o.unidad}: se compran ${cifra(Math.ceil(o.cuantos))} a ${pesos(o.un)} (${o.formato.replace(/m2\b/g, 'm²')})` : o.unidad === 'un' ? (o.cuantos > 1 ? `${cifra(Math.ceil(o.cuantos))} a ${pesos(o.un)} cada uno` : '') : `${cifra(o.cuantos)} ${UNIDAD[o.unidad] ?? o.unidad} a ${pesos(o.un)}`);
 function tocarMateriales(si) { escena.tocarMateriales(si); quitarFicha(); $('gesto').hidden = true; avisar(si ? 'Toca el piso, una ventana o un muro' : null); opciones(); }
-function seToco(q, suyo) {
+function seToco(q, suyo, lleva) {
   avisar(null);
   if (!q) return quitarFicha();
-  if (typeof q === 'string' && fichas.has(q)) return verFicha(q, null, suyo);
+  if (typeof q === 'string' && fichas.has(q)) return verFicha(q, null, suyo, lleva);
+  if (q.partida) return verPartida(q.partida);
   verFicha(null, q.nombre ?? 'Esto');
 }
 /** `suyo` es lo propio de la pieza tocada (`loSuyo`); desde la lista no viene y la ficha muestra el total de la casa. */
-function verFicha(clave, nombre, suyo) { abierta = { clave, nombre, suyo }; prueba = null; $('ficha').hidden = false; $('ficha').scrollTop = 0; if (chico.matches) abrirHoja('ficha'); pintarFichaMaterial(); }
+function verFicha(clave, nombre, suyo, lleva) { mostrarFicha({ clave, nombre, suyo, lleva }); }
+const verPartida = (partida) => mostrarFicha({ partida });
+function mostrarFicha(que) { abierta = que; prueba = null; $('ficha').hidden = false; $('ficha').scrollTop = 0; if (chico.matches) abrirHoja('ficha'); pintarFichaMaterial(); }
 function quitarFicha() { if (!abierta) return; abierta = null; $('ficha').hidden = true; escena?.desmarcar(); if (hoja() === 'ficha') cerrarHoja(); }
 function pintarFichaMaterial() {
   const c = $('ficha'), no = crear('button', 'cerrar', '×'); no.type = 'button'; no.setAttribute('aria-label', 'Cerrar'); no.onclick = quitarFicha;
+  if (abierta.partida) { // un conjunto: su total y cada cosa que lleva
+    const p = mats.partidas.find((x) => x.nombre === abierta.partida);
+    return c.replaceChildren(no, crear('h2', '', p.nombre), crear('p', 'precio', pesos(sumar(p.filas))), crear('p', 'cuanto', p.incluye), renglones('Lleva', p.filas.map((f) => [f.que, hoyVa(f).o.total, () => verFicha(f.clave)])));
+  }
   if (!abierta.clave) return c.replaceChildren(no, crear('h2', '', abierta.nombre), crear('p', '', 'No está en la lista de materiales.'));
   const f = fichas.get(abierta.clave), { o: hoy, elegido } = hoyVa(f), o = f.opciones.find((x) => x.id === prueba) ?? hoy, es = elegido && o === hoy;
   const donde = crear('p', 'tienda'); if (o.url) { const a = crear('a', '', `Ver en ${o.tienda || 'la tienda'}`); a.href = o.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; donde.append(a); } else donde.append(o.tienda || 'Sin proveedor todavía');
@@ -423,6 +430,8 @@ function pintarFichaMaterial() {
   const partes = [no, crear('h2', '', (q && s.nombre) || f.que), crear('p', 'producto', q && s.medida ? `${s.medida}. ${o.nombre}` : o.nombre), crear('p', 'precio', pesos(vale(o))), crear('p', 'cuanto', !q ? cuanto(f, o) : o.unidad === 'un' ? '' : o.entero ? `${cifra(q)} ${UNIDAD[o.unidad] ?? o.unidad}, con sus recortes` : `${cifra2(q)} ${UNIDAD[o.unidad] ?? o.unidad} a ${pesos(o.un)}`), donde];
   if (sol) partes.splice(5, 0, crear('p', 'cuanto', `Da al frente: con control solar, ${pesos((hoyVa(sol).o.total / sol.q) * s.frente)} más`));
   if (q) partes.push(crear('p', 'casa', `${n > 1 ? `En la casa van ${n} y suman` : 'En toda la casa suma'} ${pesos(o.total)}.${f.opciones.length > 1 ? ' Lo que elijas vale para toda la casa.' : ''}`));
+  const todo = mats.partidas.find((x) => x.incluye && x.filas.includes(f)), de = todo ? { titulo: 'Es parte de', partida: todo.nombre } : abierta.lleva;
+  if (de) partes.push(renglones(de.titulo, de.partida ? [[de.partida, sumar(mats.partidas.find((x) => x.nombre === de.partida).filas), () => verPartida(de.partida)]] : de.claves.map((x) => [fichas.get(x).que, null, () => verFicha(x)])));
   if (f.opciones.length > 1) {
     const g = crear('fieldset'); g.append(crear('legend', '', 'Alternativas'));
     for (const x of f.opciones) { const l = crear('label'), r = crear('input'); r.type = 'radio'; r.name = 'alternativa'; r.checked = x === o; r.onchange = () => { prueba = x.id; pintarFichaMaterial(); $('ficha').querySelector('input:checked').focus({ preventScroll: true }); }; const t = crear('span', '', x.nombre); t.append(crear('small', '', x.tienda)); l.append(r, t, crear('b', '', pesos(vale(x)))); g.append(l); }
@@ -433,11 +442,18 @@ function pintarFichaMaterial() {
   const pie = crear('div', 'pie'); if (es) pie.append(crear('strong', '', '✓ Elegido')); pie.append(b); partes.push(pie);
   c.replaceChildren(...partes);
 }
+const sumar = (l) => l.reduce((s, f) => s + hoyVa(f).o.total, 0);
+/** Una lista corta de materiales; tocar uno abre su ficha. Las capas de un muro van sin precio: el de la lista es el de toda la casa. */
+function renglones(titulo, l) {
+  const g = crear('div', 'lleva'); g.append(crear('h3', '', titulo));
+  for (const [nombre, valor, ir] of l) { const b = crear('button'); b.type = 'button'; b.append(crear('span', '', nombre)); if (valor) b.append(crear('b', '', pesos(valor))); b.onclick = ir; g.append(b); }
+  return g;
+}
 function pintarLista() {
-  const suma = (l) => l.reduce((s, f) => s + hoyVa(f).o.total, 0), todas = [...fichas.values()], n = todas.filter((f) => hoyVa(f).elegido).length, ya = new Set([...$('lista').querySelectorAll('details[open]')].map((d) => d.dataset.partida));
-  const cab = crear('p', 'total'); cab.append(crear('strong', '', pesos(suma(todas))), ` en materiales, sin mano de obra. ${n} ${n === 1 ? 'elegido' : 'elegidos'} de ${todas.length}.`);
+  const todas = [...fichas.values()], n = todas.filter((f) => hoyVa(f).elegido).length, ya = new Set([...$('lista').querySelectorAll('details[open]')].map((d) => d.dataset.partida));
+  const cab = crear('p', 'total'); cab.append(crear('strong', '', pesos(sumar(todas))), ` en materiales, sin mano de obra. ${n} ${n === 1 ? 'elegido' : 'elegidos'} de ${todas.length}.`);
   $('lista').replaceChildren(cab, ...mats.partidas.map((p) => {
-    const d = crear('details'), s = crear('summary'); d.dataset.partida = p.nombre; d.open = ya.has(p.nombre); s.append(crear('span', '', p.nombre), crear('b', '', pesos(suma(p.filas)))); d.append(s);
+    const d = crear('details'), s = crear('summary'); d.dataset.partida = p.nombre; d.open = ya.has(p.nombre); s.append(crear('span', '', p.nombre), crear('b', '', pesos(sumar(p.filas)))); d.append(s);
     for (const f of p.filas) { const { o, elegido } = hoyVa(f), b = crear('button'), t = crear('span', '', f.que); b.type = 'button'; t.append(crear('small', '', `${elegido ? '✓ ' : ''}${o.nombre}`)); b.append(t, crear('b', '', pesos(o.total))); b.onclick = () => verFicha(f.clave); d.append(b); }
     return d;
   }));

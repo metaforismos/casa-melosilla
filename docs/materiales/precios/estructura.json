@@ -713,5 +713,35 @@
   "tipo": "pagina",
   "fecha": "2026-12-23",
   "nota": "Calza con el núcleo del panel de 160 mm. Leído en el listado de la tienda."
+ },
+ {
+  "id": "relleno-estabilizado",
+  "producto": "Relleno interior estabilizado y compactado (partida del MINVU, región de Valparaíso)",
+  "corto": "Estabilizado puesto y compactado",
+  "formato": "1 m³",
+  "precio": 50753,
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m3",
+  "tienda": "MINVU",
+  "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Partida C 04 03 00, 1,244 UF × $40.798,57. Incluye ponerlo y compactarlo: no lleva pérdida ni mano de obra aparte."
+ },
+ {
+  "id": "emplantillado",
+  "producto": "Emplantillado de hormigón pobre (partida del MINVU, región de Valparaíso)",
+  "corto": "Hormigón pobre puesto",
+  "formato": "1 m³",
+  "precio": 114819,
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m3",
+  "tienda": "MINVU",
+  "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+  "tipo": "pagina",
+  "fecha": "2026-12-24",
+  "nota": "Partida C 02 01 00, 2,8143 UF × $40.798,57. Incluye ponerlo: no lleva pérdida ni mano de obra aparte."
  }
 ]

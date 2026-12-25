@@ -56,10 +56,14 @@ export function lista(m) {
   const visitas = k.mueble('lavamanos').length; // el baño de visitas: solo WC y lavamanos
   const banos = k.rec['bano-suite'] + k.rec['bano-2'], humedo = banos + k.rec.logia + (k.rec.visitas ?? 0), seco = k.util - humedo;
 
-  abre('fundacion', 'casa', 'Fundación y radier', { pie: 'El dibujo muestra una losa de 15 cm. Aquí va radier de 10 cm sobre cimiento, que cuesta menos. Lo confirma el calculista con el estudio de suelo.' });
+  // Lo que pidió agregar quien construye (24-dic): relleno compactado, emplantillado y despejar el terreno. Los 20 cm son un supuesto.
+  const RELLENO = 0.2;
+  abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la casa (${Math.round(k.planta)} m²) y la terraza (${Math.round(k.ext.terraza)} m²). Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'El dibujo muestra una losa de 15 cm. Aquí va radier de 10 cm sobre cimiento, que cuesta menos. Lo confirma el calculista con el estudio de suelo.' });
+  r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo la casa, compactado por capas: 20 cm en lugar de la tierra del bosque. Lo confirma el estudio de suelo', k.planta * RELLENO, 0, EST);
+  r('emplantillado', 'Emplantillado', 'Hormigón pobre de 5 cm bajo los cimientos', (cimiento + central) * 0.4 * 0.05, 0, EST);
   r('hormigon-g20', 'Hormigón G20', `Cimiento de 40 × 40 cm bajo los muros (${fmt(cimiento)} m) y bajo el tabique central`, cimiento * 0.16 + central * 0.09, SOBRA.hormigon, CALC);
   r('hormigon-g25', 'Hormigón G25', 'Radier de 10 cm y sobrecimiento de 15 × 45 cm', k.planta * 0.1 + cimiento * 0.0675, SOBRA.hormigon, CALC);
-  r('fierro-10', 'Fierro estriado', 'Cadenas del cimiento: 5 kg por metro', cimiento * 5 + central * 3.5, 7, EST);
+  r('fierro-10', 'Fierro estriado', 'Vigas de fundación: barras corridas y estribos en todo el cimiento, 5 kg por metro', cimiento * 5 + central * 3.5, 7, EST);
   r('alambre', 'Alambre negro', 'Amarras', 6, 0, EST);
   r('malla-acma', 'Malla electrosoldada', 'Radier', k.planta, 10, CALC);
   r('ripio-10', 'Cama de ripio de 10 cm', 'Bajo el radier, puesta y compactada', k.planta, 0, CALC);
@@ -358,6 +362,7 @@ export function lista(m) {
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
   abre('terraza', 'afuera', div.fibro ? 'Piso de la terraza, muro y autos' : 'Piso de la terraza, muro de madera y autos');
+  r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo la terraza, compactado', k.ext.terraza * RELLENO, 0, EST);
   r('hormigon-g20', 'Hormigón G20', 'Base de 8 cm de la terraza', k.ext.terraza * 0.08, SOBRA.hormigon, CALC);
   r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', k.ext.terraza, 10, PLANO);
   r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', k.ext.terraza, 0, CALC);
@@ -399,7 +404,7 @@ export function lista(m) {
   mo('mo-respaldo', 'Tablero de respaldo y conexión de las baterías', 'Estufa, refrigerador, internet, luces y bomba de agua', 1, EST);
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
-  mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa, cálculo propio con las fotos', 90, EST);
+  mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa (90 m³, cálculo propio con las fotos) y sacar 20 cm de tierra del bosque. Supone que la tierra se queda en la parcela', 90 + (k.planta + k.ext.terraza) * RELLENO, EST);
   if (ll) {
     const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + Math.abs(este.at(-2)[0] - ll.canaletas[1].bajadas[0][0]);
     mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);
