@@ -169,8 +169,10 @@ export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ..
 
 /** Dónde va cada mata de la fila frente a la casa (`plantas`). */
 export const plantasDe = ({ plantas: { x: [a, b], y, cada } }) => { const n = Math.round((b - a) / cada); return Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, y]); };
+/** ¿Hay pasto en ese punto? Va en uno o más paños, porque la huella de los autos lo parte. */
+export const enPasto = (m, x, y) => !!m.pasto?.panos.some((b) => dentroDe(b, x, y));
 /** Metros cuadrados de pasto, sin la piscina ni su borde. */
-export const areaPasto = (m) => areaDe(m.pasto.borde) - (m.piscina ? (m.piscina.rect[2] - m.piscina.rect[0] + 2 * m.piscina.borde) * (m.piscina.rect[3] - m.piscina.rect[1] + 2 * m.piscina.borde) : 0);
+export const areaPasto = (m) => m.pasto.panos.reduce((s, b) => s + areaDe(b), 0) - (m.piscina ? (m.piscina.rect[2] - m.piscina.rect[0] + 2 * m.piscina.borde) * (m.piscina.rect[3] - m.piscina.rect[1] + 2 * m.piscina.borde) : 0);
 /** Metros cuadrados de un polígono. */
 export const areaDe = (pol) => Math.abs(pol.reduce((s, [a, b], i) => { const [c, d] = pol[(i + 1) % pol.length]; return s + a * d - b * c; }, 0)) / 2;
 /** ¿El punto está dentro del polígono? */

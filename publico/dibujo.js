@@ -127,7 +127,7 @@ function listaArboles(m, x, y) {
   return `<text x="${n(x)}" y="${n(y)}" class="lista-arboles">${fila('Árboles, ubicados con las fotos del lugar', 't-fuerte')}${filas.join('')}${fila('La especie se confirma en terreno, con la hoja y la corteza', 't-suave')}</text>`;
 }
 /** El pasto del frente, con sus metros cuadrados. */
-const elPasto = (m, nombre = true) => (m.pasto ? `<polygon class="pasto" points="${m.pasto.borde.map((p) => p.join()).join(' ')}"/>` + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaPasto(m) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
+const elPasto = (m, nombre = true) => (m.pasto ? m.pasto.panos.map((b) => `<polygon class="pasto" points="${b.map((p) => p.join()).join(' ')}"/>`).join('') + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaPasto(m) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
 const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
 
 /** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */

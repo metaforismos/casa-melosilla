@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { aLaObra, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, piezasAfuera, piezasPiso, plantasDe, proyectar, techos } from '../publico/geometria.js';
+import { aLaObra, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, piezasAfuera, piezasPiso, plantasDe, proyectar, techos } from '../publico/geometria.js';
 import { corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { enElPiso, repartir } from '../publico/dia.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
@@ -58,16 +58,20 @@ for (const m of altas) {
     assert.ok(piezasAfuera(m).length > 10);
   });
 
-  test(`${m.id}: el pasto llega de las plantas de la casa al sendero y deja libres los autos, el paso al bosque y los troncos`, () => {
-    const b = m.pasto.borde, [h] = m.claro.huellas, alTramo = ([x, y], [a, c], [d, e]) => { const u = d - a, v = e - c, t = Math.min(1, Math.max(0, ((x - a) * u + (y - c) * v) / (u * u + v * v))); return Math.hypot(x - a - t * u, y - c - t * v); };
-    const alBorde = (q) => (dentroDe(b, ...q) ? 0 : Math.min(...b.map((k, i) => alTramo(q, k, b[(i + 1) % b.length])))); assert.ok(Math.abs(areaPasto(m) - 100) < 5, `${areaPasto(m)} m²`);
-    for (let y = 0; y < 20; y += 0.1) for (let x = -4; x < 32; x += 0.1) if (dentroDe(b, x, y)) {
+  test(`${m.id}: el pasto ocupa todo el claro disponible (Andrés) y deja libres los autos y los troncos que se quedan`, () => {
+    const [h] = m.claro.huellas, alTramo = ([x, y], [a, c], [d, e]) => { const u = d - a, v = e - c, t = Math.min(1, Math.max(0, ((x - a) * u + (y - c) * v) / (u * u + v * v))); return Math.hypot(x - a - t * u, y - c - t * v); };
+    const alBorde = (q) => (enPasto(m, ...q) ? 0 : Math.min(...m.pasto.panos.flatMap((b) => b.map((k, i) => alTramo(q, k, b[(i + 1) % b.length]))))); assert.ok(Math.abs(areaPasto(m) - 230) < 5, `${areaPasto(m)} m²`);
+    const quedan = m.arboles.filter((k) => k.destino === 'se queda'), alCamino = (q) => Math.min(...h.slice(1).map((k, i) => alTramo(q, h[i], k))), rampa = (x, y) => x > 23.4 && y < 17; let cabe = 0, hay = 0;
+    for (let y = 10.3; y < 32; y += 0.1) for (let x = -4; x < 36; x += 0.1) if (dentroDe(m.claro.borde, x, y) && !rampa(x, y) && alCamino([x, y]) > m.claro.ancho / 2 + 0.05 && quedan.every((a) => Math.hypot(x - a.en[0], y - a.en[1]) > 1.5)) { cabe++; if (enPasto(m, x, y)) hay++; }
+    assert.ok(hay > 0.95 * cabe, `cubre ${((100 * hay) / cabe).toFixed(0)} % de lo disponible`);
+    for (let y = 0; y < 34; y += 0.1) for (let x = -4; x < 36; x += 0.1) if (enPasto(m, x, y)) {
+      assert.ok(dentroDe(m.claro.borde, x, y) || y < 12.5, `fuera del claro en ${x}, ${y}`);
       assert.ok(![...m.cuerpos, ...m.exterior].some(({ rect: [a, c, d, e] }) => x > a && x < d && y > c && y < e), `sobre la obra en ${x}, ${y}`);
-      assert.ok(h.slice(1).every((q, i) => alTramo([x, y], h[i], q) >= m.claro.ancho / 2), `sobre la bajada de los autos en ${x}, ${y}`);
-      assert.ok(!(x > 23.9 && x < 30.1), 'libre delante de la rampa');
+      assert.ok(alCamino([x, y]) >= m.claro.ancho / 2, `sobre la bajada de los autos en ${x}, ${y}`);
+      assert.ok(!rampa(x, y), 'libre delante de la rampa');
     }
-    for (const a of m.arboles.filter((k) => k.destino === 'se queda')) assert.ok(alBorde(a.en) >= 1.5, `${a.nombre}: pasto a ${alBorde(a.en).toFixed(2)} m`);
-    assert.ok(planta(m).svg.includes('Pasto, 100 m²'));
+    for (const a of quedan) assert.ok(alBorde(a.en) >= 1.5, `${a.nombre}: pasto a ${alBorde(a.en).toFixed(2)} m`);
+    assert.ok(planta(m).svg.includes('Pasto, 230 m²'));
   });
 
   test(`${m.id}: todas las ventanas que se abren son proyectantes (Andrés), y cada dormitorio tiene la suya`, () => {
@@ -102,7 +106,7 @@ for (const m of altas) {
     const v = m.muros.filter((w) => w.ext === 'S').flatMap((w) => w.vanos).filter((k) => ['Living', 'Comedor'].includes(k.recinto)), centro = (Math.min(...v.map((k) => k.de)) + Math.max(...v.map((k) => k.a))) / 2; assert.ok(Math.abs((a + c) / 2 - centro) < 0.05);
     for (const t of m.arboles.filter((k) => k.destino !== 'se saca')) assert.ok(lejos(t.en) - t.tronco / 2 >= (t.destino === 'se queda' ? 2.5 : 1.5), `${t.nombre} a ${lejos(t.en).toFixed(2)} m`);
     assert.ok(b - (m.pilotes.y + m.pilotes.dado / 2) >= m.piscina.hondo, 'la excavación no descalza los pilotes');
-    for (const [x, y] of [[a - g, b - g], [c + g, b - g], [a - g, d + g], [c + g, d + g]]) assert.ok(dentroDe(m.pasto.borde, x, y), `pasto alrededor en ${x}, ${y}`);
+    for (const [x, y] of [[a - g, b - g], [c + g, b - g], [a - g, d + g], [c + g, d + g]]) assert.ok(enPasto(m, x, y), `pasto alrededor en ${x}, ${y}`);
     for (const [i, q] of h.slice(1).entries()) for (let t = 0; t <= 1; t += 0.02) assert.ok(lejos([h[i][0] + (q[0] - h[i][0]) * t, h[i][1] + (q[1] - h[i][1]) * t]) > m.claro.ancho / 2 + g);
     const p = proyectar(m, m.cortes.find((k) => k.eje === 'x' && k.pos > a && k.pos < c)).piezas.filter((k) => k.clase === 'agua'); assert.ok(p.length === 1 && Math.abs(Math.max(...p[0].pts.map((q) => q[1])) - (base - m.terreno.piso - m.piscina.agua)) < 0.02, 'a nivel del suelo de abajo, no del piso');
   });
@@ -112,12 +116,14 @@ for (const m of altas) {
     assert.ok(l[0].r0[0] <= 0.01 && l.at(-1).r0[2] >= terraza[2] - 0.1 && l.slice(1).every((q, i) => q.r0[0] - l[i].r0[2] <= 0.05), 'sin hoyos por donde se vea o entre un niño');
     for (const q of de('celosia')) assert.ok(q.z0 - (altoTerreno(m, q.r0[1]) + base) >= 0.05 && q.z1 <= base && q.r0[3] <= frente, 'la madera no toca la tierra ni asoma de la casa');
     assert.ok(k.y > p.y + p.dado / 2 - 0.35 && de('malla').length === 2 && de('malla').every((q) => Math.abs(q.z0 - (altoTerreno(m, q.r0[3]) + base)) < 0.6));
-    for (const [x, y] of plantasDe(m)) assert.ok(y - k.y >= 0.8 && x < m.escalera.rect[0] - 0.3 && x > m.grava[0] && y < m.grava[3] && !dentroDe(m.pasto.borde, x, y), `mata en ${x}`);
+    for (const [x, y] of plantasDe(m)) assert.ok(y - k.y >= 0.8 && x < m.escalera.rect[0] - 0.3 && x > m.grava[0] && y < m.grava[3] && !enPasto(m, x, y), `mata en ${x}`);
     assert.ok(m.plantas.alto <= m.terreno.piso, 'no tapan las ventanas');
   });
 
   test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, la lucarna del pasillo y cómo se abren tres ventanas`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); return x; };
+    // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
+    const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }
