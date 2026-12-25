@@ -17,15 +17,15 @@ const vanDerCorput = (i, b) => { let f = 1, s = 0; for (; i > 0; i = Math.floor(
    Adentro de la casa la luz del cielo y sus rebotes vienen calculados (`dia.js`) en una textura por cara de cada pieza; el sol directo lo dibuja el 3D con su sombra.
    Apagada (`uReal` en cero), los materiales se ven igual que siempre. */
 const PIEZAS = 16, sinMapa = new THREE.DataArrayTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); sinMapa.needsUpdate = true;
-const U = { uReal: { value: 0 }, uMapa: { value: sinMapa }, uCaja: { value: Array.from({ length: PIEZAS }, () => new THREE.Vector4()) }, uTecho: { value: Array.from({ length: PIEZAS }, () => new THREE.Vector2()) }, uPiezas: { value: 0 }, uSolAdentro: { value: 1 }, uBrilla: { value: 1 } };
+const U = { uReal: { value: 0 }, uMapa: { value: sinMapa }, uCaja: { value: Array.from({ length: PIEZAS }, () => new THREE.Vector4()) }, uTecho: { value: Array.from({ length: PIEZAS }, () => new THREE.Vector2()) }, uPiezas: { value: 0 }, uSolAdentro: { value: 1 }, uBrilla: { value: 1 }, uDesdeAdentro: { value: 0 } };
 const LUCES = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$&\n\t\tif ( adentro ) directLight.color *= UNROLLED_LOOP_INDEX == 0 ? uSolAdentro : 0.;');
-/** Prepara un material para la luz del momento. El vidrio solo ajusta su reflejo. */
+/** Prepara un material para la luz del momento. El vidrio solo ajusta su reflejo; el de las ventanas (`'ventana'`), además, casi no refleja visto desde adentro. */
 export function conLuzReal(mat, vidrio = false) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 enMundo = vec4( transformed, 1. );\n#ifdef USE_INSTANCING\nenMundo = instanceMatrix * enMundo;\n#endif\nvMundo = ( modelMatrix * enMundo ).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vMundo; uniform float uReal, uSolAdentro, uBrilla; uniform int uPiezas; uniform vec4 uCaja[ ${PIEZAS} ]; uniform vec2 uTecho[ ${PIEZAS} ]; uniform highp sampler2DArray uMapa;
+varying vec3 vMundo; uniform float uReal, uSolAdentro, uBrilla, uDesdeAdentro; uniform int uPiezas; uniform vec4 uCaja[ ${PIEZAS} ]; uniform vec2 uTecho[ ${PIEZAS} ]; uniform highp sampler2DArray uMapa;
 bool adentro = false; vec3 repartida = vec3( 0. );
 void buscarLuz( vec3 P, vec3 N ) {
   vec2 p = P.xz + N.xz * .08; float cerca = .24; int k = -1;
@@ -48,9 +48,12 @@ irradiance = adentro ? repartida : mix( sinReflejo, irradiance, k );
 #if defined( RE_IndirectSpecular )
 radiance *= k;
 #endif
-}`);
+}${vidrio === 'ventana' ? `
+#if defined( RE_IndirectSpecular )
+radiance *= 1. - .75 * uDesdeAdentro; // desde adentro, de día, un vidrio casi no refleja: lo de afuera es mucho más claro que la pieza
+#endif` : ''}`);
   };
-  mat.customProgramCacheKey = () => (vidrio ? 'vidrio-real' : 'luz-real');
+  mat.customProgramCacheKey = () => (vidrio === 'ventana' ? 'ventana-real' : vidrio ? 'vidrio-real' : 'luz-real');
   return mat;
 }
 const medio = THREE.DataUtils.toHalfFloat;
@@ -150,7 +153,7 @@ void main() {
   /** Dibuja ahora mismo, y si nadie se mueve sigue afinando la imagen. `techado`: adentro la luz rebota más. */
   function pintar(techado, techo, k = 1) {
     if (`${techo}` !== `${pieza}` || k !== claro) { pieza = techo ?? null; claro = k; adentro = null; }
-    cortar(); normal(!!techado);
+    cortar(); normal(!!techado); U.uDesdeAdentro.value = +!!techado;
     // En movimiento la imagen baja de resolución si el equipo no alcanza los 60 cuadros; al detenerse vuelve completa.
     const ahora = performance.now(), dt = ahora - ultimo; ultimo = ahora;
     if (dt > 1000) escala = Math.min(1, escala + 0.12);
@@ -193,5 +196,14 @@ void main() {
       situar(...SOL); sol.color.copy(COMUN.sol); sol.intensity = DIA; cielo.color.copy(COMUN.cielo); pareja.color.copy(COMUN.arriba); lampara.color.set('#fff3e0'); lampara.decay = COMUN.decae; lampara.distance = COMUN.lejos; escena.backgroundIntensity = COMUN.fondo; escena.fog.color.copy(COMUN.niebla);
     }
   }
-  return { momento, exponer, pintar, repasar() { if (ultima) mostrar(ultima); }, cambio() { movida = true; }, get tomas() { return n; }, get fin() { return fin; } };
+  /** El lugar con la luz de siempre, para lo que reflejan los vidrios y los metales: `ojo` lo mira en sus seis caras, con lo que quien llama dejó a la vista.
+      Va en la escala del cielo pintado: el fondo sin subir y las luces bajadas en lo mismo. */
+  function alrededor(ojo) {
+    const era = real, k = 1 / COMUN.fondo; if (era) momento(null);
+    poner(sol, haciaElSol); sol.intensity = DIA * k; cielo.intensity = lampara.intensity = 0; pareja.intensity = PAREJA * SOMBRA * k; pareja.groundColor.copy(REBOTE[0]); escena.backgroundIntensity = 1;
+    r.shadowMap.needsUpdate = true; ojo.update(r, escena);
+    sol.intensity = DIA; escena.backgroundIntensity = COMUN.fondo; if (era) momento(era);
+    adentro = null; movida = true; // la próxima vista vuelve a poner sus luces y sus sombras
+  }
+  return { momento, exponer, alrededor, pintar, repasar() { if (ultima) mostrar(ultima); }, cambio() { movida = true; }, get tomas() { return n; }, get fin() { return fin; } };
 }
