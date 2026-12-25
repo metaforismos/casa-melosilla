@@ -8,7 +8,7 @@ Ejes de salida: los de la casa (x hacia los autos, y hacia el frente), con el á
 import numpy as np
 from scipy.optimize import least_squares
 
-ARBOL = (21.7, 13.0)  # dónde queda el árbol en el plano de la casa: frente al living, como dijo Andrés
+ARBOL = (15.7, 11.8)  # dónde queda el árbol en el plano de la casa: frente al living, como dijo Andrés (desde la V27, la casa en rectángulo)
 # foto: focal en px, centro, tipo (p plana, c panorámica), {punto: (px, py)}
 FOTOS = {
     'ladera-medidas': (751, 1000, 750, 'p', dict(M=(45, 985), Y=(430, 975), B=(1010, 930), O=(985, 1070), R=(1660, 870), Dl=(685, 725), Dr=(1420, 685))),
@@ -73,9 +73,29 @@ def al_suelo(foto, px, py):
     P, Q = px - cx[i], py - cy[i]; P, Q = (P * np.cos(r) + Q * np.sin(r)) / f[i], (Q * np.cos(r) - P * np.sin(r)) / f[i]
     a, z = np.cos(p) - Q * np.sin(p), -Q * np.cos(p) - np.sin(p); t = c[2] / -z if z < -.02 else np.nan
     return c[0] + t * (a * np.sin(y) + P * np.cos(y)) + dx, dy - c[1] - t * (a * np.cos(y) - P * np.sin(y))
+def rayo(foto, px, py):
+    """Desde dónde y hacia dónde mira un píxel de una foto: el lugar de la cámara y la dirección, en los ejes de salida, con el alto al final."""
+    i = fotos.index(foto); c = C[i]; y, p, r = c[3:]
+    if FOTOS[foto][3] == 'c': a = y + (px - cx[i]) / fp; d = np.array([np.sin(a), np.cos(a), p - (py - cy[i]) / fp])
+    else:
+        P, Q = px - cx[i], py - cy[i]; P, Q = (P * np.cos(r) + Q * np.sin(r)) / f[i], (Q * np.cos(r) - P * np.sin(r)) / f[i]
+        a, z = np.cos(p) - Q * np.sin(p), -Q * np.cos(p) - np.sin(p); d = np.array([a * np.sin(y) + P * np.cos(y), a * np.cos(y) - P * np.sin(y), z])
+    return np.array([c[0] + dx, dy - c[1], c[2]]), np.array([d[0], -d[1], d[2]])
+# Árboles que no entran al ajuste, porque no se les ve el pie en dos fotos: salen de cruzar el rumbo de su tronco en fotos tomadas de lados distintos.
+# El alto de la ladera se ve entero desde el claro, pero las dos fotos están casi en línea con él: la distancia la da la del frente, donde asoma sobre el árbol del living.
+RUMBOS = {
+    'árbol alto': [('ladera-medidas', 1490, 300), ('claro-y-ladera', 1230, 420), ('arbol-desde-el-frente', 1105, 200)],
+    'árbol delgado': [('ladera-desde-la-huella', 1150, 700), ('arbol-desde-el-frente', 1215, 500)],
+}
+def cruzar(vistas):
+    """El punto del plano más cercano a todos los rumbos."""
+    A, b = np.zeros((2, 2)), np.zeros(2)
+    for o, d in (rayo(*v) for v in vistas): u = d[:2] / np.hypot(*d[:2]); n = np.array([-u[1], u[0]]); A += np.outer(n, n); b += n * (n @ o[:2])
+    return np.linalg.solve(A, b)
 if __name__ == '__main__':
     px, py = ver(s.x); print('calce: %.0f px de error típico; lo anotado son %.2f m por unidad' % (np.median(np.hypot(px - U[:, 0], py - U[:, 1])), e))
     for p in ['O'] + pts:
         q = X[ix.get(p, -1)]; print('%-3s x %5.1f  y %5.1f  alto %+.1f  ±%.1f  %s' % (p, q[0] + dx, dy - q[1], q[2], np.hypot(*var[ix[p]][:2]) if p in ix else 0, NOMBRES.get(p, '')))
     for i, n in enumerate(fotos): print('cámara %-24s x %5.1f  y %5.1f  rumbo %4.0f°' % (n, C[i][0] + dx, dy - C[i][1], np.degrees(C[i][3])))
     for n, l in ORILLA.items(): print('orilla  %-24s' % n, '  '.join('(%.1f, %.1f)' % al_suelo(n, *q) for q in l))
+    for n, v in RUMBOS.items(): q = cruzar(v); print('%-14s x %5.1f  y %5.1f  ±%.1f  (por rumbos; el margen es leer 40 px distinto la foto que da la distancia)' % (n, *q, max(np.hypot(*(cruzar(v[:-1] + [(v[-1][0], v[-1][1] + k, v[-1][2])]) - q)) for k in (-40, 40))))

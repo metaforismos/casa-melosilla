@@ -1,5 +1,5 @@
 // Caminar por el 3D: qué frena el paso y a dónde lleva un clic. Solo cálculo, en metros del plano (x, y) y sin pantalla.
-import { tramo, altoTerreno, cajas } from './geometria.js';
+import { tramo, altoTerreno, cajas, seQueda } from './geometria.js';
 
 export const OJOS = 1.6; // altura de la mirada sobre el piso
 export const RADIO = 0.3; // lo más cerca que se llega a un muro
@@ -24,7 +24,7 @@ export function solidos(m) {
   if (m.quincho) s.push(m.quincho.rect);
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
-  for (const { en: [x, y], tronco: t, choca } of m.arboles ?? []) if (!choca) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);
+  for (const { en: [x, y], tronco: t } of (m.arboles ?? []).filter(seQueda)) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);
   return s;
 }
 

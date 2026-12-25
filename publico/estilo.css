@@ -137,7 +137,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .bosque { fill: #d3ddc6; } .claro { fill: #f3e9dc; stroke: #8da27a; stroke-width: 1.4px; stroke-dasharray: 6 4; } .curva { stroke: #a98d64; stroke-width: 1px; }
 .huella-autos { vector-effect: none; fill: none; stroke: #e3cfb4; stroke-linejoin: round; } .excava { fill: var(--marca); fill-opacity: .13; }
 .obra { fill: #fff; fill-opacity: .72; stroke: var(--tinta); stroke-width: 1px; } .obra.casa { fill-opacity: .82; stroke-width: 2.2px; }
-.copa { fill: #87a56f; fill-opacity: .5; stroke: #5f7d4a; stroke-width: 1px; } .tronco { fill: #6b4f3a; } .copa.choca { fill: none; stroke: var(--marca); stroke-width: 1.4px; stroke-dasharray: 5 4; } .tronco.choca { fill: var(--marca); }
+.copa { fill: #87a56f; fill-opacity: .5; stroke: #5f7d4a; stroke-width: 1px; } .tronco { fill: #6b4f3a; } .copa.choca { fill: none; stroke: var(--marca); stroke-width: 1.4px; stroke-dasharray: 5 4; } .lista-arboles { font-size: min(calc(var(--letra, .3px) * .8), .38px); } .tronco.choca { fill: var(--marca); }
 .medida-terreno line { stroke: var(--vidrio-linea); stroke-width: 1.3px; } .medida-terreno text { fill: #0f5a6b; font-weight: 620; }
 .cerro { fill: #e6d9c6; } .cerro-hoy { fill: none; stroke: #8a6a44; stroke-width: 1.4px; stroke-dasharray: 6 4; }
 

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { altoMuro, area, esAlta, fmt, fondoCasa, largoCasa, techosCostado, tramo } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
+import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { tablas } from './tablas.mjs';
 
@@ -406,7 +407,8 @@ export function lista(m) {
   mo('mo-respaldo', 'Tablero de respaldo y conexión de las baterías', 'Estufa, refrigerador, internet, luces y bomba de agua', 1, EST);
 
   abre('terreno', 'parcela', 'Terreno, agua, fosa y luz', { pie: 'Lo más incierto de la lista: depende de la parcela. Si no hay red de agua, un pozo puede costar varios millones más.' });
-  mo('excavacion', 'Movimiento de tierra', 'Emparejar bajo la casa (90 m³, cálculo propio con las fotos) y sacar 20 cm de tierra del bosque. La tierra se queda en la parcela', 90 + (k.planta + k.ext.terraza) * RELLENO, EST);
+  const tierra = Math.round(excavacion(m).volumen / 10) * 10; // desde la V50 la casa entra 9 m en el cerro
+  mo('excavacion', 'Movimiento de tierra', `Cortar el cerro donde entra la casa (${tierra} m³ con la pendiente que se ve en las fotos, sin medir) y sacar 20 cm de tierra del bosque. No incluye sostener el corte. La tierra se queda en la parcela`, tierra + (k.planta + k.ext.terraza) * RELLENO, EST);
   if (ll) {
     const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + Math.abs(este.at(-2)[0] - ll.canaletas[1].bajadas[0][0]);
     mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);

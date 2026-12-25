@@ -1,7 +1,7 @@
 // El lugar en el 3D, según las fotos que tomó Andrés el 23-dic-2026: hojarasca, bosque nativo cerrado que sube por el cerro y el árbol frente al living.
 // Las fotos no se publican. Todo se dibuja aquí con sus colores y proporciones, siempre igual (sin azar entre una visita y otra).
 import * as THREE from 'three';
-import { altoTerreno, centroFuego, dentroDe } from './geometria.js';
+import { altoTerreno, centroFuego, dentroDe, seQueda } from './geometria.js';
 
 const azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -23,7 +23,7 @@ export function plantar(m, vistas) {
   const r = azar(7), salen = [], obra = [...m.cuerpos, ...m.exterior, ...(m.piscina ? [m.piscina] : [])].map((q) => q.rect);
   const [x0, x1, y1] = [Math.min(...obra.map((q) => q[0])), Math.max(...obra.map((q) => q[2])), Math.max(...obra.map((q) => q[3]))];
   const borde = Array.from({ length: 13 }, (_, i) => [x0 + ((x1 - x0) * i) / 12, 0]).concat([[x0, y1], [x1, y1], [x0, 6], [x1, 6]]);
-  const fuego = m.quincho && centroFuego(m.quincho), claro = m.claro?.borde, huellas = (m.claro?.huellas ?? []).flatMap((l) => l.slice(1).map((q, i) => [l[i], q])), propios = (m.arboles ?? []).filter((a) => !a.choca);
+  const fuego = m.quincho && centroFuego(m.quincho), claro = m.claro?.borde, huellas = (m.claro?.huellas ?? []).flatMap((l) => l.slice(1).map((q, i) => [l[i], q])), propios = (m.arboles ?? []).filter(seQueda);
   // Con el claro medido, el bosque llega hasta su orilla y solo se despeja la obra, la huella, los árboles con nombre y el lugar exacto donde uno se para.
   const medido = (p, copa) => !dentroDe(claro, ...p) && !claro.some((q, i) => alSegmento(p, q, claro[(i + 1) % claro.length]) < copa * 0.24) && !huellas.some((h) => alSegmento(p, ...h) < m.claro.ancho / 2 + copa * 0.3)
     && !propios.some((a) => Math.hypot(p[0] - a.en[0], p[1] - a.en[1]) < (a.copa + copa) * 0.36) && !vistas.some(({ de }) => de[2] < 14 && Math.hypot(p[0] - de[0], p[1] - de[1]) < copa / 2 + 1.6);
@@ -292,10 +292,10 @@ diffuseColor.rgb *= tierra * mix( mix( 1., .5, smoothstep( -4., -13., vSitio.z )
       if (cerca.length) { g.add(repetir(f.hojas, HOJAS[t], cerca, nivel, true)); if (f.madera) g.add(repetir(f.madera, MADERA[t], cerca, nivel, true)); }
       if (lejos.length) { g.add(repetir(f.lejos, HOJAS[t], lejos, nivel, false)); if (f.madera) g.add(repetir(f.palitos, MADERA[t], lejos, nivel, false)); }
     });
-    // Árboles con nombre, dibujados uno por uno. Los que caen bajo la casa no van.
-    for (const { en: [x, y], alto, copa: c, forma = 'living', choca } of m.arboles ?? []) {
+    // Árboles con nombre, dibujados uno por uno. Los que se sacan no van.
+    for (const { en: [x, y], alto, copa: c, forma = 'living' } of (m.arboles ?? []).filter(seQueda)) {
       const f = PROPIOS[forma];
-      if (choca || !f) continue;
+      if (!f) continue;
       const r = azar(31), P = ([a, b, z]) => V(a, z, b), palos = f.ramas.map((l) => rama(l.slice(0, -2).map(P), l.at(-2), l.at(-1), 10, l.length > 5 ? 18 : 5));
       for (const q of [new THREE.Mesh(juntar(palos), MADERA[f.palo]), new THREE.Mesh(copa(f.masas, f.porMasa, f.talla, r), HOJAS[f.hoja])]) { q.scale.set(c / f.copa, alto / f.alto, c / f.copa); q.position.set(x, nivel(y, x), y); q.castShadow = q.receiveShadow = true; q.raycast = nada; g.add(q); }
     }

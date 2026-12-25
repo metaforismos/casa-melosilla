@@ -1,6 +1,6 @@
 // La luz de un momento real: dónde está el sol y cuánta luz de día llega a cada muro, piso y cielo de la casa, con sus rebotes.
 // Es cálculo puro, sin pantalla: corre aparte (`dia-obrero.js`) y también en las pruebas. Cielo despejado siempre.
-import { MARCO, tramo, altoVano, altoAutos, paneles } from './geometria.js';
+import { MARCO, tramo, altoVano, altoAutos, paneles, seQueda } from './geometria.js';
 
 export const ANCHO = 16, ALTO = 12, TOPE = 3.7; // cada cara de una pieza se calcula en 16 × 12 puntos; los muros, hasta 3,70 m de alto
 export const LUGAR = [-33.3, -71.4]; // Casablanca
@@ -125,7 +125,7 @@ export function adelante({ P, pieza }, x, y, giro, largo = 1.5) {
 /** Copas de los árboles como esferas achatadas: [x, y, alto del centro, radio, medio alto]. `plantas` viene de `plantar`. */
 export function copas(m, plantas, especies, nivel) {
   const l = plantas.filter((a) => !a.lejos && especies[a.tipo]).map((a) => { const { alto, copa } = especies[a.tipo], h = alto * a.e, z = nivel(a.en[1], a.en[0]); return [...a.en, z + h * 0.64, copa * a.e * 0.46, h * 0.36]; });
-  for (const { en, alto, copa, choca } of m.arboles ?? []) if (!choca) l.push([...en, nivel(en[1], en[0]) + alto * 0.68, copa * 0.46, alto * 0.32]);
+  for (const { en, alto, copa } of (m.arboles ?? []).filter(seQueda)) l.push([...en, nivel(en[1], en[0]) + alto * 0.68, copa * 0.46, alto * 0.32]);
   return l;
 }
 /** Cuánto pasa entre las hojas por ese camino: cada copa deja un quinto. */

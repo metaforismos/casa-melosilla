@@ -3,7 +3,7 @@
 Punto de partida para seguir otro día. Al 25-dic-2026.
 
 ## Dónde quedó
-- **V49** publicada el 25-dic en https://casa-melosilla.up.railway.app, sin clave: la V48 con el calefont afuera, en el muro del cerro (Andrés). Falta que valide el mapa (vista «Terreno»): la ubicación del árbol se verifica en otra sesión, con fotos y medidas.
+- **V50** publicada el 25-dic en https://casa-melosilla.up.railway.app, sin clave: la casa de la V49 (calefont afuera, en el muro del cerro) puesta donde la imaginan Andrés y Franklin. La esquina del frente del dormitorio principal queda en el árbol gris y de ahí la casa entra 9 m en el cerro; terraza y autos siguen por el pie de la ladera. El mapa (vista «Terreno») trae ocho árboles numerados, ubicados solo con las fotos, y el cauce que se rellena. Falta decidir: cómo se sostiene el corte del cerro (2,8 m en el muro del fondo con la pendiente de las fotos, talud hasta cerca de 5 m; puede ser más), por dónde llegan los autos desde el cauce relleno (quedan 6 m sin dibujar), y los árboles 7 (alto, cae en el muro entre casa y terraza, ±2,5 m) y 8 (delgado, a 1,7 m de la terraza). Una medida del cerro y una huincha desde el árbol gris los dejan fijos.
 - **Rectángulo de 19 × 9 m, 171 m²**, decidido por Andrés al medir con Franklin. Pasillo de 1,20 m corrido hacia el cerro. Del lado del cerro: cocina, logia, estudio, baño, vestidor y baño de la suite, de 3 m de fondo. Al frente: living-comedor y tres habitaciones de 4,36 m de fondo. Al costado, la terraza con quincho y los autos, igual que antes. La V28 suma cielo liso y focos en el dormitorio principal: no queda ninguna viga a la vista. En la V29 casi todo el vidrio va fijo y se abren once hojas, las justas para que el aire cruce. En la V30, una por dormitorio gira de lado y sirve de salida. La V31 no cambia la planta: paredes interiores de tabla blanca de 5", puertas lisas y una parada del 3D en cada espacio, con baños, cocina y logia dibujados.
 - La V32 trae lo que pidió el 24-dic: dormitorio de Alicia, estudio, cocina en L, recibidor, tina de 1,80 m y más ventana en los baños. Se van la despensa y el clóset de abrigos, unos 5,6 m³ de guardado; el ala de mesón y los clósets nuevos devuelven cerca de 1,4 m³. Si hace falta más, caben muebles altos en la cocina.
 - La V33 agranda el dormitorio de Alicia (16,4 m²) y achica el 3 (11,5 m²). El 3 es para las visitas, con cama de plaza y media (V46): quedan 60 cm a los pies y no puede ceder más.
@@ -25,10 +25,10 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
 
 ## Qué mostró el terreno
-1. Los autos entran por el frente, pasan entre el árbol inclinado y el que se conserva, y doblan a la derecha.
-2. Con ese árbol a 2,80 m del living, el 98 % de la V27 cabe en el claro (la U, 71 %) y se excavan unos 90 m³ hasta 1 m de hondo (la U, 200 m³ y 1,5 m). Es cálculo propio.
-3. Atrás quedan 1 m plano y un talud de cerca de 1,7 m. A ese metro dan la puerta de la logia y las ventanas de los baños, el estudio y la cocina.
-4. Quedan debajo de la casa dos arbustos. El árbol gris queda a 1,20 m del muro de la suite, con ±1 m de error: se define al replantear.
+1. Los autos entran por el frente, pasan entre el árbol inclinado y el que se conserva, y doblan a la derecha por una franja de 20 m que es un cauce: se rellena, y el árbol inclinado se saca para que entren los camiones (Franklin, 25-dic). El relleno deja la base del árbol que se conserva enterrada casi hasta el piso.
+2. Hasta la V49 la casa se dibujó con ese árbol a 2,80 m del living: cabía 98 % en el claro y se excavaban unos 90 m³. Desde la V50 va 6 m más cerca del cerro, con la esquina del dormitorio principal en el árbol gris: el árbol queda a 8,8 m del living, 29 % de la casa queda fuera del claro y se excavan unos 800 m³ hasta 3,4 m de hondo. Es cálculo propio con la pendiente de las fotos.
+3. Atrás quedan 1 m plano y un talud de 45° que llega a cerca de 5 m. A ese metro dan la puerta de la logia y las ventanas de los baños, el estudio y la cocina: miran el corte.
+4. Quedan debajo de la casa dos arbustos, que se sacan. El árbol gris queda a 1,20 m del muro de la suite, casi en la esquina del frente, y se queda: de ahí hacia el frente está la entrada natural al bosque.
 5. El cerro sube cerca de 35 % en las fotos; el plano de venta da 24 % de promedio.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
@@ -50,7 +50,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 6. Boleta de luz de la casa actual, para afinar los paneles.
 
 ## Qué sigue
-1. Andrés valida la planta de la V49, el plano eléctrico, el de agua y gas y el mapa del terreno, y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
+1. Andrés valida la planta de la V50, el plano eléctrico, el de agua y gas y el mapa del terreno (lugar de la casa, corte del cerro, llegada de los autos, árboles 7 y 8), y manda las medidas que tomó con Franklin. Con eso se decide dónde va la piscina.
 2. Rehacer costos y etapas para el rectángulo.
     - Con Franklin: cuánto relleno pide el terreno (la lista supone 20 cm), medida de las vigas de fundación y qué quiso decir con reforzar (`docs/decisiones.md`). La tierra que se saca queda en la parcela y el calefont va afuera: decidido por Andrés.
 3. Con la parcela elegida: ubicar y girar la casa (15° hacia el norte da cerca de 50 % más de sol en invierno) y dibujar el desnivel real.

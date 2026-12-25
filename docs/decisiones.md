@@ -95,6 +95,11 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic).
 2. La entrada de los autos es la huella que ya existe: nada va encima. Ahí estaba la piscina de la V23 a la V25.
 3. Primero se valida el terreno; la piscina se ubica después.
+4. Los arbustos del claro se sacan (Andrés, 25-dic: «arbustos se remueven»).
+5. El terreno se trabaja con las fotos del 23-dic, sin volver a medir por ahora (Andrés, 25-dic). Cada árbol lleva escrito cuánto puede errar su lugar.
+6. **La casa va contra el cerro, usando todo el borde de la ladera** (Andrés y Franklin, 25-dic, con dos croquis sobre las fotos; V50): la esquina del frente del dormitorio principal queda casi en el árbol gris y de ahí son 9 m hacia la ladera; la terraza y los autos siguen por el pie del cerro. No se tapa la entrada natural al bosque, que va del árbol gris hacia el frente.
+7. El árbol gris se queda. El árbol inclinado se saca para que entren los camiones que rellenan el cauce (Franklin, 25-dic).
+8. El cauce se rellena, y el relleno deja la base del árbol que se conserva enterrada casi hasta el nivel del piso (Franklin, 25-dic). Sin decidir: si se le deja un anillo sin relleno alrededor del tronco.
 
 ## La página
 1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.

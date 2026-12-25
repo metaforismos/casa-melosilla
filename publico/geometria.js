@@ -107,6 +107,8 @@ export function altoTerreno(m, y, x) {
   // Donde la casa entra en el cerro, el terreno se corta: plano hasta 1 m de lo construido y después un talud. Sin `x` se pide el terreno natural.
   return h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
 }
+/** ¿El árbol sigue en pie con la casa hecha? Desde que llevan `destino` (V50) manda eso; antes, los que topaban con la obra (`choca`) no iban. */
+export const seQueda = (a) => (a.destino ? a.destino === 'se queda' : !a.choca);
 /** Metros desde un punto hasta lo construido más cercano: la casa, la terraza o los autos. */
 export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ...(m.gas ? [m.gas.gabinete] : [])].map(({ rect: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
 

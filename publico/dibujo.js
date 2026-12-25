@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, techos, vidriosDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, seQueda, techos, vidriosDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -116,13 +116,22 @@ const piscinaPlanta = (q) => rect(...conBorde(q), 'ext-acceso') + rect(...q.rect
 
 /* ---------- El terreno ---------- */
 const camino = (m) => m.claro.huellas.map((l, i) => `<polyline class="huella-autos" style="stroke-width:${i ? n(m.claro.ancho * 0.5) : m.claro.ancho}" points="${l.map((p) => p.join()).join(' ')}"/>`).join('');
-const arbolPlanta = ({ en: [x, y], copa, tronco, choca }) => `<circle class="${choca ? 'copa choca' : 'copa'}" cx="${n(x)}" cy="${n(y)}" r="${n(copa / 2)}"/><circle class="${choca ? 'tronco choca' : 'tronco'}" cx="${n(x)}" cy="${n(y)}" r="${n(tronco / 2)}"/>`;
+const arbolPlanta = (a) => { const { en: [x, y], copa, tronco } = a, k = seQueda(a) ? '' : ' choca'; return `<circle class="copa${k}" cx="${n(x)}" cy="${n(y)}" r="${n(copa / 2)}"/><circle class="tronco${k}" cx="${n(x)}" cy="${n(y)}" r="${n(tronco / 2)}"/>`; };
+/** El nombre de un árbol en el mapa: con su número y, debajo, qué pasa con él si no se queda. */
+const rotuloArbol = (a) => texto(...a.rotulo, a.n ? `${a.n} · ${a.nombre}` : a.nombre, `t-m ${seQueda(a) ? 't-fuerte' : 't-marca'} halo`, 'dy=".6em"')
+  .replace('</text>', (a.destino ?? 'se queda') === 'se queda' ? '</text>' : `<tspan x="${n(a.rotulo[0])}" dy="1.15em">${esc(a.destino)}</tspan></text>`);
+/** La lista de árboles del terreno, desde `(x, y)` hacia abajo: especie si se sabe, alto, qué pasa con cada uno y cuánto puede errar su lugar. */
+function listaArboles(m, x, y) {
+  const fila = (t, c) => `<tspan x="${n(x)}" dy="1.5em"${c ? ` class="${c}"` : ''}>${esc(t)}</tspan>`;
+  const filas = m.arboles.map((a) => fila(`${a.n} · ${a.nombre}: ${[a.especie, `${Math.round(a.alto)} m de alto`, a.destino + (a.nota ? ` (${a.nota})` : ''), `±${String(a.margen).replace('.', ',')} m`].filter(Boolean).join(', ')}`, a.destino === 'se queda' ? '' : 't-marca'));
+  return `<text x="${n(x)}" y="${n(y)}" class="lista-arboles">${fila('Árboles, ubicados con las fotos del lugar', 't-fuerte')}${filas.join('')}${fila('La especie se confirma en terreno, con la hoja y la corteza', 't-suave')}</text>`;
+}
 const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
 
 /** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */
 export function excavacion(m, paso = 0.25) {
   const tramos = []; let suma = 0, hondo = 0;
-  for (let y = -9; y < 7; y += paso) for (let x = -7, desde = null; x < 48; x += paso) {
+  for (let y = -9; y < Math.max(7, m.terreno?.inicio ?? 0); y += paso) for (let x = -7, desde = null; x < 48; x += paso) {
     const h = altoTerreno(m, y + paso / 2) - altoTerreno(m, y + paso / 2, x + paso / 2), corta = h > 0.05;
     if (corta) { suma += h * paso * paso; hondo = Math.max(hondo, h); desde ??= x; }
     if (!corta && desde !== null) { tramos.push([desde, x, y]); desde = null; }
@@ -153,7 +162,7 @@ export function terreno(m) {
       + (m.claro.rotulos ?? [['Casa', 21.7, 8.6], ['Terraza', 28.05, 9.6], ['Autos', 34, 5.4]]).map(([t, x, y]) => texto(x, y, t, 't-m t-fuerte')).join('')
       + texto(largoCasa(m) + 6, -1.6, 'Lo sombreado se excava para la casa', 't-m t-marca')
       + m.claro.puntos.map((p) => texto(...p.en, p.texto, 't-m t-suave halo-no')).join('')
-      + m.arboles.map((a) => texto(...a.rotulo, a.nombre, `t-m ${a.choca ? 't-marca' : 't-fuerte'} halo`, 'dy=".6em"')).join(''),
+      + m.arboles.map(rotuloArbol).join('') + (m.arboles.some((a) => a.n) ? listaArboles(m, x0 + 34.3, y0 + 30) : ''),
   };
 }
 
@@ -183,7 +192,7 @@ export function planta(m) {
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
-    svg: (m.claro ? camino(m) : '') + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter((a) => !a.choca).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + solar + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: (m.claro ? camino(m) : '') + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter(seQueda).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + autos + divisor + solar + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
