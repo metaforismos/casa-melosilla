@@ -115,6 +115,22 @@
   "nota": "Ficha: 0,25 a 1,8 kg/m2; supuesto 0,5 kg/m2."
  },
  {
+  "id": "frague-cafe",
+  "corto": "TX café oscuro, 5 kg",
+  "producto": "Fragüe Porcelanato y Cerámica TX Café Oscuro 5 Kg",
+  "marca": "TX",
+  "formato": "5 kg",
+  "precio": 5490,
+  "iva_incluido": true,
+  "rinde": 15,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/mtx180031-adhesivos-y-fragues-tx-fragues-tx/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-25",
+  "nota": "Andrés eligió el color (café, 25-dic), no la marca. Ficha: 15 m2 por bolsa con junta de 3 mm. Probar el tono con una bolsa de 1 kg: el «café claro» de TX, Sika, Weber y Bekron tira a rosado o ladrillo."
+ },
+ {
   "id": "impermeabilizante",
   "producto": "Bemezcla Aquaprotect membrana impermeable bajo revestimiento 5 kg",
   "marca": "Henkel",

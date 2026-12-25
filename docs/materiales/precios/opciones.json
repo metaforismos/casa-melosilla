@@ -1642,5 +1642,24 @@
   "rinde": 1,
   "unidad": "un",
   "fecha": "2026-12-24"
+ },
+ {
+  "id": "frague-laticrete-chestnut",
+  "opcion_de": [
+   "frague-cafe"
+  ],
+  "corto": "Laticrete Chestnut, 11,3 kg",
+  "producto": "Fragüe Permacolor 66 Chestnut Brown 11,3 Kg",
+  "formato": "11,3 kg",
+  "precio": 59000,
+  "tienda": "MK",
+  "url": "https://www.mk.cl/lat180026-adhesivos-y-fragues-laticrete-frague-laticrete/p",
+  "tipo": "pagina",
+  "nota": "El tono más cercano a la junta de la foto del piso; trae sellador y resiste manchas. Rinde supuesto con el mismo consumo que TX (0,33 kg/m2).",
+  "marca": "Laticrete",
+  "iva_incluido": true,
+  "rinde": 34,
+  "unidad": "m2",
+  "fecha": "2026-12-25"
  }
 ]

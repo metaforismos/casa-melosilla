@@ -83,7 +83,7 @@ x.split = di('Dormitorio 3 sin split (dejar el tubo puesto)', split);
 di('Clósets: interior de tienda y puertas del carpintero', R('closets', 'closet-medida').neta * (350000 - 220000), 'estimado: $220.000 por metro');
 di('Cerámica solo en ducha y tina', baja((m) => { delete m.interior.banos; }));
 di('Tabla solo en living, comedor, hall y pasillo', (() => { const otras = paredes.recintos ?? paredes.lista ?? []; const m2 = otras.filter((r) => !['comun', 'pasillo'].includes(r.id)).reduce((s, r) => s + r.m2, 0), m2t = lista.find((p) => p.id === 'tablas'); return ((m2t.materiales + m2t.obra) / mTabla) * m2 - m2 * 700; })(), 'el resto, yeso-cartón pintado');
-const seco = R('pisos', 'piso-maderato').q, piso = R('pisos', 'piso-maderato').total + seco * 1.05 * (R('pisos', 'adhesivo').total + R('pisos', 'frague').total) / (212 * 1.05) + seco * 18000;
+const seco = R('pisos', 'piso-maderato').q, piso = R('pisos', 'piso-maderato').total + seco * 1.05 * (R('pisos', 'adhesivo').total + R('pisos', 'frague').total + R('pisos', 'frague-cafe').total) / (212 * 1.05) + seco * 18000;
 di('Radier pulido y sellado en vez de Maderato', piso - seco * 10000, `estimado: el m² baja de $${Math.round(piso / seco)} a $10.000`);
 di('Ventanas que abren hacia arriba en PVC blanco en vez de nogal', R('ventanas', 'ventana-proyectante').total * (1 - 1 / 1.32), 'el folio nogal suma 32 % (v48.json)');
 di('Techo con SIP de 114 en vez de 160 (no conviene)', lista.find((p) => p.id === 'sip').renglones.find((q) => q.que.startsWith('Panel SIP de 160')).total * (1 - 52513 / 67546));

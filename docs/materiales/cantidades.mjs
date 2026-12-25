@@ -236,7 +236,8 @@ export function lista(m) {
   r('porcelanato-bano', 'Porcelanato antideslizante', 'Baños y logia', humedo, SOBRA.piso, PLANO);
   r('ceramica-muro', 'Cerámica de muro', entero ? 'Los tres baños enteros, de piso a cielo, y el muro de la cocina' : 'Ducha y tina hasta 2,10 m, y muro de la cocina', ceramica, 10, CALC);
   r('adhesivo', 'Adhesivo', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO, { pegado: seco }); // `pegado`: lo que se ahorra si el piso va flotante
-  r('frague', 'Fragüe', 'Pisos y cerámicas', pisos + ceramica, 5, PLANO, { pegado: seco });
+  r('frague-cafe', 'Fragüe café', 'Piso de la casa: uno blanco marcaría cada tabla', seco, 5, PLANO, { pegado: seco });
+  r('frague', 'Fragüe blanco', 'Cerámicas y los demás pisos', humedo + ceramica, 5, PLANO);
   r('impermeabilizante', 'Impermeabilizante', 'Muros de ducha y tina, y piso de los baños', (dDucha + dTina) * 2.1 + banos, 5, CALC);
   r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
   const banosLisos = paredes && !entero ? paredes.liso - (dDucha + dTina) * 2.1 : 0; // la pared de los baños, sin la cerámica
