@@ -100,6 +100,19 @@ Con unos 50 lux se cruza sin prender la luz (criterio del arquitecto). Las lucar
 ## Si Andrés quiere el living alto por gusto
 Ahí el techo en dos alturas se justifica, con arreglos: subir los vidrios altos del frente junto con el techo, canaleta en el borde del techo alto y forro de 15 cm. Vivienda propone además bajar la pendiente del techo del frente de 12 a 5 %, para que no pese tanto; **sin revisar por obra**.
 
+## ¿Se vende lista? ¿Cómo se hace? (Andrés, 25-dic)
+Andrés, al verla: «Está buenísima la lucarna… el pasillo gana muchísima luz y la simplicidad del volumen completo no se ve afectada». Desde el frente no se ve: su borde de arriba queda a 3,66 m y el del techo del frente, a 4,03.
+
+1. **Lista: Velux CFP**, fija, para techos de 0 a 15° (el nuestro tiene 6,8°). En Sodimac solo está la de 60 × 60 cm: [ventana $445.990](https://www.sodimac.cl/sodimac-cl/articulo/110277439/ventana-techo-plana-fija-cfp-60x60cm-madera-blanco/110277441) más domo acrílico $329.990, que se compra aparte. Suman $775.980 sin instalar.
+2. **El marco se come el vidrio:** la de 60 × 60 deja 0,19 m² de vidrio y la dibujada tiene 0,54. Daría cerca de un tercio de la luz. Para igualarla hay que ir a la de 90 × 90 (0,54 m²).
+3. El catálogo de Velux España trae 60 × 90, 90 × 90 y una tapa de vidrio plano templado (ISD 2093) en vez del domo. No las encontré a la venta en Chile: hay que preguntarle a Velux Chile.
+4. **A medida (recomendado):** termopanel fijo, templado afuera y laminado adentro, sobre una base hecha en obra. Es lo dibujado, sin domo acrílico. El vidrio solo, unos 0,70 × 1,00 m, sale cerca de $100.000 (estimado con los precios por m² de la lista, sin cotizar y sin el recargo del laminado).
+5. **La base y las hojalaterías se hacen en obra en los dos casos:** la Velux viene pensada para techos con membrana, no para plancha de zinc.
+
+Orden de la obra, antes de poner el zinc: hueco entre dos vigas con travesaños · base de madera aislada, 20 cm sobre la plancha · zinc doblado que sube por la base, metido bajo la plancha de arriba y sobre la de abajo, con desvío de agua al lado del cerro · vidrio con sello y tapa de aluminio con goterón · forro blanco liso por dentro.
+
+Fuentes: ficha de Sodimac y [catálogo Velux de cubierta plana](https://documentacion.generadordeprecios.info/documentaciontecnica/velux/velux_vent_cubp_cat.pdf) (superficie efectiva de iluminación por medida), vistos el 25-dic.
+
 ## Supuestos y vacíos
 1. Alto del bosque leído de dos fotos: cambia cuánto ganan las lucarnas, no quién gana. Los lux pueden errar al doble.
 2. Costos con mano de obra supuesta. Que Franklin cotice las dos.
