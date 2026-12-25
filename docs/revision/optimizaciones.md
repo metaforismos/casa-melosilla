@@ -2,20 +2,20 @@
 
 Andrés pidió buscar todas las optimizaciones de recursos posibles: materiales, decisiones constructivas y tamaños. **Es un análisis: no hay nada decidido ni dibujado**, salvo el techo de la terraza: el mismo día Andrés lo pasó de vidrio a policarbonato acanalado en otra sesión, que dibuja la V52. Por eso B1 quedó superado y está fuera de las sumas.
 
-Cifras con IVA y **sin** imprevistos, salvo donde se indica; para compararlas con los $198 M, sumarles 12 %. Se recalculan con `calculos/optimizacion/`. «Estimado» quiere decir que el precio nuevo lo supuse yo, sin cotización.
+Cifras con IVA y **sin** imprevistos, salvo donde se indica; para compararlas con el total de la obra, sumarles 12 %. Se recalculan con `calculos/optimizacion/`. «Estimado» quiere decir que el precio nuevo lo supuse yo, sin cotización.
 
 ## Resumen
 
-La V51 cuesta $176,8 M, $198,0 M con 12 % de imprevistos. **Eso no incluye sostener el corte del cerro.**
+La V52, con el techo de la terraza en policarbonato, cuesta $172,4 M, $193,1 M con 12 % de imprevistos ($4,9 M menos que la V51, que costaba $198,0 M). Los ahorros se calcularon sobre la V51 y valen igual para la V52: solo cambió ese techo. **El costo no incluye sostener el corte del cerro.**
 
-| | Baja | Con imprevistos | La obra queda en (con imprevistos) |
+| | Baja | Con imprevistos | La obra queda en, desde la V52 (con imprevistos) |
 |---|---|---|---|
-| A. Lo que no cambia la casa | $10,8 M | $12,1 M | $185,9 M |
-| A + B, piso de la terraza más simple | $13,5 M | $15,1 M | $182,8 M |
-| A + B + C, casa de 15,24 m sin dormitorio 3 ni baño de visitas | $26,7 M | $29,9 M | $168,1 M |
-| Aparte: D, el lugar de la casa en el cerro | $16 a 18 M menos de muro con 3 m hacia el frente | | el muro no está en los $198 M |
+| A. Lo que no cambia la casa | $10,8 M | $12,1 M | $181,1 M |
+| A + B, piso de la terraza más simple | $13,5 M | $15,1 M | $178,0 M |
+| A + B + C, casa de 15,24 m sin dormitorio 3 ni baño de visitas | $26,7 M | $29,9 M | $163,2 M |
+| Aparte: D, el lugar de la casa en el cerro | $16 a 18 M menos de muro con 3 m hacia el frente | | el muro no está en el costo |
 
-El techo acanalado baja la obra aparte de estas filas; la cifra sale del presupuesto de la V52. Las sumas descuentan lo que se repite entre filas. Un revisor de números independiente recalculó todo el 25-dic; sus correcciones ya están aquí.
+Las sumas descuentan lo que se repite entre filas. Un revisor de números independiente recalculó todo el 25-dic; sus correcciones ya están aquí.
 
 ## D. El lugar de la casa: lo que más pesa
 
