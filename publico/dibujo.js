@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -127,7 +127,7 @@ function listaArboles(m, x, y) {
   return `<text x="${n(x)}" y="${n(y)}" class="lista-arboles">${fila('Árboles, ubicados con las fotos del lugar', 't-fuerte')}${filas.join('')}${fila('La especie se confirma en terreno, con la hoja y la corteza', 't-suave')}</text>`;
 }
 /** El pasto del frente, con sus metros cuadrados. */
-const elPasto = (m, nombre = true) => (m.pasto ? `<polygon class="pasto" points="${m.pasto.borde.map((p) => p.join()).join(' ')}"/>` + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaDe(m.pasto.borde) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
+const elPasto = (m, nombre = true) => (m.pasto ? `<polygon class="pasto" points="${m.pasto.borde.map((p) => p.join()).join(' ')}"/>` + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaPasto(m) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
 const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
 
 /** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */
@@ -157,7 +157,7 @@ export function terreno(m) {
   const zona = (e) => rect(...e.rect, 'obra');
   return {
     caja,
-    svg: rect(x0 - 40, y0 - 40, x0 + w + 40, y0 + h + 40, 'bosque') + elClaro(m) + tramos.map(([a, b, y]) => rect(a, y, b, y + 0.25, 'excava')).join('') + curvas + camino(m) + elPasto(m)
+    svg: rect(x0 - 40, y0 - 40, x0 + w + 40, y0 + h + 40, 'bosque') + elClaro(m) + tramos.map(([a, b, y]) => rect(a, y, b, y + 0.25, 'excava')).join('') + curvas + camino(m) + elPasto(m) + (m.piscina ? piscinaPlanta(m.piscina) + texto((m.piscina.rect[0] + m.piscina.rect[2]) / 2, (m.piscina.rect[1] + m.piscina.rect[3]) / 2, m.piscina.nombre, 't-m', 'dy=".35em"') : '')
       + m.exterior.filter((e) => ['terraza', 'autos'].includes(e.tipo) || e.baja).map(zona).join('') + `<polygon class="obra casa" points="${m.huella.map((p) => p.join()).join(' ')}"/>`
       + m.arboles.map(arbolPlanta).join('') + `<g class="medida-terreno">${m.claro.medidas.map(medidaTerreno).join('')}</g>`
       + texto(largoCasa(m) / 2, y0 + 2.3, 'El cerro sube hacia acá, cerca de ' + porciento(m.terreno.pendiente), 't-m t-suave halo-no')
@@ -192,7 +192,7 @@ export function planta(m) {
   const [er, ex] = [m.escalera?.rect, m.exterior.find((e) => e.baja)], enAlto = (m.baranda?.tramos ?? []).map(([a, b, c, d]) => rect(a - 0.03, b - 0.03, c + 0.03, d + 0.03, 'poche')).join('') // piso en alto: baranda, escalera y rampa
     + (er ? rect(...er, 'mueble mat-loza') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => er[1] + ((i + 1) * (er[3] - er[1])) / (m.escalera.peldanos - 1)).map((y) => linea(er[0], y, er[2], y, 'mueble')).join('') + texto((er[0] + er[2]) / 2, er[3] + 0.45, `Baja ${fmt(m.terreno.piso + m.alturas.losa - 0.02)} m`, 't-m t-suave halo') : '')
     + (ex ? texto(ex.rotulo[0], ex.rotulo[1] + 0.65, `baja ${fmt(ex.baja)} m, ${porciento(ex.baja / (ex.rect[3] - ex.rect[1]))}`, 't-m t-suave') : '');
-  const jardin = (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
+  const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + (m.plantas ? plantasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
@@ -268,7 +268,7 @@ const fondoTenue = (m, techado) => `<g class="tenue">${m.exterior.filter((q) => 
 /* ---------- Agua y gas (V44) ---------- */
 /** Por dónde corre el agua lluvia y por dónde el gas. */
 export function agua(m) {
-  const { canaletas, bajada, dren, cerrado, corona, pozos } = m.lluvia, { gabinete: { rect: g }, libre, caneria } = m.gas, [tr] = techos(m), T = m.techoAutos, cf = m.gas.calefont ?? m.muebles.find((q) => q.tipo === 'calefont'), es = m.muebles.find((q) => q.tipo === 'estufa' && q.ducto.muro), pe = lugarPellet(m);
+  const { canaletas, bajada, dren, cerrado, corona, pozos } = m.lluvia, { gabinete: { rect: g }, libre, caneria } = m.gas, [tr] = techos({ ...m, alturas: { ...m.alturas, salto: undefined } }), T = m.techoAutos, cf = m.gas.calefont ?? m.muebles.find((q) => q.tipo === 'calefont'), es = m.muebles.find((q) => q.tipo === 'estufa' && q.ducto.muro), pe = lugarPellet(m);
   const trazo = (p, c) => `<polyline class="${c}" points="${p.map((q) => `${n(q[0])},${n(q[1])}`).join(' ')}"/>`;
   const flecha = ([a, b], [c, d], cl, k = 0.2) => { const l = Math.hypot(c - a, d - b), u = (c - a) / l, v = (d - b) / l; return linea(a, b, c - u * k, d - v * k, cl) + `<polygon class="${cl} punta" points="${[[c, d], [c - u * k * 1.7 - v * k * 0.75, d - v * k * 1.7 + u * k * 0.75], [c - u * k * 1.7 + v * k * 0.75, d - v * k * 1.7 - u * k * 0.75]].map((q) => q.map(n).join()).join(' ')}"/>`; };
   /** Punta de flecha al medio de cada tramo largo: hacia dónde corre. */
@@ -386,15 +386,15 @@ export function fachada(m, f) {
 export function corte(m, c) {
   const vista = proyectar(m, c);
   const { piezas, dentro, U, cielos: techosInt } = vista;
-  const minimo = 0, alza = m.terreno?.piso ?? 0;
+  const minimo = 0, alza = m.terreno?.piso ?? 0, sobra = m.alturas.salto?.alto ?? 0;
   const ta = techosCostado(m).at(-1), conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
   const pi = c.eje === 'x' && m.piscina && c.pos > m.piscina.rect[0] && c.pos < m.piscina.rect[2] && m.piscina; // el corte sigue hasta la piscina si la cruza
   const lo = c.eje === 'x' ? [0, Math.max(fondoCasa(m), m.techoTerraza?.rect[3] ?? 0, pi ? conBorde(pi)[3] : 0)] : [0, conAutos ? ta.rect[2] : largoCasa(m)];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const planos = techosInt.filter((t) => !t.inclinado);
-  const altoRaso = (u) => altoCieloRaso(m, c.eje === 'x' ? U(1) * u : c.pos);
-  const cielos = planos.map(({ p, q }) => linea(p, -cielo, q, -cielo, 'cielo')).join('') + techosInt.filter((t) => t.raso).map(({ p, q }) => linea(p, -altoRaso(p), q, -altoRaso(q), 'cielo')).join('');
+  const altoRaso = (u, en = u) => (c.eje === 'x' ? altoCieloRaso(m, U(1) * u, U(1) * en) : altoCieloRaso(m, c.pos));
+  const cielos = planos.map(({ p, q }) => linea(p, -cielo, q, -cielo, 'cielo')).join('') + techosInt.filter((t) => t.raso).map(({ p, q }) => linea(p, -altoRaso(p, (p + q) / 2), q, -altoRaso(q, (p + q) / 2), 'cielo')).join('');
   const recs = recintosDelCorte(m, c);
   const nombres = recs.map((r) => {
     const [p, q] = [U(r.ini), U(r.fin)].sort((x, y) => x - y);
@@ -416,8 +416,8 @@ export function corte(m, c) {
   const marcas = dentro.length ? niveles(Math.min(p0, ...todo) - 0.25, alturas(p0 + eje, false), -1) + niveles(Math.max(p1, ...todo) + 0.25, alturas(p1 - eje, true), 1) : '';
   const suelo = m.alturas.losa, lado = ladoDerecho(m);
   const alberca = pi ? (() => {
-    const [p, q] = [U(pi.rect[1]), U(pi.rect[3])].sort((x, y) => x - y), z = suelo + pi.agua;
-    return texto((p + q) / 2, z + 0.7, pi.nombre, 't-m', 'dy=".35em"') + cota({ eje: 'x', en: suelo + pi.hondo + 0.65, puntos: [p, q] }) + cota({ eje: 'y', en: U(1) > 0 ? q + 0.75 : p - 0.45, puntos: [z, suelo + pi.hondo] });
+    const [p, q] = [U(pi.rect[1]), U(pi.rect[3])].sort((x, y) => x - y), z = suelo + alza + pi.agua;
+    return texto((p + q) / 2, z + 0.7, pi.nombre, 't-m', 'dy=".35em"') + cota({ eje: 'x', en: suelo + alza + pi.hondo + 0.65, puntos: [p, q] }) + cota({ eje: 'y', en: U(1) > 0 ? q + 0.75 : p - 0.45, puntos: [z, suelo + alza + pi.hondo] });
   })() : '';
   const ex = c.eje === 'x' ? (c.hacia > 0 ? ['Bosque', 'Frente'] : ['Frente', 'Bosque']) : c.hacia < 0 ? ['Suite', lado] : [lado, 'Suite'];
   // El cerro detrás: cómo es hoy, en trazos, y cómo queda después de excavar.
@@ -429,10 +429,10 @@ export function corte(m, c) {
   })();
   const tierra = alza ? sueloEnAlto(m, c, U, [atras && U(1) > 0 ? -0.02 : a - 1.8, atras && U(1) < 0 ? 0.02 : b + 1.8], true) : null;
   return {
-    caja: [a - 2.2 - izq, -5.1, b - a + 4.4 + atras, 7.9 + alza],
+    caja: [a - 2.2 - izq, -5.1 - sobra, b - a + 4.4 + atras, 7.9 + alza + sobra],
     svg: defs(m) + (tierra ? tierra.atras + tierra.delante : '') + cerro + piezas.filter((p) => !['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') + cielos + etq +
       piezas.filter((p) => ['cortado', 'techo-cortado', 'vidrio-cortado', 'hoja-cortada'].includes(p.clase)).map((p) => piezaSvg(p, minimo)).join('') +
-      (tierra ? '' : linea(a - 1.8, suelo, b + 1.8, suelo, 'suelo')) + marcas + nombres + alberca + texto(a - 1.8, -4.65, ex[0], 't-suave') + texto(b + 1.8, -4.65, ex[1], 't-f t-suave'),
+      (tierra ? '' : linea(a - 1.8, suelo, b + 1.8, suelo, 'suelo')) + marcas + nombres + alberca + texto(a - 1.8, -4.65 - sobra, ex[0], 't-suave') + texto(b + 1.8, -4.65 - sobra, ex[1], 't-f t-suave'),
   };
 }
 

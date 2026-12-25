@@ -71,7 +71,7 @@ for (const f of archivos) {
       for (const p of piezas) for (const [u, z] of p.pts ?? p.linea) assert.ok(Number.isFinite(u) && Number.isFinite(z), `${v.id} ${p.clase}`);
     }
     for (const c of n.cortes) assert.ok(recintosDelCorte(n, c).length, `corte ${c.id} sin recintos`);
-    assert.equal(techos(n).length, n.cuerpos.length);
+    assert.equal(techos(n).length, n.cuerpos.length * (n.alturas.salto ? 2 : 1));
   });
 }
 
@@ -80,7 +80,8 @@ test('Ninguna viga queda a la vista y el dormitorio principal lleva cielo liso c
     const n = leer(f), d1 = n.recintos.find((r) => r.id === 'dorm-1').rects;
     assert.ok(n.vigas.tramos.length && n.vigas.tramos.every((v) => vigaOculta(n, v)), `${f}: viga a la vista`);
     assert.ok(n.cieloRaso.bajo > n.vigas.alto && n.cieloInclinado.includes('dorm-1'), `${f}: el cielo tapa las vigas y sigue la pendiente`);
-    for (const w of n.muros.filter((q) => q.ext)) for (const v of w.vanos.filter(esAlta)) { const t = tramo(w); for (const l of [v.de, v.a]) assert.ok(altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l) - altoVano(v, l) >= 0.1, `${f}: ${v.recinto} topa el cielo`); }
+    // El vidrio entre los dos techos (muro con `base`) da al pasillo, que no lleva cielo raso.
+    for (const w of n.muros.filter((q) => q.ext)) for (const v of w.vanos.filter(esAlta)) { const t = tramo(w); for (const l of [v.de, v.a]) assert.ok((w.base ? altoMuro(n, w, t.fijo) : altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l)) - altoVano(v, l) >= 0.1, `${f}: ${v.recinto} topa el cielo`); }
     const suyos = n.cieloRaso.focos.filter(([x, y]) => d1.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)), cama = n.muebles.find((q) => q.tipo === 'cama' && d1.some(([a, b, c, d]) => q.rect[0] >= a && q.rect[2] <= c && q.rect[1] >= b && q.rect[3] <= d)).rect;
     assert.ok(suyos.length >= (n.electrico?.foco ? 2 : 4), `${f}: focos del dormitorio principal`); // desde la V47 son más potentes
     for (const [x, y] of suyos) {

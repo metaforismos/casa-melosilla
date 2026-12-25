@@ -3,7 +3,7 @@
 Punto de partida para seguir otro día. Al 25-dic-2026.
 
 ## Dónde quedó
-- **V53 de prueba** publicada el 25-dic en https://casa-melosilla.up.railway.app/?version=v53p: el piso 1 m más arriba, sin decidir. La página sigue abriendo en la V52, y la lista de materiales es la de la V52.
+- **V53 de prueba** publicada el 25-dic en https://casa-melosilla.up.railway.app/?version=v53p: el piso 1 m más arriba, el techo en dos alturas con vidrio fijo sobre el pasillo, pasto, piscina y los pilotes tapados con listones y plantas. Sin decidir. La página sigue abriendo en la V52, y la lista de materiales es la de la V52.
 - **V52** publicada el 25-dic en https://casa-melosilla.up.railway.app, sin clave: el techo de la terraza pasa de vidrio a policarbonato acanalado (Andrés: «usa la acanalada»). Baja $4,3 M, $4,9 M con imprevistos. **Riesgo:** DVP pide 10 % de caída como mínimo y el techo tiene 5 %, porque con más no pasan los autos; va con 20 cm de traslape y butilo en las uniones, y Franklin lo confirma. El color lo puso Claude (opal); bronce cuesta casi lo mismo y deja ver hacia afuera. En la cocina la luz baja como máximo 31 %, a la una de la tarde en junio (cálculo propio). De la plancha opal de 3,66 m Prodalam mostraba 10 y se necesitan 7.
 - La **V51**: living, comedor y cocina bajan de 8,20 a 7,20 m de largo y la mesa es para seis (Andrés: «Sí, con 7,20 m», «es una casa para 3 personas»). Se achican la isla (1,55 m), las dos ventanas del frente (2,10 m), la ventana del cerro de la cocina (1,60 m, por los balones de gas) y el mueble aéreo (73 cm). Terraza, autos y gas se corren 1 m; el terreno no.
 - La **V50** puso la casa donde la imaginan Andrés y Franklin. La esquina del frente del dormitorio principal queda en el árbol gris y de ahí la casa entra 9 m en el cerro; terraza y autos siguen por el pie de la ladera. El mapa (vista «Terreno») trae ocho árboles numerados, ubicados solo con las fotos, y el cauce que se rellena. Falta decidir: cómo se sostiene el corte del cerro (2,8 m en el muro del fondo con la pendiente de las fotos, talud hasta cerca de 5 m; puede ser más), por dónde llegan los autos desde el cauce relleno (quedan 6 m sin dibujar), y los árboles 7 (alto; con la V51 cae en la terraza, a 80 cm del muro y frente a la puerta de entrada, ±2,5 m) y 8 (delgado, a 1,7 m de la terraza). Una medida del cerro y una huincha desde el árbol gris los dejan fijos.
@@ -22,7 +22,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 - Lo elegido se marca en el sitio (`/api/elecciones`) o en la página privada (colección `elecciones`): leer los dos antes de tocar precios.
 - En una nota de la página, firmada «Andrés», dice que la parcela es la **33**. Falta que lo confirme en el chat.
 - Andrés dio el pasillo, los 3 m de la logia y el orden de las piezas. Los anchos de cada una son propuesta.
-- **La piscina está fuera** hasta que el terreno esté validado.
+- **La piscina está fuera** de la V52 hasta que el terreno esté validado; en la V53 de prueba va una de 7 × 3 m, con lugar y medida de propuesta.
 - La revisión de los cinco expertos (`revision-expertos.md`) es de la casa en U; al principio dice qué sigue valiendo. Las etapas hay que rehacerlas; el costo de la V52 (cerca de $193 M con imprevistos; la V51, $198 M; con inversor híbrido, dos baterías y luces a precio colaborador de EGLO) está en la página de materiales. Incluye mover unos 780 m³ de tierra y no incluye sostener el corte ni rellenar el cauce.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
@@ -36,7 +36,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
-1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. No está dibujado: no hacerlo sin su OK.
+1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. **El 25-dic Andrés y Franklin prefirieron el techo en dos alturas con vidrio fijo**, dibujado en la V53 de prueba: da 3 veces la luz de hoy; dos lucarnas, 10 veces. Se le contó a Andrés; falta que diga con cuál se queda.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.
 4. Construye **Franklin** (decidido el 24-dic). Falta su precio por la mano de obra y si Andrés compra los materiales, como supone hoy la página de costos.
@@ -49,7 +49,7 @@ Punto de partida para seguir otro día. Al 25-dic-2026.
 ## Qué falta averiguar
 1. Parcela y precio; levantamiento topográfico y suelo.
     - **Antes de decidir el fondo o el giro** (calculista, 25-dic): perfil del cerro en tres líneas (suite, centro y autos), desde el árbol gris hasta 15 m detrás del muro del fondo, un punto cada 2 m; hacia dónde corre el pie del cerro; dos calicatas de 3 m en la línea del muro del fondo; y por dónde corre el agua en invierno.
-2. Origen y litros de agua (el pasto de la V53 de prueba pide unos 700 a 900 litros al día en verano, estimación propia); distancia al empalme de luz.
+2. Origen y litros de agua (el pasto de la V53 de prueba pide unos 500 a 600 litros al día en verano, estimación propia, y la piscina se llena con unos 29 m³); distancia al empalme de luz.
 3. Zona en el plan regulador nuevo (en consulta hasta el **7-ene-2027**) y si otra casa del loteo tiene permiso y recepción.
 4. Reglamento de la comunidad: distancias a los vecinos y si acepta construir por etapas.
 5. Tres cotizaciones de la primera etapa e ingeniero calculista. Preguntarle también quién sostiene el techo sobre el pasillo: sus tabiques están dibujados solo hasta 2,55 m. Y las vigas: las de pino de 2 × 8" cada 1,22 m que estima la lista de materiales sobre los dormitorios (luz de 4,5 m) no pasan, y las cuatro largas del living piden 12 × 39 a 12 × 42 cm sin apoyo (`revision/fondo-8m.md`).

@@ -60,6 +60,12 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
     - Que las bases de los pilotes lleguen al mismo suelo firme que el radier, no a la capa de hojas y tierra suelta.
 4. «Sobre el cerro sin golpearlo más de eso necesario» (Franklin), y a Andrés le gusta. La captura corta una parte donde Andrés le dice que sí a algo «en las paredes»: no se sabe qué es.
 
+### Quinto mensaje: luz del pasillo y agua lluvia; piscina y pilotes tapados (Andrés)
+1. **Luz del pasillo:** Franklin propuso túnel solar, tragaluz o corte del techo. Quedó dibujado el techo en dos alturas: `luz-del-pasillo.md`, «Las opciones de Franklin».
+2. **Guardar agua lluvia:** Franklin preguntó y Andrés contestó «Si, pero no indispensable». No está dibujado.
+3. **Piscina** (Andrés: «proyecta una piscina en el pasto»): 7 × 3 m y 1,50 de hondo, unos 29 m³, a ras del pasto y al centro del living comedor. Lugar y medida son propuesta. A 2,70 m del tronco del árbol 1 (la excavación pasa cerca de sus raíces), a 2,10 m del árbol 8 y a cerca de 3 m de las bases de los pilotes. En verano le da el sol hasta cerca de las 16:30, cuando la tapa la casa (sin contar árboles). Falta el cierre o la cubierta: en una casa la guía de la Seremi lo recomienda, no lo obliga ([Modulor](https://modulor.cl/seremi-salud/guia-piscinas-proyecto-construccion-seremi/)).
+4. **Pilotes tapados** (Andrés: «un triage de madera de corta altura… plantas?»): listones verticales cada 9 cm, un poco metidos bajo la casa y sin tocar la tierra. Detrás, malla metálica fina: con fuego en el bosque, el riesgo son las brasas que entran bajo el piso ([guía del Biobío](https://www.paiscircular.cl/wp-content/uploads/2023/12/Guia-de-preparacion-ante-Incendio-Forestal-BioBio_v1.0-1.pdf), leída solo en el resultado de búsqueda: malla de 2 a 3 mm o material no combustible). Afuera, 1 m de grava con una fila de plantas verdes de hoja carnosa.
+
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre ocho pilotes.
@@ -67,7 +73,7 @@ El piso cuesta $215.000 a 265.000 por m² (25 a 35 kg de fierro por m², a $5.00
 4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
-7. Falta: cierre del espacio de abajo, aislación del piso por debajo, y rehacer cantidades y costo.
+7. Falta: aislación del piso por debajo, y rehacer cantidades y costo (tampoco están en las cifras el techo en dos alturas, la piscina, los listones ni las plantas).
 
 ## Con qué choca
 1. «Un piso, integrada a la ladera, sin escalones» (`decisiones.md`, «Idea de la casa» 1).

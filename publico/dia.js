@@ -48,10 +48,10 @@ function conMarco(m, v) {
 
 /** Cada rectángulo de cada recinto, con su cielo y los vanos de sus cuatro lados. `abierta(clave)` dice si esa puerta está abierta. */
 export function piezas(m, abierta = () => false) {
-  const { cielo, techoAlto, pendiente, espesorTecho } = m.alturas;
+  const { cielo, techoAlto, pendiente, espesorTecho, salto } = m.alturas;
   const P = m.recintos.flatMap((r) => r.rects.map((rect) => {
     const inclinado = m.cieloInclinado?.includes(r.id), baja = m.cieloRaso?.recintos.includes(r.id) ? m.cieloRaso.bajo : 0;
-    return { id: r.id, rect, a: rect[0], b: rect[1], c: rect[2], d: rect[3], c0: inclinado ? techoAlto - espesorTecho - baja : cielo, c1: inclinado ? -pendiente : 0, piso: r.piso, vanos: [[], [], [], []] };
+    return { id: r.id, rect, a: rect[0], b: rect[1], c: rect[2], d: rect[3], c0: inclinado ? techoAlto - espesorTecho - baja + (salto && (rect[1] + rect[3]) / 2 > salto.y ? salto.alto : 0) : cielo, c1: inclinado ? -pendiente : 0, piso: r.piso, vanos: [[], [], [], []] };
   })), fuera = [];
   const pieza = (x, y) => P.findIndex(({ rect: [a, b, c, d] }) => x > a - ROCE && x < c + ROCE && y > b - ROCE && y < d + ROCE);
   const techoDe = (p, y) => P[p].c0 + P[p].c1 * y;
@@ -71,7 +71,7 @@ export function piezas(m, abierta = () => false) {
   for (const w of m.muros) { const t = tramo(w); w.vanos.forEach((v, n) => {
     const clave = `${w.id}:${n}`, vidrio = v.tipo === 'ventana' || v.vidriada;
     if (!vidrio && !abierta(clave)) return;
-    const medio = (v.de + v.a) / 2, lado = (s) => pieza(...(t.h ? [medio, t.fijo + s * (t.esp / 2 + 0.05)] : [t.fijo + s * (t.esp / 2 + 0.05), medio])), [p, q] = [lado(-1), lado(1)];
+    const medio = (v.de + v.a) / 2, lado = (s) => pieza(...(t.h ? [medio, t.fijo + s * (t.esp / 2 + 0.05)] : [t.fijo + s * (t.esp / 2 + 0.05), medio])), [p, q] = [/[NO]/.test(w.ext ?? '') ? -1 : lado(-1), /[SE]/.test(w.ext ?? '') ? -1 : lado(1)]; // un muro de afuera da al aire aunque abajo haya una pieza (el vidrio alto del techo)
     const base = { de: v.de, a: v.a, z0: v.ante ?? 0, z1: v.dintel, z1b: v.dintelA ?? v.dintel, esp: t.esp, clave };
     for (const [i, j, k] of [[p, q, t.h ? 3 : 1], [q, p, t.h ? 2 : 0]]) if (i >= 0) {
       const o = { ...base, va: j, t: !vidrio ? 1 : j >= 0 ? 0.85 : (v.traslucido ? 0.5 : 0.62) * conMarco(m, v) }; // lo que pasa por el vidrio, con su marco y algo de polvo

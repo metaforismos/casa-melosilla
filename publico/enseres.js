@@ -1,7 +1,7 @@
 // Artefactos y muebles del 3D, con su forma: baños, cocina, logia y clósets. Solo para las versiones que traen `interior`;
 // las anteriores siguen con las cajas de geometria.js. Las medidas de afuera son siempre las del plano; el detalle es de referencia.
 import * as THREE from 'three';
-import { tramo, cajas, altoCieloRaso } from './geometria.js';
+import { tramo, cajas, altoCieloRaso, altoCielo, conPlafon } from './geometria.js';
 
 const CERCA = 0.16; // hasta dónde un mueble se considera apoyado en un muro
 const recintoDe = (q, m) => { const [a, b, c, d] = q.rect, x = (a + c) / 2, y = (b + d) / 2; return m.recintos.flatMap((r) => r.rects.map((rect) => ({ id: r.id, rect }))).find(({ rect: [e, f, g, h] }) => x > e && x < g && y > f && y < h); };
@@ -64,7 +64,7 @@ const dentro = (e, q) => e.rect[0] > q.rect[0] - 0.01 && e.rect[2] < q.rect[2] +
 
 /** Luces de techo de las piezas con cielo plano, `[x, y, lúmenes]`: las del plano eléctrico si dice qué foco se usa (V47); si no, una cada 1,8 m a lo largo de la pieza. */
 export function plafones(m) {
-  const e = m.electrico, plano = m.recintos.filter((r) => !m.cieloInclinado?.includes(r.id)).flatMap((r) => r.rects);
+  const e = m.electrico, plano = m.recintos.filter((r) => conPlafon(m, r)).flatMap((r) => r.rects);
   if (e?.foco) return e.luces.filter((l) => !l.tipo && l.focos).flatMap((l) => l.focos.map((f) => [...f, (l.ip ? e.sellado : e.foco).lumen])).filter(([x, y]) => plano.some(([a, b, c, d]) => x > a && x < c && y > b && y < d));
   return m.recintos.filter((r) => !m.cieloInclinado?.includes(r.id)).flatMap((r) => {
     const [a, b, c, d] = r.rects[0], enX = c - a >= d - b, largo = enX ? c - a : d - b, n = Math.max(1, Math.round(largo / 1.8));
@@ -75,8 +75,8 @@ export function plafones(m) {
 /** Dónde alumbra la luz de techo de la pieza que contiene el punto; nada en los espacios de cielo inclinado, que reciben luz de día. */
 export function luzDe(m, x, y) {
   const r = m.recintos.find((q) => q.rects.some(([a, b, c, d]) => x > a - 0.06 && x < c + 0.06 && y > b - 0.06 && y < d + 0.06));
-  if (!r || m.cieloInclinado?.includes(r.id)) return null;
-  const [a, b, c, d] = r.rects[0]; return [(a + c) / 2, (b + d) / 2, m.alturas.cielo - 0.05];
+  if (!r || !conPlafon(m, r)) return null;
+  const [a, b, c, d] = r.rects[0]; return [(a + c) / 2, (b + d) / 2, altoCielo(m, r, (b + d) / 2) - 0.05];
 }
 
 /** Espejo de verdad: vuelve a dibujar la pieza desde el otro lado del vidrio, solo cuando se está cerca. */
