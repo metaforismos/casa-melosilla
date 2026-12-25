@@ -93,5 +93,24 @@
   "tipo": "pagina",
   "fecha": "2026-12-25",
   "nota": "En oferta; precio normal $24.975. Confirmar con quien construye que el butilo sea compatible con policarbonato"
+ },
+ {
+  "id": "porcelanato-lounge",
+  "opcion_de": [
+   "pavimento-terraza"
+  ],
+  "producto": "Porcelanato técnico RAK Lounge Gris rústico 30x60 cm, R11",
+  "marca": "RAK",
+  "formato": "caja 1,08 m2",
+  "precio": 20509,
+  "iva_incluido": true,
+  "rinde": 1.08,
+  "unidad": "m2",
+  "tienda": "MK",
+  "url": "https://www.mk.cl/rak110298-porcelanatos-rak-lounge/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-25",
+  "nota": "$18.990 el m², en oferta (normal $47.400). Absorción menor a 0,5 %, 9,2 mm, macizo, alto tráfico, para terraza descubierta. El sitio mostraba 1.072 m² y se necesitan 58",
+  "corto": "Porcelanato RAK Lounge gris, 30 × 60 cm"
  }
 ]

@@ -381,8 +381,9 @@ export function lista(m) {
   r('hormigon-g20', 'Hormigón G20', 'Base de 8 cm de la terraza', k.ext.terraza * 0.08, SOBRA.hormigon, CALC);
   r('malla-acma', 'Malla electrosoldada', 'Base de la terraza', k.ext.terraza, 10, PLANO);
   r('ripio-10', 'Cama de ripio de 10 cm', 'Puesta y compactada', k.ext.terraza, 0, CALC);
-  r('pavimento-terraza', 'Pavimento que no se quema', `Terraza de ${fmt(k.ext.terraza)} m²`, k.ext.terraza, SOBRA.piso, PLANO);
+  r('pavimento-terraza', 'Piso de la terraza', `${fmt(k.ext.terraza)} m², antideslizante y que no se quema`, k.ext.terraza, SOBRA.piso, PLANO);
   r('adhesivo', 'Adhesivo', '', k.ext.terraza, 5, PLANO);
+  r('frague', 'Fragüe', '', k.ext.terraza, 5, PLANO);
   if (div.fibro) { // V46: madera hacia la terraza, fibrocemento hacia los autos
     const kg = Math.round(((Math.ceil((div.rect[3] - div.rect[1]) / 0.6) + 1) * (div.alto - div.base) + 2 * (div.rect[3] - div.rect[1])) * 3);
     r('acero-tubular', 'Estructura del muro', 'Perfil tubular cada 60 cm, cerca de 3 kg por metro', kg, 8, EST);
@@ -398,7 +399,7 @@ export function lista(m) {
   r('solerilla', 'Solerilla', 'Borde de los autos y la entrada', 28, 5, EST);
   if (k.mueble('bodega').length) r('bodega-pellet', 'Mueble para el pellet', 'De madera y cerrado, para unos 40 sacos', 1, 0, EST);
   mo('mo-losa', 'Hormigonar la base de la terraza', '', k.ext.terraza, PLANO);
-  mo('mo-pavimento', 'Poner el pavimento', '', k.ext.terraza, PLANO);
+  mo('mo-porcelanato', 'Poner el porcelanato', '', k.ext.terraza, PLANO);
 
   abre('quincho', 'afuera', 'Quincho');
   r('bloque-hormigon', 'Bloques de hormigón', m.quincho.campana ? 'Tres muros y el mesón' : 'Mesón de 3,40 m y tres muros bajos', m.quincho.campana ? 140 : 160, 5, EST);

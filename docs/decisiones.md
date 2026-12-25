@@ -38,6 +38,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 3. Muro de madera entre la terraza y los autos, «para ganar calidez» (V25). **Por el lado de los autos va de fibrocemento** (V46, Andrés: «Mejor que sea de fibrocemento y no de madera no?»), con el inversor y las baterías colgados ahí. La madera hacia la terraza y la estructura de acero son propuesta mía.
 4. Quincho al fondo de la terraza (V22), **sin campana y con un ala a cada lado del fuego** (V44, Andrés); la parrilla del frente se sacó (V21). **El techo va abierto sobre el fuego para que salga el humo** (V45, Andrés: «Sí, déjalo abierto»), sabiendo que ahí llueve. Tamaño, forro, tapa del fuego y caída del piso son propuesta mía.
 5. Piscina rectangular adelante, sin tapar la entrada de los autos (V23). Fuera desde la V26, hasta validar el terreno.
+6. **Piso de la terraza de porcelanato antideslizante** (25-dic, Andrés: «Cambia a porcelanato», después de compararlo con el pastelón Piedra Serena que había marcado): por la grasa del quincho y las sillas. El producto lo propuso Claude: RAK Lounge gris rústico, 30 × 60 cm, R11, absorción menor a 0,5 %. El Capital Grafito que estaba en la lista queda fuera: su ficha declara 3 a 6 %. Falta que Andrés vea el color en la tienda.
 
 ## Energía y obra
 1. **Construye Franklin**, vecino de Andrés y experto en sistemas fotovoltaicos (Andrés, 24-dic). Es quien fue a medir el terreno.

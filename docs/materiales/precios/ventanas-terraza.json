@@ -505,11 +505,8 @@
   "url": "https://www.sodimac.cl/sodimac-cl/articulo/153756868",
   "tipo": "pagina",
   "fecha": "2026-12-23",
-  "nota": "Antideslizante R11, exterior. Necesita radier y adhesivo.",
-  "opcion_de": [
-   "pavimento-terraza",
-   "porcelanato-bano"
-  ]
+  "nota": "Antideslizante R11. Fuera de la terraza: la ficha declara absorción de 3 a 6 %, y un porcelanato no pasa de 0,5 %",
+  "opcion_de": ["porcelanato-bano"]
  },
  {
   "id": "gravilla",
