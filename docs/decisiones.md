@@ -106,7 +106,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 9. **El fondo sigue en 9 m hasta medir el cerro** (Andrés, 25-dic: «Déjala en 9 m hasta que mida el cerro»). Preguntó si bajarlo a 8 m; calculista y arquitecto vieron que el metro baja el corte solo 0,35 m y que el terreno está leído con más error que eso (`revision/fondo-8m.md`). No dibujar una versión de 8 m ni girar la casa antes de que traiga las medidas. Qué medir: `RETOMAR.md`, «Qué falta averiguar».
 
 ## La página
-1. Abre en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
+1. Abre en la versión más nueva, aunque sea de prueba (Andrés, 25-dic: «Deja la última versión en la url home»), en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
 2. Carla no deja notas con su nombre, por ahora.
 3. Cada espacio tiene su parada en el 3D, también los baños (V31).
 4. El 3D se recorre caminando, pensado para el trackpad del MacBook: dos dedos para mirar, clic para ir, flechas, y un plano chico que muestra dónde estás.

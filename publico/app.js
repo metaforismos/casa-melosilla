@@ -526,7 +526,7 @@ async function cargarVersion(id) {
 async function listar(elegida) {
   const ids = await pedir('/api/versiones'), sel = $('version');
   sel.replaceChildren(...ids.reverse().map((id) => { const o = crear('option', '', id.toUpperCase().replace(/^(V\d+)P$/, '$1 · prueba')); o.value = id; return o; }));
-  sel.value = ids.includes(elegida) ? elegida : ids.find((id) => /\d$/.test(id)); // una de prueba (v53p) se elige a mano o con ?version=v53p
+  sel.value = ids.includes(elegida) ? elegida : ids[0]; // la más nueva, también si es de prueba (Andrés, 25-dic)
   return sel.value;
 }
 $('version').onchange = async (e) => { e.target.blur(); est.circuito = null; await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D
