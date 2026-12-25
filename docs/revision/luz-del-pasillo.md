@@ -37,7 +37,7 @@ El de Claude es optimista: contaba el bosque más bajo y la lucarna sin su pozo.
 
 # Las opciones de Franklin (25-dic-2026): túnel solar, tragaluz o corte del techo
 
-Franklin propuso por WhatsApp un túnel solar, un tragaluz o «hacerle un corte al techo». Andrés lo aterrizó: «Va la pendiente hasta 5 metros. Cambia 30 centímetros de altura hacia abajo y después continúa el techo con su pendiente. Y en esa separación vidrios fijos». Franklin mandó una referencia de ventanas altas en el escalón del techo (*clerestory*). **Está dibujado en la V53 de prueba, sin decidir.**
+Franklin propuso por WhatsApp un túnel solar, un tragaluz o «hacerle un corte al techo». Andrés lo aterrizó: «Va la pendiente hasta 5 metros. Cambia 30 centímetros de altura hacia abajo y después continúa el techo con su pendiente. Y en esa separación vidrios fijos». Franklin mandó una referencia de ventanas altas en el escalón del techo (*clerestory*). **Se dibujó en la V53 de prueba y el mismo día se cambió por una lucarna** (última parte).
 
 ## Cuánta luz da cada una
 Promedio en el piso del pasillo, cielo nublado y puertas cerradas (`calculos/luz/franklin.mjs`):
@@ -46,7 +46,7 @@ Promedio en el piso del pasillo, cielo nublado y puertas cerradas (`calculos/luz
 |---|---|---|
 | Hoy | 0,14 % | |
 | Un túnel solar de 35 cm | 0,21 % | 1,5 veces |
-| **Techo en dos alturas, 30 cm de vidrio (lo dibujado)** | **0,45 %** | **3 veces** |
+| **Techo en dos alturas, 30 cm de vidrio** | **0,45 %** | **3 veces** |
 | Una lucarna de 0,60 × 0,90 m | 0,72 a 0,78 % | 5 veces |
 | Dos lucarnas | 1,36 a 1,39 % | 10 veces |
 | Corte a todo el largo, con el vidrio mirando arriba, 6,40 × 0,60 m | 6,1 % | 40 veces |
@@ -70,7 +70,7 @@ Túnel solar Velux para cubierta ondulada $519.990, flexible para techo plano $6
 
 # Techo en dos alturas o lucarnas: qué dicen los arquitectos (25-dic-2026)
 
-Andrés: «Qué dicen los arquitectos?». Tres agentes de IA con rol de arquitecto (luz, vivienda, obra), por separado. Compararon el techo en dos alturas de la V53 de prueba contra dos lucarnas fijas de 0,60 × 0,90 m. **Los tres eligen las lucarnas. Andrés todavía no decide.**
+Andrés: «Qué dicen los arquitectos?». Tres agentes de IA con rol de arquitecto (luz, vivienda, obra), por separado. Compararon el techo en dos alturas de la V53 de prueba contra dos lucarnas fijas de 0,60 × 0,90 m. **Los tres eligen las lucarnas. Andrés: «sí, dibuja la lucarna en la V53 de prueba».**
 
 | | Hoy | Dos alturas | Una lucarna | Dos lucarnas |
 |---|---|---|---|---|
@@ -80,6 +80,12 @@ Andrés: «Qué dicen los arquitectos?». Tres agentes de IA con rol de arquitec
 | Trabajo de la cuadrilla | | unos 21 días | unos 3 a 4 | unos 6 |
 
 Con unos 50 lux se cruza sin prender la luz (criterio del arquitecto). Las lucarnas van con el cielo del pasillo pegado al techo. A la cifra del arquitecto de obra le sumé $0,33 M por subir los muros del pasillo hasta el techo, que él dejó aparte. La columna de una lucarna es cálculo de Claude con los modelos de ellos (`una.mjs`, centrada en x = 6,2).
+
+## Lo que quedó dibujado
+1. **Una lucarna fija de 0,60 × 0,90 m** con su centro a 2 m del fondo del pasillo (x de 5,90 a 6,50), centrada en su ancho y con el lado largo hacia donde cae el techo. El techo vuelve a una sola caída y el cielo del pasillo sube a unos 3,17 m.
+2. **Base de 20 cm** y no de 10 como en la tabla, por el agua. Con eso la luz baja de 0,98 a **0,84 %** (0,67 % con hojas y polvo), cerca de 5 veces la de hoy; el tramo más oscuro queda en unos 70 lux. El 3D supone cielo despejado, más oscuro arriba, y da un aumento algo menor: 0,45 puntos contra 0,67.
+3. El foco del fondo, el detector de humo y la antena de wifi se corrieron para no quedar bajo el vidrio. De noche el pasillo baja de 130 a 93 lux, porque el cielo queda más alto; la regla propia pide 80 de promedio.
+4. El ancho cabe entre dos vigas del techo, que la lista de materiales supone cada 1,22 m. Lo confirma el calculista.
 
 ## Por qué
 1. **Luz:** el vidrio del escalón mira a las copas, que tapan el cielo hasta unos 44°. Probó el bosque más alto y más bajo, y las lucarnas ganan siempre, entre 1,5 y 4 veces. Subir el techo no aclara living ni dormitorios (entre −2 y +4 %).
@@ -98,6 +104,6 @@ Ahí el techo en dos alturas se justifica, con arreglos: subir los vidrios altos
 1. Alto del bosque leído de dos fotos: cambia cuánto ganan las lucarnas, no quién gana. Los lux pueden errar al doble.
 2. Costos con mano de obra supuesta. Que Franklin cotice las dos.
 3. Vigas y sismo, predimensionados: los define el calculista. La viga sobre la cocina con techo de una sola caída (dos de 12 × 28 cm, tapadas por el cielo) queda sin holgura.
-4. La lucarna no está dibujada, y el código todavía no sabe hacerlo.
+4. La lucarna no está cotizada ni en la lista de materiales, que es la de la V52.
 
-Cálculos: `calculos/luz/lucarna-o-escalon/` y `calculos/escalon/`.
+Cálculos: `calculos/luz/lucarna-o-escalon/` y `calculos/escalon/`. Los del techo en dos alturas leen ese modelo: correrlos en el commit `9876814`.
