@@ -96,8 +96,8 @@ export function lista(m) {
     mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar, con las bases de los pilotes', enSuelo + n * 0.64, PLANO);
 
     const placas = nv * 3 + n * 4, kgV = maestra * KGM.maestra + viguetas * KGM.vigueta + placas, kgP = (pilotes + n * 0.1) * KGM.pilote + n * 12; // placas de unión: 3 kg por vigueta y 4 por pilote, supuesto
-    abre('piso-aire', 'casa', 'Piso en el aire', { incluye: `Pilotes, vigas y losa colaborante bajo el frente de la casa (${Math.round(aire)} m²) y de la terraza (${Math.round(tzAire)} m²). Falta la mano de obra.`, pie: `Medidas del fierro de Franklin: ${Math.round((kgV + kgP) / toda)} kilos por m². Cuántos pilotes van es cuenta de Claude. Lo confirma el calculista: cada 10 kilos más por m² suman unos $4,6 millones, con su mano de obra.` });
-    r('pilote-acero', 'Pilotes de fierro', `${n}, de 15 × 15 cm, con su placa de apoyo`, kgP, 5, EST);
+    abre('piso-aire', 'casa', 'Piso en el aire', { incluye: `Pilotes, vigas y losa colaborante bajo el frente de la casa (${Math.round(aire)} m²) y de la terraza (${Math.round(tzAire)} m²). Falta la mano de obra.`, pie: `Medidas del fierro de Franklin: ${Math.round((kgV + kgP) / toda)} kilos por m². Lo confirma el calculista: cada 10 kilos más por m² suman unos $4,6 millones, con su mano de obra.` });
+    r('pilote-acero', 'Pilotes de fierro', `${n}, de 15 × 15 cm, cada 2 m, con su placa de apoyo`, kgP, 5, EST);
     r('viga-maestra', 'Viga maestra IPE 140', `${fmt(maestra)} m, por el frente, sobre los pilotes`, maestra, 0, PLANO);
     r('vigueta-acero', 'Viguetas de 150 × 50 × 4 mm', `${nv}, cada ${fmt(pil.cada)} m, hacia el cerro. Miden ${fmt(viguetas / nv)} m: sale una por barra`, nv, 0, PLANO);
     r('placas-piso', 'Placas de unión', 'De las viguetas a la maestra y a la viga de fundación', placas, 5, EST);
@@ -106,11 +106,15 @@ export function lista(m) {
     r('hormigon-losa', 'Hormigón G25', 'Losa de 6 cm sobre la cresta: con las ondas de la plancha lleva unos 95 litros por m²', toda * 0.095, SOBRA.hormigon, CALC);
     r('malla-losa', 'Malla electrosoldada', 'Dentro de la losa, contra las grietas', toda, 10, PLANO);
     r('eps-piso', 'Plumavit con la forma de la plancha', 'Bajo la losa de la casa: el piso en el aire es frío. Se supone de 10 cm. La terraza no lleva', aire, 5, EST);
+    r('fibrocemento-piso', 'Fibrocemento de 8 mm', 'Tapa del plumavit por debajo, contra las brasas', aire, 10, PLANO);
+    r('perfil-tapa', 'Perfil para la tapa', 'De vigueta a vigueta, cada 60 cm', aire / 0.6, 8, CALC);
+    r('sello-tapa', 'Sello contra fuego', 'Juntas y bordes de la tapa, para que no entren brasas: un tubo cada 8 m', (aire / 1.2 + aire / 2.4 + 2 * 18.2) / 8, 0, EST);
     r('anticorrosivo-piso', 'Anticorrosivo', 'Galones, dos manos en pilotes y vigas', Math.ceil((maestra * 0.55 + viguetas * 0.4 + pilotes * 0.6) * 2 / 30), 0, CALC);
     mo('mo-acero', 'Fabricar y montar pilotes y vigas', 'Con la pintura', kgV + kgP, EST);
     mo('mo-plancha', 'Poner la plancha y los conectores', '', toda, PLANO);
     mo('mo-losa', 'Hormigonar la losa', '', toda, PLANO);
-    mo('mo-lana-piso', 'Poner el aislante por debajo', 'Entre las viguetas, sujeto con malla', aire, PLANO);
+    mo('mo-lana-piso', 'Poner el plumavit por debajo', 'Entre las viguetas', aire, PLANO);
+    mo('mo-tapa-piso', 'Poner la tapa de fibrocemento', 'Con sus perfiles y el sello', aire, PLANO);
   }
 
   abre('sip', 'casa', 'Paneles SIP', { pie: 'Comprar con plan de corte: sin él se bota cerca de 40 % en vez de 15 %. Pedir el certificado de resistencia al fuego.' });

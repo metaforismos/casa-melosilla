@@ -30,13 +30,14 @@ for (const m of altas) {
   test(`${m.id}: cada pilote va del suelo a la viga, bajo la casa o la terraza, y lejos del tronco de los árboles que se quedan`, () => {
     const l = de('pilote'); assert.equal(l.length, p.x.length);
     for (const q of l) { const [a, b, c, d] = q.r0; assert.ok(a >= -0.1 && c <= terraza[2] && d < 9.1); assert.ok(Math.abs(q.z1 - (base - p.vigueta[1] - p.maestra[1])) < 1e-9 && q.z1 - q.z0 > 0.4); for (const t of m.arboles.filter((k) => k.destino === 'se queda')) assert.ok(Math.hypot((a + c) / 2 - t.en[0], (b + d) / 2 - t.en[1]) - t.tronco / 2 - p.dado / 2 >= 0.5, t.nombre); }
-    // Medidas de Franklin (25-dic). Con la IPE 140 los pilotes no pueden ir a más de 2,70 m: `docs/revision/calculos/pilotes/franklin.py`.
-    assert.deepEqual([p.lado, p.maestra, p.vigueta, p.cada], [0.15, [0.073, 0.14], [0.05, 0.15], 1.5]); assert.ok(p.x.slice(1).every((x, i) => x - p.x[i] <= 2.7) && p.largo[1] - p.x.at(-1) <= 0.45 && p.x[0] - p.largo[0] <= 0.45, 'pilotes muy separados para la viga maestra');
+    // Medidas de Franklin (25-dic), con pilotes cada 2 m. La IPE 140 no aguanta más de 2,70 m: `docs/revision/calculos/pilotes/franklin.py`.
+    assert.deepEqual([p.lado, p.maestra, p.vigueta, p.cada], [0.15, [0.073, 0.14], [0.05, 0.15], 1.5]); assert.ok(p.x.slice(1).every((x, i) => x - p.x[i] <= 2 + 1e-9) && p.largo[1] - p.x.at(-1) <= 0.45 && p.x[0] - p.largo[0] <= 0.45, 'pilotes muy separados para la viga maestra');
     const [mae] = de('maestra'), vig = de('vigueta'); assert.ok(vig.slice(1).every((q, i) => q.r0[0] - vig[i].r0[0] <= p.cada + 1e-9), 'viguetas cada 1,50 m o menos');
     for (const q of vig) assert.ok(Math.abs(q.z0 - mae.z1) < 1e-9 && q.r0[3] > mae.r0[3] && q.r0[1] <= p.desde + 0.151, 'cada vigueta descansa en la maestra y llega a la viga de fundación');
+    const tapa = de('tapa'); assert.ok(tapa.length === 2 && tapa.every((q) => q.mat === 'fibro' && Math.abs(q.z1 - vig[0].z0) < 1e-9 && q.r0[0] <= 0 && q.r0[2] >= 18.1) && tapa[0].r0[3] <= mae.r0[1] && tapa[1].r0[1] >= mae.r0[3], 'el fibrocemento tapa el plumavit por debajo en toda la casa');
     // Simétricos respecto del centro del living comedor (Andrés: «simetría es importante»).
     const v = m.muros.filter((w) => w.ext === 'S').flatMap((w) => w.vanos).filter((k) => ['Living', 'Comedor'].includes(k.recinto)), centro = (Math.min(...v.map((k) => k.de)) + Math.max(...v.map((k) => k.a))) / 2;
-    const s = p.x.filter((x) => x > 12.9 && x < 18.1).slice(0, 2); assert.ok(Math.abs((s[0] + s.at(-1)) / 2 - centro) < 0.05 && p.x.every((x, i, a) => !i || Math.abs(x - a[i - 1] - 2.6) < 1e-9));
+    const s = p.x.filter((x) => x > 10.7 && x < 18.1); assert.ok(Math.abs((s[0] + s.at(-1)) / 2 - centro) < 0.05 && p.x.slice(0, -1).every((x, i, a) => !i || Math.abs(x - a[i - 1] - 2) < 1e-9));
   });
 
   test(`${m.id}: la baranda cierra todo borde a más de 1 m del suelo, mide 95 cm y no deja pasar 12,5 cm`, () => {

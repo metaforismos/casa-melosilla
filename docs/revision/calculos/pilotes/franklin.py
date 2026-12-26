@@ -40,7 +40,7 @@ q, qt = L * f, LT * TECHO * BRAZO
 u = 1.2 * g + 1.6 * q + 0.5 * qt
 print(f'  carga {f:.2f} m de piso, el muro del frente y {TECHO:.1f} m de techo: propio {g:.1f}, uso {q:.1f}, techo {qt:.1f} kN/m; mayorada {u:.1f}')
 for n, p in IPE.items():
-    for l in (2.4, 2.6, 2.7, 3.0, 3.6):
+    for l in (2.0, 2.4, 2.6, 2.7, 3.0, 3.6):
         r = lambda k: u * l * l / k / (FI * 250 * p['Z'] / 1e6) * 100
         serv = flecha(g + .75 * q + .75 * qt, l, p['I'])
         print(f'  {n}, pilotes cada {l} m: resistencia {r(8):.0f} % de un tramo, {r(10):.0f} % corrida · baja {serv:.0f} mm de un tramo, {serv*.55:.0f} corrida (límite L/300 {l*1e3/300:.0f})')
@@ -48,7 +48,7 @@ for n, p in IPE.items():
     cap = FI * 250 * p['Z'] / 1e6
     print(f'  {n}: hasta {(8*cap/u)**.5:.2f} m de un tramo, {(10*cap/u)**.5:.2f} corrida')
 
-print('\nPILOTE Y BASE, cada 2,6 y 3,6 m')
-for l in (2.6, 3.6):
+print("\nPILOTE Y BASE")
+for l in (2.0, 2.6, 3.6):
     n = (g + q + qt) * l * 1.1
     print(f'  cada {l}: {n:.0f} kN por pilote, {n / (2336 * .95):.3f} kN/mm2 ({n*1e3/(2336*.95)/250*100:.0f} % de Fy) · base de 80x80: {n/.64:.0f} kPa')

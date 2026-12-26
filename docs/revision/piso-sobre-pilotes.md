@@ -72,26 +72,26 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
 | Franklin | Qué da |
 |---|---|
 | Pilotes de 150 × 150 × 4 mm | Les sobra para el peso: usan cerca del 10 %. Falta el sismo |
-| Vigas maestras IPE 140 | Alcanza con pilotes cada 2,60 m (80 %). Con los 3,60 m que tenía el dibujo se pasa: 123 a 154 % |
+| Vigas maestras IPE 140, con pilotes cada 2 m | Holgada: 48 % y baja 3 mm. Con los 3,60 m que tenía el dibujo se pasaba: 123 a 154 % |
 | Viguetas de 150 × 50 × 4 mm cada 1,5 m | Resisten (81 %), pero bajan 14 mm y el límite es 10. Se arregla apuntalando al hormigonar, o con una cada 1,2 m |
 | Losa colaborante con 6 cm sobre la cresta | Bien: la plancha llega a 2,50 m entre apoyos y aquí van a 1,5 |
-| «Plumavit acorde a losa colaborante» | Lectura de Claude: aislante por debajo, con la forma de las ondas. Si va dentro de las ondas, por arriba, la plancha y el hormigón dejan de trabajar juntos |
+| Plumavit por debajo, «con protección de fibrocemento como tapa» | Bien: el plumavit se quema y la tapa lo protege de las brasas si las juntas y los bordes van sellados |
 
-1. **Franklin no dio la distancia entre pilotes.** Se dibujaron diez cada 2,60 m (antes ocho cada 3,60). La otra salida es una IPE 180 con los ocho: 82 % y 12 mm, justo en el límite.
-2. **El plumavit se quema** y va bajo una casa en el bosque. La lana mineral no, y no cuesta más: queda como alternativa en la lista. Falta que Andrés decida.
+1. **Pilotes cada 2 m** (Franklin, segunda respuesta del 25-dic): son trece, antes ocho cada 3,60.
+2. **La tapa cuesta cerca de $1,9 M** con mano de obra (plancha de 8 mm, perfiles cada 60 cm y sello contra fuego: medidas supuestas por Claude). La lana mineral no se quema y no la necesita, pero sí algo que la sujete: queda como alternativa en la lista.
 3. El pilar del techo entre la terraza y los autos (23,94; 5,94) cae sobre una vigueta: necesita su propio apoyo.
-4. La lista de la V53 baja cerca de $1,9 M con mano de obra: 14 kilos de fierro por m² en vez de 20.
+4. Con todo esto la lista de la V53 queda $0,6 M sobre la de medidas supuestas: 15 kilos de fierro por m² en vez de 20, y se suman pilotes y la tapa.
 5. **Techo de la terraza y el quincho:** Franklin propone que no siga desde la altura de la casa, por ventilación y para colgar lámparas. A Andrés le acomodaba salir de la casa al quincho; Franklin dice que eso sigue igual. La captura corta el comienzo («más alto que la casa»): **sin dibujar** hasta que Andrés lo confirme, porque cambia el techo único con una sola caída (`decisiones.md`, «Techos» 2).
 
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
-2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre diez pilotes (ocho hasta las medidas de Franklin).
+2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre trece pilotes (ocho hasta las medidas de Franklin).
 3. Con talud de 45° se sacan 360 m³ en vez de 780.
 4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
-7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $28 M más que la V52. Piso en alto $10 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M, viga de fierro del living $1,5 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $10 M no son el costo neto.
-8. La lista usa las medidas de Franklin y supone 10 cm de plumavit. Cada 10 kilos más de fierro por m² suman unos $4,6 M: lo define el calculista.
+7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $30 M más que la V52. Piso en alto $13 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M, viga de fierro del living $1,5 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $13 M no son el costo neto.
+8. La lista usa las medidas de Franklin y supone 10 cm de plumavit y tapa de fibrocemento de 8 mm. Cada 10 kilos más de fierro por m² suman unos $4,6 M: lo define el calculista.
 
 ## Techo del living comedor (Andrés, 25-dic: «¿cómo se sostiene… sin un pilar?»)
 1. Son cuatro vigas de 8,80 m libres, laminadas de 12 × 28 cm. Aguantan el peso (80 %), pero solas se hunden 6 a 8 cm y el límite es 2,9.

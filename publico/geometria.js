@@ -124,7 +124,7 @@ export const desnivel = ({ rect: [, b, , d], baja = 0 }, y) => (baja ? -baja * M
 /** Tierra que se pone bajo los autos y su rampa cuando la casa va en alto: 30 cm parejos alrededor y después un talud de 45°. */
 const relleno = (e, x, y) => { const [a, b, c, d] = e.rect; return desnivel(e, y) - Math.max(0, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) - 0.3); };
 
-/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, la viga maestra sobre ellos, las viguetas encima, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
+/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, la viga maestra sobre ellos, las viguetas encima, la tapa que cierra el aislante por debajo, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
 export function piezasPiso(m) {
   const { pilotes: p, baranda: q, escalera: s } = m, base = -m.alturas.losa, l = [], suelo0 = (y) => altoTerreno(m, y) + base;
   const pieza = (es, r, z0, z1, mat = 'marco', r1 = r) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es });
@@ -133,6 +133,7 @@ export function piezasPiso(m) {
     pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
     pieza('maestra', [x0 - k, p.y - ma / 2, x1 + k, p.y + ma / 2], base - vh - mh, base - vh);
     for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; pieza('vigueta', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base); }
+    if (p.tapa) for (const [c, d] of [[p.desde + 0.15, p.y - ma / 2], [p.y + ma / 2, p.hasta]]) pieza('tapa', [p.tapa.x[0], c, p.tapa.x[1], d], base - vh - p.tapa.grueso, base - vh, 'fibro'); // la maestra la corta en dos
     for (const x of p.x) {
       pieza('dado', [x - p.dado / 2, p.y - p.dado / 2, x + p.dado / 2, p.y + p.dado / 2], suelo(p.y) - 0.3, suelo(p.y) + 0.1, 'bloque');
       pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh - mh);
