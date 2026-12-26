@@ -169,7 +169,7 @@ for (const m of altas) {
     for (const q of l) assert.ok(!topan(q.rect, [p.de, d - (p.a - p.de), p.a, d]), `${q.tipo} topa con la puerta`);
     // Una estantería a cada lado de la ventana (Andrés): sin taparla, apoyada en el escritorio y bajo el cielo. Los enchufes van debajo, y ninguna cajonera los tapa.
     const v = m.muros.find((w) => w.id === 'norte').vanos.find((q) => q.recinto === 'Estudio'), [i, j] = l.filter((q) => q.tipo === 'estanteria'), enchufes = m.electrico.puntos.filter((q) => q.tipo === 'enchufe' && q.en[1] === b && q.en[0] > a && q.en[0] < c), mesa = l.find((q) => q.tipo === 'escritorio');
-    assert.ok(i.rect[0] === a && v.de - i.rect[2] >= 0.03 && j.rect[0] - v.a >= 0.03 && j.rect[2] === c); for (const q of [i, j]) assert.ok(q.base === cajas(mesa)[0].z1 && q.rect[3] < mesa.rect[3] - 0.3 && q.alto < m.alturas.cielo && q.rect[1] === b);
+    assert.ok(i.rect[0] === a && v.de - i.rect[2] >= 0.03 && j.rect[0] - v.a >= 0.03 && j.rect[2] === c); for (const q of [i, j]) assert.ok(q.base === cajas(mesa)[0].z1 && Math.abs(q.rect[3] - q.rect[1] - 0.25) < 1e-9 && q.rect[3] < mesa.rect[3] - 0.3 && q.alto < m.alturas.cielo && q.rect[1] === b);
     assert.equal(enchufes.length, 3); for (const q of enchufes) assert.ok(q.alto < 0.6 && !mesa.cajoneras.some(([u, w]) => q.en[0] > u - 0.05 && q.en[0] < w + 0.05), q.para);
     assert.ok(mando[0] - piano[2] > 0.2 && d - piano[3] <= 0.06 && piano[3] < m.pilotes.desde, 'contra el muro del pasillo, sobre el suelo'); assert.ok(banca[3] < piano[1] && banca[1] - uno('escritorio')[3] > 1.1, 'paso entre la banqueta y el escritorio');
   });

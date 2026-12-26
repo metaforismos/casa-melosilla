@@ -96,6 +96,13 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
 7. En silla de ruedas se llega de los autos a la terraza y a la casa, pero no al pasto.
 8. Los dos autos salen retrocediendo, con la cola al oriente, y después de frente: les sobran unos 90 cm por lado sin pisar el pasto (cálculo propio con un Outback y 5 m de radio; lo repite `pruebas/piso-alto.test.mjs`). El borde del claro sale de las fotos: confirmarlo en terreno.
 
+### Quincho fuera del radier (Andrés, 26-dic). Propuesto, sin dibujar en la V53
+1. Andrés: «en vez de sacar una plancha de techo del quincho, hay que hacer el quincho fuera del radier no?».
+2. Lugar propuesto: el mismo eje, 1,20 m más atrás (`rect` [19,8, −1,15, 23,2, −0,35]), al nivel de la terraza y con su propia base. Se cocina parado en la terraza, bajo techo, y el fuego queda al aire libre, a 35 cm del borde. El techo va entero.
+3. Pide correr el corte del cerro 80 cm hacia atrás en unos 5 m de largo: cerca de 14 m³ más de tierra (hoy 357), y el talud de ahí llega a 3,8 m. El dren pasa por detrás. Cálculo con el cerro del modelo.
+4. El fuego queda a 3,65 m de los balones de gas (el D.S. 66 pide 1) y a 2,78 m de la ventana de la cocina. Hay que despejar de ramas 1,20 m más de bosque, para mantener los 5 m.
+5. Descartados: junto a la piscina (queda 1,13 m más abajo y lejos de la cocina, a 1,80 m del árbol delgado) y en la parte sin techo de la terraza (la albañilería cargaría sobre los pilotes).
+
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre trece pilotes (ocho hasta las medidas de Franklin).
