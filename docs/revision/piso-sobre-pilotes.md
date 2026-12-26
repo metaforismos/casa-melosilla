@@ -83,6 +83,14 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
 4. Con todo esto la lista de la V53 queda $0,6 M sobre la de medidas supuestas: 15 kilos de fierro por m² en vez de 20, y se suman pilotes y la tapa.
 5. **Techo de la terraza y el quincho:** Franklin propone que no siga desde la altura de la casa, por ventilación y para colgar lámparas. A Andrés le acomodaba salir de la casa al quincho; Franklin dice que eso sigue igual. La captura corta el comienzo («más alto que la casa»): **sin dibujar** hasta que Andrés lo confirme, porque cambia el techo único con una sola caída (`decisiones.md`, «Techos» 2).
 
+### Séptimo mensaje: gradas, rampa y grava (25-dic, 23:04). Sin dibujar
+1. «Podemos sustituir escaleras por terraza y rampa que lleguen al radier del quincho», con plantas o piedras en los escalones. Andrés: «Buena».
+2. Estacionamiento de grava, «así nos sirve de dren para el agua». Andrés: «No tengo preferencia, lo más barato». Ya va sin radier, pero la lista cobra maicillo compactado, que drena poco: cambiarlo por grava. La bajada de los autos (15 %) necesita algo que no se corra.
+3. «Necesitamos que sea de uso para cualquier persona.» Una silla de ruedas no anda en grava: hace falta una franja firme de los autos a la terraza.
+4. **Falta saber a qué nivel queda el quincho.** Con el mensaje anterior («no se alarga desde la altura de la casa») se puede leer que baja al pasto, o que sigue a nivel y solo cambia la escalera. Cálculo con el cerro del modelo:
+    - A nivel con la casa, como hoy: rampa al pasto de 12,5 m al 8 %, más un descanso de 1,5 m, porque hay 1 m de desnivel. Se sigue entrando de los autos y de la casa sin escalones.
+    - Un metro más abajo, solo la terraza: se sacan 93 m³ más de cerro (hoy 357) y el corte detrás del quincho sube de 2,2 a 3,2 m. Entre la casa y el quincho aparecen gradas o rampa.
+
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre trece pilotes (ocho hasta las medidas de Franklin).
