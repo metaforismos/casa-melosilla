@@ -56,7 +56,7 @@ for (const f of archivos) {
       const cub = r.rects.reduce((s, [e, g, h, i]) => s + Math.max(0, Math.min(c, h) - Math.max(a, e)) * Math.max(0, Math.min(d, i) - Math.max(b, g)), 0);
       return cub >= (c - a) * (d - b) * 0.97;
     });
-    for (const q of n.muebles.filter((x) => x.sobre && !['aereo', 'calefont'].includes(x.tipo))) assert.ok(n.muebles.some((x) => x.tipo === 'meson' && x.rect[0] <= q.rect[0] && x.rect[1] <= q.rect[1] && x.rect[2] >= q.rect[2] && x.rect[3] >= q.rect[3]), `${q.tipo} fuera del mesón`);
+    for (const q of n.muebles.filter((x) => x.sobre && !['aereo', 'calefont', 'estanteria'].includes(x.tipo))) assert.ok(n.muebles.some((x) => x.tipo === 'meson' && x.rect[0] <= q.rect[0] && x.rect[1] <= q.rect[1] && x.rect[2] >= q.rect[2] && x.rect[3] >= q.rect[3]), `${q.tipo} fuera del mesón`);
     const casa = n.muebles.filter((q) => q.tipo !== 'auto' && !q.sobre && !q.fuera);
     for (const q of casa) assert.ok(dentro(q), `${q.tipo} ${q.rect} fuera de recinto`);
     for (let i = 0; i < casa.length; i++) for (let j = i + 1; j < casa.length; j++) {

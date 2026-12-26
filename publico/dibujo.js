@@ -27,7 +27,7 @@ function mueblePlanta(q) {
   if (q.tipo === 'calefont') return linea(a, b, a, d, 'proyeccion') + linea(a, d, c, d, 'proyeccion') + linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo' && q.espalda === 'S') return linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo') return linea(a, d, c, d, 'proyeccion') + linea(c, b, c, d, 'proyeccion'); // pasa por encima del corte
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', piano: 'madera', guitarra: 'madera', banqueta: 'tapiz', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', piano: 'madera', guitarra: 'madera', banqueta: 'tapiz', estanteria: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O' || q.espalda === 'E', alla = q.espalda === 'E', w = (lx ? d - b : c - a) / q.plazas;

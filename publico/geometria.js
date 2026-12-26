@@ -298,6 +298,7 @@ export function cajas(q) {
     }
     case 'piano': return [borde(q.espalda, 0.38, 0, 1.22, 'madera'), caja(a, b, 0.56, c, d, 0.76, 'madera')]; // de muro: la caja atrás y el teclado hacia uno
     case 'banqueta': return [caja(a, b, 0.42, c, d, 0.5, 'tapiz'), ...[[a, b], [c - 0.04, b], [a, d - 0.04], [c - 0.04, d - 0.04]].map(([x, y]) => caja(x, y, 0, x + 0.04, y + 0.04, 0.42, 'madera'))];
+    case 'estanteria': return [caja(a, b, q.base, c, d, q.alto, 'madera')]; // con libros, sobre el escritorio
     case 'guitarra': return [caja(a, b, 0.12, c, d, 0.62, 'madera'), caja((a + c) / 2 - 0.03, (b + d) / 2 - 0.03, 0.62, (a + c) / 2 + 0.03, (b + d) / 2 + 0.03, 1.12, 'madera')]; // en su atril
     case 'closet': return [q.obra ? caja(a, b, 0, c, d, q.alto, 'blanco') : caja(a, b, 0, c, d, 2.3, 'madera')]; // `obra`: entre muros y hasta el cielo
     case 'velador': return [caja(a, b, 0, c, d, 0.5, 'madera')];

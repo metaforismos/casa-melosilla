@@ -326,6 +326,19 @@ export function taller({ M, malla, caja }) {
     for (const u of [-0.09, 0, 0.09]) l.push(alza(rect(L / 2 + u - 0.012, 0.32, L / 2 + u + 0.012, 0.43, 0.012), 0.035, 0.045, M.cromo));
   };
   HACE.banqueta = (L, F, l) => { l.push(alza(rect(0, 0, L, F, 0.02), 0.43, 0.5, M.marco, [], 0.012), caja(0.01, 0.01, 0.37, L - 0.01, F - 0.01, 0.43, M.hoja), ...[[0.01, 0.01], [L - 0.055, 0.01], [0.01, F - 0.055], [L - 0.055, F - 0.055]].map(([u, v]) => caja(u, v, 0, u + 0.045, v + 0.045, 0.37, M.hoja))); };
+  // Estantería abierta con libros: cinco niveles entre `base` y `alto`. Los libros son de referencia.
+  HACE.estanteria = (L, F, l, { q }) => {
+    const e = 0.02, n = 5, h = (q.alto - q.base - e) / n, W = M.mueble, TAPAS = [M.tapiz, M.hoja, M.textil, M.marco, M.cerco, M.loza]; let k = Math.round(q.rect[0] * 10);
+    const azar = () => { k = (k * 73 + 41) % 997; return k / 997; };
+    for (const u of [0, L - e]) l.push(caja(u, 0, q.base, u + e, F, q.alto, W));
+    for (let i = 0; i <= n; i++) l.push(caja(e, 0, q.base + i * h, L - e, F, q.base + i * h + e, W));
+    l.push(caja(e, 0, q.base, L - e, 0.008, q.alto, W));
+    for (let i = 0; i < n; i++) {
+      const z = q.base + i * h + e, fin = L - e - (i % 2 ? 0.11 : 0.015); let u = e + 0.004;
+      while (u < fin - 0.02) { const w = Math.min(0.018 + azar() * 0.026, fin - u), alto = (h - e) * (0.68 + azar() * 0.24); l.push(caja(u, 0.04, z, u + w - 0.0015, 0.17 + azar() * 0.05, z + alto, TAPAS[Math.floor(azar() * TAPAS.length)])); u += w; }
+      if (i % 2) for (let j = 0; j < 3; j++) l.push(caja(L - e - 0.1, 0.05 + j * 0.005, z + j * 0.028, L - e - 0.006, 0.22 - j * 0.012, z + j * 0.028 + 0.026, TAPAS[(i + j * 2) % TAPAS.length])); // unos pocos acostados
+    }
+  };
   // Guitarra acústica en su atril, apenas echada hacia atrás.
   HACE.guitarra = (L, F, l) => {
     const g = new THREE.Group(), s = new THREE.Shape(), medio = [[0.12, 0, 0.185, 0.06, 0.185, 0.14], [0.185, 0.21, 0.1175, 0.23, 0.1175, 0.295], [0.1175, 0.34, 0.14, 0.35, 0.14, 0.4], [0.14, 0.46, 0.09, 0.49, 0, 0.49]];
