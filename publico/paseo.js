@@ -1,5 +1,5 @@
 // Caminar por el 3D: qué frena el paso y a dónde lleva un clic. Solo cálculo, en metros del plano (x, y) y sin pantalla.
-import { tramo, altoTerreno, desnivel, enRampa, cajas, seQueda } from './geometria.js';
+import { tramo, altoTerreno, desnivel, cajas, seQueda } from './geometria.js';
 
 export const OJOS = 1.6; // altura de la mirada sobre el piso
 export const RADIO = 0.3; // lo más cerca que se llega a un muro
@@ -24,7 +24,6 @@ export function solidos(m) {
   if (m.quincho) s.push(m.quincho.rect);
   for (const [a, b, c, d] of m.baranda?.tramos ?? []) s.push([a - 0.03, b - 0.03, c + 0.03, d + 0.03]);
   if (m.escalera) { const [a, b, c, d] = m.escalera.rect; s.push([a - 0.02, b, a + 0.04, d], [c - 0.04, b, c + 0.02, d]); } // sus dos pasamanos
-  for (const { rect: [a, b, c, d], bordes } of m.rampa?.tramos ?? []) for (const k of bordes) s.push({ O: [a, b, a + 0.04, d], E: [c - 0.04, b, c, d], N: [a, b, c, b + 0.04], S: [a, d - 0.04, c, d] }[k]); // de la rampa se sale por sus puntas
   for (const q of m.jardineras ?? []) s.push(q.rect);
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
@@ -67,7 +66,6 @@ export function librar(s, [x, y]) {
 export function nivel(m, x, y) {
   if (m.cuerpos.some((c) => enRect(c.rect, x, y))) return 0;
   const zona = m.exterior.find((e) => e.tipo !== 'jardin' && enRect(e.rect, x, y)); if (zona) return -0.02 + desnivel(zona, y);
-  const r = enRampa(m, x, y); if (r !== undefined) return r;
   if (m.escalera && enRect(m.escalera.rect, x, y)) { const [, b, , d] = m.escalera.rect, abajo = altoTerreno(m, d) - m.alturas.losa; return -0.02 + ((abajo + 0.02) * (y - b)) / (d - b); }
   return altoTerreno(m, y, x) - m.alturas.losa;
 }

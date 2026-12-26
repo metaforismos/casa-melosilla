@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, caida, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -655,7 +655,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   /** Varios bloques del mismo material en una sola malla: una baranda tiene cientos de barrotes. */
   function bloques(l, mat) {
     const caras = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(l.flatMap((q) => { const v = [[q.r0, q.z0], [q.r1, q.z1]].flatMap(([[a, b, c, d], z], i) => [[a, b], [c, b], [c, d], [a, d]].map(([x, y]) => [x, z + (i || !q.cae?.plano ? caida(q, x, y) : 0), y])); return caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])); }), 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(l.flatMap(({ r0, r1, z0, z1 }) => { const v = [[r0, z0], [r1, z1]].flatMap(([[a, b, c, d], z]) => [[a, z, b], [c, z, b], [c, z, d], [a, z, d]]); return caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])); }), 3));
     g.computeVertexNormals();
     return malla(g, M[mat]);
   }

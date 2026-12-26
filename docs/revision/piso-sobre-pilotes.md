@@ -91,16 +91,16 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
     - A nivel con la casa, como hoy: rampa al pasto al 8 %. Desde la terraza el desnivel es 1,13 m, así que mide 14,1 m más un descanso de 1,5 m (los 12,5 m del primer cálculo eran para 1 m justo). Se sigue entrando de los autos y de la casa sin escalones.
     - Un metro más abajo, solo la terraza: se sacan 93 m³ más de cerro (hoy 357) y el corte detrás del quincho sube de 2,2 a 3,2 m. Entre la casa y el quincho aparecen gradas o rampa.
 
-5. Lo dibujado: gradas de 1,20 m (siete alzadas de 16 cm, pisadas de 32) y, al lado, la rampa de 1,20 m en L: 6,60 m hacia el frente, descanso, y 7,53 m por detrás de la piscina, a 80 cm de su borde. Dos jardineras escalonadas y una fila de plantas. No topa el árbol delgado, que sigue por definir.
-6. Los autos dan la vuelta a unos 40 cm de la esquina del descanso (cálculo propio, con 5 m de radio). Es justo: revisarlo en terreno.
-7. Costo: gradas y rampa, $3,0 M (1,6 en materiales). Sin la escalera de fierro, y con la grava y la franja, el total sube cerca de $2 M. No incluye el fierro de los muretes, que sostienen hasta 1 m de tierra: lo define el calculista.
-8. La norma de rampas (OGUC 4.1.7) admite 8 % en tramos de hasta 9 m, según Modulor; el texto vigente no se leyó en la BCN.
+5. **La rampa al pasto se dibujó y se sacó** (Andrés, 26-dic: «no deja espacio para que los autos giren al salir o retrocedan para salir y es muy extensa, no me gustó»). No volver a proponerla ahí. Al 8 % necesita 14 m, y no hay otro lugar donde quepa sin estorbar a los autos o a la piscina.
+6. Lo que queda: gradas de hormigón de 1,20 m (siete alzadas de 16 cm, pisadas de 30) con tres jardineras escalonadas de 80 cm al lado, pegadas a la terraza. Cuestan cerca de $0,5 M, y con la grava y la franja la V53 queda en lo mismo que con la escalera de fierro.
+7. En silla de ruedas se llega de los autos a la terraza y a la casa, pero no al pasto.
+8. Los dos autos salen retrocediendo, con la cola al oriente, y después de frente: les sobran unos 90 cm por lado sin pisar el pasto (cálculo propio con un Outback y 5 m de radio; lo repite `pruebas/piso-alto.test.mjs`). El borde del claro sale de las fotos: confirmarlo en terreno.
 
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre trece pilotes (ocho hasta las medidas de Franklin).
 3. Con talud de 45° se sacan 360 m³ en vez de 780.
-4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro era propuesta de Claude; la reemplazaron las gradas y la rampa.
+4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro era propuesta de Claude; la reemplazaron las gradas.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
 7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $30 M más que la V52. Piso en alto $13 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M, viga de fierro del living $1,5 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $13 M no son el costo neto.

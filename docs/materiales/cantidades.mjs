@@ -488,19 +488,16 @@ export function lista(m) {
     mo('mo-acero', gradas ? 'Fabricar y poner la baranda' : 'Fabricar y poner la baranda y la escalera', '', kg, EST);
     mo('mo-tabla', 'Poner los listones y la malla', '', frenteM2, PLANO);
   }
-  if (m.rampa) { // V53: gradas y rampa al pasto (Franklin), de hormigón sobre muretes de bloque rellenos con la misma tierra del corte
-    const sub = m.alturas.losa + m.terreno.piso, H = (t) => sub + t.z + (t.cae ? t.cae.dz / 2 : 0) - 0.1, largoT = ({ rect: [a, b, c, d] }) => Math.max(c - a, d - b), losas = m.rampa.tramos.reduce((s, t) => s + area([t.rect]), 0), gr = area([m.escalera.rect]), [, g1, , g3] = m.escalera.rect, HUNDE = 0.2;
-    const muros = [...m.rampa.tramos.map((t) => [2 * largoT(t) + (t.cae ? 0 : t.rect[2] - t.rect[0]), H(t)]), [g3 - g1, sub / 2], ...m.jardineras.filter((q) => q.alto !== undefined).map(({ rect: [a, b, c, d], alto }) => [2 * (c - a) + d - b, sub + alto])];
-    const largoM = muros.reduce((s, [l]) => s + l, 0), caraM = muros.reduce((s, [l, h]) => s + l * (h + HUNDE), 0), relleno = m.rampa.tramos.reduce((s, t) => s + area([t.rect]) * H(t), 0) + (gr * sub) / 2, fierro = largoDePieza('pasamanos') * 1.8, bajan = m.rampa.tramos.filter((t) => t.cae);
-    abre('gradas', 'afuera', 'Gradas y rampa', { pie: `La rampa baja ${fmt(sub - 0.02)} m en dos tramos de ${bajan.map((t) => fmt(largoT(t))).join(' y ')} m al 8 %, con un descanso entre medio. Los muretes sostienen tierra: su fierro lo define el calculista y no está en la lista.` });
-    r('bloque-hormigon', 'Bloques de hormigón', `Muretes de la rampa, las gradas y las jardineras, ${Math.round(caraM)} m²`, caraM * 12.5, 5, EST);
-    r('hormigon-g20', 'Hormigón G20', 'Rampa de 10 cm, gradas y base de los muretes', losas * 0.1 + gr * 0.15 + largoM * 0.3 * 0.2, SOBRA.hormigon, CALC);
-    r('malla-acma', 'Malla electrosoldada', 'Rampa y gradas', losas + gr, 10, PLANO);
-    r('acero-baranda', 'Fierro para los pasamanos', 'Dos tubos, a 95 y 70 cm, a los dos lados del primer tramo y por fuera del resto', fierro, 8, EST);
-    mo('excavacion', 'Rellenar con la tierra del corte', 'Por capas, compactada', relleno, EST);
+  if (m.jardineras) { // V53: gradas al pasto (Franklin), de hormigón y rellenas con la misma tierra del corte
+    const sub = m.alturas.losa + m.terreno.piso, [g0, g1, g2, g3] = m.escalera.rect, gr = area([m.escalera.rect]), HUNDE = 0.2;
+    const muros = [[2 * (g3 - g1), sub / 2], ...m.jardineras.map(({ rect: [a, b, c, d], alto }) => [c - a + d - b, sub + alto])], largoM = muros.reduce((s, [l]) => s + l, 0), caraM = muros.reduce((s, [l, h]) => s + l * (h + HUNDE), 0);
+    abre('gradas', 'afuera', 'Gradas y jardineras', { pie: `Bajan ${fmt(sub - 0.02)} m de la terraza al pasto. Los muretes sostienen tierra: su fierro lo define el calculista y no está en la lista.` });
+    r('bloque-hormigon', 'Bloques de hormigón', `Costados de las gradas y las jardineras, ${Math.round(caraM)} m²`, caraM * 12.5, 5, EST);
+    r('hormigon-g20', 'Hormigón G20', `Gradas de ${fmt(g2 - g0)} m de ancho y base de los muretes`, gr * 0.15 + largoM * 0.3 * 0.2, SOBRA.hormigon, CALC);
+    r('malla-acma', 'Malla electrosoldada', 'Gradas', gr, 10, PLANO);
+    mo('excavacion', 'Rellenar con la tierra del corte', 'Por capas, compactada', (gr * sub) / 2 + m.jardineras.reduce((s, q) => s + area([q.rect]) * (sub + q.alto), 0), EST);
     mo('mo-bloque', 'Levantar los muretes', '', caraM, EST);
-    mo('mo-losa', 'Hormigonar la rampa y las gradas', '', losas + gr, PLANO);
-    mo('mo-acero', 'Fabricar y poner los pasamanos', '', fierro, EST);
+    mo('mo-losa', 'Hormigonar las gradas', '', gr, PLANO);
   }
   if (m.piscina) {
     const { rect: [a, b, c, d], hondo, muro, borde } = m.piscina, w = c - a, h = d - b, agua = w * h * (hondo - m.piscina.agua), caras = w * h + 2 * (w + h) * hondo, hormigon = (w + 2 * muro) * (h + 2 * muro) * 0.2 + 2 * (w + h + 2 * muro) * muro * hondo, orilla = (w + 2 * borde) * (h + 2 * borde) - w * h;
@@ -517,13 +514,13 @@ export function lista(m) {
     mo('mo-piscina', 'Construir la piscina', 'Enfierrar, hormigonar, impermeabilizar, revestir y conectar la bomba', 1, EST);
   }
   if (m.pasto) {
-    const m2 = areaPasto(m), g = m.grava && area([m.grava]) - (m.rampa ? [m.escalera.rect, m.rampa.tramos[0].rect].reduce((s, q) => s + (q[2] - q[0]) * (m.grava[3] - q[1]), 0) : 0), matas = m.plantas ? matasDe(m).length : 0, agua = (l) => (Math.round((m2 * l) / 100) * 100).toLocaleString('es-CL');
+    const m2 = areaPasto(m), g = m.grava && area([m.grava]) - (m.jardineras ? (m.jardineras[0].rect[2] - m.escalera.rect[0]) * (m.grava[3] - m.grava[1]) : 0), matas = m.plantas ? matasDe(m).length : 0, agua = (l) => (Math.round((m2 * l) / 100) * 100).toLocaleString('es-CL');
     abre('jardin', 'afuera', 'Pasto y plantas', { pie: `En verano, ${Math.round(m2)} m² de pasto piden unos ${agua(5)} a ${agua(6)} litros de agua al día. Sembrarlo cuesta menos que ponerlo en rollo, pero demora unos dos meses en cerrar.` });
     r('tierra-pasto', 'Tierra preparada', 'Capa de 5 cm bajo el pasto', m2 * 0.05, 0, EST);
     r('pasto-rollo', 'Pasto', `Todo el claro frente a la casa, menos la entrada de los autos`, m2, 5, PLANO);
     r('riego-pasto', 'Riego automático', 'Programador, válvulas, aspersores y cañerías', 1, 0, EST);
     if (g) { r('geotextil', 'Malla contra la maleza', 'Bajo la grava', g, 10, PLANO); r('grava-frente', 'Grava', 'Franja junto a la casa, 7 cm', g * 0.07, 5, PLANO); }
-    if (matas) r('planta-frente', 'Plantas', m.jardineras ? 'Una fila frente a los listones, y las de las gradas y la rampa' : 'Una fila frente a los listones, cada 45 cm', matas, 5, PLANO);
+    if (matas) r('planta-frente', 'Plantas', m.jardineras ? 'Una fila frente a los listones y las de las jardineras' : 'Una fila frente a los listones, cada 45 cm', matas, 5, PLANO);
     mo('mo-pasto', 'Emparejar, poner el pasto y el riego', 'Con la grava y las plantas', m2 + (g || 0), EST);
   }
 

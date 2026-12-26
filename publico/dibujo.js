@@ -128,11 +128,9 @@ function listaArboles(m, x, y) {
 }
 /** El pasto del frente, con sus metros cuadrados. */
 const elPasto = (m, nombre = true) => (m.pasto ? m.pasto.panos.map((b) => `<polygon class="pasto" points="${b.map((p) => p.join()).join(' ')}"/>`).join('') + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaPasto(m) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
-/** Las gradas, la rampa al pasto, sus jardineras y la franja firme de los autos. */
-const alPasto = (m, nombres) => (m.escalera?.macizas ? rect(...m.escalera.rect, 'mueble mat-patio') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => { const [a, b, c, d] = m.escalera.rect, y = b + ((i + 1) * (d - b)) / (m.escalera.peldanos - 1); return linea(a, y, c, y, 'mueble'); }).join('') : '')
-  + (m.jardineras ?? []).map((q) => rect(...q.rect, 'mueble mat-cerco')).join('') + (m.franja ? rect(...m.franja.rect, 'mueble mat-patio') : '')
-  + (m.rampa ? m.rampa.tramos.map((q) => rect(...q.rect, 'mueble mat-patio')).join('') + m.rampa.tramos.flatMap(({ rect: [a, b, c, d], pasamanos }) => pasamanos.map((k) => rect(...{ O: [a, b, a + 0.05, d], E: [c - 0.05, b, c, d], N: [a, b, c, b + 0.05], S: [a, d - 0.05, c, d] }[k], 'poche'))).join('') + (nombres ? m.rampa.rotulos.map(([t, x, y, g = 0]) => texto(x, y, t, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(${g} ${n(x)} ${n(y)})"`)).join('') : '') : '')
-  + (m.franja && nombres ? texto(...m.franja.rotulo, m.franja.nombre, 't-m t-suave halo-no', `dy=".35em" transform="rotate(-90 ${m.franja.rotulo})"`) : '');
+/** Las gradas al pasto, con sus jardineras, y la franja firme de los autos. */
+const alPasto = (m) => (m.escalera?.macizas ? rect(...m.escalera.rect, 'mueble mat-patio') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => { const [a, b, c, d] = m.escalera.rect, y = b + ((i + 1) * (d - b)) / (m.escalera.peldanos - 1); return linea(a, y, c, y, 'mueble'); }).join('') : '')
+  + (m.jardineras ?? []).map((q) => rect(...q.rect, 'mueble mat-cerco')).join('') + (m.franja ? rect(...m.franja.rect, 'mueble mat-patio') : '');
 const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
 
 /** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */
@@ -198,7 +196,7 @@ export function planta(m) {
   const [er, ex] = [m.escalera?.rect, m.exterior.find((e) => e.baja)], enAlto = (m.baranda?.tramos ?? []).map(([a, b, c, d]) => rect(a - 0.03, b - 0.03, c + 0.03, d + 0.03, 'poche')).join('') // piso en alto: baranda, escalera y rampa
     + (er ? (m.escalera.macizas ? '' : rect(...er, 'mueble mat-loza') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => er[1] + ((i + 1) * (er[3] - er[1])) / (m.escalera.peldanos - 1)).map((y) => linea(er[0], y, er[2], y, 'mueble')).join('')) + texto((er[0] + er[2]) / 2, er[3] + 0.45, `Baja ${fmt(m.terreno.piso + m.alturas.losa - 0.02)} m`, 't-m t-suave halo') : '')
     + (ex ? texto(ex.rotulo[0], ex.rotulo[1] + 0.65, `baja ${fmt(ex.baja)} m, ${porciento(ex.baja / (ex.rect[3] - ex.rect[1]))}`, 't-m t-suave') : '');
-  const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + alPasto(m, true) + (m.plantas ? matasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
+  const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + alPasto(m) + (m.franja ? texto(...m.franja.rotulo, m.franja.nombre, 't-m t-suave halo-no', `dy=".35em" transform="rotate(-90 ${m.franja.rotulo})"`) : '') + (m.plantas ? matasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
@@ -368,12 +366,8 @@ function sueloEnAlto(m, { eje, pos, hacia }, U, [p, q], esCorte) {
   return { atras: eje === 'y' && hacia < 0 && alto(p) < -0.05 ? rect(p, losa, q, bajo, 'cerro') : '', delante: poli([...l, [q, -bajo - 0.35], [p, -bajo - 0.35]], 'cerro') + linea2(l) };
 }
 
-/** De costado, las gradas y la rampa siguen mucho más allá de la casa: solo van en el corte que las cruza. */
-const BAJADA = ['grada', 'rampa', 'murete', 'jardinera', 'tierra', 'pasamanos'];
-const sinBajada = (m, piezas, U) => (m.rampa ? piezas.filter((p) => p.tipo !== 'piso' || !(BAJADA.includes(p.es) || Math.max(...p.pts.map(([u]) => U(1) * u)) > fondoCasa(m) + 0.1)) : piezas);
-
 export function fachada(m, f) {
-  const { piezas: vistas, U, limites } = proyectar(m, f), piezas = f.eje === 'x' ? sinBajada(m, vistas, U) : vistas;
+  const { piezas, U, limites } = proyectar(m, f);
   const minimo = Math.min(...piezas.filter((p) => p.clase === 'fachada').map((p) => p.hondo));
   const us = f.cotas.map(U).sort((a, b) => a - b), a = us[0], b = us[us.length - 1];
   const [r0, r1] = limites || [a - 0.6, b + 0.6];
@@ -397,12 +391,11 @@ export function fachada(m, f) {
 
 export function corte(m, c) {
   const vista = proyectar(m, c);
-  const { dentro, U, cielos: techosInt } = vista, bajada = c.eje === 'x' ? (m.rampa?.tramos ?? []).filter(({ rect: [p, , q] }) => c.pos > p && c.pos < q).map((q) => q.rect[3] + 0.1) : [];
-  const piezas = c.eje === 'x' && !bajada.length ? sinBajada(m, vista.piezas, U) : vista.piezas;
+  const { piezas, dentro, U, cielos: techosInt } = vista;
   const minimo = 0, alza = m.terreno?.piso ?? 0;
   const ta = techosCostado(m).at(-1), conAutos = c.eje === 'y' && ta && (c.hacia > 0 ? c.pos < ta.rect[3] : c.pos > ta.rect[1]);
   const pi = c.eje === 'x' && m.piscina && c.pos > m.piscina.rect[0] && c.pos < m.piscina.rect[2] && m.piscina; // el corte sigue hasta la piscina si la cruza
-  const lo = c.eje === 'x' ? [0, Math.max(fondoCasa(m), m.techoTerraza?.rect[3] ?? 0, pi ? conBorde(pi)[3] : 0, ...bajada)] : [0, conAutos ? ta.rect[2] : largoCasa(m)];
+  const lo = c.eje === 'x' ? [0, Math.max(fondoCasa(m), m.techoTerraza?.rect[3] ?? 0, pi ? conBorde(pi)[3] : 0)] : [0, conAutos ? ta.rect[2] : largoCasa(m)];
   const us = lo.map(U).sort((p, q) => p - q), a = us[0], b = us[1];
   const { cielo, espesorTecho } = m.alturas;
   const planos = techosInt.filter((t) => !t.inclinado);
