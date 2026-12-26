@@ -282,6 +282,25 @@
   "nota": "Cálculo propio: tres días de cuadrilla cada una. Un comparador publica $150.000 a $200.000 por instalar una claraboya ya hecha"
  },
  {
+  "id": "grava-autos",
+  "igual_a": "ripio-10",
+  "corto": "Ripio compactado de 10 cm (MINVU)"
+ },
+ {
+  "id": "mo-bloque",
+  "producto": "Levantar murete de bloque de hormigón",
+  "formato": "1 m2",
+  "precio": 18000,
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-25",
+  "nota": "Cálculo propio, sin cotizar: lo mismo que poner un m² de porcelanato. Incluye el mortero"
+ },
+ {
   "id": "acero-baranda",
   "igual_a": "acero-tubular"
  },

@@ -83,19 +83,24 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
 4. Con todo esto la lista de la V53 queda $0,6 M sobre la de medidas supuestas: 15 kilos de fierro por m² en vez de 20, y se suman pilotes y la tapa.
 5. **Techo de la terraza y el quincho:** Franklin propone que no siga desde la altura de la casa, por ventilación y para colgar lámparas. A Andrés le acomodaba salir de la casa al quincho; Franklin dice que eso sigue igual. La captura corta el comienzo («más alto que la casa»): **sin dibujar** hasta que Andrés lo confirme, porque cambia el techo único con una sola caída (`decisiones.md`, «Techos» 2).
 
-### Séptimo mensaje: gradas, rampa y grava (25-dic, 23:04). Sin dibujar
+### Séptimo mensaje: gradas, rampa y grava (25-dic, 23:04). Dibujado
 1. «Podemos sustituir escaleras por terraza y rampa que lleguen al radier del quincho», con plantas o piedras en los escalones. Andrés: «Buena».
-2. Estacionamiento de grava, «así nos sirve de dren para el agua». Andrés: «No tengo preferencia, lo más barato». Ya va sin radier, pero la lista cobra maicillo compactado, que drena poco: cambiarlo por grava. La bajada de los autos (15 %) necesita algo que no se corra.
-3. «Necesitamos que sea de uso para cualquier persona.» Una silla de ruedas no anda en grava: hace falta una franja firme de los autos a la terraza.
-4. **Falta saber a qué nivel queda el quincho.** Con el mensaje anterior («no se alarga desde la altura de la casa») se puede leer que baja al pasto, o que sigue a nivel y solo cambia la escalera. Cálculo con el cerro del modelo:
-    - A nivel con la casa, como hoy: rampa al pasto de 12,5 m al 8 %, más un descanso de 1,5 m, porque hay 1 m de desnivel. Se sigue entrando de los autos y de la casa sin escalones.
+2. Estacionamiento de grava, «así nos sirve de dren para el agua». Andrés: «No tengo preferencia, lo más barato». Ya va sin radier, pero la lista cobra maicillo compactado, que drena poco: se cambió por grava. La bajada de los autos (15 %) sigue de maicillo compactado, porque ahí la grava suelta se corre.
+3. «Necesitamos que sea de uso para cualquier persona.» Una silla de ruedas no anda en grava: por eso hay una franja de hormigón de 1,20 m entre los autos y la terraza.
+4. **El quincho queda a nivel con la casa** (Andrés, 25-dic). Con el mensaje anterior («no se alarga desde la altura de la casa») se puede leer que baja al pasto, o que sigue a nivel y solo cambia la escalera. Cálculo con el cerro del modelo:
+    - A nivel con la casa, como hoy: rampa al pasto al 8 %. Desde la terraza el desnivel es 1,13 m, así que mide 14,1 m más un descanso de 1,5 m (los 12,5 m del primer cálculo eran para 1 m justo). Se sigue entrando de los autos y de la casa sin escalones.
     - Un metro más abajo, solo la terraza: se sacan 93 m³ más de cerro (hoy 357) y el corte detrás del quincho sube de 2,2 a 3,2 m. Entre la casa y el quincho aparecen gradas o rampa.
+
+5. Lo dibujado: gradas de 1,20 m (siete alzadas de 16 cm, pisadas de 32) y, al lado, la rampa de 1,20 m en L: 6,60 m hacia el frente, descanso, y 7,53 m por detrás de la piscina, a 80 cm de su borde. Dos jardineras escalonadas y una fila de plantas. No topa el árbol delgado, que sigue por definir.
+6. Los autos dan la vuelta a unos 40 cm de la esquina del descanso (cálculo propio, con 5 m de radio). Es justo: revisarlo en terreno.
+7. Costo: gradas y rampa, $3,0 M (1,6 en materiales). Sin la escalera de fierro, y con la grava y la franja, el total sube cerca de $2 M. No incluye el fierro de los muretes, que sostienen hasta 1 m de tierra: lo define el calculista.
+8. La norma de rampas (OGUC 4.1.7) admite 8 % en tramos de hasta 9 m, según Modulor; el texto vigente no se leyó en la BCN.
 
 ## Lo que mostró el dibujo (V53 de prueba)
 1. Los autos y la terraza suben con la casa: se sigue entrando sin escalones. Se llega por una rampa de 7,5 m que sube 1,11 m (15 %).
 2. El cerro toca el piso a 5,2 m del fondo: ahí termina el radier. Los últimos 3,8 m van en el aire, sobre trece pilotes (ocho hasta las medidas de Franklin).
 3. Con talud de 45° se sacan 360 m³ en vez de 780.
-4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro es propuesta de Claude.
+4. La terraza pide baranda (desnivel de más de 1 m). La escalera al claro era propuesta de Claude; la reemplazaron las gradas y la rampa.
 5. Las ventanas de los dormitorios del frente quedan a cerca de 1,9 m del suelo. Ya no son salida de emergencia (Andrés), así que no hace falta peldaño afuera.
 6. La base del primer pilote queda a unos 60 cm del tronco del árbol gris (±1 m).
 7. **Costo con la lista de materiales** (25-dic, con mano de obra, sin imprevistos): cerca de $30 M más que la V52. Piso en alto $13 M, piscina $9,7 M, pasto y plantas $4 M, lucarnas $2 M, viga de fierro del living $1,5 M. La V52 no trae muro de contención en su lista; con el piso en alto ese muro también baja (tabla de arriba), así que los $13 M no son el costo neto.

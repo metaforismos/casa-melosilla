@@ -34,7 +34,7 @@ function deVano({ ext }, v, mat, hoja) {
   return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : 'puerta-enchapada';
 }
 export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
-const PISO = { cimiento: { partida: 'Fundación y radier' }, dado: { partida: 'Fundación y radier' }, maestra: 'viga-maestra', vigueta: 'vigueta-acero', tapa: 'fibrocemento-piso', pilote: 'pilote-acero', celosia: 'liston-celosia', malla: 'malla-celosia', baranda: 'acero-baranda', barrote: 'acero-baranda', peldano: 'acero-baranda', zanca: 'acero-baranda' };
+const PISO = { cimiento: { partida: 'Fundación y radier' }, dado: { partida: 'Fundación y radier' }, maestra: 'viga-maestra', vigueta: 'vigueta-acero', tapa: 'fibrocemento-piso', pilote: 'pilote-acero', celosia: 'liston-celosia', malla: 'malla-celosia', baranda: 'acero-baranda', barrote: 'acero-baranda', peldano: 'acero-baranda', zanca: 'acero-baranda', grada: 'hormigon-g20', rampa: 'hormigon-g20', murete: 'bloque-hormigon', jardinera: 'bloque-hormigon', tierra: { nombre: 'Tierra del corte' }, pasamanos: 'acero-baranda' };
 const LUCARNA = { vidrio: 'vidrio-lucarna', blanco: 'base-lucarna', marco: 'forro-lucarna' }, PISCINA = { vaso: 'piscina-revestimiento', agua: { partida: 'Piscina' }, terraza: 'borde-piscina' };
 /** Desde aquí hacia el frente el piso va en el aire, sobre losa colaborante (V53). */
 const enElAire = (m, p) => !!m.pilotes && p?.[1] > m.pilotes.desde;
@@ -52,6 +52,8 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.afuera) return AFUERA[de.afuera];
   if (de.quincho) return QUINCHO[mat] ?? 'bloque-hormigon';
   if (de.piso) return PISO[de.piso];
+  if (de.franja) return 'hormigon-g20';
+  if (mat === 'autos' && m.franja) return 'grava-autos';
   if (de.lucarna) return LUCARNA[mat];
   if (de.piscina) return PISCINA[mat];
   if (de.jardin === 'pasto-rollo') return enPasto(m, p[0], p[1]) ? de.jardin : undefined;

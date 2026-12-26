@@ -1,7 +1,7 @@
 // El lugar en el 3D, según las fotos que tomó Andrés el 23-dic-2026: hojarasca, bosque nativo cerrado que sube por el cerro y el árbol frente al living.
 // Las fotos no se publican. Todo se dibuja aquí con sus colores y proporciones, siempre igual (sin azar entre una visita y otra).
 import * as THREE from 'three';
-import { altoTerreno, areaPasto, enPasto, plantasDe, centroFuego, dentroDe, seQueda } from './geometria.js';
+import { altoTerreno, areaPasto, enPasto, matasDe, centroFuego, dentroDe, seQueda } from './geometria.js';
 
 const azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -333,7 +333,7 @@ diffuseColor.rgb *= tierra * mix( mix( 1., .5, smoothstep( -4., -13., vSitio.z )
   }
   /** Fila de matas verdes frente a los listones (agapantos): hojas largas que se doblan y, en algunas, la flor. */
   function macizos(m, nivel) {
-    const r = azar(61), { x: [x0, x1], y: fila, cada, alto } = m.plantas, matas = plantasDe(m), arma = (flor) => {
+    const r = azar(61), { x: [x0, x1], y: fila, cada, alto } = m.plantas, matas = matasDe(m), arma = (flor) => {
       const p = [], no = [], co = [], tri = (a, b, c, q, s) => { for (const [v, k] of [[a, q], [b, q], [c, s]]) { p.push(...v); no.push(0, 1, 0); co.push(...k); } };
       for (let i = 0; i < 46; i++) {
         const u = r() * 6.283, h = alto * (0.6 + r() * 0.4), sale = 0.12 + r() * 0.2, w = 0.011 + r() * 0.005, k = 0.7 + r() * 0.5, [cx, cz] = [Math.cos(u), Math.sin(u)], b = 0.05 * r();
@@ -346,7 +346,7 @@ diffuseColor.rgb *= tierra * mix( mix( 1., .5, smoothstep( -4., -13., vSitio.z )
       }
       const g = new THREE.BufferGeometry(); for (const [k, l] of [['position', p], ['normal', no], ['color', co]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, 3)); return g;
     };
-    return [0, 1].map((flor) => { const l = matas.filter((_, i) => (i % 3 === 1) === !!flor), q = new THREE.InstancedMesh(arma(flor), brizna, l.length); l.forEach(([x, y], i) => { const s = 0.88 + r() * 0.24; q.setMatrixAt(i, k4.compose(V(x, nivel(y, x), y), giro.setFromAxisAngle(EJE, r() * 6.283), V(s, s, s))); q.setColorAt(i, tinte.setRGB(1, 1, 1)); }); q.castShadow = q.receiveShadow = true; q.raycast = nada; return q; });
+    return [0, 1].map((flor) => { const l = matas.filter((_, i) => (i % 3 === 1) === !!flor), q = new THREE.InstancedMesh(arma(flor), brizna, l.length); l.forEach(([x, y, z], i) => { const s = 0.88 + r() * 0.24; q.setMatrixAt(i, k4.compose(V(x, z ?? nivel(y, x), y), giro.setFromAxisAngle(EJE, r() * 6.283), V(s, s, s))); q.setColorAt(i, tinte.setRGB(1, 1, 1)); }); q.castShadow = q.receiveShadow = true; q.raycast = nada; return q; });
   }
   /** Ramas secas en el suelo del claro. */
   function ramasCaidas(m, nivel) {

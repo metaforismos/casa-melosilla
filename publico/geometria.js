@@ -124,10 +124,15 @@ export const desnivel = ({ rect: [, b, , d], baja = 0 }, y) => (baja ? -baja * M
 /** Tierra que se pone bajo los autos y su rampa cuando la casa va en alto: 30 cm parejos alrededor y después un talud de 45°. */
 const relleno = (e, x, y) => { const [a, b, c, d] = e.rect; return desnivel(e, y) - Math.max(0, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) - 0.3); };
 
+/** Cuánto cambia el nivel de una pieza en ese punto: una rampa sube o baja pareja a lo largo de un eje (0, x; 1, y). */
+export const caida = ({ cae }, x, y) => (cae ? (cae.dz * ((cae.eje ? y : x) - cae.de)) / (cae.a - cae.de) : 0);
+/** Nivel de la rampa al pasto en ese punto, o nada si no pasa por ahí. */
+export const enRampa = (m, x, y) => { const t = m.rampa?.tramos.find(({ rect: [a, b, c, d] }) => x >= a && x <= c && y >= b && y <= d); return t && t.z + caida(t, x, y); };
+
 /** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, la viga maestra sobre ellos, las viguetas encima, la tapa que cierra el aislante por debajo, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
 export function piezasPiso(m) {
   const { pilotes: p, baranda: q, escalera: s } = m, base = -m.alturas.losa, l = [], suelo0 = (y) => altoTerreno(m, y) + base;
-  const pieza = (es, r, z0, z1, mat = 'marco', r1 = r) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es });
+  const pieza = (es, r, z0, z1, mat = 'marco', r1 = r, mas) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es, ...mas });
   if (p) {
     const [x0, x1] = p.largo, k = p.lado / 2, [ma, mh] = p.maestra, [va, vh] = p.vigueta, n = Math.ceil((x1 - x0) / p.cada - 1e-9), suelo = (y) => altoTerreno(m, y) + base;
     pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
@@ -154,12 +159,28 @@ export function piezasPiso(m) {
   }
   if (s) {
     const { rect: [a, b, c, d], peldanos: n } = s, suelo = altoTerreno(m, d) + base, alto = (-0.02 - suelo) / n, paso = (d - b) / (n - 1), y = (i) => b + i * paso;
-    for (let i = 0; i < n - 1; i++) pieza('peldano', [a, y(i), c, y(i + 1) + 0.02], -0.02 - alto * (i + 1) - 0.04, -0.02 - alto * (i + 1), 'terraza');
-    for (const x of [a, c - 0.05]) pieza('zanca', [x, d - 0.2, x + 0.05, d], suelo, -0.02 - alto - 0.04, 'marco', [x, b, x + 0.05, b + 0.2]);
-    for (const x of [a, c - 0.04]) { // pasamanos inclinado, con un poste abajo
+    if (s.macizas) for (let i = 0; i < n - 1; i++) pieza('grada', [a, y(i), c, y(i + 1)], suelo - 0.2, -0.02 - alto * (i + 1), 'patio');
+    else for (let i = 0; i < n - 1; i++) pieza('peldano', [a, y(i), c, y(i + 1) + 0.02], -0.02 - alto * (i + 1) - 0.04, -0.02 - alto * (i + 1), 'terraza');
+    if (!s.macizas) for (const x of [a, c - 0.05]) pieza('zanca', [x, d - 0.2, x + 0.05, d], suelo, -0.02 - alto - 0.04, 'marco', [x, b, x + 0.05, b + 0.2]);
+    for (const x of s.macizas ? [a] : [a, c - 0.04]) { // pasamanos inclinado, con un poste abajo; las gradas de hormigón se apoyan en la rampa por el otro lado
       pieza('baranda', [x, d - 0.06, x + 0.04, d], suelo + 0.9, q.alto, 'marco', [x, b, x + 0.04, b + 0.06]); pieza('baranda', [x, d - 0.04, x + 0.04, d], suelo, suelo + 0.93);
       for (let i = 0; i < n - 1; i++) for (const f of [0.25, 0.75]) { const yy = y(i) + paso * f, t = (yy - b) / (d - b); pieza('barrote', [x + 0.014, yy - 0.006, x + 0.026, yy + 0.006], -0.02 - alto * (i + 1), q.alto + (suelo + 0.9 - q.alto) * t); }
     }
+  }
+  const hondo = base - (m.terreno?.piso ?? 0) - 0.2;
+  for (const { rect: r, z, cae, bordes, pasamanos } of m.rampa?.tramos ?? []) { // losa sobre muretes rellenos, con un borde que ataja las ruedas y doble pasamanos
+    const [a, b, c, d] = r, lado = (k, g) => ({ O: [a, b, a + g, d], E: [c - g, b, c, d], N: [a, b, c, b + g], S: [a, d - g, c, d] })[k];
+    pieza('murete', r, hondo, z - 0.1, 'bloque', r, cae && { cae: { ...cae, plano: true } }); pieza('rampa', r, z - 0.1, z, 'patio', r, { cae });
+    for (const k of bordes) pieza('rampa', lado(k, 0.08), z, z + 0.1, 'patio', undefined, { cae });
+    for (const k of pasamanos) {
+      const y = k === 'O' || k === 'E', [i, j] = y ? [1, 3] : [0, 2], q = lado(k, 0.06), largo = q[j] - q[i], n = Math.ceil(largo / 1.5); q[k === 'O' ? 0 : k === 'N' ? 1 : k === 'E' ? 2 : 3] += k === 'O' || k === 'N' ? 0.02 : -0.02; // sobre el borde, 2 cm adentro
+      for (const h of [0.7, 0.95]) pieza('pasamanos', q, z + h - 0.04, z + h, 'marco', q, { cae });
+      for (let v = 0; v <= n; v++) { const p = [...q]; p[i] = q[i] + ((largo - 0.04) * v) / n; p[j] = p[i] + 0.04; const e = z + caida({ cae }, p[0], p[1]); pieza('pasamanos', p, e, e + 0.92); }
+    }
+  }
+  for (const { rect: [a, b, c, d], alto } of m.jardineras ?? []) if (alto !== undefined) {
+    for (const q of [[a, b, c, b + 0.1], [a, d - 0.1, c, d], [a, b + 0.1, a + 0.1, d - 0.1], [c - 0.1, b + 0.1, c, d - 0.1]]) pieza('jardinera', q, hondo, alto, 'bloque');
+    pieza('tierra', [a + 0.1, b + 0.1, c - 0.1, d - 0.1], hondo, alto - 0.06, 'cerco');
   }
   return l;
 }
@@ -170,6 +191,11 @@ export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ..
 
 /** Dónde va cada mata de la fila frente a la casa (`plantas`). */
 export const plantasDe = ({ plantas: { x: [a, b], y, cada } }) => { const n = Math.round((b - a) / cada); return Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, y]); };
+/** Todas las matas: las de esa fila y las de las jardineras, `[x, y]` o `[x, y, z]` si van en alto. */
+export const matasDe = (m) => [...plantasDe(m), ...(m.jardineras ?? []).flatMap(({ rect: [a, b, c, d], alto, cada }) => {
+  const h = c - a > d - b, [p, q] = h ? [a, c] : [b, d], n = Math.floor((q - p - 0.5) / cada), u = (p + q - n * cada) / 2;
+  return Array.from({ length: n + 1 }, (_, i) => [...(h ? [u + i * cada, (b + d) / 2] : [(a + c) / 2, u + i * cada]), ...(alto === undefined ? [] : [alto - 0.06])]);
+})];
 /** ¿Hay pasto en ese punto? Va en uno o más paños, porque la huella de los autos lo parte. */
 export const enPasto = (m, x, y) => !!m.pasto?.panos.some((b) => dentroDe(b, x, y));
 /** Metros cuadrados de pasto, sin la piscina ni su borde. */
@@ -350,6 +376,14 @@ function tramosCielo(m, { eje, pos }, dentro) {
   return out;
 }
 
+/** Silueta de una pieza inclinada: de lado se ve la pendiente; de frente, de lo más bajo a lo más alto; cortada, su nivel en el corte. */
+function siluetaInclinada({ r0: r, z0, z1, cae }, eje, pos) {
+  const deX = eje === 'x', [k, l] = deX ? [1, 3] : [0, 2], [i, j] = deX ? [0, 2] : [1, 3], en = (t) => (cae.dz * (t - cae.de)) / (cae.a - cae.de);
+  const puntas = (cae.eje === 1) === deX ? [en(r[k]), en(r[l])] : null, hondo = pos === undefined ? [en(r[i]), en(r[j])] : [en(pos)];
+  const [u, v] = puntas ?? [Math.max(...hondo), Math.max(...hondo)], [p, q] = cae.plano ? [0, 0] : puntas ?? [Math.min(...hondo), Math.min(...hondo)];
+  return [[r[k], z0 + p], [r[l], z0 + q], [r[l], z1 + v], [r[k], z1 + u]];
+}
+
 /**
  * Proyecta la casa desde un plano vertical. Con el plano fuera de la casa es una fachada; dentro, un corte.
  * vista = { eje: 'x'|'y', pos, hacia: 1|-1, recorte?: [ini, fin] }
@@ -430,10 +464,10 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'losa-cortada', pts: P([[l0, z(l0) - losa + 0.02], [l1, z(l1) - losa + 0.02], [l1, z(l1)], [l0, z(l0)]]) });
     else if (e.tipo === 'terraza' && enAlto) lejos.push({ clase: 'zocalo', hondo: cerca, pts: rectP(l0, l1, -losa, -0.02) });
   }
-  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho', cae, es } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
-    const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
+    const pieza = { clase: 'mueble', mat, tipo, es, hondo: Math.max(cerca, 0), pts: P(cae ? siluetaInclinada({ r0, z0, z1, cae }, eje, cerca < 0 ? pos : undefined) : [[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
     if (cerca < 0) cortado.push({ ...pieza, clase: 'mueble cortado-mueble' }); else lejos.push(pieza);
   }
 
