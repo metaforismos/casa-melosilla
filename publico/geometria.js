@@ -223,6 +223,33 @@ export function vigaApoyo(m) {
   return { ...q, z0: z1 - q.alto, z1, largo: q.x[1] - q.x[0] };
 }
 
+/**
+ * Guardapolvos (V53 de prueba): `[{ rect, l, puerta? }]`, donde el piso de una pieza topa con un muro. Los baños no llevan: su cerámica baja hasta el piso.
+ * Tampoco detrás de los clósets ni de los muebles de cocina. En una puerta escondida sigue por la cara a ras del muro, pegado a la hoja (`puerta`, el vano).
+ */
+export function guardapolvos(m) {
+  if (!m.interior?.guardapolvo) return [];
+  const [g] = m.interior.guardapolvo, en = ([a, b, c, d], x, y) => x > a && x < c && y > b && y < d, PILASTRA = 0.07, l = [];
+  const piezas = m.recintos.filter((r) => !m.interior.lisos.includes(r.id)).flatMap((r) => r.rects), fijos = m.muebles.filter((q) => q.obra || q.tipo === 'meson').map((q) => q.rect);
+  const muros = m.muros.filter((w) => !w.base).map((w) => { const t = tramo(w), k = t.esp / 2; return { t, rect: t.h ? [t.ini, t.fijo - k, t.fin, t.fijo + k] : [t.fijo - k, t.ini, t.fijo + k, t.fin], vanos: w.vanos.filter((v) => v.tipo !== 'ventana').map((v) => ({ v, de: v.de - (v.oculta ? 0 : PILASTRA), a: v.a + (v.oculta ? 0 : PILASTRA) })) }; });
+  const libre = (x, y) => piezas.some((r) => en(r, x, y)) && !muros.some((w) => en(w.rect, x, y)), marcas = (i) => [...new Set([...piezas, ...fijos, ...muros.map((w) => w.rect)].flatMap((r) => [r[i], r[i + 2]]).concat(muros.filter((w) => w.t.h === !i).flatMap((w) => w.vanos.flatMap((q) => [q.de, q.a]))).map((x) => +x.toFixed(4)))].sort((p, q) => p - q);
+  for (const enX of [true, false]) { // los bordes que corren a lo largo de x y los que corren a lo largo de y
+    const largo = marcas(enX ? 0 : 1), P = (u, f) => (enX ? [u, f] : [f, u]);
+    for (const f of marcas(enX ? 1 : 0)) for (const s of [1, -1]) { // `s`: hacia dónde queda la pieza
+      let antes = null;
+      for (let i = 1; i < largo.length; i++) {
+        const [p, q] = [largo[i - 1], largo[i]], u = (p + q) / 2, borde = libre(...P(u, f + s * 0.002)) && !libre(...P(u, f - s * 0.002)) && !fijos.some((r) => en(r, ...P(u, f + s * 0.1)));
+        const vano = borde && muros.filter((w) => w.t.h === enX && Math.abs(f - w.t.fijo - (s * w.t.esp) / 2) < 0.001).flatMap((w) => w.vanos).find((x) => u > x.de && u < x.a)?.v, puerta = vano?.oculta && vano.cara === s ? vano : undefined;
+        if (!borde || (vano && !puerta)) { antes = null; continue; }
+        if (antes && antes.puerta === puerta) antes.a = q; else l.push(antes = { enX, f, s, de: p, a: q, puerta });
+      }
+    }
+  }
+  return l.map(({ enX, f, s, de, a, puerta }) => {
+    const P = (u, k) => (enX ? [u, f + s * k] : [f + s * k, u]), sale = (u) => (!puerta && libre(...P(u, 0.002)) && libre(...P(u, -0.002)) ? g : 0), u0 = de + (puerta ? 0.004 : -sale(de - 0.002)), u1 = a + (puerta ? -0.004 : sale(a + 0.002)), [k0, k1] = [Math.min(f, f + s * g), Math.max(f, f + s * g)]; // en una esquina que sobresale, los dos tramos se cruzan
+    return { rect: enX ? [u0, k0, u1, k1] : [k0, u0, k1, u1], l: a - de, ...(puerta ? { puerta } : {}) };
+  });
+}
 /** Borde de arriba de un vano: recto, o inclinado si trae `dintelA` (el alto en su extremo `a`). */
 export const altoVano = (v, l) => v.dintel + ((v.dintelA ?? v.dintel) - v.dintel) * ((l - v.de) / (v.a - v.de));
 /** Ventana alta: queda sobre las otras y no se ve en el corte de la planta. */
@@ -269,6 +296,9 @@ export function cajas(q) {
         return x ? caja(a + u, p, 0.48, a + v, s, 0.84, 'textil') : caja(p, b + u, 0.48, s, b + v, 0.84, 'textil');
       })];
     }
+    case 'piano': return [borde(q.espalda, 0.38, 0, 1.22, 'madera'), caja(a, b, 0.56, c, d, 0.76, 'madera')]; // de muro: la caja atrás y el teclado hacia uno
+    case 'banqueta': return [caja(a, b, 0.42, c, d, 0.5, 'tapiz'), ...[[a, b], [c - 0.04, b], [a, d - 0.04], [c - 0.04, d - 0.04]].map(([x, y]) => caja(x, y, 0, x + 0.04, y + 0.04, 0.42, 'madera'))];
+    case 'guitarra': return [caja(a, b, 0.12, c, d, 0.62, 'madera'), caja((a + c) / 2 - 0.03, (b + d) / 2 - 0.03, 0.62, (a + c) / 2 + 0.03, (b + d) / 2 + 0.03, 1.12, 'madera')]; // en su atril
     case 'closet': return [q.obra ? caja(a, b, 0, c, d, q.alto, 'blanco') : caja(a, b, 0, c, d, 2.3, 'madera')]; // `obra`: entre muros y hasta el cielo
     case 'velador': return [caja(a, b, 0, c, d, 0.5, 'madera')];
     case 'repisa': return [caja(a, b, 0, c, d, 0.56, 'loza')]; // a la altura del borde de la tina

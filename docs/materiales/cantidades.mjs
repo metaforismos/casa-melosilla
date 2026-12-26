@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { altoMuro, area, areaPasto, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, matasDe, piezasPiso, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
+import { guardapolvos, altoMuro, area, areaPasto, costanerasDe, esAlta, fmt, fondoCasa, franjasDe, largoCasa, matasDe, piezasPiso, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -245,7 +245,9 @@ export function lista(m) {
   r('frague-cafe', 'Fragüe café', 'Piso de la casa: uno blanco marcaría cada tabla', seco, 5, PLANO, { pegado: seco });
   r('frague', 'Fragüe blanco', 'Cerámicas y los demás pisos', humedo + ceramica, 5, PLANO);
   r('impermeabilizante', 'Impermeabilizante', 'Muros de ducha y tina, y piso de los baños', (dDucha + dTina) * 2.1 + banos, 5, CALC);
-  r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
+  const gp = guardapolvos(m).reduce((s, q) => s + q.l, 0); // V53: contado tramo por tramo
+  if (gp) r('guardapolvo-blanco', 'Guardapolvo', 'Toda la casa menos los baños, que llevan cerámica hasta el piso. Sigue por las puertas escondidas', gp, 8, PLANO);
+  else r('guardapolvo', 'Guardapolvo', 'Orilla de todas las piezas', k.zocalo, 8, CALC);
   const banosLisos = paredes && !entero ? paredes.liso - (dDucha + dTina) * 2.1 : 0; // la pared de los baños, sin la cerámica
   const pintaMuro = paredes ? paredes.m2 + banosLisos : k.muros + k.tabiques * 2 - ceramica, cielos = k.inclinado + k.plano; // con tablas, solo se empastan el cielo y los baños
   r('pasta-muro', 'Pasta de muro', entero ? 'Cielos: las paredes van con tabla o cerámica' : paredes ? 'Cielos y paredes de los baños' : m.interior ? 'Cielos: las paredes van con tabla' : 'Muros y cielos', paredes ? cielos + banosLisos : m.interior ? cielos : pintaMuro + cielos, 5, PLANO);
@@ -253,6 +255,7 @@ export function lista(m) {
   r('pintura-cielo', 'Pintura de cielo', 'Dos manos', k.inclinado + k.plano, 5, PLANO);
   r('pintura-puertas', 'Esmalte para puertas', 'Galones', 2, 0, EST);
   mo('mo-porcelanato', 'Poner pisos y cerámicas', '', pisos + ceramica, PLANO);
+  if (gp) mo('mo-guardapolvo', 'Poner los guardapolvos', '', gp, EST);
   mo('mo-pintura', 'Empastar y pintar', 'Muros y cielos', pintaMuro + k.inclinado + k.plano, PLANO);
   if (paredes) {
     abre('tablas', 'casa', 'Paredes de tabla blanca', { pie: 'Van sobre el yeso-cartón, que queda por el fuego y el ruido. Van en toda la casa menos los baños, la cerámica, el interior de los clósets y detrás de los muebles de cocina. Las puertas de los clósets están en su partida.' });

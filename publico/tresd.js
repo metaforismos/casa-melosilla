@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -192,7 +192,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   const sitio = lugar();
   let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
   let dia = null; // la luz de un momento, si está puesta
-  let fijos = [], hojas = [], armarios = []; // lo que frena el paso, las hojas de puerta que se abren al acercarse y los módulos de clóset que se abren al tocarlos
+  let zocalos = [], fijos = [], hojas = [], armarios = []; // lo que frena el paso, las hojas de puerta que se abren al acercarse y los módulos de clóset que se abren al tocarlos
   let amplio = 0; // lente para mirar de cerca un clóset abierto
 
   /* ---------- Moverse ----------
@@ -571,6 +571,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       en = new THREE.Group();
       E(v.de + junta, v.a - junta, f - q * 0.014, f, 0.008, v.dintel - 0.003, M.pared);
       E(v.de + 0.001, v.a - 0.001, atras, f - q * 0.014, 0.008, v.dintel, M.blanco);
+      if (zocalos.some((z) => z.puerta === v)) { const [grueso, alto] = modelo.interior.guardapolvo; E(v.de + junta, v.a - junta, f, f + q * grueso, 0.008, alto, M.blanco); }
       const l = v.bisagra === 'a' ? v.de + 0.07 : v.a - 0.07;
       for (const [a, k] of [[f, q], [atras, -q]]) for (const [r, d0, d1] of [[0.009, 0, 0.016], [0.02, 0.014, 0.034]]) {
         const pomo = malla(new THREE.CylinderGeometry(r, r, d1 - d0, 28), M.pomo), a0 = t.fijo + a + (k * (d0 + d1)) / 2;
@@ -770,7 +771,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     piso(m.cuerpos.map((c) => c.rect), elegido ?? M.piso, 0);
     for (const q of m.recintos) if (q.piso) piso(q.rects, m.interior && q.piso === 'humedo' ? M.banoPiso : (q.piso !== 'humedo' && elegido) || M[q.piso], 0.004);
     if (m.interior && M.pared.userData.paso !== m.interior.tabla) { M.pared.map?.dispose(); M.pared.normalMap?.dispose(); M.pared.map = tablaPintada(m.interior.tabla); M.pared.normalMap = M.pared.map.userData.relieve; M.pared.userData.paso = m.interior.tabla; M.pared.needsUpdate = true; }
-    const pared = m.interior ? M.pared : M.blanco;
+    const pared = m.interior ? M.pared : M.blanco; zocalos = guardapolvos(m);
     const piel = m.revestimiento === 'zinc' ? M.zinc : M.tabla;
     for (const w of m.muros) {
       const e = w.esp / 2;
@@ -782,6 +783,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     }
     if (m.interior) for (const c of lisos(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.blanco, false));
+    const orilla = zocalos.filter((q) => !q.puerta); if (orilla.length) de({ guardapolvo: true }, () => casa.add(bloques(orilla.map((q) => ({ r0: q.rect, r1: q.rect, z0: 0, z1: m.interior.guardapolvo[1] })), 'blanco')));
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) de({ mueble: q }, () => { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(mueble(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); });
     if (m.quincho) for (const q of partesQuincho(m.quincho)) de({ quincho: true }, () => casa.add(bloque(q)));

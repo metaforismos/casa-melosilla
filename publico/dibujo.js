@@ -27,7 +27,7 @@ function mueblePlanta(q) {
   if (q.tipo === 'calefont') return linea(a, b, a, d, 'proyeccion') + linea(a, d, c, d, 'proyeccion') + linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo' && q.espalda === 'S') return linea(a, b, c, b, 'proyeccion');
   if (q.tipo === 'aereo') return linea(a, d, c, d, 'proyeccion') + linea(c, b, c, d, 'proyeccion'); // pasa por encima del corte
-  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
+  const mat = { cama: 'textil', closet: 'madera', despensa: 'madera', meson: 'madera', isla: 'madera', escritorio: 'madera', mesa: 'madera', banca: 'madera', velador: 'madera', recibidor: 'madera', bodega: 'madera', juguetero: 'madera', perchero: 'madera', piano: 'madera', guitarra: 'madera', banqueta: 'tapiz', divan: 'textil', sofa: 'tapiz', tv: 'oscuro', estufa: 'oscuro', encimera: 'oscuro', parrilla: 'oscuro' }[q.tipo] || 'loza';
   let s = rect(a, b, c, d, `mueble mat-${mat}`);
   if (q.tipo === 'cama') {
     const lx = q.espalda === 'O' || q.espalda === 'E', alla = q.espalda === 'E', w = (lx ? d - b : c - a) / q.plazas;
@@ -43,6 +43,7 @@ function mueblePlanta(q) {
   }
   if (q.tipo === 'alfombra') s = rect(a, b, c, d, 'mueble alfombra');
   if (q.tipo === 'divan') s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda];
+  if (q.tipo === 'piano') s += rect(...{ N: [a + 0.14, d - 0.22, c - 0.14, d - 0.05], S: [a + 0.14, b + 0.05, c - 0.14, b + 0.22], O: [c - 0.22, b + 0.14, c - 0.05, d - 0.14], E: [a + 0.05, b + 0.14, a + 0.22, d - 0.14] }[q.espalda], 'mueble mat-blanco'); // el teclado
   if (q.tipo === 'estufa' && q.ducto.muro) s += `<circle class="mueble mat-${q.ducto.color ?? 'oscuro'}" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".05"/>`;
   else if (q.tipo === 'estufa') s += `<circle class="mueble" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".06"/>`;
   if (q.tipo === 'lavamanos') s += `<circle class="mueble" cx="${n((a + c) / 2)}" cy="${n((b + d) / 2)}" r=".08"/>`;

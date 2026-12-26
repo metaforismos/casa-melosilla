@@ -629,5 +629,23 @@
   "tipo": "estimado",
   "fecha": "2026-12-25",
   "nota": "Cálculo propio: unos nueve días de cuadrilla. No se encontró una tarifa chilena publicada para pasto natural"
+ },
+ {
+  "id": "guardapolvo-blanco",
+  "igual_a": "guardapolvo-pino"
+ },
+ {
+  "id": "mo-guardapolvo",
+  "producto": "Poner guardapolvo",
+  "formato": "1 m",
+  "precio": 2500,
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-26",
+  "nota": "Cálculo propio, sin cotizar. Incluye cortes a 45°, adhesivo y clavos"
  }
 ]

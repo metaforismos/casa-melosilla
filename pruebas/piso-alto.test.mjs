@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { aLaObra, altoCieloRaso, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, matasDe, piezasAfuera, piezasPiso, plantasDe, proyectar, techos, vigaApoyo } from '../publico/geometria.js';
+import { guardapolvos, aLaObra, altoCieloRaso, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, matasDe, piezasAfuera, piezasPiso, plantasDe, proyectar, techos, vigaApoyo } from '../publico/geometria.js';
 import { corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { enElPiso, repartir } from '../publico/dia.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
@@ -116,6 +116,7 @@ for (const m of altas) {
     for (const r of ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3']) assert.ok(abren.some((v) => v.recinto === r), r);
     // La del frente de la suite es igual a la de Alicia (Andrés): paño fijo y una hoja al mismo lado.
     const [s, a] = ['Dormitorio principal', 'Dormitorio Alicia'].map((r) => m.muros.find((w) => w.ext === 'S').vanos.find((v) => v.recinto === r)), forma = (v) => [v.a - v.de, v.hoja.de - v.de, v.a - v.hoja.a, v.ante, v.dintel, v.hojas].map((k) => +k.toFixed(3)); assert.deepEqual(forma(s), forma(a));
+    const alta = m.muros.flatMap((w) => w.vanos).find((v) => v.recinto === 'Comedor, vidrio alto del costado'); assert.ok(alta.hojas === 1 && !alta.hoja && !alta.abre, 'la alta del comedor va en una sola hoja fija (Andrés)');
   });
 
   test(`${m.id}: dos lucarnas fijas dan luz al pasillo (Andrés), simétricas, con base contra el agua y sin nada que se les cruce`, () => {
@@ -161,8 +162,25 @@ for (const m of altas) {
     assert.ok(m.plantas.alto <= m.terreno.piso, 'no tapan las ventanas');
   });
 
-  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas y la del frente de la suite`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'jardineras', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E')); x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
+  test(`${m.id}: en el estudio va un piano de muro y una guitarra en vez del sofá cama (Andrés), sin topar la puerta ni tapar el interruptor`, () => {
+    const [a, b, c, d] = m.recintos.find((r) => r.id === 'estudio').rects[0], l = m.muebles.filter(({ rect: r }) => r[0] >= a && r[1] >= b && r[2] <= c && r[3] <= d), uno = (t) => l.find((q) => q.tipo === t).rect, topan = (p, q) => p[0] < q[2] && p[2] > q[0] && p[1] < q[3] && p[3] > q[1];
+    assert.deepEqual(l.map((q) => q.tipo).sort(), ['banqueta', 'escritorio', 'guitarra', 'piano', 'silla']); l.forEach((q, i) => l.slice(i + 1).forEach((r) => assert.ok(!topan(q.rect, r.rect), `${q.tipo} y ${r.tipo}`)));
+    const p = m.muros.find((w) => w.id === 'pasillo-cerro').vanos.find((v) => v.recinto === 'Estudio'), mando = m.electrico.interruptores.find((i) => i.manda.includes('estudio')).en, piano = uno('piano'), banca = uno('banqueta');
+    for (const q of l) assert.ok(!topan(q.rect, [p.de, d - (p.a - p.de), p.a, d]), `${q.tipo} topa con la puerta`);
+    assert.ok(mando[0] - piano[2] > 0.2 && d - piano[3] <= 0.06 && piano[3] < m.pilotes.desde, 'contra el muro del pasillo, sobre el suelo'); assert.ok(banca[3] < piano[1] && banca[1] - uno('escritorio')[3] > 1.1, 'paso entre la banqueta y el escritorio');
+  });
+
+  test(`${m.id}: hay guardapolvo en todas las piezas menos los baños, sin cruzar puertas ni pasos, y sigue por las puertas escondidas`, () => {
+    const l = guardapolvos(m), junto = (id) => l.filter(({ rect: [a, b, c, d] }) => m.recintos.find((r) => r.id === id).rects.some(([e, f, g, h]) => (a + c) / 2 > e && (a + c) / 2 < g && (b + d) / 2 > f && (b + d) / 2 < h));
+    for (const r of m.recintos) assert.equal(junto(r.id).length > 0, !m.interior.lisos.includes(r.id), r.id);
+    // El estudio a mano: su contorno menos la puerta, que ahí no va a ras.
+    assert.ok(Math.abs(junto('estudio').reduce((s, q) => s + q.l, 0) - (2 * (3.26 + 3) - 0.9)) < 0.01); const ocultas = m.muros.flatMap((w) => w.vanos).filter((v) => v.oculta); assert.equal(new Set(l.filter((q) => q.puerta).map((q) => q.puerta)).size, ocultas.length);
+    for (const w of m.muros) for (const v of w.vanos.filter((q) => q.tipo !== 'ventana')) { const f = w.de[0] === w.a[0] ? w.de[0] : w.de[1], enX = w.de[1] === w.a[1]; for (const q of l) if (!q.puerta) { const [p, s, n] = enX ? [q.rect[0], q.rect[2], (q.rect[1] + q.rect[3]) / 2] : [q.rect[1], q.rect[3], (q.rect[0] + q.rect[2]) / 2]; if (Math.abs(n - f) < w.esp / 2 + 0.03) assert.ok(s <= v.de + 0.001 || p >= v.a - 0.001, `${w.id}: cruza una puerta`); } }
+    assert.equal(guardapolvos(leer('v52')).length, 0);
+  });
+
+  test(`${m.id}: la casa es la V52: cambian el terreno, los accesos, lo que la sostiene, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas, la del frente de la suite y la alta del comedor, el estudio y los guardapolvos`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'pilotes', 'baranda', 'escalera', 'jardineras', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } if (v.recinto === 'Comedor, vidrio alto del costado') delete v.hojas; } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); delete x.interior.guardapolvo; x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E') && !['divan', 'piano', 'banqueta', 'guitarra'].includes(q.tipo)); for (const q of x.electrico.puntos) if (/estudio|guitarra/.test(q.para ?? '')) q.en = q.para = 0; x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });

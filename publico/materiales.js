@@ -3,7 +3,7 @@
 
 import { altoVano, enPasto, fmt, tramo } from './geometria.js';
 
-const SIN_PRECIO = { cama: 'Cama', velador: 'Velador', tv: 'TV', escritorio: 'Escritorio', silla: 'Silla', juguetero: 'Repisa de juguetes', alfombra: 'Alfombra', divan: 'Cama', torre: 'Lavadora y secadora', lavadora: 'Lavadora', congelador: 'Congelador', refrigerador: 'Refrigerador', mesa: 'Mesa', auto: 'Auto', sofa: 'Sofá', repisa: 'Repisa' };
+const SIN_PRECIO = { cama: 'Cama', velador: 'Velador', tv: 'TV', escritorio: 'Escritorio', silla: 'Silla', juguetero: 'Repisa de juguetes', alfombra: 'Alfombra', divan: 'Cama', piano: 'Piano', banqueta: 'Banqueta del piano', guitarra: 'Guitarra', torre: 'Lavadora y secadora', lavadora: 'Lavadora', congelador: 'Congelador', refrigerador: 'Refrigerador', mesa: 'Mesa', auto: 'Auto', sofa: 'Sofá', repisa: 'Repisa' };
 const dentro = ([a, b, c, d], [x, y], k = 0.02) => x > a - k && x < c + k && y > b - k && y < d + k;
 const recinto = (m, p) => m.recintos.find((r) => r.rects.some((q) => dentro(q, p)));
 
@@ -53,6 +53,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.quincho) return QUINCHO[mat] ?? 'bloque-hormigon';
   if (de.piso) return PISO[de.piso];
   if (de.franja) return 'hormigon-g20';
+  if (de.guardapolvo) return 'guardapolvo-blanco';
   if (mat === 'autos' && m.franja) return 'grava-autos';
   if (de.lucarna) return LUCARNA[mat];
   if (de.piscina) return PISCINA[mat];

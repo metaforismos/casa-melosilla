@@ -314,6 +314,30 @@ export function taller({ M, malla, caja }) {
     for (const [u, w, z0, z1, mat] of [[0.05, 0.3, 0.72, 1.66, M.tapiz], [L - 0.36, 0.3, 1.24, 1.66, M.textil]]) l.push(alza(rect(u, 0.024, u + w, 0.1, 0.035), z0, z1, mat, [], 0.012));
   };
 
+  // Piano de muro, de frente: la caja atrás, el teclado de 88 teclas hacia uno y los tres pedales.
+  const deUna = (formas, z0, z1, mat) => { const x = malla(new THREE.ExtrudeGeometry(formas.map((f) => new THREE.Shape(f.getPoints(2))), { depth: z1 - z0, bevelEnabled: false }), mat); x.rotation.x = Math.PI / 2; x.position.y = z1; return x; };
+  HACE.piano = (L, F, l) => {
+    const W = M.hoja, e = 0.045, t = 0.14, w = (L - 2 * t) / 52, v1 = F - 0.05, blancas = Array.from({ length: 52 }, (_, i) => i);
+    for (const u of [0, L - e]) l.push(caja(u, 0, 0, u + e, 0.36, 1.195, W), caja(u, 0.36, 0.56, u + e, F, 0.75, W), caja(u, 0.36, 0, u + e, F - 0.02, 0.05, W), caja(u, F - 0.08, 0.05, u + e, F - 0.03, 0.56, W));
+    l.push(caja(e, 0, 0.75, L - e, 0.32, 1.195, W), caja(e, 0, 0.05, L - e, 0.33, 0.56, W), caja(e, 0, 0, L - e, 0.3, 0.05, M.marco), alza(rect(0, 0, L, 0.385, 0.01), 1.195, 1.22, W, [], 0.004));
+    l.push(caja(e, 0.3, 0.56, L - e, F - 0.02, 0.64, W), caja(e, v1, 0.64, L - e, F - 0.02, 0.672, W), caja(e, 0.3, 0.64, L - e, 0.4, 0.75, W), ...[[e, t], [L - t, L - e]].map(([a, b]) => caja(a, 0.4, 0.64, b, v1, 0.69, W)), caja(t, 0.4, 0.64, L - t, v1, 0.66, M.marco));
+    l.push(deUna(blancas.map((i) => rect(t + i * w + 0.0007, 0.4, t + (i + 1) * w - 0.0007, v1, 0.001)), 0.66, 0.68, M.loza), deUna(blancas.filter((i) => i < 51 && 'ACDFG'.includes('ABCDEFG'[i % 7])).map((i) => rect(t + (i + 1) * w - 0.0055, 0.4, t + (i + 1) * w + 0.0055, v1 - 0.055, 0.001)), 0.68, 0.692, M.marco));
+    l.push(caja(L / 2 - 0.38, 0.32, 0.8, L / 2 + 0.38, 0.352, 0.812, W), caja(L / 2 - 0.38, 0.32, 0.812, L / 2 + 0.38, 0.33, 1.06, W), ...[-0.225, 0.005].map((u) => caja(L / 2 + u, 0.33, 0.812, L / 2 + u + 0.22, 0.333, 1.11, M.loza))); // atril con una partitura
+    for (const u of [-0.09, 0, 0.09]) l.push(alza(rect(L / 2 + u - 0.012, 0.32, L / 2 + u + 0.012, 0.43, 0.012), 0.035, 0.045, M.cromo));
+  };
+  HACE.banqueta = (L, F, l) => { l.push(alza(rect(0, 0, L, F, 0.02), 0.43, 0.5, M.marco, [], 0.012), caja(0.01, 0.01, 0.37, L - 0.01, F - 0.01, 0.43, M.hoja), ...[[0.01, 0.01], [L - 0.055, 0.01], [0.01, F - 0.055], [L - 0.055, F - 0.055]].map(([u, v]) => caja(u, v, 0, u + 0.045, v + 0.045, 0.37, M.hoja))); };
+  // Guitarra acústica en su atril, apenas echada hacia atrás.
+  HACE.guitarra = (L, F, l) => {
+    const g = new THREE.Group(), s = new THREE.Shape(), medio = [[0.12, 0, 0.185, 0.06, 0.185, 0.14], [0.185, 0.21, 0.1175, 0.23, 0.1175, 0.295], [0.1175, 0.34, 0.14, 0.35, 0.14, 0.4], [0.14, 0.46, 0.09, 0.49, 0, 0.49]];
+    s.moveTo(0, 0); let p = [0, 0]; for (const k of medio) { s.bezierCurveTo(...k); } for (const k of [...medio].reverse()) { const i = medio.indexOf(k); p = i ? medio[i - 1].slice(4) : [0, 0]; s.bezierCurveTo(-k[2], k[3], -k[0], k[1], -p[0], p[1]); }
+    const plancha = (v0, v1, mat, k = 1) => { const x = malla(new THREE.ExtrudeGeometry(s, { depth: v1 - v0, bevelEnabled: false, curveSegments: 20 }), mat); x.scale.set(k, k, 1); x.position.set(0, (1 - k) * 0.24, v0); return x; }, disco = (z, r, v, mat) => { const x = malla(new THREE.CylinderGeometry(r, r, 0.002, 40), mat); x.rotation.x = Math.PI / 2; x.position.set(0, z, v); return x; };
+    g.add(plancha(0, 0.092, M.hoja), plancha(0.092, 0.095, M.mueble, 0.985), disco(0.33, 0.054, 0.0955, M.hoja), disco(0.33, 0.044, 0.0965, M.marco), caja(-0.085, 0.095, 0.125, 0.085, 0.104, 0.15, M.hoja), caja(-0.027, 0.07, 0.38, 0.027, 0.1, 0.82, M.hoja), caja(-0.027, 0.1, 0.375, 0.027, 0.105, 0.82, M.marco), caja(-0.036, 0.075, 0.82, 0.036, 0.095, 1, M.hoja));
+    for (const z of [0.86, 0.905, 0.95]) for (const u of [-0.054, 0.036]) g.add(caja(u, 0.08, z, u + 0.018, 0.09, z + 0.014, M.loza));
+    for (let i = 0; i < 6; i++) g.add(caja(-0.0215 + i * 0.0086 - 0.0005, 0.1065, 0.14, -0.0215 + i * 0.0086 + 0.0005, 0.1075, 0.83, M.acero));
+    g.position.set(L / 2, 0.13, 0.16); g.rotation.x = -0.14; l.push(g);
+    const c = L / 2; l.push(cano([[c, 0.02, 0.01], [c, 0.09, 0.5]], 0.008, M.marco), ...[-1, 1].flatMap((k) => [cano([[c + k * 0.15, F - 0.03, 0.01], [c + k * 0.1, 0.17, 0.12], [c, 0.09, 0.5]], 0.008, M.marco), cano([[c + k * 0.1, 0.15, 0.12], [c + k * 0.1, 0.3, 0.115], [c + k * 0.1, 0.31, 0.15]], 0.008, M.marco)]));
+  };
+
   return function enser(q, m) {
     const hace = m.interior && HACE[q.tipo]; if (!hace) return null;
     const lado = q.tipo === 'isla' ? 'S' : ['lavaplatos', 'encimera'].includes(q.tipo) ? espaldaDe(m.muebles.find((x) => x.tipo === 'meson' && dentro(q, x)) ?? q, m) : espaldaDe(q, m);
