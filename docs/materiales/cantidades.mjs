@@ -79,7 +79,7 @@ export function lista(m) {
   mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar', k.planta, PLANO);
   }
   function enElAire() {
-    const zapata = 2 * atras + 2 * k.largoFuera + (tz[2] - tz[0]), n = pil.x.length, toda = aire + tzAire, KGM = { viga: 22.3, pilote: 18 }, vigas = largoDePieza('viga'), pilotes = sosten.filter((q) => q.es === 'pilote').reduce((s, q) => s + q.z1 - q.z0, 0);
+    const zapata = 2 * atras + 2 * k.largoFuera + (tz[2] - tz[0]), n = pil.x.length, toda = aire + tzAire, KGM = { maestra: 12.9, vigueta: 11.7, pilote: 18 }, maestra = largoDePieza('maestra'), viguetas = largoDePieza('vigueta'), nv = sosten.filter((q) => q.es === 'vigueta').length, pilotes = sosten.filter((q) => q.es === 'pilote').reduce((s, q) => s + q.z1 - q.z0, 0);
     abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la parte de atrás de la casa (${Math.round(enSuelo)} m²), que se apoya en el cerro, y las bases de los pilotes. El radier de la terraza está en su partida. Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'Radier de 10 cm sobre cimiento, y una viga de fundación donde empieza la losa colaborante. Lo confirma el calculista con el estudio de suelo.' });
     r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo el radier, compactado por capas: 20 cm en lugar de la tierra del bosque. Lo confirma el estudio de suelo', enSuelo * RELLENO, 0, EST);
     r('emplantillado', 'Emplantillado', 'Hormigón pobre de 5 cm bajo los cimientos y las bases de los pilotes', (zapata + central) * 0.4 * 0.05 + n * 0.64 * 0.05, 0, EST);
@@ -95,20 +95,22 @@ export function lista(m) {
     r('anclaje', 'Pernos de anclaje', 'Sujetan los muros al cimiento y a la losa, uno cada 80 cm, y cuatro por pilote', Math.ceil(cimiento / 0.8) + 8 + n * 4, 5, CALC);
     mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar, con las bases de los pilotes', enSuelo + n * 0.64, PLANO);
 
-    const kgV = vigas * KGM.viga, kgP = (pilotes + n * 0.1) * KGM.pilote + n * 12;
-    abre('piso-aire', 'casa', 'Piso en el aire', { incluye: `Pilotes, vigas y losa colaborante bajo el frente de la casa (${Math.round(aire)} m²) y de la terraza (${Math.round(tzAire)} m²). Falta la mano de obra.`, pie: `Las medidas del fierro son supuestas: ${Math.round((kgV + kgP) / toda)} kilos por m². Las da el calculista: cada 10 kilos más por m² suman unos $4,6 millones, con su mano de obra.` });
+    const placas = nv * 3 + n * 4, kgV = maestra * KGM.maestra + viguetas * KGM.vigueta + placas, kgP = (pilotes + n * 0.1) * KGM.pilote + n * 12; // placas de unión: 3 kg por vigueta y 4 por pilote, supuesto
+    abre('piso-aire', 'casa', 'Piso en el aire', { incluye: `Pilotes, vigas y losa colaborante bajo el frente de la casa (${Math.round(aire)} m²) y de la terraza (${Math.round(tzAire)} m²). Falta la mano de obra.`, pie: `Medidas del fierro de Franklin: ${Math.round((kgV + kgP) / toda)} kilos por m². Cuántos pilotes van es cuenta de Claude. Lo confirma el calculista: cada 10 kilos más por m² suman unos $4,6 millones, con su mano de obra.` });
     r('pilote-acero', 'Pilotes de fierro', `${n}, de 15 × 15 cm, con su placa de apoyo`, kgP, 5, EST);
-    r('viga-acero', 'Vigas de fierro de 25 cm de alto', `${fmt(vigas)} m: una por el frente y ${pil.vigas.length} hacia el cerro, con sus placas y refuerzos`, kgV, 15, PLANO);
+    r('viga-maestra', 'Viga maestra IPE 140', `${fmt(maestra)} m, por el frente, sobre los pilotes`, maestra, 0, PLANO);
+    r('vigueta-acero', 'Viguetas de 150 × 50 × 4 mm', `${nv}, cada ${fmt(pil.cada)} m, hacia el cerro. Miden ${fmt(viguetas / nv)} m: sale una por barra`, nv, 0, PLANO);
+    r('placas-piso', 'Placas de unión', 'De las viguetas a la maestra y a la viga de fundación', placas, 5, EST);
     r('losa-colaborante', 'Plancha colaborante de 0,8 mm', 'Hace de molde y trabaja con el hormigón de encima', toda, 8, PLANO);
-    r('conector-losa', 'Pernos conectores', 'Soldados a las vigas, uno cada 30 cm: amarran la losa', Math.ceil(vigas / 0.3), 5, EST);
-    r('hormigon-losa', 'Hormigón G25', 'Losa de 11 cm: por las ondas de la plancha lleva unos 85 litros por m²', toda * 0.085, SOBRA.hormigon, CALC);
+    r('conector-losa', 'Pernos conectores', 'Soldados a las viguetas, uno cada 30 cm: amarran la losa', Math.ceil(viguetas / 0.3), 5, EST);
+    r('hormigon-losa', 'Hormigón G25', 'Losa de 6 cm sobre la cresta: con las ondas de la plancha lleva unos 95 litros por m²', toda * 0.095, SOBRA.hormigon, CALC);
     r('malla-losa', 'Malla electrosoldada', 'Dentro de la losa, contra las grietas', toda, 10, PLANO);
-    r('lana-piso', 'Lana mineral rígida, 10 cm', 'Dos capas bajo la losa de la casa: el piso en el aire es frío. La terraza no lleva', aire * 2, 5, PLANO);
-    r('anticorrosivo-piso', 'Anticorrosivo', 'Galones, dos manos en pilotes y vigas', Math.ceil((vigas * 0.92 + pilotes * 0.56) * 2 / 30), 0, CALC);
+    r('eps-piso', 'Plumavit con la forma de la plancha', 'Bajo la losa de la casa: el piso en el aire es frío. Se supone de 10 cm. La terraza no lleva', aire, 5, EST);
+    r('anticorrosivo-piso', 'Anticorrosivo', 'Galones, dos manos en pilotes y vigas', Math.ceil((maestra * 0.55 + viguetas * 0.4 + pilotes * 0.6) * 2 / 30), 0, CALC);
     mo('mo-acero', 'Fabricar y montar pilotes y vigas', 'Con la pintura', kgV + kgP, EST);
     mo('mo-plancha', 'Poner la plancha y los conectores', '', toda, PLANO);
     mo('mo-losa', 'Hormigonar la losa', '', toda, PLANO);
-    mo('mo-lana-piso', 'Poner la lana por debajo', 'Entre las vigas, sujeta con malla', aire, PLANO);
+    mo('mo-lana-piso', 'Poner el aislante por debajo', 'Entre las viguetas, sujeto con malla', aire, PLANO);
   }
 
   abre('sip', 'casa', 'Paneles SIP', { pie: 'Comprar con plan de corte: sin él se bota cerca de 40 % en vez de 15 %. Pedir el certificado de resistencia al fuego.' });

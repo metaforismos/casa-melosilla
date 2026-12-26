@@ -124,18 +124,18 @@ export const desnivel = ({ rect: [, b, , d], baja = 0 }, y) => (baja ? -baja * M
 /** Tierra que se pone bajo los autos y su rampa cuando la casa va en alto: 30 cm parejos alrededor y después un talud de 45°. */
 const relleno = (e, x, y) => { const [a, b, c, d] = e.rect; return desnivel(e, y) - Math.max(0, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) - 0.3); };
 
-/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, vigas, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
+/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, la viga maestra sobre ellos, las viguetas encima, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
 export function piezasPiso(m) {
   const { pilotes: p, baranda: q, escalera: s } = m, base = -m.alturas.losa, l = [], suelo0 = (y) => altoTerreno(m, y) + base;
   const pieza = (es, r, z0, z1, mat = 'marco', r1 = r) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es });
   if (p) {
-    const [x0, x1] = [p.x[0], p.x.at(-1)], k = p.lado / 2, [va, vh] = p.viga, suelo = (y) => altoTerreno(m, y) + base;
+    const [x0, x1] = p.largo, k = p.lado / 2, [ma, mh] = p.maestra, [va, vh] = p.vigueta, n = Math.ceil((x1 - x0) / p.cada - 1e-9), suelo = (y) => altoTerreno(m, y) + base;
     pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
-    pieza('viga', [x0 - k, p.y - va / 2, x1 + k, p.y + va / 2], base - vh, base);
-    for (const x of p.vigas ?? p.x) pieza('viga', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base);
+    pieza('maestra', [x0 - k, p.y - ma / 2, x1 + k, p.y + ma / 2], base - vh - mh, base - vh);
+    for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; pieza('vigueta', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base); }
     for (const x of p.x) {
       pieza('dado', [x - p.dado / 2, p.y - p.dado / 2, x + p.dado / 2, p.y + p.dado / 2], suelo(p.y) - 0.3, suelo(p.y) + 0.1, 'bloque');
-      pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh);
+      pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh - mh);
     }
   }
   if (p?.celosia) { // listones de madera que tapan los pilotes, con malla metálica por detrás; abajo siguen el suelo

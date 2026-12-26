@@ -16,20 +16,52 @@
   "nota": "Precio del catálogo de la tienda. Útil supuesto 0,86 m (910 mm menos traslape de 51 mm). La ficha declara 5,76 m2: no cuadra, confirmar. IVA supuesto incluido"
  },
  {
-  "id": "viga-acero",
-  "producto": "Viga Acero WF 250x22.3kg/m 12m",
-  "corto": "Viga WF 250 × 22 kg/m, 12 m",
+  "id": "viga-maestra",
+  "producto": "Viga Acero IPE 140 12m",
+  "corto": "Viga IPE 140, 12 m",
   "marca": "",
-  "formato": "barra 12 m (268 kg)",
-  "precio": 326490,
+  "formato": "barra de 12 m",
+  "precio": 188990,
   "iva_incluido": true,
-  "rinde": 267.6,
-  "unidad": "kg",
+  "rinde": 12,
+  "unidad": "m",
   "tienda": "Prodalam",
-  "url": "https://www.prodalam.cl/viga-acero-wf-250x22-3kg-m-12m/p",
+  "url": "https://www.prodalam.cl/viga-acero-ipe-140-12m/p",
   "tipo": "pagina",
   "fecha": "2026-12-25",
-  "nota": "Cerca de 10 × 25 cm. Peso teórico. Verificar sección y despacho de barra de 12 m. IVA supuesto incluido"
+  "nota": "Medida de Franklin. 14 cm de alto, 7,3 de ala, alma de 4,7 mm, 12,9 kg por metro, A36. IVA supuesto incluido"
+ },
+ {
+  "id": "vigueta-acero",
+  "producto": "Perfil Rectangular 150x50x4mm x6m",
+  "corto": "Tubo 150 × 50 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 101290,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Prodalam",
+  "url": "https://www.prodalam.cl/perfil-rectangular-150x50x4mm-x6m/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-25",
+  "nota": "Medida de Franklin. Una vigueta por barra: sobran unos 2,6 m de cada una. Con empalmes soldados serían 12 barras: lo decide quien calcule. IVA supuesto incluido"
+ },
+ {
+  "id": "placas-piso",
+  "producto": "Placas de acero para uniones",
+  "corto": "Placas de unión (estimado)",
+  "marca": "",
+  "formato": "1 kg",
+  "precio": 1600,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "kg",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-25",
+  "nota": "Al precio por kilo del tubo de los pilotes. 3 kg por vigueta y 4 por pilote, supuestos"
  },
  {
   "id": "pilote-acero",
@@ -45,7 +77,7 @@
   "url": "https://www.prodalam.cl/perfil-cuadrado-150x150x4mm-6m/p",
   "tipo": "pagina",
   "fecha": "2026-12-25",
-  "nota": "Es de 4 mm: no se encontró 5 mm publicado. Peso teórico 18 kg/m. El espesor lo define el calculista. IVA supuesto incluido"
+  "nota": "Medida de Franklin. Peso teórico 18 kg/m. IVA supuesto incluido"
  },
  {
   "id": "conector-losa",
@@ -108,8 +140,30 @@
   "igual_a": "malla-acma"
  },
  {
+  "id": "eps-piso",
+  "producto": "Plumavit de alta densidad cortado con la forma de la plancha colaborante",
+  "corto": "Plumavit a la forma, 10 cm (estimado)",
+  "marca": "",
+  "formato": "1 m²",
+  "precio": 12800,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-25",
+  "nota": "Lo pidió Franklin, sin espesor. Dos planchas de 5 cm de las del radier más 30 % por el corte, supuesto. Se quema: cotizarlo con retardante de llama"
+ },
+ {
   "id": "lana-piso",
-  "igual_a": "lana-rigida-50"
+  "igual_a": "lana-rigida-50",
+  "opcion_de": [
+   "eps-piso"
+  ],
+  "corto": "Lana mineral, dos capas de 5 cm: no se quema",
+  "formato": "paquete de 12 m², 6 m² en dos capas",
+  "rinde": 6
  },
  {
   "id": "anticorrosivo-piso",
@@ -117,7 +171,7 @@
  },
  {
   "id": "mo-lana-piso",
-  "producto": "Poner lana mineral bajo la losa, con la malla que la sujeta",
+  "producto": "Poner el aislante bajo la losa, con la malla que lo sujeta",
   "formato": "1 m2",
   "precio": 7000,
   "iva_incluido": false,
