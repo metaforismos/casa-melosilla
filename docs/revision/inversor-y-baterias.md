@@ -4,6 +4,8 @@ Pedido de Andrés: «Cotiza sistema fotovoltaico y pidele opinion a agentes expe
 
 Lo hicieron tres agentes de IA (precios, tamaño, norma) y la sesión comprobó los precios principales, volvió a correr el cálculo y leyó las citas que deciden. No reemplaza a un instalador autorizado por la SEC. **Nada de esto está en el plano ni en la lista de materiales.**
 
+**Actualización (27-dic): la luz es monofásica** (Andrés). Vale la columna de 8 kW. Se instala al principio de la obra, así que ya no aplica el argumento de tenerlo guardado (`../etapa-inicial.md`).
+
 ## Recomendación
 1. **No comprar equipos todavía.** Pedirle a Franklin que consiga el precio por escrito, sin pagar.
 2. **El empalme decide el inversor:** 8 kW si llega monofásica, 10 kW si llega trifásica. 15 kW, en ningún caso.
