@@ -74,22 +74,60 @@ export function piezasAfuera(m) {
 /** El muro de madera por partes: entero o, con `paso` (V53), lo que sigue después de la entrada al baño y lo que queda sobre ella. */
 export const trozosDivisor = ({ rect: [a, b, c, d], base, alto, paso: q }) => (q ? [{ rect: [a, q.a, c, d], z0: base, z1: alto }, { rect: [a, q.de, c, q.a], z0: q.dintel, z1: alto }] : [{ rect: [a, b, c, d], z0: base, z1: alto }]);
 /** Baño exterior (`banoAfuera`, V53): se entra por el `paso` del muro de madera a un recodo y la puerta queda adentro, en el tabique, para que no se vea desde la mesa. Este es ese tabique, con la forma de un muro de la casa. */
-export const tabiqueBano = ({ banoAfuera: q }) => (q ? [{ id: 't-bano-afuera', de: [q.rect[0], q.tabique + q.muro / 2], a: [q.rect[2] - q.muro, q.tabique + q.muro / 2], esp: q.muro, alto: q.alto, vanos: [{ tipo: 'puerta', de: q.puerta.de, a: q.puerta.a, dintel: q.puerta.dintel, bisagra: 'a', giro: -1, recinto: q.nombre }] }] : []);
+export const tabiqueBano = ({ banoAfuera: q, bodega }) => (q ? [{ id: 't-bano-afuera', de: [q.rect[0], q.tabique + q.muro / 2], a: [q.rect[2] - q.muro, q.tabique + q.muro / 2], esp: q.muro, alto: q.alto, vanos: [{ tipo: 'puerta', de: q.puerta.de, a: q.puerta.a, dintel: q.puerta.dintel, bisagra: 'a', giro: -1, recinto: q.nombre }] }, ...puertaBodega({ bodega, banoAfuera: q })] : []);
 /** Los muros de ese baño: tres de afuera, con la celosía hacia los autos, el tabique y la tapa. `es` dice qué cara es: fibrocemento por fuera, blanco en el baño y la misma madera del muro en el recodo. */
 export function piezasBano(m) {
   const q = m.banoAfuera; if (!q) return [];
   const { rect: [a, b, c, d], muro: g, alto, tabique: t, puerta: p, celosia: { de, a: hasta, z: [z0, z1] } } = q, l = [], pieza = (r, bajo, sobre, mat = 'fibro', es = 'muro') => l.push({ r0: r, r1: r, z0: bajo, z1: sobre, mat, tipo: 'bano', es }), S = -m.alturas.losa, k = 0.012, e = c - g;
   pieza([a, b, c, b + g], S, alto); pieza([a, d - g, c, d], S, alto);
-  for (const [r, u, v] of [[[e, b + g, c, de], S, alto], [[e, hasta, c, d - g], S, alto], [[e, de, c, hasta], S, z0], [[e, de, c, hasta], z1, alto]]) pieza(r, u, v);
+  const P = m.bodega?.puerta, corta = (r, u, v, ...o) => { if (!P) return pieza(r, u, v, ...o); const [x0, y0, x1, y1] = r; pieza([x0, y0, x1, P.de], u, v, ...o); pieza([x0, P.a, x1, y1], u, v, ...o); pieza([x0, P.de, x1, P.a], P.dintel, v, ...o); }; // con bodega, la puerta de ella va en este muro
+  corta([e, b + g, c, de], S, alto);
+  for (const [r, u, v] of [[[e, hasta, c, d - g], S, alto], [[e, de, c, hasta], S, z0], [[e, de, c, hasta], z1, alto]]) pieza(r, u, v);
   for (let i = 0, n = 5; i < n; i++) { const z = z0 + ((i + 0.3) * (z1 - z0)) / n; pieza([e + 0.01, de, c - 0.005, hasta], z, z + 0.014, 'marco', 'celosia'); }
   for (const [r, u, v] of [[[a, t, p.de, t + g], S, alto], [[p.a, t, e, t + g], S, alto], [[p.de, t, p.a, t + g], p.dintel, alto]]) pieza(r, u, v);
   pieza([a, t, e, d - g], alto - 0.06, alto - 0.005, 'blanco', 'tapa');
   pieza([a, b + g, e, d - g], -0.02, -0.008, 'terraza', 'piso');
-  pieza([a, b + g, e, b + g + k], 0, alto, 'divisor', 'madera'); pieza([e - k, b + g + k, e, t], 0, alto, 'divisor', 'madera'); pieza([p.a, t - k, e - k, t], 0, alto, 'divisor', 'madera'); pieza([a, t - k, p.de, t], 0, alto, 'divisor', 'madera'); pieza([p.de, t - k, p.a, t], p.dintel, alto, 'divisor', 'madera');
+  pieza([a, b + g, e, b + g + k], 0, alto, 'divisor', 'madera'); corta([e - k, b + g + k, e, t], 0, alto, 'divisor', 'madera'); pieza([p.a, t - k, e - k, t], 0, alto, 'divisor', 'madera'); pieza([a, t - k, p.de, t], 0, alto, 'divisor', 'madera'); pieza([p.de, t - k, p.a, t], p.dintel, alto, 'divisor', 'madera');
   const cielo = alto - 0.06; pieza([a, d - g - k, e, d - g], 0, cielo, 'blanco', 'forro'); pieza([a, t + g, a + k, d - g - k], 0, cielo, 'blanco', 'forro');
   for (const [u, v, x, y] of [[t + g, de, 0, cielo], [hasta, d - g - k, 0, cielo], [de, hasta, 0, z0], [de, hasta, z1, cielo]]) pieza([e - k, u, e, v], x, y, 'blanco', 'forro');
   return l;
 }
+/** Bodega (`bodega`, V56): sigue al baño exterior por detrás de los autos y comparte su muro; ahí va la puerta, que se abre desde el recodo. */
+const puertaBodega = ({ bodega: q, banoAfuera: o }) => (q ? [{ id: 't-bodega', de: [q.rect[0] + q.muro / 2, o.rect[1] + o.muro], a: [q.rect[0] + q.muro / 2, o.tabique], esp: q.muro, alto: q.alto, vanos: [{ tipo: 'puerta', ...q.puerta, bisagra: 'de', giro: 1, recinto: q.nombre }] }] : []);
+/** Sus tres muros propios, la tapa, el piso y los sacos de pellet sobre una tarima. */
+export function piezasBodega(m) {
+  const q = m.bodega; if (!q) return [];
+  const { rect: [a0, b, c, d], muro: g, alto, celosia: { de, a: hasta, z: [z0, z1] }, sacos: { rect: [u0, v0, u1, v1], capas } } = q, a = a0 + g, l = [], pieza = (r, bajo, sobre, mat = 'fibro', es = 'muro') => l.push({ r0: r, r1: r, z0: bajo, z1: sobre, mat, tipo: 'bano', es }), S = -m.alturas.losa, y = d - g;
+  pieza([a, b, c, b + g], S, alto); pieza([c - g, b + g, c, y], S, alto);
+  for (const [x0, x1, u, v] of [[a, de, S, alto], [hasta, c, S, alto], [de, hasta, S, z0], [de, hasta, z1, alto]]) pieza([x0, y, x1, d], u, v);
+  for (let i = 0, n = 5; i < n; i++) { const z = z0 + ((i + 0.3) * (z1 - z0)) / n; pieza([de, y + 0.01, hasta, d - 0.005], z, z + 0.014, 'marco', 'celosia'); }
+  pieza([a, b + g, c - g, y], alto - 0.06, alto - 0.005, 'fibro', 'tapa'); pieza([a, b + g, c - g, y], S, -0.008, 'bloque', 'firme');
+  pieza([u0, v0, u1, v1], 0, 0.1, 'madera', 'tarima');
+  const x = (u1 - u0) / 2, w = (v1 - v0) / 2, h = 0.12; for (let k = 0; k < capas; k++) for (const i of [0, 1]) for (const j of [0, 1]) pieza([u0 + i * x + 0.008, v0 + j * w + 0.008, u0 + (i + 1) * x - 0.008, v0 + (j + 1) * w - 0.008], 0.1 + k * h, 0.1 + (k + 1) * h - 0.008, 'textil', 'saco');
+  return l;
+}
+/** Clóset solar (`closetSolar`, V56): encierra el inversor y las baterías entre el muro del baño exterior y el final del muro de madera. `hojas` son sus puertas (`[de, a, bisagra]`), con la forma de un muro de la casa, y `poste` va entre las baterías y el inversor para no tapar ninguno. */
+export const puertasCloset = ({ closetSolar: q }) => {
+  if (!q) return [];
+  const { rect: [, b, c, d], muro: g, dintel, celosia } = q;
+  return [{ id: 't-closet-solar', de: [c - g / 2, b], a: [c - g / 2, d - g], esp: g, alto: q.alto, vanos: q.hojas.map(([de, a, bisagra]) => ({ tipo: 'puerta', de, a, dintel, bisagra, giro: 1, celosia, recinto: q.nombre })) }];
+};
+/** El costado, la tapa y el dintel; con `hojas`, también las puertas cerradas, que en el 3D se dibujan aparte porque se abren. */
+export function piezasCloset(m, hojas = true) {
+  const q = m.closetSolar; if (!q) return [];
+  const { rect: [a, b, c, d], muro: g, alto, dintel, celosia, poste: [p0, p1] } = q, l = [], pieza = (r, z0, z1, mat = 'fibro', es = 'closet') => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'bano', es });
+  pieza([a, d - g, c, d], 0, alto); pieza([a, b, c, d - g], alto - g, alto); pieza([c - g, b, c, d - g], dintel, alto - g); pieza([c - g, p0, c, p1], 0, dintel);
+  if (hojas) for (const { de, a: hasta } of puertasCloset(m)[0].vanos) { pieza([c - g, de + 0.005, c, hasta - 0.005], 0.01, dintel, 'fibro', 'hoja'); for (const [z0, z1] of celosia) pieza([c - g, de + 0.09, c + 0.004, hasta - 0.09], z0, z1, 'marco', 'celosia'); }
+  return l;
+}
+/** Todo lo liviano que va bajo el techo de los autos. */
+export const piezasLivianas = (m, hojas) => [...piezasBano(m), ...piezasBodega(m), ...piezasCloset(m, hojas)];
+
+/** Dónde se apoya el estanque del cerro (`estanque`, V56): el lugar se corta plano al nivel de su borde de abajo, sin relleno. */
+export const plataforma = ({ estanque: { en: [x, y], radier: [lado] } }) => { const k = lado / 2 + 0.25; return [x - k, y - k, x + k, y + k]; };
+/** Alto de la base del estanque sobre el piso de la casa. */
+export const altoEstanque = (m) => altoTerreno(m, plataforma(m)[3]) - m.alturas.losa + m.estanque.radier[1];
+
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
 
@@ -137,7 +175,8 @@ export function altoTerreno(m, y, x) {
   const { pendiente = 0.24, inicio = -1.6, curva = 3, corte, piso = 0 } = m.terreno ?? {}; // `piso`: cuánto sube la casa sobre el plano del frente
   const d = Math.max(0, inicio - y), h = pendiente * (d < curva ? (d * d) / (2 * curva) : d - curva / 2) - piso;
   // Donde la casa entra en el cerro, el terreno se corta: plano hasta 1 m de lo construido y después un talud. Sin `x` se pide el terreno natural.
-  const queda = h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
+  let queda = h && corte && x !== undefined ? Math.min(h, Math.max(0, aLaObra(m, x, y) - 1) * corte) : h;
+  if (m.estanque && x !== undefined) { const [a, b, c, e] = plataforma(m); if (x > a && x < c && y > b && y < e) queda = Math.min(queda, altoTerreno(m, e)); }
   return piso && x !== undefined ? Math.max(queda, ...m.exterior.filter((e) => ['autos', 'acceso'].includes(e.tipo)).map((e) => relleno(e, x, y))) : queda;
 }
 /** Cuánto baja una zona de afuera en rampa (`baja`, en metros, de atrás hacia el frente) hasta la línea `y`. */
@@ -456,7 +495,7 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'losa-cortada', pts: P([[l0, z(l0) - losa + 0.02], [l1, z(l1) - losa + 0.02], [l1, z(l1)], [l0, z(l0)]]) });
     else if (e.tipo === 'terraza' && enAlto) lejos.push({ clase: 'zocalo', hondo: cerca, pts: rectP(l0, l1, -losa, -0.02) });
   }
-  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasBano(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasLivianas(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
     const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };

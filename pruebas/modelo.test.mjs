@@ -428,10 +428,3 @@ test('Todas las puertas interiores van escondidas en la pared, con pomo, y al ab
   const bano = puertas.find((p) => p.recinto === 'Baño 2'), i = hoy.electrico.interruptores.find((x) => x.donde === 'Baño 2').en, t = hoy.electrico.puntos.find((x) => /^Toallero/.test(x.para) && x.en[0] > 6).en, ducha = hoy.muebles.find((q) => q.tipo === 'ducha').rect;
   assert.ok(bano.de - i[0] < 0.25 && i[0] < bano.de); assert.ok(t[1] < 3.18 - (bano.a - bano.de) - 0.25 && t[1] - ducha[3] >= 0.6);
 });
-
-/* ---------- Lo que cambió desde la anterior: se borra cuando la anterior salga ---------- */
-
-test('V52: solo cambia el techo de la terraza', () => {
-  const v51 = leer('v51.json'), v52 = leer('v52.json'), igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos']) delete x[k]; delete x.techoAutos.lamina; x.rotulos = x.rotulos.filter((r) => !/^Techo de/.test(r.texto)); return x; };
-  assert.deepEqual(igual(v52), igual(v51)); assert.ok(!v51.techoAutos.lamina);
-});

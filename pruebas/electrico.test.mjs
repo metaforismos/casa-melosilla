@@ -26,7 +26,7 @@ for (const m of versiones) {
   test(`${n}: cada punto va en un muro, fuera de puertas, ventanas y clósets`, () => {
     for (const p of enMuro(m)) {
       const enX = p.espalda === 'N' || p.espalda === 'S', [l, t] = enX ? p.en : [p.en[1], p.en[0]], que = p.para ?? p.donde ?? p.nombre;
-      const { rect: B, muro: g } = m.banoAfuera, muros = [...m.muros, ...tabiqueBano(m), { de: [B[0], B[3] - g / 2], a: [B[2], B[3] - g / 2], esp: g, vanos: [] }].filter((w) => (w.de[1] === w.a[1]) === enX && Math.abs(Math.abs(t - (enX ? w.de[1] : w.de[0])) - w.esp / 2) < 0.011 && l >= Math.min(...(enX ? [w.de[0], w.a[0]] : [w.de[1], w.a[1]])) - 0.1 && l <= Math.max(...(enX ? [w.de[0], w.a[0]] : [w.de[1], w.a[1]])) + 0.1);
+      const { rect: B, muro: g } = m.banoAfuera, muros = [...m.muros, ...tabiqueBano(m), ...[[B, g], ...(m.bodega ? [[m.bodega.rect, m.bodega.muro], [m.closetSolar.rect, m.closetSolar.muro]] : [])].map(([r, k]) => ({ de: [r[0], r[3] - k / 2], a: [r[2], r[3] - k / 2], esp: k, vanos: [] }))].filter((w) => (w.de[1] === w.a[1]) === enX && Math.abs(Math.abs(t - (enX ? w.de[1] : w.de[0])) - w.esp / 2) < 0.011 && l >= Math.min(...(enX ? [w.de[0], w.a[0]] : [w.de[1], w.a[1]])) - 0.1 && l <= Math.max(...(enX ? [w.de[0], w.a[0]] : [w.de[1], w.a[1]])) + 0.1);
       assert.ok(muros.length, `${que}: sin muro`);
       for (const w of muros) for (const v of w.vanos) assert.ok(l < v.de - 0.05 || l > v.a + 0.05 || p.alto <= (v.ante ?? 0) - 0.04 || p.alto >= Math.max(v.dintel, v.dintelA ?? 0) + 0.04, `${que}: en un vano`);
       for (const q of m.muebles.filter((x) => x.tipo === 'closet')) assert.ok(!dentro(p.en, q.rect, -0.02), `${que}: dentro de un clóset`);
@@ -104,7 +104,7 @@ test('Afuera la luz baja pareja desde el cielo, y en el garage la prende un sens
   const todas = ['terraza', 'quincho', 'autos'].flatMap((id) => l(id).focos), solar = e.equipos.find((q) => q.tipo === 'solar'), [f0, f1] = m.quincho.fuego;
   for (const [x, y] of todas) { assert.ok(z(x, y) >= 2.05, `a ${z(x, y).toFixed(2)} m del piso`); assert.ok(x < f0 - 0.75 || x > f1 + 0.75 || y > 1.6, 'lejos del fuego'); assert.ok(x < solar.rect[0] || x - (solar.rect[0] + 0.17) >= 0.6, 'a 60 cm del inversor y las baterías'); }
   assert.ok(['terraza', 'quincho', 'autos', 'cerro'].every((id) => l(id).ip >= 54)); assert.ok(Array.isArray(l('autos').sensor) && !e.interruptores.some((i) => i.manda.includes('autos'))); assert.equal(piezasAfuera(m).filter((q) => q.mat === 'loza' && ['z', 'y'].includes(q.tubo)).length, e.luces.filter((q) => q.circuito === 19).reduce((s, q) => s + q.focos.length, 0), 'en el 3D, los mismos focos del plano');
-  assert.equal(piezas(m).filter((q) => q.clase === 'sensor').length, 2, 'garage y baño exterior');
+  assert.equal(piezas(m).filter((q) => q.clase === 'sensor').length, m.bodega ? 3 : 2, 'garage, baño exterior y bodega');
 });
 
 test('Zinc sobre los autos, bajo todos los paneles (V47), y policarbonato acanalado solo sobre la terraza (V52)', async () => {

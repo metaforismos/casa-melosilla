@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasBano } from './geometria.js';
+import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasLivianas, puertasCloset, plataforma, altoEstanque } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -193,7 +193,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#f6e7d0', { map: gres(), roughness: 0.7, ...brilla(0.2) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#d0d5dc', { map: porcelanato('#cdc3be', '#a39a94', 0.6, 0.3), roughness: 0.82 }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.06, ...brilla(1.1) }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#14202f', { roughness: 0.12, metalness: 0.6, ...brilla(1) }), marco: mate('#2b3230', { roughness: 0.45, metalness: 0.4, ...brilla(0.6) }), puerta: mate('#ffffff', { map: tablas('#b98a55', '#7c5429', 0.12) }), vidrio: conLuzReal(new THREE.MeshPhysicalMaterial({ color: '#2c3f3d', transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false, ior: 2.3, ...brilla(5) }), 'ventana'), // `ior`: de frente refleja como un termopanel, con sus cuatro caras traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#ffffff', { map: tablas('#c69d68', '#a87f4d', 0.3), roughness: 0.6 }), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#fafafa', { roughness: 0.2, ...brilla(0.6) }), oscuro: mate('#23302d'), auto: mate('#9aa4a7', { roughness: 0.28, metalness: 0.6, ...brilla(1) }), autoVidrio: mate('#1d2426', { roughness: 0.06, ...brilla(1.2) }),
-    canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), fibro: mate('#cfd0cb', { roughness: 0.85 }), tubo: mate('#8f979a', { roughness: 0.3, metalness: 0.55, ...brilla(0.7) }), ranura: mate('#7d807b'), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
+    tanque: mate('#33424a', { roughness: 0.5, ...brilla(0.35) }), canto: mate('#a87d52'), divisor: mate('#ffffff', { map: tablas('#bb8d60', '#80592f', 0.14) }), fibro: mate('#cfd0cb', { roughness: 0.85 }), tubo: mate('#8f979a', { roughness: 0.3, metalness: 0.55, ...brilla(0.7) }), ranura: mate('#7d807b'), foco: new THREE.MeshBasicMaterial({ color: '#fff4d8' }),
   };
   // Terminaciones de las versiones con `interior`. Las tablas dependen del ancho que diga el modelo.
   Object.assign(M, {
@@ -262,7 +262,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     let cerca = null, d = 1.5, mueve = false;
     if (caminado && !e.aire) for (const h of hojas) { const k = Math.hypot(e.x - h.centro[0], e.y - h.centro[1]); if (k < d) { d = k; cerca = h; } }
     for (const h of hojas) {
-      const meta = +(h === cerca || (!caminado && h.clave === deja) || (dia ? dia.abiertas && h.interior : !!h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
+      const meta = +(h === cerca || (h.junto && h.junto === cerca?.junto) || (!caminado && [deja].flat().includes(h.clave)) || (dia ? dia.abiertas && h.interior : !!h.corre)), falta = meta - h.k; // sin luz del momento, las correderas quedan abiertas
       if (!falta) continue;
       if (Math.abs(falta) < 0.003 || !dt) h.k = meta; else { h.k += falta * (1 - Math.exp(-dt * 8)); mueve = true; }
       h.poner(h.k);
@@ -610,13 +610,14 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       // La hoja cuelga de su bisagra para poder abrirse al acercarse.
       const bis = v.bisagra === 'a' ? v.a : v.de, s = v.bisagra === 'a' ? -1 : 1, eje = new THREE.Group();
       en = new THREE.Group();
-      C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : v.blanca ? M.blanco : modelo.interior ? M.hoja : M.puerta);
-      if (modelo.interior) { const l = v.bisagra === 'a' ? v.de + 0.07 : v.a - 0.07, q = v.bisagra === 'a' ? 1 : -1; for (const s of [1, -1]) { C(l - 0.022, l + 0.022, s * 0.02, s * 0.026, 0.93, 1.13, M.marco); C(l - 0.008, l + 0.008, s * 0.02, s * 0.06, 1.03, 1.046, M.marco); C(Math.min(l, l + q * 0.12), Math.max(l, l + q * 0.12), s * 0.05, s * 0.064, 1.03, 1.046, M.marco); } } // manilla por las dos caras
+      C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : v.blanca ? M.blanco : v.celosia ? M.fibro : modelo.interior ? M.hoja : M.puerta);
+      for (const [z0, z1] of v.celosia ?? []) for (let i = 0, k = 8; i < k; i++) { const z = z0 + ((i + 0.25) * (z1 - z0)) / k; C(v.de + 0.09, v.a - 0.09, -0.022, 0.022, z, z + 0.018, M.marco, false); }
+      if (v.celosia) { const l = v.bisagra === 'a' ? v.de + 0.045 : v.a - 0.045; C(l - 0.006, l + 0.006, 0.02, 0.045, 0.95, 1.13, M.marco); } else if (modelo.interior) { const l = v.bisagra === 'a' ? v.de + 0.07 : v.a - 0.07, q = v.bisagra === 'a' ? 1 : -1; for (const s of [1, -1]) { C(l - 0.022, l + 0.022, s * 0.02, s * 0.026, 0.93, 1.13, M.marco); C(l - 0.008, l + 0.008, s * 0.02, s * 0.06, 1.03, 1.046, M.marco); C(Math.min(l, l + q * 0.12), Math.max(l, l + q * 0.12), s * 0.05, s * 0.064, 1.03, 1.046, M.marco); } } // manilla por las dos caras
       const [x, y] = t.h ? [bis, t.fijo] : [t.fijo, bis];
       eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.add(en); g.add(eje);
       // De «a lo largo del muro» a «hacia adentro», por el lado que dice la planta.
       const giro = v.giro ?? 1, cruz = t.h ? s * giro : -s * giro;
-      hojas.push({ clave: `${w.id}:${n}`, interior: !w.ext, k: 0, poner: (k) => { eje.rotation.y = -cruz * 1.45 * k; }, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
+      hojas.push({ clave: `${w.id}:${n}`, interior: !w.ext && !v.celosia, junto: v.celosia && w.id, k: 0, poner: (k) => { eje.rotation.y = -cruz * 1.45 * k; }, centro: t.h ? [(v.de + v.a) / 2, t.fijo] : [t.fijo, (v.de + v.a) / 2] });
     }
     else if (v.tipo === 'corredera') {
       const c = v.cara * (t.esp / 2 + 0.03), hoja = new THREE.Group(), corre = (v.de + v.a - v.guarda[0] - v.guarda[1]) / 2; en = hoja; g.add(hoja);
@@ -624,7 +625,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       C(v.guarda[0], v.guarda[1], c - 0.018, c + 0.018, 0.01, v.dintel + 0.05, modelo.interior ? M.hoja : M.puerta);
       if (modelo.interior) { const l = Math.abs(v.guarda[1] - v.de) < Math.abs(v.guarda[0] - v.a) ? v.guarda[1] - 0.09 : v.guarda[0] + 0.09, k = c + v.cara * 0.018; C(l - 0.012, l + 0.012, Math.min(k, k + v.cara * 0.025), Math.max(k, k + v.cara * 0.025), 0.9, 1.2, M.marco); en = g; C(Math.min(v.guarda[0], v.de), Math.max(v.guarda[1], v.a), c - 0.012, c + 0.012, v.dintel + 0.05, v.dintel + 0.09, M.marco); }
     }
-    if (modelo.interior && v.tipo !== 'ventana' && !v.oculta) {
+    if (modelo.interior && v.tipo !== 'ventana' && !v.oculta && !v.celosia) {
       // Marco de madera por las dos caras del tabique: dibuja la puerta contra la pared blanca.
       const p = 0.07, e = t.esp / 2; en = g;
       const mat = v.negra ? M.marco : v.blanca ? M.blanco : M.cerco, dentro = w.ext === 'N' || w.ext === 'O' ? 1 : -1; // en un muro de afuera, solo por dentro
@@ -668,6 +669,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (m.terreno?.piso) { const fin = Math.max(...m.exterior.map((e) => e.rect[3])) + 2; for (let y = inicio + 0.4; y < fin; y += 0.4) ys.unshift(y); } // la rampa de los autos va más allá del cerro
     const y0 = corta ? -9 : inicio; for (let j = 0; j <= 60; j++) ys.push(y0 - 110 * (j / 60) ** 2);
     if (corta) { xs.push(-90, -50, -20); for (let x = -12; x <= 50; x += 0.5) xs.push(x); xs.push(60, 80, 115); } else xs.push(-90, 115);
+    if (m.estanque) { const [a, b, c, d] = plataforma(m); for (const y of [b - 0.02, b + 0.01, d - 0.01, d + 0.02]) ys.push(y); for (const x of [a - 0.02, a + 0.01, c - 0.01, c + 0.02]) xs.push(x); ys.sort((p, q) => q - p); xs.sort((p, q) => p - q); } // el corte plano bajo el estanque
     ys.forEach((y, j) => xs.forEach((x, i) => { const k = j * xs.length + i; v.push(x, altoTerreno(m, y, x) - m.alturas.losa, y); if (i && j && !(m.piscina && x > m.piscina.rect[0] && xs[i - 1] < m.piscina.rect[2] && ys[j - 1] > m.piscina.rect[1] && y < m.piscina.rect[3])) ix.push(k - xs.length - 1, k - xs.length, k - 1, k - xs.length, k, k - 1); }));
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
@@ -775,6 +777,15 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     suelo.rotation.x = -Math.PI / 2; suelo.position.set(12.5, -losa - 0.005 - (m.terreno?.piso ?? 0), 5);
     const entorno = [suelo, ladera(m), sitio.poner(m, paradas(m).filter((q) => q.ancho))];
     casa.add(...entorno);
+    if (m.estanque) { // V56: en el cerro, sobre su radier; la planza y el rebalse siguen enterrados
+      const { en: [x, y], radio: r, alto: h, radier: [l, g] } = m.estanque, z = altoEstanque(m), perfil = [[0, 0], [r - 0.03, 0], [r, 0.03]], tubo = (r0, z0, z1) => redondo({ r0, z0, z1, mat: 'oscuro' });
+      for (let k = 0.2; k < h - 0.5; k += 0.2) perfil.push([r, k - 0.03], [r - 0.018, k - 0.012], [r - 0.018, k + 0.012], [r, k + 0.03]);
+      perfil.push([r, h - 0.36], [r - 0.06, h - 0.27], [0.3, h - 0.07], [0.29, h - 0.06], [0.29, h - 0.01], [0.27, h], [0, h]);
+      de({ estanque: 'radier' }, () => casa.add(caja(x - l / 2, y - l / 2, z - g - 0.15, x + l / 2, y + l / 2, z, M.bloque)));
+      de({ estanque: 'tanque' }, () => { const q = malla(new THREE.LatheGeometry(perfil.map((p) => new THREE.Vector2(...p)), 56), M.tanque); q.position.set(x, z, y); casa.add(q); });
+      const s = plataforma(m)[3], [u] = m.estanque.planza[0], [w] = m.estanque.rebalse[0];
+      de({ estanque: 'planza' }, () => casa.add(tubo([u - 0.03, y + Math.sqrt(r * r - (u - x) ** 2) - 0.05, u + 0.03, s], z + 0.07, z + 0.13), tubo([w - 0.03, y + Math.sqrt(r * r - (w - x) ** 2) - 0.05, w + 0.03, y + Math.sqrt(r * r - (w - x) ** 2) + 0.12], h + z - 0.46, h + z - 0.4), tubo([w - 0.03, y + Math.sqrt(r * r - (w - x) ** 2) + 0.09, w + 0.03, y + Math.sqrt(r * r - (w - x) ** 2) + 0.15], z - g, h + z - 0.4)));
+    }
     for (const e of m.exterior) { const [a, b, c, d] = e.rect; if (e.baja) { casa.add(inclinada(e.rect, (y) => desnivel(e, y) - 0.02, losa - 0.02, M[e.tipo], false)); continue; } casa.add(caja(a, b, -losa, c, d, e.tipo === 'jardin' ? -losa + 0.012 : -0.02, e.tipo === 'jardin' ? sitio.pasto : M[e.tipo], false)); }
     for (const { en: [x, y], radio, alto } of m.arbustos ?? []) {
       const q = malla(new THREE.IcosahedronGeometry(1, 3), M.mata), h = (alto + losa) / 2, pos = q.geometry.attributes.position;
@@ -822,8 +833,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       if (q) casa.add(caja(a - 0.004, q.a - 0.004, base, c, q.a + 0.04, q.dintel, M.canto), caja(a - 0.004, q.de, q.dintel - 0.004, c, q.a + 0.04, q.dintel + 0.04, M.canto)); // la entrada al baño, con el canto liso
       if (fibro) { casa.add(cara((c - a) / 2 - fibro, (c - a) / 2, M.fibro)); for (let y = b + 1.2; y < d - 0.1; y += 1.2) if (!m.banoAfuera || y > m.banoAfuera.rect[3]) casa.add(caja(c, y - 0.003, base, c + 0.001, y + 0.003, alto, M.ranura, false)); } // planchas de 1,20 m hacia los autos
       casa.add(cara((a - c) / 2, (c - a) / 2 - fibro, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
-    for (const { r0: [a, b, c, d], z0, z1, mat, es } of piezasBano(m)) de({ bano: es }, () => casa.add(caja(a, b, z0, c, d, z1, M[mat])));
-    for (const w of tabiqueBano(m)) w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
+    for (const { r0: [a, b, c, d], z0, z1, mat, es } of piezasLivianas(m, false)) de({ bano: es }, () => casa.add(caja(a, b, z0, c, d, z1, M[mat])));
+    for (const w of [...tabiqueBano(m), ...puertasCloset(m)]) w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const q of m.lucarnas ?? []) { const l = lucarna(m, q); l.userData.de = { lucarna: true }; techo.add(l); }
     for (const t of techosCostado(m)) {

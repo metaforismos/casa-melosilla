@@ -1,19 +1,19 @@
 [
  {
   "id": "inversor-hibrido",
-  "producto": "Inversor híbrido monofásico 6 kW GoodWe GW6000-ES-20 G2",
+  "producto": "Inversor híbrido monofásico 8 kW GoodWe GW8000-ES-C10",
   "marca": "GoodWe",
   "formato": "1 un",
-  "precio": 1737400,
+  "precio": 1724310,
   "iva_incluido": true,
   "rinde": 1,
   "unidad": "un",
   "tienda": "Solares.cl",
-  "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-6kw-goodwe-gw6000-es-20-g2",
+  "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-8kw-goodwe-gw8000-es-c10",
   "tipo": "pagina",
-  "fecha": "2026-12-24",
-  "nota": "Pasa a las baterías en menos de 10 ms. Con stock el 24-dic",
-  "corto": "GoodWe ES G2"
+  "fecha": "2026-12-25",
+  "nota": "Monofásico, porque la luz de la parcela lo es. Confirmar autorización SEC, medidas y que acepte las baterías",
+  "corto": "GoodWe ES de 8 kW"
  },
  {
   "id": "hibrido-deye",
@@ -29,7 +29,7 @@
   "tipo": "pagina",
   "fecha": "2026-12-24",
   "nota": "Con stock el 24-dic. Confirmar autorización SEC",
-  "corto": "Deye SUN-6K",
+  "corto": "Deye SUN-6K, de 6 kW",
   "opcion_de": [
    "inversor-hibrido"
   ]
@@ -48,7 +48,7 @@
   "tipo": "pagina",
   "fecha": "2026-12-24",
   "nota": "La salida de respaldo es de 5.000 VA. Con stock el 24-dic. Confirmar autorización SEC",
-  "corto": "Solplanet",
+  "corto": "Solplanet, de 6 kW",
   "opcion_de": [
    "inversor-hibrido"
   ]

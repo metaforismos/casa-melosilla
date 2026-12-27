@@ -21,7 +21,10 @@ export function solidos(m) {
   }
   for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || ['tina', 'bodega'].includes(q.tipo)) s.push([c.x0, c.y0, c.x1, c.y1]);
   if (m.divisor) s.push(trozosDivisor(m.divisor)[0].rect);
-  if (m.banoAfuera) { const { rect: [a, b, c, d], muro: g } = m.banoAfuera; s.push([a, b, c, b + g], [a, d - g, c, d], [c - g, b, c, d]); }
+  if (m.banoAfuera) { const { rect: [a, b, c, d], muro: g } = m.banoAfuera; s.push([a, b, c, b + g], [a, d - g, c, d], [c - g, m.bodega ? m.banoAfuera.tabique : b, c, d]); }
+  if (m.bodega) { const { rect: [a, b, c, d], muro: g, sacos } = m.bodega; s.push([a, b, c, b + g], [a + g, d - g, c, d], [c - g, b, c, d], sacos.rect); }
+  if (m.closetSolar) s.push(m.closetSolar.rect);
+  if (m.estanque) { const { en: [x, y], radio: r } = m.estanque; s.push([x - r, y - r, x + r, y + r]); }
   if (m.quincho) s.push(m.quincho.rect);
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
@@ -67,7 +70,7 @@ export function nivel(m, x, y) {
   if (m.escalera && enRect(m.escalera.rect, x, y)) { const [, b, , d] = m.escalera.rect, abajo = altoTerreno(m, d) - m.alturas.losa; return -0.02 + ((abajo + 0.02) * (y - b)) / (d - b); }
   return altoTerreno(m, y, x) - m.alturas.losa;
 }
-export const bajoTecho = (m, x, y) => m.cuerpos.some((c) => enRect(c.rect, x, y));
+export const bajoTecho = (m, x, y) => m.cuerpos.some((c) => enRect(c.rect, x, y)) || (!!m.bodega && enRect(m.bodega.rect, x, y)); // la bodega es una pieza cerrada
 
 /**
  * Dónde se queda y qué se mira al cruzar una puerta: el medio de la pared del fondo o, en un pasillo, su lado más largo. Nunca hacia atrás.

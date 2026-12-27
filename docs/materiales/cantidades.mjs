@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { SIDING, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
+import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -284,7 +284,7 @@ export function lista(m) {
     const e = m.electrico, c = circuitos(m), de = (...t) => e.puntos.filter((p) => t.includes(p.tipo)), dentro = e.luces.filter((l) => l.circuito !== 19), focos = (l, t) => l.filter((q) => (q.tipo ?? 'foco') === t).reduce((s, q) => s + focosDe(m, q).length, 0);
     const cielo = focos(dentro, 'foco'), muro = focos(dentro, 'aplique'), tiras = focos(dentro, 'barra'), fuera = e.luces.filter((l) => l.circuito === 19).reduce((s, l) => s + focosDe(m, l).length, 0), luces = cielo + muro + tiras;
     const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), comunes = enchufes.length - cocina.length - lluvia.length - piso.length, red = de('red').length, fijas = de('fija').length, sensores = e.luces.filter((l) => Array.isArray(l.sensor)).length, puntos = luces + fuera + sensores + enchufes.length + fijas + red, dif = new Set(c.map((q) => q.dif)).size;
-    abre('electricidad', 'casa', 'Electricidad', { pie: `Cantidades del plano eléctrico: ${c.length} circuitos, ${enchufes.length} enchufes y ${luces + fuera} luces. Los metros de cable y de tubo son estimados. El tablero de respaldo va con los paneles solares. El empalme está cotizado en monofásico de 40 A y la casa pide más: falta el precio del trifásico.` });
+    abre('electricidad', 'casa', 'Electricidad', { pie: `Cantidades del plano eléctrico: ${c.length} circuitos, ${enchufes.length} enchufes y ${luces + fuera} luces. Los metros de cable y de tubo son estimados. El tablero de respaldo va con los paneles solares. La luz de la parcela es monofásica: el empalme está cotizado en 40 A y la casa pide más. Falta saber de cuántos amperes lo dan.` });
     if (e.foco) {   // desde la V47, lámparas elegidas en EGLO
       const sellados = dentro.filter((l) => !l.tipo && l.ip).reduce((s, l) => s + focosDe(m, l).length, 0), espejos = dentro.filter((l) => l.tipo === 'barra' && l.ip).length;
       r('foco-eglo', 'Focos embutidos', 'Cielos de toda la casa, menos los baños', cielo - sellados, 0, PLANO);
@@ -394,6 +394,10 @@ export function lista(m) {
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   if (extra) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);
+  if (atras) { // V56: no estaban en la lista
+    const n = T.pilares.length, m3 = n * 0.6 * 0.6 * 0.8;
+    r('hormigon-g20', 'Poyos de los pilares', `${n}, de 60 × 60 × 80 cm. Los define el calculista`, m3, SOBRA.hormigon, EST); r('fierro-10', 'Fierro estriado', 'Para los poyos, unos 60 kilos por m³', m3 * 60, 7, EST); mo('mo-poyo', 'Hacer los poyos de los pilares', '', n, EST);
+  }
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
@@ -441,7 +445,7 @@ export function lista(m) {
   }
   if (m.franja) {
     const firme = area([m.franja.rect]);
-    r('grava-autos', 'Grava de los autos', '10 cm, puesta y compactada. Deja pasar el agua', (atras ? k.ext.autos : autos) - firme, 0, PLANO);
+    r('grava-autos', 'Grava de los autos', '10 cm, puesta y compactada. Deja pasar el agua', (atras ? k.ext.autos : autos) - firme - (m.bodega ? (m.bodega.rect[2] - m.franja.rect[2]) * (m.bodega.rect[3] - m.bodega.rect[1]) : 0), 0, PLANO);
     r('hormigon-g20', 'Franja firme junto a los autos', 'Hormigón de 10 cm: para bajar del auto y llegar a la terraza en silla de ruedas', firme * 0.1, SOBRA.hormigon, PLANO);
     r('gravilla', 'Maicillo compactado', 'Entrada de los autos, 10 cm: queda firme para subir', k.ext.acceso * 0.1, 10, PLANO);
     mo('mo-losa', 'Hormigonar la franja firme', '', firme, PLANO);
@@ -478,13 +482,28 @@ export function lista(m) {
     r('accesorios-bano', 'Juego de accesorios', '', 1, 0, EST);
     r('pavimento-terraza', 'Piso', 'El mismo de la terraza', (c - a - q.muro) * (d - b - 2 * q.muro), SOBRA.piso, PLANO);
     r('pintura-puertas', 'Esmalte para los muros de adentro', 'Un galón', 1, 0, EST);
-    r('ppr-20', 'Cañería de agua fría', 'Desde la cocina, por detrás de la terraza', 10, 8, EST);
+    r('ppr-20', 'Cañería de agua fría', m.estanque ? 'Desde la planza del estanque, que pasa por detrás' : 'Desde la cocina, por detrás de la terraza', m.estanque ? 4 : 10, 8, EST);
     r('llave-paso', 'Llave de paso', '', 1, 0, EST);
     r('pvc-110', 'Tubo sanitario de 110 mm', 'Hasta el colector de detrás de la casa, bajo el piso de la terraza', 9, 8, EST);
     r('camara', 'Cámara de inspección', '', 1, 0, EST);
     mo('mo-bano-afuera', 'Armar los muros, forrarlos y poner la puerta', '', muros * q.alto, EST);
     mo('mo-gasfiter-visitas', 'Agua y desagüe', '', 1, EST);
     mo('mo-bano', 'Instalar los artefactos', '', 1, PLANO);
+  }
+
+  if (m.bodega && m.closetSolar) { // V56: lo que pidió Franklin para partir (27-dic)
+    const { rect: [a, b, c, d], muro: g, alto, celosia: v } = m.bodega, largo = 2 * (c - a - g) + (d - b - 2 * g), piso = (c - a - 2 * g) * (d - b - 2 * g), q = m.closetSolar, [e, f, h, i] = q.rect, hojas = puertasCloset(m)[0].vanos.length;
+    abre('bodega', 'afuera', 'Bodega y clóset solar', { pie: 'Bajo el techo de los autos. La bodega sigue al baño exterior y sirve primero para guardar los materiales de la obra; el clóset encierra el inversor y las baterías, y ahí no se guarda nada más.' });
+    r('pino-solera', 'Pino impregnado de 2 × 4"', 'Estructura de la bodega, un pie cada 40 cm', largo * alto * 3.5, 10, EST);
+    r('fibrocemento-8', 'Fibrocemento de 8 mm', 'Por fuera de la bodega y su tapa; costado y tapa del clóset', largo * alto - (v.a - v.de) * (v.z[1] - v.z[0]) + (c - a) * (d - b) + (h - e) * (q.alto + i - f), 10, PLANO);
+    r('puerta-bano-afuera', 'Puerta de 0,70 × 2,00 m', 'Bodega. Con marco, abre hacia adentro', 1, 0, PLANO);
+    r('manilla', 'Manilla con seguro y bisagras', '', 1, 0, PLANO);
+    r('celosia-aluminio', 'Celosía de aluminio', 'Ventila la bodega: el pellet no puede tomar humedad', 1, 0, PLANO);
+    r('hormigon-g20', 'Piso de la bodega', 'Hormigón de 10 cm', piso * 0.1, SOBRA.hormigon, PLANO);
+    r('acero-tubular', 'Marco del clóset solar', 'Perfil tubular, cerca de 3 kg por metro', (4 * q.alto + 2 * (i - f) + 2 * (h - e)) * 3, 8, EST);
+    r('puerta-closet-solar', 'Puertas del clóset solar', 'Con llave y dos celosías cada una, para que no junte calor', hojas, 0, PLANO);
+    mo('mo-bano-afuera', 'Armar la bodega y el clóset', '', largo * alto + (h - e + i - f) * q.alto, EST);
+    mo('mo-losa', 'Hormigonar el piso de la bodega', '', piso, PLANO);
   }
 
   if (m.escalera) { // V53: gradas bajas al pasto (Franklin), macizas y casi a todo el ancho de la terraza
@@ -521,7 +540,7 @@ export function lista(m) {
 
   abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. Marca y modelo los define Franklin: el inversor y las baterías tienen que ser compatibles y estar autorizados por la SEC.` });
   r('panel-solar', 'Paneles de unos 600 W', m.gas ? 'Con el agua a gas y la estufa a pellet bastarían unos 5; los otros dejan margen para un auto eléctrico' : 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
-  r('inversor-hibrido', 'Inversor híbrido de 6 kW', 'Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
+  r('inversor-hibrido', 'Inversor híbrido de 8 kW', 'Monofásico, como la luz de la parcela. Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
   r('bateria-5', 'Baterías de litio de 5 kWh', 'Dos para partir; se pueden sumar más', 2, 0, EST);
   r('estructura-solar', 'Estructura de aluminio', 'Por panel', 10, 0, EST);
   mo('inst-solar', 'Instalar y tramitar la conexión', 'Mano de obra, cables, protecciones y trámite TE4', 1, EST, { fijo: 'solar' });
@@ -538,8 +557,16 @@ export function lista(m) {
     mo('zanja-corona', 'Zanja sobre el talud', 'Desvía el agua que baja del cerro', largoDe(ll.corona), PLANO);
     mo('pozo-infiltracion', 'Pozos de infiltración', 'Con bolón, uno a cada lado', ll.pozos.length, PLANO);
   } else mo('drenaje', 'Dren detrás de la casa, instalado', 'Recoge el agua del cerro y del techo', 25, EST);
-  r('estanque-agua', 'Estanque de agua', '', 1, 0, EST);
-  r('bomba-agua', 'Bomba con presión', '', 1, 0, EST);
+  if (m.estanque) { // V56 (Franklin y Andrés, 27-dic): en el cerro, sobre un radier; lo llena la planza de la parcelación
+    const { radier: [lado, g], planza, rebalse } = m.estanque, m2 = lado * lado, baja = largoDe(planza), sobra = largoDe(rebalse);
+    r('estanque-agua', 'Estanque de agua', 'En el cerro, detrás de los autos', 1, 0, PLANO);
+    r('hormigon-g20', 'Radier del estanque', `${fmt(lado)} × ${fmt(lado)} m y ${Math.round(g * 100)} cm: lleno pesa cerca de 5,5 toneladas`, m2 * g, SOBRA.hormigon, EST); r('malla-acma', 'Malla electrosoldada', 'Radier del estanque', m2, 10, EST); r('ripio-10', 'Cama de ripio de 10 cm', 'Bajo el radier del estanque', m2, 0, EST);
+    r('planza-32', 'Planza de 32 mm', `De la red de la parcelación al estanque y del estanque a la casa, que son unos ${Math.round(baja)} m`, 100, 0, EST);
+    r('valvula-flotador', 'Válvula con flotador', 'Llena el estanque sola, sin electricidad', 1, 0, EST); r('llave-paso', 'Llave de paso', 'A la salida del estanque', 1, 0, EST);
+    r('pvc-50', 'Tubo de 50 mm', 'Rebalse del estanque hasta el pozo', sobra, 5, EST);
+    mo('mo-losa', 'Hacer el radier del estanque', 'Cuenta doble, por subir el material al cerro', m2 * 2, EST); mo('zanja-corona', 'Zanjas de la planza y del rebalse', 'Solo las que bajan del estanque', baja + sobra, EST);
+  } else r('estanque-agua', 'Estanque de agua', '', 1, 0, EST);
+  r('bomba-agua', 'Bomba con presión', m.estanque ? 'Puede sobrar: el estanque del cerro ya da presión. Depende de con cuánta llega la planza' : '', 1, 0, EST);
   mo('inst-fosa', 'Fosa séptica con drenes, instalada', '', 1, EST);
   mo('empalme', 'Empalme eléctrico', '', 1, EST);
 

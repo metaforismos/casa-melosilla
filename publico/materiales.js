@@ -29,15 +29,17 @@ function deMueble(m, q, mat, p) {
   }
 }
 function deVano({ ext, id }, v, mat, hoja) {
-  if (id === 't-bano-afuera') return mat === 'marco' ? 'manilla' : 'puerta-bano-afuera';
+  if (id === 't-closet-solar') return 'puerta-closet-solar';
+  if (LIVIANOS.has(id)) return mat === 'marco' ? 'manilla' : 'puerta-bano-afuera';
   if (v.tipo === 'ventana') return hoja ? ((v.hoja ?? v).abre === 'abatible' ? 'ventana-abatible' : 'ventana-proyectante') : /vidrio|traslucido/.test(mat) ? 'termopanel-m2' : 'rodon-ventana'; // las que se abren llevan su propio marco
   if (v.oculta) return mat === 'pomo' ? 'pomo-haya' : 'puerta-oculta';
   if (ext) return v.negra ? 'puerta-logia-alt' : 'puerta-entrada';
   return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : v.blanca ? 'puerta-interior' : 'puerta-enchapada';
 }
 export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
-/** El baño exterior (V53), por cara. */
-const BANO = { muro: 'fibrocemento-8', forro: 'fibrocemento-8', tapa: 'fibrocemento-8', madera: 'pino-muro-cara', celosia: 'celosia-aluminio', piso: 'pavimento-terraza' };
+/** El baño exterior (V53), la bodega y el clóset solar (V56), por cara. */
+const LIVIANOS = new Set(['t-bano-afuera', 't-bodega', 't-closet-solar']), ESTANQUE = { tanque: 'estanque-agua', radier: 'hormigon-g20', planza: 'planza-32' };
+const BANO = { closet: 'fibrocemento-8', firme: 'hormigon-g20', saco: { nombre: 'Sacos de pellet de 15 kg' }, tarima: { nombre: 'Tarima' }, muro: 'fibrocemento-8', forro: 'fibrocemento-8', tapa: 'fibrocemento-8', madera: 'pino-muro-cara', celosia: 'celosia-aluminio', piso: 'pavimento-terraza' };
 const PISO = { cimiento: { partida: 'Fundación y radier' }, grada: 'hormigon-g20' };
 const LUCARNA = { vidrio: 'vidrio-lucarna', blanco: 'base-lucarna', marco: 'forro-lucarna' }, PISCINA = { vaso: 'piscina-revestimiento', agua: { partida: 'Piscina' }, terraza: 'borde-piscina' };
 const QUINCHO = { oscuro: 'parrilla', acero: 'parrilla' };
@@ -53,6 +55,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.vano) return deVano(de.muro, de.vano, mat, hoja);
   if (de.afuera) return AFUERA[de.afuera];
   if (de.bano) return BANO[de.bano];
+  if (de.estanque) return ESTANQUE[de.estanque];
   if (de.botaguas) return 'botaguas';
   if (de.quincho) return QUINCHO[mat] ?? 'bloque-hormigon';
   if (de.piso) return PISO[de.piso];
@@ -74,7 +77,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
 export function loQueLleva(m, clave, { p, de = {}, techo = false }) {
   if (/^(piso-|porcelanato-|pavimento-)/.test(clave)) return { titulo: 'Debajo va', partida: 'Fundación y radier' };
   if (m.botaguas && (de.botaguas || (de.vano?.tipo === 'ventana' && /^(termopanel|ventana-|rodon)/.test(clave)))) return { titulo: 'Alrededor lleva, contra el agua y el aire', claves: ['cinta-vanos', 'espuma-ventana', 'botaguas', 'sello-ventana'].filter((c) => c !== clave) };
-  if (de.bano || de.muro?.id === 't-bano-afuera') return null;
+  if (de.bano || de.estanque || LIVIANOS.has(de.muro?.id)) return null;
   if (de.afuera === 'gabinete-calefont') return { titulo: 'Adentro va', claves: ['calefont'] };
   if (!p || de.mueble || de.vano || de.afuera || de.quincho || de.lucarna || !/^(zinc-negro|siding-pizarra|tabla-interior|ceramica-muro|pintura-cielo)$/.test(clave)) return null;
   const w = m.muros.filter((q) => { const t = tramo(q), [l, f] = t.h ? p : [p[1], p[0]]; return Math.abs(f - t.fijo) < q.esp / 2 + 0.06 && l > t.ini - q.esp && l < t.fin + q.esp; }).sort((a, b) => !!b.ext - !!a.ext)[0];

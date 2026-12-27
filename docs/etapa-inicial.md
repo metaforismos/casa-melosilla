@@ -15,15 +15,15 @@ Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo d
 |---|---|---|
 | 1 | Levantamiento y trazado de toda la casa, con el nivel del piso | $0,45 M |
 | 2 | Limpieza, árboles, corte del cerro y emparejar | $4,2 M la tierra; árboles sin precio |
-| 3 | Agua: planza y válvula ($0,14 M), estanque ($0,7 M), su radier (est. $0,35 M) | $1,2 M |
-| 4 | Techo de los autos solo ($5,35 M), poyos de sus pilares (est. $0,35 M) y franja de hormigón ($0,25 M) | $5,95 M |
-| 5 | Baño ($2,2 M), fosa ($2,2 M), clóset y bodega (est. $1,2 M) | $5,6 M |
+| 3 | Agua: planza y válvula (est. $0,14 M), estanque ($0,7 M), su radier (est. $0,42 M), zanjas y rebalse (est. $0,46 M) | $1,7 M |
+| 4 | Techo de los autos solo ($5,35 M), poyos de sus pilares (est. $0,45 M) y franja de hormigón ($0,25 M) | $6,05 M |
+| 5 | Baño ($2,2 M), fosa ($2,2 M), clóset y bodega (est. $1,5 M) | $5,9 M |
 | 6 | Empalme monofásico ($0,6 M) y sistema solar ($10,05 M) | $10,65 M |
-| | **Total** | **$28 M; $18 M sin el solar** |
+| | **Total** | **$29 M; $19 M sin el solar** |
 
-1. Casi todo esto ya estaba en el total de la casa: es adelantarlo. Lo nuevo es cerca de $2 M (planza, radier del estanque, poyos, clóset y bodega).
-2. Los poyos de los pilares del techo no están en la lista de materiales: sumarlos en la próxima versión.
-3. No incluye sostener el corte del cerro (hasta 3,1 m de alto al fondo), sacar árboles ni la zanja de la planza.
+1. Casi todo esto ya estaba en el total de la casa: es adelantarlo. Lo nuevo son $2,9 M (planza, radier del estanque, zanjas, poyos, clóset y bodega) y ya está en la lista de la V56.
+2. El clóset, la bodega y el estanque están dibujados en la V56.
+3. No incluye sostener el corte del cerro (hasta 3,1 m de alto al fondo), sacar árboles ni llevar la planza desde el camino hasta el estanque.
 4. El techo de los autos queda de pie solo, con sus cuatro pilares, hasta que llegue el de la terraza: que el calculista lo revise así.
 5. El techo fija el lugar y la altura de la casa, porque va 7 cm bajo el suyo: por eso el trazado de todo va antes.
 

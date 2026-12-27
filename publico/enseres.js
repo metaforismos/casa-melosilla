@@ -75,6 +75,7 @@ export function plafones(m) {
 /** Dónde alumbra la luz de techo de la pieza que contiene el punto; nada en los espacios de cielo inclinado, que reciben luz de día. */
 export function luzDe(m, x, y) {
   const r = m.recintos.find((q) => q.rects.some(([a, b, c, d]) => x > a - 0.06 && x < c + 0.06 && y > b - 0.06 && y < d + 0.06));
+  if (!r && m.bodega) { const [a, b, c, d] = m.bodega.rect; if (x > a && x < c && y > b && y < d) return [(a + c) / 2, (b + d) / 2, m.bodega.alto - 0.12]; }
   if (!r || !conPlafon(m, r)) return null;
   const [a, b, c, d] = r.rects[0]; return [(a + c) / 2, (b + d) / 2, altoCielo(m, r, (b + d) / 2) - 0.05];
 }

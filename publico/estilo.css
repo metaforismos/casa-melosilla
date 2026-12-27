@@ -160,6 +160,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .agua-canal { fill: #177589; stroke: #177589; stroke-width: 1.6px; } .agua-tubo { fill: none; stroke: #177589; stroke-width: 2px; } .agua-tubo.punta { fill: #177589; } .bajada { fill: #fff; stroke: #177589; stroke-width: 2px; } .pozo { fill: #a9d3dc; stroke: #177589; stroke-width: 1.4px; stroke-dasharray: 4 3; }
 .agua-dren { fill: none; stroke: #a9d3dc; stroke-width: 8px; } .agua-tapado { stroke: #cfcdc4; stroke-width: 8px; } .agua-corona { fill: none; stroke: #8a6a44; stroke-width: 1.8px; stroke-dasharray: 7 4; } .agua-corona.punta { fill: #8a6a44; }
 .gas-linea { fill: none; stroke: #c4761b; stroke-width: 2px; } .gas-equipo { fill: #f1c58d; stroke: #c4761b; stroke-width: 1.2px; } .gas-humo { stroke: #c4761b; stroke-width: 1.6px; stroke-dasharray: 2 2; } .libre { fill: #f1c58d; fill-opacity: .18; stroke: #c4761b; stroke-width: 1px; stroke-dasharray: 4 3; }
+.planza { fill: none; stroke: #2c5fb3; stroke-width: 2.6px; } .planza.punta { fill: #2c5fb3; } .n-planza { fill: #234c90; font-weight: 620; } .tanque { fill: #3b4a50; stroke: var(--tinta); stroke-width: 1px; }
 .n-agua { fill: #0f5a6b; font-weight: 620; } .n-gas { fill: #8f4f08; font-weight: 620; }
 
 /* Plano eléctrico */

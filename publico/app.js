@@ -26,7 +26,7 @@ function encuadrar(c) {
   const mPorPx = Math.max(c[2] / r.width, c[3] / r.height);
   // La letra se mantiene legible: cerca de 12 px en pantalla, con tope para que no tape el dibujo.
   svg.classList.toggle('cerca', mPorPx < 1 / 62); svg.classList.toggle('lejos', mPorPx > 1 / 22); svg.classList.toggle('media', mPorPx < 1 / 48); // el número de circuito, solo cuando se alcanza a leer
-  svg.style.setProperty('--letra', Math.min(chico.matches && est.vista === 'terreno' ? 1 : 0.46, Math.max(0.05, 12.5 * mPorPx)) + 'px');
+  svg.style.setProperty('--letra', Math.min(est.vista !== 'terreno' ? 0.46 : chico.matches ? 1 : 0.72, Math.max(0.05, 12.5 * mPorPx)) + 'px');
   pintarEncima();
 }
 const enDibujo = (e, s = svg) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
@@ -346,7 +346,7 @@ async function dibujar(ajustar) {
 function deCerca(m, [x, y, w, h]) {
   const largo = Math.max(...m.cuerpos.map((c) => c.rect[2])), fondo = Math.max(...m.cuerpos.map((c) => c.rect[3]));
   if (est.vista === 'agua') return [-1.6, -4.4, largo + 3.4, fondo + 5.4];
-  if (est.vista === 'terreno') { const ys = m.claro.borde.map((p) => p[1]), y0 = Math.min(Math.min(...ys) - 1.4, -6.5); return [-4, y0, 41, Math.max(...ys) + 1.2 - y0]; } // del corte del cerro a la entrada: desde la V50 el claro queda más al frente
+  if (est.vista === 'terreno') { const ys = m.claro.borde.map((p) => p[1]), y0 = Math.min(Math.min(...ys) - 1.4, m.estanque ? m.estanque.en[1] - 2.4 : -6.5); return [-4, y0, 41, Math.max(...ys) + 1.2 - y0]; } // del corte del cerro (o del estanque, V56) a la entrada: desde la V50 el claro queda más al frente
   if (['planta', 'electrico'].includes(est.vista)) return [-0.7, -1, largo + 1.2, fondo + 1.8];
   return [x, y, w, h];
 }

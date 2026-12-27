@@ -20,6 +20,10 @@ const alSegmento = ([x, y], [a, b], [c, d]) => { const u = c - a, v = d - b, t =
  * `vistas` son las paradas que miran la casa desde afuera (`de`, `a`): ninguna copa se cruza entre ellas y la casa ni les tapa la mirada de cerca.
  */
 export function plantar(m, vistas) {
+  if (m.estanque) { // se planta igual que sin él y después se sacan los que estorban: así el resto del bosque no cambia
+    const { estanque: { en, planza }, ...sin } = m, mira = vistas.find((q) => q.id === 'estanque'), pasos = [...planza.slice(1).map((q, i) => [planza[i], q]), ...(mira ? [[mira.de, en]] : [])];
+    return plantar(sin, vistas.filter((q) => q !== mira)).filter(({ tipo, en: p, e }) => { const copa = ESPECIES[tipo].copa * e; return Math.hypot(p[0] - en[0], p[1] - en[1]) > copa / 2 + 2.2 && !pasos.some((s) => alSegmento(p, ...s) < (s[0] === mira?.de ? copa / 2 + 0.4 : 0.8 + copa * 0.12)); });
+  }
   const r = azar(7), salen = [], obra = [...m.cuerpos, ...m.exterior, ...(m.piscina ? [m.piscina] : [])].map((q) => q.rect);
   const [x0, x1, y1] = [Math.min(...obra.map((q) => q[0])), Math.max(...obra.map((q) => q[2])), Math.max(...obra.map((q) => q[3]))];
   const borde = Array.from({ length: 13 }, (_, i) => [x0 + ((x1 - x0) * i) / 12, 0]).concat([[x0, y1], [x1, y1], [x0, 6], [x1, 6]]);
