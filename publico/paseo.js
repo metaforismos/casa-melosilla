@@ -1,12 +1,12 @@
 // Caminar por el 3D: qué frena el paso y a dónde lleva un clic. Solo cálculo, en metros del plano (x, y) y sin pantalla.
-import { tramo, altoTerreno, desnivel, cajas, seQueda } from './geometria.js';
+import { tramo, altoTerreno, desnivel, cajas, seQueda, trozosDivisor, tabiqueBano } from './geometria.js';
 
 export const OJOS = 1.6; // altura de la mirada sobre el piso
 export const RADIO = 0.3; // lo más cerca que se llega a un muro
 const LEJOS = [-40, -45, 75, 60]; // hasta dónde se camina
 
 const seCruza = (v) => (v.tipo === 'ventana' ? v.abre === 'corredera' && !v.ante : true);
-const alPiso = (m) => m.muros.filter((w) => !(w.base > 0));
+const alPiso = (m) => [...m.muros.filter((w) => !(w.base > 0)), ...tabiqueBano(m)];
 const enRect = ([a, b, c, d], x, y, e = 0) => x > a - e && x < c + e && y > b - e && y < d + e;
 
 /** Rectángulos que no se atraviesan: muros sin sus puertas, muebles altos, el muro de la terraza, el quincho, la piscina y los troncos. */
@@ -20,7 +20,8 @@ export function solidos(m) {
     hasta(t.fin);
   }
   for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || ['tina', 'bodega'].includes(q.tipo)) s.push([c.x0, c.y0, c.x1, c.y1]);
-  if (m.divisor) s.push(m.divisor.rect);
+  if (m.divisor) s.push(trozosDivisor(m.divisor)[0].rect);
+  if (m.banoAfuera) { const { rect: [a, b, c, d], muro: g } = m.banoAfuera; s.push([a, b, c, b + g], [a, d - g, c, d], [c - g, b, c, d]); }
   if (m.quincho) s.push(m.quincho.rect);
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);

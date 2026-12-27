@@ -711,5 +711,76 @@
   "tipo": "estimado",
   "fecha": "2026-12-27",
   "nota": "Estimación propia: maestro y ayudante, cerca de $115.000 al día, ponen unos 9 m² diarios; más $4.000 de membrana y listones. No se encontró un precio publicado: cotizar"
+ },
+ {
+  "id": "cinta-vanos",
+  "igual_a": "cinta-butilo"
+ },
+ {
+  "id": "botaguas",
+  "igual_a": "hojalateria"
+ },
+ {
+  "marca": "",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-27",
+  "id": "espuma-ventana",
+  "producto": "Espuma de poliuretano de baja expansión para puertas y ventanas, 750 ml",
+  "corto": "Espuma de baja expansión (estimado)",
+  "formato": "tarro de 750 ml",
+  "precio": 18000,
+  "nota": "Sika Boom Control es de baja expansión, para marcos de ventanas y puertas, y no se encontró su precio: se usa el de la Sika Boom común en Easy, $17.991. Confirmar en el tarro que diga baja expansión"
+ },
+ {
+  "marca": "",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-27",
+  "id": "puerta-bano-afuera",
+  "producto": "Puerta lisa de 0,70 × 2,00 m para exterior bajo techo, con marco",
+  "corto": "Puerta de 70 cm (estimado)",
+  "formato": "puerta + marco",
+  "precio": 120000,
+  "nota": "Estimación propia, parecida a la puerta de acero de la logia, de $124.990"
+ },
+ {
+  "marca": "",
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-27",
+  "id": "celosia-aluminio",
+  "producto": "Celosía de aluminio de 60 × 25 cm, con malla",
+  "corto": "Celosía (estimado)",
+  "formato": "1 un",
+  "precio": 40000,
+  "nota": "Estimación propia. A medida o de tienda"
+ },
+ {
+  "marca": "",
+  "iva_incluido": false,
+  "rinde": 1,
+  "unidad": "m2",
+  "tienda": "",
+  "url": "",
+  "tipo": "estimado",
+  "fecha": "2026-12-27",
+  "id": "mo-bano-afuera",
+  "producto": "Mano de obra muros livianos con fibrocemento por las dos caras",
+  "formato": "m2",
+  "precio": 30000,
+  "nota": "Estimación propia: casi el doble del tabique de la casa, porque es muy chico y lleva puerta, tapa y celosía. Cotizar"
  }
 ]

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cajas, guardapolvos, aLaObra, altoAutos, altoCieloRaso, altoTecho, altoTerreno, area, areaPasto, conHuecos, costanerasDe, dentroDe, desnivel, enPasto, franjasDe, paneles, perfiles, piezasAfuera, piezasPiso, plantasDe, proyectar, techos, vidriosDe, vigaApoyo } from '../publico/geometria.js';
+import { cajas, guardapolvos, aLaObra, altoAutos, altoCieloRaso, altoTecho, altoTerreno, area, areaPasto, conHuecos, costanerasDe, dentroDe, desnivel, enPasto, franjasDe, paneles, perfiles, piezasAfuera, piezasPiso, plantasDe, proyectar, tabiqueBano, techos, vidriosDe, vigaApoyo } from '../publico/geometria.js';
 import { agua, corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { bajoElAlero, enElPiso, repartir } from '../publico/dia.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
@@ -158,8 +158,8 @@ for (const m of altas) {
     assert.equal(guardapolvos(leer('v52')).length, 0);
   });
 
-  test(`${m.id}: la casa es la V52: cambian la altura del piso, los accesos, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas, la del frente de la suite y la alta del comedor, el estudio, los guardapolvos, el revestimiento de los muros y el techo del quincho y los autos con sus luces`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'escalera', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles', 'revestimiento', 'techoAutos']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; delete x.lluvia.canaletas; for (const l of x.electrico.luces) if (['terraza', 'quincho', 'autos'].includes(l.id)) delete l.focos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } if (v.recinto === 'Comedor, vidrio alto del costado') delete v.hojas; } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); delete x.interior.guardapolvo; x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E') && !['divan', 'piano', 'banqueta', 'guitarra', 'estanteria'].includes(q.tipo)); for (const q of x.electrico.puntos) if (/estudio|guitarra/.test(q.para ?? '') || (q.en[1] === 0.1 && /(Sobre|Bajo) el escritorio$/.test(q.para ?? ''))) q.en = q.para = q.alto = 0; x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
+  test(`${m.id}: la casa es la V52: cambian la altura del piso, los accesos, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas, la del frente de la suite y la alta del comedor, el estudio, los guardapolvos, el revestimiento de los muros, los botaguas, el techo del quincho y los autos con sus luces, y el baño exterior con lo que corre a su lado`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'escalera', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles', 'revestimiento', 'techoAutos', 'banoAfuera', 'botaguas']) delete x[k]; delete x.divisor.paso; delete x.divisor.rotulo; for (const k of ['rect', 'fuego', 'rotulo']) delete x.quincho[k]; x.muebles = x.muebles.filter((q) => q.tipo !== 'auto' && !(q.fuera && ['wc', 'lavamanos'].includes(q.tipo))); x.electrico.equipos = x.electrico.equipos.filter((q) => !['solar', 'ducto'].includes(q.tipo)); for (const q of x.electrico.puntos) if (q.mueble === 'quincho' || q.en[0] === x.divisor.rect[2]) q.en = 0; x.electrico.luces = x.electrico.luces.filter((l) => l.id !== 'bano-afuera'); for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; delete x.lluvia.canaletas; for (const l of x.electrico.luces) if (['terraza', 'quincho', 'autos'].includes(l.id)) delete l.focos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } if (v.recinto === 'Comedor, vidrio alto del costado') delete v.hojas; } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); delete x.interior.guardapolvo; x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E') && !['divan', 'piano', 'banqueta', 'guitarra', 'estanteria'].includes(q.tipo)); for (const q of x.electrico.puntos) if (/estudio|guitarra/.test(q.para ?? '') || (q.en[1] === 0.1 && /(Sobre|Bajo) el escritorio$/.test(q.para ?? ''))) q.en = q.para = q.alto = 0; x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
@@ -176,7 +176,7 @@ test('El techo del quincho y los autos es uno, a la misma altura: sigue la líne
     for (const y of T.apoyos) assert.ok(H(y) - T.perfil[1] - T.borde[1] >= 2.4, 'se pasa por debajo');
     // El paño abierto va de viga a viga, sobre el fuego y sin mojar la mesa.
     const vigas = perfiles(T, 'y'); for (const x of [e, g]) assert.ok(vigas.some((v) => Math.abs(v - x) < 1e-9), 'de viga a viga'); assert.ok(vigas.some((v) => Math.abs(v - T.plancha[0]) < 1e-9), 'la unión del zinc, sobre una viga');
-    assert.ok(e <= f0 - 0.5 && g >= f1 + 0.5 && h >= m.quincho.rect[3] + 0.3 && m.muebles.filter((q) => q.fuera).every((q) => q.rect[1] >= h + 1));
+    assert.ok(e <= f0 - 0.5 && g >= f1 + 0.5 && h >= m.quincho.rect[3] + 0.3 && m.muebles.filter((q) => q.fuera && q.rect[0] < m.divisor.rect[0]).every((q) => q.rect[1] >= h + 1));
     assert.ok(Math.abs(area(vidriosDe(T)) + area(franjasDe(T)) + area([T.plancha]) + area([T.abierto]) - area([T.rect])) < 1e-9); const k = costanerasDe(T); assert.ok(k.every((y, i) => !i || y - k[i - 1] <= 0.65 + 1e-9) && k[0] === h && Math.abs(k.at(-1) - d) < 1e-9);
     // Agua: una canaleta en el borde bajo y otra que la ataja antes del fuego; nada pasa sobre los equipos.
     const [casa, atras, fuego] = m.lluvia.canaletas, topa = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
@@ -189,11 +189,43 @@ test('El techo del quincho y los autos es uno, a la misma altura: sigue la líne
     assert.equal(bajoElAlero(m, 27, 3, 0, 0, 0, 1), 0); assert.equal(bajoElAlero(m, 21, 3.3, 0.8, 0, 0, 1), 0.5); assert.equal(bajoElAlero(m, 21, 0.6, 1, 0, 0, 1), 1); assert.equal(bajoElAlero(m, 18.7, 0.6, 1, 0, 0, 1), 0);
     for (const p of paneles(T)) assert.ok(p[0] >= T.plancha[0] && p[2] <= c && p[1] >= b && p[3] <= d);
     const { franja, lux, z } = luzDeAfuera(m), D = m.divisor.rect[2], bien = (ids, r, min, pareja) => { const q = franja(ids, r); assert.ok(q.minima >= min && q.parejo >= pareja, JSON.stringify(q)); };
-    bien(['terraza'], [18.3, 1.2, D - 0.19, 5.9], 30, 0.45); assert.ok(lux(['terraza'], 21.5, 3.35, 0.75) >= 75, 'la mesa'); for (const r of [[D + 0.21, 0.3, D + 1.11, 5.5], [D + 3.11, 0.4, D + 3.67, 5.3], [D + 5.57, 0.4, D + 5.96, 5.3], [D + 0.21, 5.3, D + 5.91, 5.9]]) bien(['autos'], r, 25, 0.5);
-    for (const [x, y] of m.electrico.luces.filter((l) => ['terraza', 'quincho', 'autos'].includes(l.id)).flatMap((l) => l.focos)) { assert.ok(vigas.some((v) => Math.abs(v - x) <= 0.11), 'cuelga de una viga'); assert.ok(y > h && z(x, y) >= 2.5 && (x < solar[0] || x - (solar[0] + 0.17) >= 0.6)); }
+    bien(['terraza'], [18.3, 1.2, D - 0.19, 5.9], 30, 0.45); assert.ok(lux(['terraza'], 21.5, 3.35, 0.75) >= 75, 'la mesa'); const [t, o] = m.muebles.filter((q) => q.tipo === 'auto').map((q) => q.rect), S = m.banoAfuera.rect; for (const r of [[D + 0.11, S[3] + 0.07, t[0] - 0.1, t[3] - 0.24], [S[2] + 0.02, t[1], t[0], S[3]], [S[2] + 0.05, 0.12, 29.9, t[1] - 0.06], [t[2] + 0.02, t[1], o[0] - 0.01, t[3]], [o[2] + 0.01, t[1], 29.95, t[3]], [D + 0.21, t[3], 29.9, 5.95]]) bien(['autos'], r, 25, 0.5); bien(['terraza', 'quincho'], [m.quincho.rect[2] + 0.05, 0.12, m.divisor.rect[0] - 0.04, 1.2], 30, 0.5);
+    for (const [x, y] of m.electrico.luces.filter((l) => ['terraza', 'quincho', 'autos'].includes(l.id)).flatMap((l) => l.focos)) { assert.ok(vigas.some((v) => Math.abs(v - x) <= 0.11), 'cuelga de una viga'); assert.ok((y > h || x > g + 1) && z(x, y) >= 2.5 && (x < solar[0] || x - (solar[0] + 0.17) >= 0.6)); }
     assert.match(fachada(m, m.fachadas[0]).svg, /3,60/); assert.match(planta(m).svg, /baja 12 % hacia el cerro/); assert.match(agua(m).svg, /Cae 12 % hacia el cerro/);
   }
   assert.ok(altas.some((q) => q.techoAutos.caida === 'y'));
+});
+
+test('Baño exterior (Andrés, 27-dic): se entra por el muro de madera a un recodo, la puerta queda adentro y no se ve desde la mesa', () => {
+  for (const m of altas.filter((q) => q.banoAfuera)) {
+    const q = m.banoAfuera, [a, b, c, d] = q.rect, { paso } = m.divisor, mesa = m.muebles.filter((x) => x.fuera && x.rect[2] <= m.divisor.rect[0]), [auto] = m.muebles.filter((x) => x.tipo === 'auto').map((x) => x.rect).sort((x, y) => x[0] - y[0]);
+    assert.ok(a === m.divisor.rect[2] && paso.a - paso.de >= 0.8 && paso.dintel >= 2.1 && paso.a <= q.tabique, 'del muro hacia los autos, y el paso da al recodo');
+    assert.ok(mesa.length && mesa.every((x) => x.rect[1] > q.tabique + 0.2), 'desde la mesa, el muro tapa la puerta'); assert.ok(paso.a - m.quincho.rect[2] < 0 && m.divisor.rect[0] - m.quincho.rect[2] >= 0.85, 'se pasa junto a la parrilla');
+    // Tamaños: el recodo deja abrir la puerta y el baño deja usar el WC.
+    const ancho = c - q.muro - a, [w] = m.muebles.filter((x) => x.tipo === 'wc' && x.fuera).map((x) => x.rect), [l] = m.muebles.filter((x) => x.tipo === 'lavamanos' && x.fuera).map((x) => x.rect), adentro = q.tabique + q.muro;
+    assert.ok(ancho >= 0.95 && q.tabique - b - q.muro >= q.puerta.a - q.puerta.de + 0.1 && d - q.muro - adentro >= 1.25); assert.ok(w[1] - adentro >= 0.6 && (w[0] + w[2]) / 2 - a >= 0.4 && c - q.muro - (w[0] + w[2]) / 2 >= 0.4, 'aire frente al WC y a sus lados'); assert.ok(l[1] >= adentro && l[3] <= w[1] - 0.2 && l[2] <= c - q.muro && l[0] > q.puerta.a);
+    assert.ok(q.alto <= m.divisor.alto && q.alto + 0.2 < altoAutos(m.techoAutos, a, b) - m.techoAutos.perfil[1], 'cabe bajo el techo');
+    const [v] = tabiqueBano(m)[0].vanos; assert.ok(v.tipo === 'puerta' && v.giro === -1 && v.a - v.de === q.puerta.a - q.puerta.de);
+    // Los equipos y los autos.
+    const solar = m.electrico.equipos.find((x) => x.tipo === 'solar'); assert.ok(solar.rect[1] >= d + 0.1 && solar.rect[1] - paso.a >= 0.6, 'a 60 cm del paso'); assert.ok(auto[0] - c >= 0.2 && d <= auto[1] + 1.6 && auto[0] - a >= 1.2, 'el conductor abre su puerta más allá del baño');
+    for (const x of m.muebles.filter((y) => y.tipo === 'auto')) assert.ok(x.rect[3] <= 6);
+    // Se llega caminando desde la terraza.
+    const s = solidos(m); let p = [m.divisor.rect[0] - 0.45, (paso.de + paso.a) / 2]; const va = (x, y) => { for (let i = 0; i < 40; i++) p = mover(s, p, (x - p[0]) / 8, (y - p[1]) / 8); return Math.hypot(p[0] - x, p[1] - y) < 0.05; };
+    assert.ok(va((q.puerta.de + q.puerta.a) / 2, (paso.de + paso.a) / 2) && va((q.puerta.de + q.puerta.a) / 2, adentro + 0.4), 'se entra'); assert.ok(!va(c + 0.5, adentro + 0.4), 'no se atraviesa el muro');
+    assert.match(planta(m).svg, /Baño/); const t = JSON.parse(readFileSync(new URL(`../publico/materiales-${m.id}.json`, import.meta.url))), txt = JSON.stringify(t); for (const k of ['Baño exterior', 'celosia-aluminio', 'puerta-bano-afuera']) assert.ok(txt.includes(k), k);
+    assert.ok(m.supuestos.some((x) => /^Baño exterior/.test(x) && /antes de hormigonar/.test(x)), 'el desagüe va antes que el hormigón');
+  }
+  assert.ok(altas.some((q) => q.banoAfuera));
+});
+
+test('Ventanas contra el agua (Andrés, 27-dic): cinta en el vano, botaguas inclinado hacia afuera, cortagotera y espuma de baja expansión', () => {
+  const lista = (v) => readFileSync(new URL(`../publico/materiales${v}.json`, import.meta.url), 'utf8');
+  for (const m of altas) {
+    assert.ok(m.botaguas.sale >= 0.025 && m.botaguas.sale <= 0.05 && m.botaguas.doblez > 0.01);
+    for (const k of ['cinta-vanos', 'botaguas', 'espuma-ventana']) { assert.ok(lista(`-${m.id}`).includes(`"clave":"${k}"`), k); assert.ok(!lista('').includes(`"clave":"${k}"`), `${k} en la V52`); }
+    assert.equal(loQueEs(m, { mat: 'marco', p: [5, 9, 1], de: { botaguas: true } }), 'botaguas');
+    assert.deepEqual(loQueLleva(m, 'botaguas', { p: [5, 9, 1], de: { botaguas: true } }).claves, ['cinta-vanos', 'espuma-ventana', 'sello-ventana']);
+  }
 });
 
 test('Muros en siding pizarra (Andrés, 27-dic): tabla horizontal en las fachadas, techo en zinc', () => {

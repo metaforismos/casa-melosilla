@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasBano } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -526,6 +526,16 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     eje.add(en); g.add(eje);
   }
 
+  /** Botaguas y cortagotera (`botaguas`, V53 de prueba): dos latas negras dobladas. La de abajo cae hacia afuera, sale `sale` del muro y baja en un doblez para que el agua gotee; la de arriba asoma sobre el vano. */
+  function hojalata(w, v) {
+    const t = tramo(w), q = w.ext === 'N' || w.ext === 'O' ? -1 : 1, e = t.esp / 2, { sale, doblez } = modelo.botaguas, z = v.ante, x0 = e - 0.05, x1 = e + sale, k = 0.02, g = 0.003;
+    // Perfil visto de canto, en (hacia afuera, alto), estirado a lo ancho del vano.
+    const perfil = [[x0, z + 0.014], [x1, z + 0.004], [x1, z - doblez], [x1 - g, z - doblez], [x1 - g, z + 0.004 - g], [x0, z + 0.014 - g]], x = malla(sinCostura(new THREE.ExtrudeGeometry(new THREE.Shape(perfil.map(([a, b]) => new THREE.Vector2(q * a, b))), { depth: v.a - v.de + 2 * k, bevelEnabled: false }), M.marco), M.marco);
+    if (t.h) { x.rotation.y = -Math.PI / 2; x.position.set(v.a + k, 0, t.fijo); } else x.position.set(t.fijo, 0, v.de - k);
+    const [a0, a1] = q > 0 ? [e, e + 0.022] : [-e - 0.022, -e];
+    return [x, placa(t, [[v.de - k, v.dintel], [v.a + k, altoVano(v, v.a)], [v.a + k, altoVano(v, v.a) + 0.03], [v.de - k, v.dintel + 0.03]], a0, a1, M.marco)];
+  }
+
   function vano(g, w, v, n) {
     const t = tramo(w), z0 = v.ante ?? 0;
     let en = g;
@@ -796,6 +806,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
         casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
       }
       w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
+      if (m.botaguas && w.ext) for (const v of w.vanos.filter((q) => q.tipo === 'ventana')) de({ botaguas: true }, () => casa.add(...hojalata(w, v)));
     }
     if (m.interior) for (const c of lisos(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.blanco, false));
     const orilla = zocalos.filter((q) => !q.puerta); if (orilla.length) de({ guardapolvo: true }, () => casa.add(bloques(orilla.map((q) => ({ r0: q.rect, r1: q.rect, z0: 0, z1: m.interior.guardapolvo[1] })), 'blanco')));
@@ -807,9 +818,12 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (m.franja) de({ franja: true }, () => { const [a, b, c, d] = m.franja.rect; casa.add(caja(a, b, -0.02, c, d, -0.012, M.patio, false)); }); // hormigón al ras de la grava
     for (const q of piezasAfuera(m)) de({ afuera: q.es }, () => casa.add(q.tubo ? redondo(q) : bloque(q)));
     if (m.divisor) {
-      const { rect: [a, b, c, d], base, alto, fibro = 0 } = m.divisor, cara = (x0, x1, mat) => placa({ h: false, fijo: (a + c) / 2 }, [[b, base], [d - 0.04, base], [d - 0.04, alto], [b, alto]], x0, x1, mat);
-      if (fibro) { casa.add(cara((c - a) / 2 - fibro, (c - a) / 2, M.fibro)); for (let y = b + 1.2; y < d - 0.1; y += 1.2) casa.add(caja(c, y - 0.003, base, c + 0.001, y + 0.003, alto, M.ranura, false)); } // planchas de 1,20 m hacia los autos
+      const { rect: [a, b, c, d], base, alto, fibro = 0, paso: q } = m.divisor, cara = (x0, x1, mat) => placa({ h: false, fijo: (a + c) / 2 }, [...(q ? [[q.de, q.dintel], [q.a, q.dintel], [q.a, base]] : [[b, base]]), [d - 0.04, base], [d - 0.04, alto], [b, alto]], x0, x1, mat);
+      if (q) casa.add(caja(a - 0.004, q.a - 0.004, base, c, q.a + 0.04, q.dintel, M.canto), caja(a - 0.004, q.de, q.dintel - 0.004, c, q.a + 0.04, q.dintel + 0.04, M.canto)); // la entrada al baño, con el canto liso
+      if (fibro) { casa.add(cara((c - a) / 2 - fibro, (c - a) / 2, M.fibro)); for (let y = b + 1.2; y < d - 0.1; y += 1.2) if (!m.banoAfuera || y > m.banoAfuera.rect[3]) casa.add(caja(c, y - 0.003, base, c + 0.001, y + 0.003, alto, M.ranura, false)); } // planchas de 1,20 m hacia los autos
       casa.add(cara((a - c) / 2, (c - a) / 2 - fibro, M.divisor), caja(a - 0.004, d - 0.04, base, c + 0.004, d, alto, M.canto)); } // el canto va liso
+    for (const { r0: [a, b, c, d], z0, z1, mat, es } of piezasBano(m)) de({ bano: es }, () => casa.add(caja(a, b, z0, c, d, z1, M[mat])));
+    for (const w of tabiqueBano(m)) w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const q of m.lucarnas ?? []) { const l = lucarna(m, q); l.userData.de = { lucarna: true }; techo.add(l); }
     for (const t of techosCostado(m)) {

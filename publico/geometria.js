@@ -71,6 +71,25 @@ export function piezasAfuera(m) {
   }
   return l;
 }
+/** El muro de madera por partes: entero o, con `paso` (V53 de prueba), lo que sigue después de la entrada al baño y lo que queda sobre ella. */
+export const trozosDivisor = ({ rect: [a, b, c, d], base, alto, paso: q }) => (q ? [{ rect: [a, q.a, c, d], z0: base, z1: alto }, { rect: [a, q.de, c, q.a], z0: q.dintel, z1: alto }] : [{ rect: [a, b, c, d], z0: base, z1: alto }]);
+/** Baño exterior (`banoAfuera`, V53 de prueba): se entra por el `paso` del muro de madera a un recodo y la puerta queda adentro, en el tabique, para que no se vea desde la mesa. Este es ese tabique, con la forma de un muro de la casa. */
+export const tabiqueBano = ({ banoAfuera: q }) => (q ? [{ id: 't-bano-afuera', de: [q.rect[0], q.tabique + q.muro / 2], a: [q.rect[2] - q.muro, q.tabique + q.muro / 2], esp: q.muro, alto: q.alto, vanos: [{ tipo: 'puerta', de: q.puerta.de, a: q.puerta.a, dintel: q.puerta.dintel, bisagra: 'a', giro: -1, recinto: q.nombre }] }] : []);
+/** Los muros de ese baño: tres de afuera, con la celosía hacia los autos, el tabique y la tapa. `es` dice qué cara es: fibrocemento por fuera, blanco en el baño y la misma madera del muro en el recodo. */
+export function piezasBano(m) {
+  const q = m.banoAfuera; if (!q) return [];
+  const { rect: [a, b, c, d], muro: g, alto, tabique: t, puerta: p, celosia: { de, a: hasta, z: [z0, z1] } } = q, l = [], pieza = (r, bajo, sobre, mat = 'fibro', es = 'muro') => l.push({ r0: r, r1: r, z0: bajo, z1: sobre, mat, tipo: 'bano', es }), S = -m.alturas.losa, k = 0.012, e = c - g;
+  pieza([a, b, c, b + g], S, alto); pieza([a, d - g, c, d], S, alto);
+  for (const [r, u, v] of [[[e, b + g, c, de], S, alto], [[e, hasta, c, d - g], S, alto], [[e, de, c, hasta], S, z0], [[e, de, c, hasta], z1, alto]]) pieza(r, u, v);
+  for (let i = 0, n = 5; i < n; i++) { const z = z0 + ((i + 0.3) * (z1 - z0)) / n; pieza([e + 0.01, de, c - 0.005, hasta], z, z + 0.014, 'marco', 'celosia'); }
+  for (const [r, u, v] of [[[a, t, p.de, t + g], S, alto], [[p.a, t, e, t + g], S, alto], [[p.de, t, p.a, t + g], p.dintel, alto]]) pieza(r, u, v);
+  pieza([a, t, e, d - g], alto - 0.06, alto - 0.005, 'blanco', 'tapa');
+  pieza([a, b + g, e, d - g], -0.02, -0.008, 'terraza', 'piso');
+  pieza([a, b + g, e, b + g + k], 0, alto, 'divisor', 'madera'); pieza([e - k, b + g + k, e, t], 0, alto, 'divisor', 'madera'); pieza([p.a, t - k, e - k, t], 0, alto, 'divisor', 'madera'); pieza([a, t - k, p.de, t], 0, alto, 'divisor', 'madera'); pieza([p.de, t - k, p.a, t], p.dintel, alto, 'divisor', 'madera');
+  const cielo = alto - 0.06; pieza([a, d - g - k, e, d - g], 0, cielo, 'blanco', 'forro'); pieza([a, t + g, a + k, d - g - k], 0, cielo, 'blanco', 'forro');
+  for (const [u, v, x, y] of [[t + g, de, 0, cielo], [hasta, d - g - k, 0, cielo], [de, hasta, 0, z0], [de, hasta, z1, cielo]]) pieza([e - k, u, e, v], x, y, 'blanco', 'forro');
+  return l;
+}
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
 
@@ -437,7 +456,7 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'losa-cortada', pts: P([[l0, z(l0) - losa + 0.02], [l1, z(l1) - losa + 0.02], [l1, z(l1)], [l0, z(l0)]]) });
     else if (e.tipo === 'terraza' && enAlto) lejos.push({ clase: 'zocalo', hondo: cerca, pts: rectP(l0, l1, -losa, -0.02) });
   }
-  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasBano(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
     const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
@@ -598,8 +617,8 @@ export function proyectar(m, vista) {
   }
 
   // Muro que separa la terraza de los autos.
-  if (m.divisor) {
-    const { rect: [a, b, c, d], base, alto } = m.divisor, [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1));
+  if (m.divisor) for (const { rect: [a, b, c, d], z0: base, z1: alto } of trozosDivisor(m.divisor)) {
+    const [q0, q1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c], cerca = Math.min(hondo(q0), hondo(q1));
     if (Math.max(hondo(q0), hondo(q1)) > 0) (cerca < 0 ? cortado : lejos).push({ clase: cerca < 0 ? 'viga-cortada' : m.divisor.fibro && eje === 'x' && hacia < 0 ? 'fibro' : 'divisor', hondo: cerca, pts: rectP(l0, l1, base, alto) });
   }
 
@@ -672,6 +691,6 @@ export function guias(m, [x, y], cerca = 0.4) {
     (t.h ? ys : xs).push(f0, f1);
     (t.h ? xs : ys).push(t.ini, t.fin, ...w.vanos.flatMap((v) => [v.de, v.a]));
   }
-  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, m.divisor, m.gas?.gabinete, m.gas?.calefont].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
+  for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, ...(m.divisor ? trozosDivisor(m.divisor).slice(0, 1) : []), m.banoAfuera, m.gas?.gabinete, m.gas?.calefont].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }

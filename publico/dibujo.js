@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { SIDING, fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { SIDING, fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasBano } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -92,6 +92,16 @@ function vanoPlanta(w, v) {
 /** Muros que toca el corte de la planta: los que parten del piso. */
 const alPiso = (m) => m.muros.filter((w) => !w.base);
 const murosPlanta = (m) => alPiso(m).map((w) => { const t = tramo(w); return t.h ? rect(t.ini, t.fijo - t.esp / 2, t.fin, t.fijo + t.esp / 2, 'poche') : rect(t.fijo - t.esp / 2, t.ini, t.fijo + t.esp / 2, t.fin, 'poche'); }).join('');
+
+const delBano = (m, q) => !!m.banoAfuera && !!q.fuera && ['wc', 'lavamanos'].includes(q.tipo);
+/** El baño exterior en planta: sus muros, la celosía en trazos, el tabique con su puerta y lo que queda del muro de madera sobre la entrada. */
+const banoPlanta = (m) => {
+  const q = m.banoAfuera; if (!q) return '';
+  const { rect: [a, b, c, d], muro: g, celosia: { de, a: hasta } } = q, w = tabiqueBano(m)[0], y = w.de[1];
+  return rect(a, b, c - g, d - g, 'piso humedo') + [[a, b, c, b + g], [a, d - g, c, d], [c - g, b, c, d], [a, y - g / 2, c - g, y + g / 2]].map((r) => rect(...r, 'poche')).join('') + linea(c + 0.06, de, c + 0.06, hasta, 'proyeccion') + m.muebles.filter((x) => delBano(m, x)).map(mueblePlanta).join('') + vanoPlanta(w, w.vanos[0]);
+};
+/** El muro de madera en planta: con entrada al baño, ese tramo va en trazos, porque la madera sigue por arriba. */
+const divisorPlanta = (m) => { if (!m.divisor) return ''; const [t, sobre] = trozosDivisor(m.divisor); return rect(...t.rect, 'divisor-planta') + (sobre ? rect(...sobre.rect, 'proyeccion') : ''); };
 
 const pisos = (m) => {
   const huella = `<polygon class="piso" points="${m.huella.map((p) => p.join()).join(' ')}"/>`;
@@ -192,7 +202,7 @@ export function planta(m) {
   const focos = (m.cieloRaso?.focos ?? []).map(([x, y]) => `<circle class="foco-planta" cx="${n(x)}" cy="${n(y)}" r=".07"/>`).join('');
   const sol = m.electrico?.equipos.find((q) => q.aparatos), vertical = (x, y, t) => texto(x, y, t, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(x)} ${n(y)})"`);
   const solar = sol ? sol.aparatos.filter((q) => q.tipo !== 'caja').map((q) => rect(sol.rect[0], q.de, sol.rect[0] + q.fondo, q.a, 'mueble mat-loza')).join('') + vertical(...sol.rotulo, sol.nombre) : '';
-  const divisor = m.divisor ? rect(...m.divisor.rect, 'divisor-planta') + (m.divisor.fibro ? rect(m.divisor.rect[2] - 0.03, m.divisor.rect[1], m.divisor.rect[2], m.divisor.rect[3], 'mueble mat-bloque') : '') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
+  const divisor = m.divisor ? divisorPlanta(m) + (m.divisor.fibro ? rect(m.divisor.rect[2] - 0.03, trozosDivisor(m.divisor)[0].rect[1], m.divisor.rect[2], m.divisor.rect[3], 'mueble mat-bloque') : '') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
   const [er, ex] = [m.escalera?.rect, m.exterior.find((e) => e.baja)], enAlto = (er ? texto((er[0] + er[2]) / 2, er[3] + 0.4, `Gradas, baja ${fmt(m.terreno.piso + m.alturas.losa - 0.02)} m`, 't-m t-suave halo') : '') // piso en alto: gradas y entrada en rampa
     + (ex ? texto(ex.rotulo[0], ex.rotulo[1] + 0.65, `baja ${fmt(ex.baja)} m, ${porciento(ex.baja / (ex.rect[3] - ex.rect[1]))}`, 't-m t-suave') : '');
   const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + alPasto(m) + (m.franja ? texto(...m.franja.rotulo, m.franja.nombre, 't-m t-suave halo-no', `dy=".35em" transform="rotate(-90 ${m.franja.rotulo})"`) : '') + (m.plantas ? plantasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
@@ -200,7 +210,7 @@ export function planta(m) {
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
     caja: [-2.7, -3.9, n(derecha + 2.7), n(abajo + 3.9)],
-    svg: (m.claro ? camino(m) : '') + elPasto(m) + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter(seQueda).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.map(mueblePlanta).join('') + focos + lucarnas(m) + autos + divisor + enAlto + solar + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
+    svg: (m.claro ? camino(m) : '') + elPasto(m) + exterior + (m.piscina ? piscinaPlanta(m.piscina) : '') + (m.arboles ?? []).filter(seQueda).map((a) => arbolPlanta(a) + texto(...a.rotulo, a.nombre, 't-m t-suave halo', 'dy=".6em"')).join('') + jardin + pisos(m) + vigas + m.muebles.filter((q) => !delBano(m, q)).map(mueblePlanta).join('') + focos + lucarnas(m) + autos + banoPlanta(m) + (m.banoAfuera ? texto(...m.banoAfuera.rotulo, 'Baño', 't-m t-fuerte', 'dy=".35em"') : '') + divisor + enAlto + solar + murosPlanta(m) + alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('') + m.cotas.map(cota).join('') + rotulos.join(''),
   };
 }
 
@@ -265,7 +275,7 @@ export function electrico(m, { capa = 'todo', circuito = null } = {}) {
   };
 }
 /** La planta en gris, para poner encima un plano de instalaciones. */
-const techadoTenue = (m) => techosCostado(m).map((t) => t.pilares.map((p) => rect(...p, 'poche')).join('')).join('') + (m.quincho ? rect(...m.quincho.rect, 'mueble mat-bloque') : '') + (m.divisor ? rect(...m.divisor.rect, 'divisor-planta') : '');
+const techadoTenue = (m) => techosCostado(m).map((t) => t.pilares.map((p) => rect(...p, 'poche')).join('')).join('') + (m.quincho ? rect(...m.quincho.rect, 'mueble mat-bloque') : '') + divisorPlanta(m) + banoPlanta(m);
 /** Lucarnas: van en el techo, así que en la planta se ven en trazos. */
 const lucarnas = (m) => (m.lucarnas ?? []).map((q) => rect(...q.rect, 'proyeccion')).join('');
 const fondoTenue = (m, techado) => `<g class="tenue">${m.exterior.filter((q) => ['terraza', 'autos'].includes(q.tipo)).map((q) => rect(...q.rect, 'mueble')).join('')}${pisos(m)}${m.muebles.filter((q) => !['auto', 'alfombra'].includes(q.tipo)).map((q) => mueblePlanta({ ...q, nombre: undefined })).join('')}${techado}${lucarnas(m)}${murosPlanta(m)}${alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('')}</g>`;
