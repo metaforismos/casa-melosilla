@@ -379,34 +379,35 @@ export function lista(m) {
     mo('inst-gas', 'Red de gas y declaración TC6', 'Incluye el radier del gabinete', 1, EST);
   }
 
-  const T = k.techoF, alto = m.techoCochera, tm2 = area(techosCostado(m).map((t) => t.rect)), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, chapa = (alto ?? T).plancha, autos = chapa ? area([chapa]) : k.ext.autos;
-  // Con el techo de los autos aparte y más alto (V53 de prueba): pilares más largos y una viga más donde se juntan los dos. Tubular de 120 × 120 y de 120 × 140 × 4 mm.
-  const extra = alto ? alto.pilares.reduce((s, [, , x]) => s + altoAutos(alto, x) - altoAutos({ ...T, rect: [T.rect[0]] }, x), 0) * 14.6 + (alto.rect[3] - alto.rect[1]) * 15.8 : 0;
-  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: alto ? `Son dos techos: el de la terraza y, aparte, el de los autos, que parte a ${fmt(alto.alto)} m de alto. Ese ya no se afirma en la casa: el calculista define cómo se arriostran sus pilares contra el viento, y ese fierro no está sumado. El policarbonato va solo sobre la terraza; el fabricante pide 10 % de caída y tiene 5 %: por eso el traslape largo y el sello.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
+  const T = k.techoF, atras = T.caida === 'y', tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos, [tl, tf] = [T.rect[2] - T.rect[0], T.rect[3] - T.rect[1]];
+  // Hacia el cerro y a 3,60 m al frente (V53 de prueba): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Tubular de 120 × 120 y de 120 × 140 × 4 mm, comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
+  const extra = atras ? T.pilares.reduce((s, [, , x, y]) => s + altoAutos(T, x, y) - T.espesor - (x < 27 ? 2.44 : 2.14), 0) * 14.6 + (2 * tl - 3 * tf) * 15.8 : 0;
+  abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
-  if (extra) r('acero-tubular', 'Acero por subir el techo de los autos', 'Pilares más largos y una viga más donde se juntan los dos techos', extra, 8, EST);
+  if (extra) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);
   r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
   const poli = T.lamina ? area(vidriosDe(T)) + area(franjasDe(T)) : 0;
   if (T.lamina) {
     // Plancha de 0,81 m: cada fila tapa 0,696 porque se monta onda y media sobre la otra. A lo largo, 20 cm de traslape al medio.
-    const [[a, b, c, d]] = vidriosDe(T), ancho = d - b, filas = Math.ceil((ancho - 0.81) / 0.696 - 1e-6) + 1, tornillos = costanerasDe(T).length * Math.ceil(ancho / 0.076 / 2);
+    const [p] = vidriosDe(T), [a, b, c, d] = atras ? [p[1], p[0], p[3], p[2]] : p, ancho = d - b, filas = Math.ceil((ancho - 0.81) / 0.696 - 1e-6) + 1, tornillos = costanerasDe(T).length * Math.ceil(ancho / 0.076 / 2);
     r('policarbonato-onda', 'Policarbonato acanalado', `Sobre la terraza: ${filas} filas de dos planchas, con 20 cm de traslape`, filas, 0, PLANO);
     r('zinc-terraza', 'Plancha acanalada negra', 'A los dos lados del fuego, donde el policarbonato se ablandaría', area(franjasDe(T)), 20, PLANO);
     r('tornillo-techo', 'Tornillos con golilla', 'En la cresta, onda por medio', tornillos, 5, CALC);
     r('tope-onda', 'Topes para la onda', 'Uno bajo cada tornillo', tornillos, 5, CALC);
-    r('cinta-butilo', 'Cinta de butilo', alto ? 'Sella las uniones entre planchas' : 'Sella las uniones entre planchas y con el zinc de los autos', (filas - 1) * (c - a) + ancho + (alto ? 0 : T.rect[3] - T.rect[1]), 5, CALC);
+    r('cinta-butilo', 'Cinta de butilo', 'Sella las uniones entre planchas y con el zinc de los autos', (filas - 1) * (c - a) + ancho + tf, 5, CALC);
   } else {
     r('vidrio-techo', 'Techo transparente', 'Sobre la terraza', tm2 - autos - placa - abierto, 5, PLANO);
     r('perfil-policarbonato', 'Perfil con goma para el vidrio', '', 45, 5, EST);
   }
-  if (chapa) r('zinc-negro', 'Plancha prepintada negra', 'Sobre los autos, la misma de la casa', autos, 20, PLANO);
+  if (T.plancha) r('zinc-negro', 'Plancha prepintada negra', 'Sobre los autos, la misma de la casa', autos, 20, PLANO);
   else r('zinc-terraza', 'Plancha prepintada', m.quincho.ducto ? 'Bajo los paneles y junto al ducto del quincho' : placa ? 'Bajo los paneles y sobre el fuego del quincho' : 'Bajo los paneles', autos + placa, 20, PLANO);
-  r('canaleta', 'Canaleta', alto ? 'Al final de cada techo' : 'Al final del techo', techosCostado(m).reduce((s, t) => s + t.rect[3] - t.rect[1], 0), 5, PLANO);
-  if (ll) r('bajada-110', alto ? 'Bajadas de 110 mm' : 'Bajada de 110 mm', alto ? 'La de los autos en la esquina del frente y la de la terraza hacia el cerro' : 'En la esquina del frente', ll.canaletas.slice(1).reduce((s, c) => s + c.z[0] + m.alturas.losa, 0), 5, PLANO);
+  r('canaleta', 'Canaleta', atras ? 'Hacia el cerro, a continuación de la de la casa. La del borde del fuego es aparte' : 'Al final del techo', atras ? tl : tf, 5, PLANO);
+  if (atras) r('malla-canaleta', 'Malla contra hojas', 'Sobre la canaleta', tl, 5, PLANO);
+  if (ll) r('bajada-110', atras ? 'Bajadas de 110 mm' : 'Bajada de 110 mm', atras ? 'Dos, por atrás, junto a los pilares' : 'En la esquina del frente', ll.canaletas[1].bajadas.length * (ll.canaletas[1].z[0] + m.alturas.losa), 5, PLANO);
   mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22 + extra, EST);
-  if (abierto) r('hojalateria', 'Forro del paño abierto', 'Su borde, sobre el fuego del quincho', 2 * (T.abierto[2] - T.abierto[0] + T.abierto[3] - T.abierto[1]), 10, PLANO);
+  if (abierto) r('hojalateria', atras ? 'Forros y canaleta de metal del fuego' : 'Forro del paño abierto', atras ? 'El borde del paño abierto, la canaleta que ataja el agua antes del fuego y la unión con el techo de la casa' : 'Su borde, sobre el fuego del quincho', 2 * (T.abierto[2] - T.abierto[0] + T.abierto[3] - T.abierto[1]) + (atras ? T.abierto[2] - T.abierto[0] + tf : 0), 10, PLANO);
   mo('mo-plancha', 'Poner la plancha', T.lamina ? 'El zinc y el policarbonato' : '', autos + placa + poli, PLANO);
 
   const div = m.divisor, muroM2 = (div.rect[3] - div.rect[1]) * (div.alto - div.base);
@@ -431,7 +432,7 @@ export function lista(m) {
   }
   if (m.franja) {
     const firme = area([m.franja.rect]);
-    r('grava-autos', 'Grava de los autos', '10 cm, puesta y compactada. Deja pasar el agua', (alto ? k.ext.autos : autos) - firme, 0, PLANO);
+    r('grava-autos', 'Grava de los autos', '10 cm, puesta y compactada. Deja pasar el agua', (atras ? k.ext.autos : autos) - firme, 0, PLANO);
     r('hormigon-g20', 'Franja firme junto a los autos', 'Hormigón de 10 cm: para bajar del auto y llegar a la terraza en silla de ruedas', firme * 0.1, SOBRA.hormigon, PLANO);
     r('gravilla', 'Maicillo compactado', 'Entrada de los autos, 10 cm: queda firme para subir', k.ext.acceso * 0.1, 10, PLANO);
     mo('mo-losa', 'Hormigonar la franja firme', '', firme, PLANO);
@@ -496,7 +497,7 @@ export function lista(m) {
   mo('excavacion', 'Movimiento de tierra', `Cortar el cerro donde entra la casa (${tierra} m³ con la pendiente que se ve en las fotos, sin medir) y sacar 20 cm de tierra del bosque. No incluye sostener el corte. La tierra se queda en la parcela`, tierra + (k.planta + k.ext.terraza) * RELLENO, EST);
   if (alza) mo('excavacion', 'Entrada de los autos', 'Relleno compactado con la misma tierra de la excavación', m.exterior.filter((e) => ['autos', 'acceso'].includes(e.tipo)).reduce((q, e) => { const [a, b, c, d] = e.rect; for (let y = b + 0.05; y < d; y += 0.1) q += (c - a) * 0.1 * Math.max(0, falta(y) + desnivel(e, y)); return q; }, 0), EST);
   if (ll) {
-    const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + ll.canaletas.slice(1).reduce((s, { bajadas: [[x0, y0]] }) => s + (y0 < 1 ? Math.abs(y - y0) : Math.abs(este.at(-2)[0] - x0)), 0);
+    const [oeste, este] = ll.dren, y = oeste[0][1], ramal = ll.canaletas[0].bajadas.reduce((s, b) => s + Math.abs(y - b[1]), 0) + ll.canaletas[1].bajadas.reduce((s, b) => s + (b[1] < 1 ? Math.abs(y - b[1]) : Math.abs(este.at(-2)[0] - b[0])), 0);
     mo('drenaje', 'Dren detrás y por los costados de la casa, instalado', 'Recoge el agua que se filtra del cerro', largoDe(oeste) + largoDe(este), PLANO);
     r('pvc-110', 'Tubo cerrado de 110 mm', 'Lleva el agua de las bajadas a los pozos, en la misma zanja', largoDe(oeste) + largoDe(este) + ramal, 8, PLANO);
     mo('zanja-corona', 'Zanja sobre el talud', 'Desvía el agua que baja del cerro', largoDe(ll.corona), PLANO);

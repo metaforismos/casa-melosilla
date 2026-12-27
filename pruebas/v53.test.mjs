@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cajas, guardapolvos, aLaObra, altoAutos, altoCieloRaso, altoTecho, altoTerreno, areaPasto, conHuecos, dentroDe, desnivel, enPasto, piezasAfuera, piezasPiso, plantasDe, paneles, proyectar, techos, vidriosDe, vigaApoyo } from '../publico/geometria.js';
-import { corte, excavacion, fachada, planta } from '../publico/dibujo.js';
+import { cajas, guardapolvos, aLaObra, altoAutos, altoCieloRaso, altoTecho, altoTerreno, area, areaPasto, conHuecos, costanerasDe, dentroDe, desnivel, enPasto, franjasDe, paneles, perfiles, piezasAfuera, piezasPiso, plantasDe, proyectar, techos, vidriosDe, vigaApoyo } from '../publico/geometria.js';
+import { agua, corte, excavacion, fachada, planta } from '../publico/dibujo.js';
 import { bajoElAlero, enElPiso, repartir } from '../publico/dia.js';
 import { mover, nivel, solidos } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
@@ -158,34 +158,42 @@ for (const m of altas) {
     assert.equal(guardapolvos(leer('v52')).length, 0);
   });
 
-  test(`${m.id}: la casa es la V52: cambian la altura del piso, los accesos, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas, la del frente de la suite y la alta del comedor, el estudio, los guardapolvos, el revestimiento de los muros y el techo de los autos`, () => {
-    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'escalera', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles', 'revestimiento', 'techoAutos', 'techoCochera']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; delete x.divisor.alto; delete x.lluvia.canaletas; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } if (v.recinto === 'Comedor, vidrio alto del costado') delete v.hojas; } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); delete x.interior.guardapolvo; x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E') && !['divan', 'piano', 'banqueta', 'guitarra', 'estanteria'].includes(q.tipo)); for (const q of x.electrico.puntos) if (/estudio|guitarra/.test(q.para ?? '') || (q.en[1] === 0.1 && /(Sobre|Bajo) el escritorio$/.test(q.para ?? ''))) q.en = q.para = q.alto = 0; x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
+  test(`${m.id}: la casa es la V52: cambian la altura del piso, los accesos, las lucarnas del pasillo, la viga de fierro del living, la TV de las visitas, cómo se abren tres ventanas, la del frente de la suite y la alta del comedor, el estudio, los guardapolvos, el revestimiento de los muros y el techo del quincho y los autos con sus luces`, () => {
+    const igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas', 'terreno', 'escalera', 'franja', 'pasto', 'piscina', 'plantas', 'grava', 'lucarnas', 'arboles', 'revestimiento', 'techoAutos']) delete x[k]; for (const w of x.muros) if (['pasillo-cerro', 'pasillo-frente', 't-suite'].includes(w.id)) delete w.alto; x.cieloInclinado = x.cieloInclinado.filter((r) => r !== 'pasillo'); x.recintos.find((r) => r.id === 'pasillo').rotulo = 0; x.electrico.luces.find((l) => l.id === 'pasillo').focos = 0; for (const q of x.electrico.puntos) if (['humo', 'red'].includes(q.tipo) && q.en[1] === 3.82) q.en = q.alto = 0; x.cortes.find((k) => k.id === 'A').pos = 0; for (const q of x.cotas) if (q.eje === 'x' && q.en > 9) q.en = 0; delete x.claro.rotulos; delete x.vigas.apoyo; delete x.lluvia.canaletas; for (const l of x.electrico.luces) if (['terraza', 'quincho', 'autos'].includes(l.id)) delete l.focos; for (const v of x.muros.flatMap((w) => w.vanos)) { const h = v.hoja ?? v; if (v.tipo === 'ventana' && (h.abre === 'abatible' || !v.hoja)) { delete h.abre; delete h.bisagra; } if (v.recinto === 'Dormitorio principal' && v.de === 0.65) { delete v.hoja; delete v.hojas; } if (v.recinto === 'Comedor, vidrio alto del costado') delete v.hojas; } x.exterior = x.exterior.filter((e) => e.tipo !== 'acceso'); delete x.interior.guardapolvo; x.muebles = x.muebles.filter((q) => !(q.tipo === 'tv' && q.espalda === 'E') && !['divan', 'piano', 'banqueta', 'guitarra', 'estanteria'].includes(q.tipo)); for (const q of x.electrico.puntos) if (/estudio|guitarra/.test(q.para ?? '') || (q.en[1] === 0.1 && /(Sobre|Bajo) el escritorio$/.test(q.para ?? ''))) q.en = q.para = q.alto = 0; x.electrico.puntos = x.electrico.puntos.filter((q) => !(q.tipo === 'enchufe' && q.en[0] === 10.74)); return x; };
     // De los árboles cambia uno: el que quedaba frente a la piscina se saca (Andrés).
     const otros = (n) => n.arboles.filter((a) => a.n !== 1); assert.deepEqual(otros(m), otros(leer('v52'))); assert.equal(m.arboles.find((a) => a.n === 1).destino, 'se saca');
     assert.deepEqual(igual(m), igual(leer('v52'))); assert.deepEqual({ ...m.terreno, piso: undefined }, { ...leer('v52').terreno, piso: undefined });
   });
 }
 
-test('El techo de los autos va aparte y a 3,60 m (Andrés, 27-dic): cubre los autos, calza con el de la terraza y cada uno bota su agua', async () => {
+test('El techo del quincho y los autos es uno, a la misma altura: sigue la línea del de la casa, llega a 3,60 m al frente y bota el agua atrás, lejos del inversor y del fuego (27-dic)', async () => {
   const { luzDeAfuera } = await import('../docs/revision/calculos/luz/focos.mjs');
-  for (const m of altas.filter((q) => q.techoCochera)) {
-    const T = m.techoAutos, C = m.techoCochera, v52 = leer('v52').techoAutos, autos = m.exterior.find((e) => e.tipo === 'autos').rect, [a, b, c, d] = C.rect, H = (x) => altoAutos(C, x);
-    assert.equal(H(a), 3.6); assert.ok(C.pendiente >= 0.05 && a <= autos[0] && b <= autos[1] && c >= autos[2] && d >= autos[3], 'cubre los autos');
-    for (const x of [18.1, 21, 24]) assert.ok(Math.abs(altoAutos(T, x) - altoAutos(v52, x)) < 1e-9, 'el de la terraza no se mueve');
-    assert.ok(a < T.rect[2] && H(a) - C.perfil[1] - C.borde[1] - altoAutos(T, a) >= 0.7, 'pasa por encima, sin toparlo'); assert.ok(H(c) - C.borde[1] >= 2.13, 'se pasa por debajo');
-    for (const [x0, y0, x1, y1] of C.pilares) assert.ok(x0 >= a && y0 >= b && x1 <= c && y1 <= d, 'pilares bajo su techo');
-    assert.ok(Math.abs(m.divisor.alto - (altoAutos(T, T.rect[2]) - T.borde[1])) < 0.01, 'el muro llega a la viga de la terraza');
-    assert.deepEqual(vidriosDe(C), []); assert.deepEqual(C.paneles, v52.paneles); for (const p of paneles(C)) assert.ok(p[0] >= a && p[2] <= c && p[1] >= b && p[3] <= d);
-    // Cada techo, con su canaleta pegada al borde bajo y una bajada que no estorba.
-    const [, ca, ct] = m.lluvia.canaletas; for (const [t, k] of [[C, ca], [T, ct]]) { const z = altoAutos(t, t.rect[2]); assert.ok(k.rect[0] === t.rect[2] && k.rect[1] <= t.rect[1] && k.rect[3] >= t.rect[3] && z - k.z[1] > 0 && z - k.z[1] < 0.06, 'canaleta'); for (const [x] of k.bajadas) assert.ok(x > k.rect[0] && x < k.rect[2]); }
-    const solar = m.electrico.equipos.find((q) => q.tipo === 'solar').rect, [bx, by] = ct.bajadas[0]; assert.ok(solar[1] - by >= 0.6, 'la bajada, lejos de los equipos'); assert.ok(m.muebles.filter((q) => q.tipo === 'auto').every((q) => q.rect[0] - bx >= 0.9));
-    // La sombra y las luces usan el techo que corresponde.
-    assert.equal(bajoElAlero(m, 27, 3, 0, 0, 0, 1), 0); assert.equal(bajoElAlero(m, 21.05, 3.3, 0.8, 0, 0, 1), 0.5); assert.equal(bajoElAlero(m, 21, 0.6, 1, 0, 0, 1), 1);
-    const { franja, z } = luzDeAfuera(m), D = m.divisor.rect[2]; assert.ok(z(27.4) > 3.2 && z(23) < 2.6);
-    for (const r of [[D + 0.21, 0.3, D + 1.11, 5.5], [D + 3.11, 0.4, D + 3.67, 5.3], [D + 5.57, 0.4, D + 5.96, 5.3], [D + 0.21, 5.3, D + 5.91, 5.9]]) { const f = franja(['autos'], r); assert.ok(f.minima >= 25 && f.parejo >= 0.5, JSON.stringify(f)); }
-    assert.match(fachada(m, m.fachadas[0]).svg, /3,60/);
+  for (const m of altas.filter((q) => q.techoAutos.caida === 'y')) {
+    const T = m.techoAutos, [a, b, c, d] = T.rect, H = (y) => altoAutos(T, a, y), autos = m.exterior.find((e) => e.tipo === 'autos').rect, [e, f, g, h] = T.abierto, [f0, f1] = m.quincho.fuego;
+    assert.ok(!m.techoCochera && a <= 18.1 && c >= autos[2] && d >= autos[3], 'un solo techo, del muro de la casa al final de los autos');
+    assert.ok(Math.abs(H(d) - 3.6) < 0.005 && T.pendiente === m.alturas.pendiente, '3,60 m al frente y la caída de la casa');
+    for (const y of [b, 3, d]) assert.ok(altoTecho(m, y) - H(y) > 0.03 && altoTecho(m, y) - H(y) < m.alturas.espesorTecho, 'el techo de la casa tapa la unión');
+    for (const y of T.apoyos) assert.ok(H(y) - T.perfil[1] - T.borde[1] >= 2.4, 'se pasa por debajo');
+    // El paño abierto va de viga a viga, sobre el fuego y sin mojar la mesa.
+    const vigas = perfiles(T, 'y'); for (const x of [e, g]) assert.ok(vigas.some((v) => Math.abs(v - x) < 1e-9), 'de viga a viga'); assert.ok(vigas.some((v) => Math.abs(v - T.plancha[0]) < 1e-9), 'la unión del zinc, sobre una viga');
+    assert.ok(e <= f0 - 0.5 && g >= f1 + 0.5 && h >= m.quincho.rect[3] + 0.3 && m.muebles.filter((q) => q.fuera).every((q) => q.rect[1] >= h + 1));
+    assert.ok(Math.abs(area(vidriosDe(T)) + area(franjasDe(T)) + area([T.plancha]) + area([T.abierto]) - area([T.rect])) < 1e-9); const k = costanerasDe(T); assert.ok(k.every((y, i) => !i || y - k[i - 1] <= 0.65 + 1e-9) && k[0] === h && Math.abs(k.at(-1) - d) < 1e-9);
+    // Agua: una canaleta en el borde bajo y otra que la ataja antes del fuego; nada pasa sobre los equipos.
+    const [casa, atras, fuego] = m.lluvia.canaletas, topa = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
+    assert.ok(atras.rect[0] === casa.rect[2] && atras.rect[1] === casa.rect[1] && atras.rect[2] >= c && atras.rect[3] === b && H(b) > atras.z[1] && H(b) - atras.z[1] < 0.06 && atras.bajadas.length === 2, 'sigue la de la casa');
+    assert.ok(fuego.rect[3] === h && fuego.rect[0] - e < 0.05 && g - fuego.rect[2] < 0.05 && H(h) > fuego.z[1] && H(h) - fuego.z[1] < 0.06, 'a todo el ancho del paño abierto'); assert.ok(fuego.rect[1] - m.quincho.rect[3] >= 0.15 && fuego.z[0] >= 2.2, 'delante de la parrilla y sobre las cabezas');
+    const fin = fuego.tubo.at(-1); assert.ok(fin[0] < atras.rect[2] && fin[1] > atras.rect[1] && fin[1] < atras.rect[3] && fin[2] <= atras.z[1] && fin[2] < fuego.z[0], 'el tubo baja a la canaleta de atrás');
+    const solar = m.electrico.equipos.find((q) => q.tipo === 'solar').rect, zona = [solar[0] - 0.3, solar[1] - 0.6, solar[2] + 0.3, solar[3] + 0.6];
+    for (const q of piezasAfuera(m).filter((p) => ['canaleta', 'bajada'].includes(p.es))) assert.ok(!topa(q.r0, zona), 'agua sobre el inversor');
+    // Sombra, luces, paneles y dibujos.
+    assert.equal(bajoElAlero(m, 27, 3, 0, 0, 0, 1), 0); assert.equal(bajoElAlero(m, 21, 3.3, 0.8, 0, 0, 1), 0.5); assert.equal(bajoElAlero(m, 21, 0.6, 1, 0, 0, 1), 1); assert.equal(bajoElAlero(m, 18.7, 0.6, 1, 0, 0, 1), 0);
+    for (const p of paneles(T)) assert.ok(p[0] >= T.plancha[0] && p[2] <= c && p[1] >= b && p[3] <= d);
+    const { franja, lux, z } = luzDeAfuera(m), D = m.divisor.rect[2], bien = (ids, r, min, pareja) => { const q = franja(ids, r); assert.ok(q.minima >= min && q.parejo >= pareja, JSON.stringify(q)); };
+    bien(['terraza'], [18.3, 1.2, D - 0.19, 5.9], 30, 0.45); assert.ok(lux(['terraza'], 21.5, 3.35, 0.75) >= 75, 'la mesa'); for (const r of [[D + 0.21, 0.3, D + 1.11, 5.5], [D + 3.11, 0.4, D + 3.67, 5.3], [D + 5.57, 0.4, D + 5.96, 5.3], [D + 0.21, 5.3, D + 5.91, 5.9]]) bien(['autos'], r, 25, 0.5);
+    for (const [x, y] of m.electrico.luces.filter((l) => ['terraza', 'quincho', 'autos'].includes(l.id)).flatMap((l) => l.focos)) { assert.ok(vigas.some((v) => Math.abs(v - x) <= 0.11), 'cuelga de una viga'); assert.ok(y > h && z(x, y) >= 2.5 && (x < solar[0] || x - (solar[0] + 0.17) >= 0.6)); }
+    assert.match(fachada(m, m.fachadas[0]).svg, /3,60/); assert.match(planta(m).svg, /baja 12 % hacia el cerro/); assert.match(agua(m).svg, /Cae 12 % hacia el cerro/);
   }
-  assert.ok(altas.some((q) => q.techoCochera));
+  assert.ok(altas.some((q) => q.techoAutos.caida === 'y'));
 });
 
 test('Muros en siding pizarra (Andrés, 27-dic): tabla horizontal en las fachadas, techo en zinc', () => {

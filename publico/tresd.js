@@ -644,10 +644,10 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     return x;
   }
 
-  /** Plancha acanalada de verdad: ondas de 7,6 cm y 1,8 de alto que corren con la caída, en x. */
-  function acanalada([a, b, c, d], H, mat) {
-    const n = Math.round(((d - b) / 0.076) * 8), g = new THREE.PlaneGeometry(1, 1, 1, n), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = i % 2 ? c : a, y = b + ((d - b) * (i >> 1)) / n; p.setXYZ(i, x, H(x) - 0.009 + 0.009 * Math.cos((y / 0.076) * 6.28319), y); }
+  /** Plancha acanalada de verdad: ondas de 7,6 cm y 1,8 de alto que corren con la caída, en x o, con `enY`, hacia el cerro. */
+  function acanalada([a, b, c, d], H, mat, enY) {
+    const [k0, k1, s0, s1] = enY ? [a, c, d, b] : [b, d, a, c], n = Math.round(((k1 - k0) / 0.076) * 8), g = new THREE.PlaneGeometry(1, 1, 1, n), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const s = i % 2 ? s1 : s0, k = k0 + ((k1 - k0) * (i >> 1)) / n, z = H(s) - 0.009 + 0.009 * Math.cos((k / 0.076) * 6.28319); p.setXYZ(i, enY ? k : s, z, enY ? s : k); }
     g.computeVertexNormals(); return malla(g, mat);
   }
 
@@ -813,9 +813,10 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const q of m.lucarnas ?? []) { const l = lucarna(m, q); l.userData.de = { lucarna: true }; techo.add(l); }
     for (const t of techosCostado(m)) {
-      const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (x) => altoAutos(t, x);
-      // Este techo cae en x: se dibuja de frente y se estira en y.
+      const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (s) => altoAutos(t, s, s), enY = t.caida === 'y';
+      // Si cae en x se dibuja de frente y se estira en y; si cae hacia el cerro, como el de la casa.
       const plano = (x0, y0, x1, y1, baja, et, mat, sombra) => {
+        if (enY) return techo.add(inclinada([x0, y0, x1, y1], (y) => H(y) - baja, et, mat, sombra));
         const x = malla(sinCostura(new THREE.ExtrudeGeometry(new THREE.Shape([[x0, H(x0) - baja - et], [x1, H(x1) - baja - et], [x1, H(x1) - baja], [x0, H(x0) - baja]].map((p) => new THREE.Vector2(...p))), { depth: y1 - y0, bevelEnabled: false }), mat), mat, sombra);
         if (mat === M.zinc) { const uv = x.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); } // la plancha de los muros, con las costuras hacia donde cae el agua
         x.position.z = y0; techo.add(x);
@@ -823,16 +824,23 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       if (!t.modulos) plano(a, b, c, d, 0, g, M.cubierta);
       else {
         const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
-        for (const p of vidriosDe(t)) if (t.lamina) { const x = acanalada(p, H, M.opal); x.userData.pasa = 0.5; techo.add(x); } else plano(...p, 0, v, M.vidrio, false);
-        for (const p of franjasDe(t)) techo.add(acanalada(p, H, M.onda));
-        for (const x of costanerasDe(t)) techo.add(caja(x - 0.02, t.abierto && x > t.abierto[0] && x < t.abierto[2] ? t.abierto[3] : b, H(x) - v - 0.05, x + 0.02, d, H(x) - v - 0.003, M.marco));
-        if (t.plancha) plano(...t.plancha, 0, v, M.zinc); // zinc sobre los autos (V47)
-        if (t.abierto) for (const x of [t.abierto[0], t.abierto[2]]) techo.add(caja(x - 0.025, t.abierto[1], H(x) - pg, x + 0.025, t.abierto[3], H(x) + 0.04, M.marco)); // borde del paño abierto
-        techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
-        for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
+        for (const p of vidriosDe(t)) if (t.lamina) { const x = acanalada(p, H, M.opal, enY); x.userData.pasa = 0.5; techo.add(x); } else plano(...p, 0, v, M.vidrio, false);
+        for (const p of franjasDe(t)) techo.add(acanalada(p, H, M.onda, enY));
+        if (enY) { // costaneras a lo largo, viga del frente, perfiles hacia el cerro y el marco del paño abierto
+          const [e, , f, h] = t.abierto, fin = t.plancha[0];
+          for (const y of costanerasDe(t)) techo.add(caja(a, y - 0.02, H(y) - v - 0.05, fin, y + 0.02, H(y) - v - 0.003, M.marco));
+          plano(...t.plancha, 0, v, M.cubierta); techo.add(caja(a, d - ba, H(d) - bg, c, d, H(d - ba) - v, M.marco), caja(e, h, H(h) - pg, f, h + pa, H(h) - v, M.marco));
+          for (const x of perfiles(t, 'y')) plano(Math.max(a, x - pa / 2), x > e + 0.1 && x < f - 0.1 ? h : b, Math.min(c, x + pa / 2), d - ba, v, pg - v, M.marco);
+        } else {
+          for (const x of costanerasDe(t)) techo.add(caja(x - 0.02, t.abierto && x > t.abierto[0] && x < t.abierto[2] ? t.abierto[3] : b, H(x) - v - 0.05, x + 0.02, d, H(x) - v - 0.003, M.marco));
+          if (t.plancha) plano(...t.plancha, 0, v, M.zinc); // zinc sobre los autos (V47)
+          if (t.abierto) for (const x of [t.abierto[0], t.abierto[2]]) techo.add(caja(x - 0.025, t.abierto[1], H(x) - pg, x + 0.025, t.abierto[3], H(x) + 0.04, M.marco)); // borde del paño abierto
+          techo.add(caja(c - ba, b, H(c) - bg, c, d, Math.min(H(c), H(c - ba)) - v, M.marco));
+          for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
+        }
       }
-      for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(h) - g, M.marco));
-      for (const x of t.apoyos ?? []) techo.add(caja(x - t.borde[0] / 2, b, H(x) - t.perfil[1] - t.borde[1], x + t.borde[0] / 2, d, H(x) - t.perfil[1], M.marco));
+      for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(enY ? i : h) - g, M.marco));
+      for (const x of t.apoyos ?? []) techo.add(enY ? caja(a, x - t.borde[0] / 2, H(x) - t.perfil[1] - t.borde[1], c, x + t.borde[0] / 2, H(x) - t.perfil[1], M.marco) : caja(x - t.borde[0] / 2, b, H(x) - t.perfil[1] - t.borde[1], x + t.borde[0] / 2, d, H(x) - t.perfil[1], M.marco));
       if (t.placa) plano(...t.placa, -0.012, 0.012, M.cubierta); // paño de plancha por donde pasa el ducto
       for (const p of paneles(t)) plano(...p, -t.paneles.sobre - t.paneles.espesor, t.paneles.espesor, M.panel);
     }
