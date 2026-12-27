@@ -17,7 +17,7 @@ Andrés, 27-dic: «hay que tomar de franklin el tema estructural, pero el diseñ
 **Lo que contestó Franklin (27-dic, WhatsApp):** su precio incluye cosas que no estaban en el primero; las 28 zapatas son porque el suelo es vegetal; y «el SIP es tabiquería, no cumple ninguna norma». Lo último es exagerado: LP lo vende como estructural ([ficha](https://lpchile.cl/wp-content/uploads/2025/09/20250827-Ficha-Panel-SIP.pdf)) y el MINVU tiene un muro SIP en su listado de fuego, pero no encontramos norma chilena de cálculo propia del SIP. Sobre la tierra vegetal tiene razón ([OGUC 5.7.12](https://modulor.cl/oguc/titulo-5/capitulo-7/fundaciones/)); cuántas zapatas y a qué hondura lo dice una calicata.
 
 ## Auditoría
-Andrés, 27-dic: Franklin «no es constructor ni ingeniero, es administrador de empresas entusiasta de la construcción e instalador eléctrico certificado SEC, así que necesitaremos auditar bien lo que entregue». Por cómo hablan («tu planta», «es mi propuesta», «si los querías»), las láminas parecen hechas con un asistente de IA: es inferencia, no lo dijo.
+Andrés, 27-dic: Franklin «no es constructor ni ingeniero, es administrador de empresas entusiasta de la construcción e instalador eléctrico certificado SEC, así que necesitaremos auditar bien lo que entregue». **Las láminas las hizo con Claude** (Andrés, 27-dic). Por eso: (1) los números valen lo que valgan los datos que él escribió, y hay que pedírselos; (2) esta revisión también es de Claude, así que coincidir con las láminas no es una segunda opinión: puede repetir el mismo error. La opinión independiente es la de un ingeniero.
 
 **Quién tiene que firmar**
 1. **Estructura:** con acero y sobre 100 m², el permiso exige proyecto de cálculo firmado por ingeniero civil o arquitecto, con sismo y tensión del terreno justificada ([OGUC 5.1.7](https://modulor.cl/oguc/titulo-5/capitulo-1/disposiciones-generales-y-permisos-de-edificacion/)). La Dirección de Obras no revisa el cálculo: nadie más lo va a mirar.
@@ -81,6 +81,6 @@ Todo junto: **$31 M a $52 M más** ($34 M a $58 M con imprevistos). La estructur
 4. ¿Hay un pozo en el terreno?
 5. ¿La batería es la Growatt ALP? ¿Cuánto cuesta partir con 10 kWh y 10 paneles?
 6. ¿Cuánto cuesta dejar ahora solo el tubo de aguas grises?
-7. ¿Qué profesional firma como constructor? ¿De qué clase es su licencia SEC? (El calculista lo contrata Andrés.)
+7. ¿Puede compartir la conversación con Claude, o los datos que le dio (desnivel, pozo, suelo, viento), y cuáles midió? ¿Qué profesional firma como constructor? ¿De qué clase es su licencia SEC? (El calculista lo contrata Andrés.)
 8. ¿De cuántos amperes es el empalme?
 9. Precio por partida sobre la V57, materiales y mano de obra por separado.
