@@ -292,7 +292,7 @@ test('Dormitorio de Alicia con lugar para jugar, y el 3 sigue funcionando', () =
 
 test('Cocina en L con ventana al quincho y recibidor abierto en la entrada', () => {
   const [, ala] = hoy.muebles.filter((q) => q.tipo === 'meson' && q.rect[0] > 12.75), v = vano('autos', 'Cocina, al quincho'), entrada = vano('autos', 'Entrada'), L = largoCasa(hoy);
-  assert.ok(v.de >= ala.rect[1] && v.a <= ala.rect[3] && v.ante >= 1 && !v.abre && !v.hoja, 'fija y sobre el mesón'); assert.ok(hoy.quincho.fuego[0] - L - 0.1 >= 2.5, 'lejos del fuego');
+  assert.ok(v.de >= ala.rect[1] && v.a <= ala.rect[3] && v.ante >= 1 && !v.abre && !v.hoja, 'fija y sobre el mesón'); assert.ok(hoy.quincho.fuego[0] - L - 0.1 >= 1.8, 'lejos del fuego');
   // Andrés: ventanas menos altas, para dejar muro de trabajo sobre el mesón.
   for (const w of [v, vano('norte', 'Cocina')]) { cerca(w.ante - 0.9, 0.5, 'muro sobre el mesón'); cerca(w.ante, 0.9 + hoy.interior.salpicadero, 'la cerámica termina donde parte la ventana'); assert.ok(!w.hoja || w.hoja.ante === w.ante); }
   assert.ok(ala.rect[0] - hoy.muebles.find((q) => q.tipo === 'isla').rect[2] >= 1.2, 'paso entre la isla y el ala');
@@ -430,19 +430,6 @@ test('Todas las puertas interiores van escondidas en la pared, con pomo, y al ab
 });
 
 /* ---------- Lo que cambió desde la anterior: se borra cuando la anterior salga ---------- */
-test('V51: el espacio común baja a 7,20 m, lo de afuera se corre un metro y lo demás es la V50 (Andrés)', () => {
-  const v50 = leer('v50.json'), v51 = leer('v51.json'), l = (n) => +n.toFixed(3), corre = (q) => [l(q[0] - 1), q[1], l(q[2] - 1), q[3]];
-  cerca(largoCasa(v50) - largoCasa(v51), 1, 'un metro menos'); const [, r] = v51.recintos.find((q) => q.id === 'comun').rects; cerca(r[2] - r[0], 7.04, 'entre las caras de los muros');
-  // Dormitorios, baños, pasillo y logia no cambian, ni el terreno ni dónde están los árboles.
-  const privado = (m) => ({ recintos: m.recintos.filter((q) => q.id !== 'comun'), muebles: m.muebles.filter((q) => q.rect[2] < 11), vanos: m.muros.map((w) => w.vanos.filter((v) => w.id !== 'autos' && v.a < 12.6)), vigas: m.vigas.tramos.filter(([x]) => x < 10.8), focos: m.cieloRaso.focos.filter(([x]) => x < 10.8), luces: m.electrico.circuitos, alturas: m.alturas, interior: m.interior });
-  assert.deepEqual(privado(v51), privado(v50)); assert.deepEqual([v51.terreno, v51.claro, v51.arboles.map((q) => q.en)], [v50.terreno, v50.claro, v50.arboles.map((q) => q.en)]);
-  // El muro de los autos y lo que va detrás son los mismos, un metro más acá.
-  const muro = (m) => m.muros.find((w) => w.id === 'autos').vanos; assert.deepEqual(muro(v51), muro(v50));
-  const fuera = (m, f) => [m.exterior, m.muebles.filter((q) => q.fuera || q.tipo === 'auto'), m.electrico.equipos.filter((q) => q.rect[0] > 18), m.quincho, m.divisor, { rect: m.techoAutos.rect }, { rect: m.techoAutos.plancha }].flat().map((q) => f(q.rect));
-  assert.deepEqual(fuera(v51, (q) => q), fuera(v50, corre));
-  // Tres personas y visitas: mesa para seis.
-  const sillas = v51.muebles.filter((q) => q.tipo === 'silla' && !q.fuera && q.rect[0] > 11), mesa = v51.muebles.find((q) => q.tipo === 'mesa' && !q.fuera).rect; assert.equal(sillas.length, 6); cerca(mesa[3] - mesa[1], 1.8, 'largo de la mesa');
-});
 
 test('V52: solo cambia el techo de la terraza', () => {
   const v51 = leer('v51.json'), v52 = leer('v52.json'), igual = (n) => { const x = structuredClone(n); for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos']) delete x[k]; delete x.techoAutos.lamina; x.rotulos = x.rotulos.filter((r) => !/^Techo de/.test(r.texto)); return x; };

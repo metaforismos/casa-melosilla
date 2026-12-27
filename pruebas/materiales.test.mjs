@@ -37,7 +37,7 @@ test('Materiales V53: radier en toda la casa y la terraza, y lo de afuera sale d
   const de = (partida, precio) => lista(V53).find((p) => p.id === partida).renglones.find((x) => x.precio === precio)?.q, cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.02, `${t}: ${a} ≠ ${b}`), n = medidas(V53);
   cerca(de('fundacion', 'malla-acma'), n.planta, 'radier de la casa'); cerca(de('terraza', 'malla-acma'), n.ext.terraza, 'radier de la terraza'); assert.ok(!/pilote|colaborante|baranda/i.test(JSON.stringify(lista(V53))), 'sin pilotes');
   cerca(de('fundacion', 'relleno-estabilizado'), 18.2 * 9.2 * 0.2 + 4.05, 'relleno');
-  cerca(de('piscina', 'piscina-impermeabilizante'), 7 * 3 + 2 * (7 + 3) * 1.5, 'fondo y muros de la piscina'); cerca(de('lucarnas', 'vidrio-lucarna'), 2 * 0.7 * 1, 'vidrio de las lucarnas'); cerca(de('jardin', 'pasto-rollo'), 232.48, 'pasto'); cerca(de('terraza', 'grava-autos'), 6 * 6 - 1.2 * 6, 'grava de los autos, sin la franja firme'); cerca(de('gradas', 'malla-acma'), 5.3 * 0.72, 'gradas');
+  cerca(de('piscina', 'piscina-impermeabilizante'), 7 * 3 + 2 * (7 + 3) * 1.5, 'fondo y muros de la piscina'); cerca(de('lucarnas', 'vidrio-lucarna'), 2 * 0.7 * 1, 'vidrio de las lucarnas'); cerca(de('jardin', 'pasto-rollo'), 225.78, 'pasto'); cerca(de('terraza', 'grava-autos'), 7 * 6 - 1.2 * 6, 'grava de los autos, sin la franja firme'); cerca(de('gradas', 'malla-acma'), 4.3 * 0.72, 'gradas');
   assert.equal(de('ventanas', 'ventana-abatible'), undefined, 'ninguna abre de lado (Andrés)'); cerca(de('ventanas', 'ventana-proyectante'), n.abre, 'las que se abren');
   assert.ok(!JSON.stringify(lista(V53)).includes('salida de emergencia'), 'ninguna ventana es salida de emergencia (Andrés)');
 });

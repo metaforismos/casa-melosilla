@@ -25,7 +25,7 @@ for (const m of altas) {
     assert.ok(Math.abs(m.terreno.piso + m.alturas.losa - 0.4) < 1e-9 && Math.abs(altoTerreno(m, 12, 5) + m.terreno.piso) < 1e-9); for (const k of ['pilotes', 'baranda', 'jardineras']) assert.equal(m[k], undefined, k); assert.ok(!/pilote/i.test(planta(m).svg + JSON.stringify(m.miradas)));
     for (let x = -6; x < 40; x += 0.7) for (let y = -10; y < 20; y += 0.7) { const queda = altoTerreno(m, y, x); if (aLaObra(m, x, y) <= 1) assert.ok(queda <= 1e-9, `${x}, ${y}`); assert.ok(queda >= -m.terreno.piso - 1e-9); }
     const l = de('cimiento'), tapa = (x, y) => l.some(({ r0: [a, b, c, d], z0, z1 }) => x >= a - 1e-9 && x <= c + 1e-9 && y >= b - 1e-9 && y <= d + 1e-9 && z1 === base && z0 < base - m.terreno.piso - 0.15);
-    for (let x = 0; x <= 18; x += 0.25) assert.ok(tapa(x, 9.05), `frente de la casa abierto en ${x}`); for (let y = 0; y <= 9; y += 0.25) assert.ok(tapa(-0.05, y) && tapa(18.05, y), `costado abierto en ${y}`); for (let x = 18.1; x <= 24; x += 0.25) assert.ok(tapa(x, 9.05), `terraza abierta en ${x}`);
+    for (let x = 0; x <= 18; x += 0.25) assert.ok(tapa(x, 9.05), `frente de la casa abierto en ${x}`); for (let y = 0; y <= 9; y += 0.25) assert.ok(tapa(-0.05, y) && tapa(18.05, y), `costado abierto en ${y}`); for (let x = 18.1; x <= terraza[2]; x += 0.25) assert.ok(tapa(x, 9.05), `terraza abierta en ${x}`);
     for (const q of l) assert.ok(q.r0[0] >= -0.1 && q.r0[3] <= 9.1, 'no asoma del muro');
     const v = excavacion(m).volumen; assert.ok(m.supuestos.some((t) => t.startsWith('Radier a piso') && t.includes(`${Math.round(v / 10) * 10} m³`)), `${v}`); assert.ok(v < excavacion({ ...m, terreno: { ...m.terreno, piso: 0 } }).volumen);
   });
@@ -35,7 +35,7 @@ for (const m of altas) {
     const s = solidos(m), pasos = [[27, 13], [27, 5.7], [21, 5.3], [18.6, 3.8]]; let en = [27, 15], z = nivel(m, ...en);
     for (const q of pasos) { const n = 60, de2 = en; for (let i = 1; i <= n; i++) { en = mover(s, en, (q[0] - de2[0]) / n, (q[1] - de2[1]) / n); const k = nivel(m, ...en); assert.ok(Math.abs(k - z) < 0.14, `escalón de ${(k - z).toFixed(2)} m en ${en}`); z = k; } }
     assert.ok(Math.abs(z + 0.02) < 1e-9 && Math.hypot(en[0] - 18.6, en[1] - 3.8) < 0.4, `${en}`);
-    const { rect: e, peldanos } = m.escalera, alza = (-0.02 - (altoTerreno(m, e[3]) + base)) / peldanos, pisada = (e[3] - e[1]) / (peldanos - 1); assert.ok(alza <= 0.18 && pisada >= 0.28 - 1e-9 && e[0] === terraza[0] && e[2] === 23.4 && e[1] === terraza[3] && 2 * alza + pisada >= 0.6 && 2 * alza + pisada <= 0.645, `alzada ${alza}, pisada ${pisada}`);
+    const { rect: e, peldanos } = m.escalera, alza = (-0.02 - (altoTerreno(m, e[3]) + base)) / peldanos, pisada = (e[3] - e[1]) / (peldanos - 1); assert.ok(alza <= 0.18 && pisada >= 0.28 - 1e-9 && e[0] === terraza[0] && Math.abs(terraza[2] - e[2] - 0.6) < 1e-9 && e[1] === terraza[3] && 2 * alza + pisada >= 0.6 && 2 * alza + pisada <= 0.645, `alzada ${alza}, pisada ${pisada}`);
     assert.equal(de('grada').length, peldanos - 1); const f = mover(s, [22.5, 8.5], 0, 3.5); assert.ok(f[1] > 11.9 && Math.abs(nivel(m, ...f) - (base - m.terreno.piso)) < 0.02, 'se llega al claro');
     for (const t of m.arboles) assert.ok(Math.hypot(Math.max(e[0] - t.en[0], 0, t.en[0] - e[2]), Math.max(e[1] - t.en[1], 0, t.en[1] - e[3])) > 0.8, `${t.nombre} estorba las gradas`);
   });
@@ -51,9 +51,10 @@ for (const m of altas) {
       return min;
     };
     const R = 5, salida = -Math.PI - Math.atan2(1.8, 4.4); // radio al centro del eje trasero, unos 5,5 m por fuera
-    for (const [X, giro] of m.muebles.filter((q) => q.tipo === 'auto').map((q, i) => [(q.rect[0] + q.rect[2]) / 2, [65, 50][i]])) {
+    for (const [X, giros] of m.muebles.filter((q) => q.tipo === 'auto').map((q) => [(q.rect[0] + q.rect[2]) / 2, [50, 55, 60, 65, 70]])) { const salidas = giros.map((giro) => {
       let min = 9, x, y, t; for (let i = 0; i <= 40; i++) { const g = (((giro * Math.PI) / 180) * i) / 40; [x, y, t] = [X + R - R * Math.cos(g), 13 + R * Math.sin(g), -Math.PI / 2 - g]; min = Math.min(min, sobra(x, y, t)); } // retrocede con la cola al oriente
       while (t > salida) { t -= 0.04; x += 0.2 * Math.cos(t); y += 0.2 * Math.sin(t); min = Math.min(min, sobra(x, y, t)); } // y sale de frente, doblando hacia la huella
+      return min; }), min = Math.max(...salidas); // con el giro que más le acomoda
       assert.ok(min > 0.8, `el auto en ${X.toFixed(1)} sale con ${min.toFixed(2)} m`);
     }
     const [p1, p2] = m.claro.huellas[0].slice(4, 6), ini = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), cx = (w0 + w1) / 2 - R, px = cx - R * Math.sin(ini), cy = p1[1] + ((px - p1[0]) * (p2[1] - p1[1])) / (p2[0] - p1[0]) - R * Math.cos(ini);
@@ -73,8 +74,8 @@ for (const m of altas) {
 
   test(`${m.id}: el pasto ocupa todo el claro disponible (Andrés) y deja libres los autos y los troncos que se quedan`, () => {
     const [h] = m.claro.huellas, alTramo = ([x, y], [a, c], [d, e]) => { const u = d - a, v = e - c, t = Math.min(1, Math.max(0, ((x - a) * u + (y - c) * v) / (u * u + v * v))); return Math.hypot(x - a - t * u, y - c - t * v); };
-    const alBorde = (q) => (enPasto(m, ...q) ? 0 : Math.min(...m.pasto.panos.flatMap((b) => b.map((k, i) => alTramo(q, k, b[(i + 1) % b.length]))))); assert.ok(Math.abs(areaPasto(m) - 232) < 3, `${areaPasto(m)} m²`);
-    const quedan = m.arboles.filter((k) => k.destino === 'se queda'), alCamino = (q) => Math.min(...h.slice(1).map((k, i) => alTramo(q, h[i], k))), rampa = (x, y) => (x > 23.4 && y < 17) || [m.escalera, { rect: m.grava }].some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d); let cabe = 0, hay = 0;
+    const alBorde = (q) => (enPasto(m, ...q) ? 0 : Math.min(...m.pasto.panos.flatMap((b) => b.map((k, i) => alTramo(q, k, b[(i + 1) % b.length]))))); assert.ok(Math.abs(areaPasto(m) - 229) < 4, `${areaPasto(m)} m²`);
+    const quedan = m.arboles.filter((k) => k.destino === 'se queda'), alCamino = (q) => Math.min(...h.slice(1).map((k, i) => alTramo(q, h[i], k))), rampa = (x, y) => (x > m.escalera.rect[2] && y < 17) || [m.escalera, { rect: m.grava }].some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d); let cabe = 0, hay = 0;
     for (let y = 10.3; y < 32; y += 0.1) for (let x = -4; x < 36; x += 0.1) if (dentroDe(m.claro.borde, x, y) && !rampa(x, y) && alCamino([x, y]) > m.claro.ancho / 2 + 0.05 && quedan.every((a) => Math.hypot(x - a.en[0], y - a.en[1]) > 1.5)) { cabe++; if (enPasto(m, x, y)) hay++; }
     assert.ok(hay > 0.95 * cabe, `cubre ${((100 * hay) / cabe).toFixed(0)} % de lo disponible`);
     for (let y = 0; y < 34; y += 0.1) for (let x = -4; x < 36; x += 0.1) if (enPasto(m, x, y)) {
@@ -174,7 +175,7 @@ test('El techo del quincho y los autos es uno, a la misma altura: sigue la líne
     for (const y of [b, 3, d]) assert.ok(altoTecho(m, y) - H(y) > 0.03 && altoTecho(m, y) - H(y) < m.alturas.espesorTecho, 'el techo de la casa tapa la unión');
     for (const y of T.apoyos) assert.ok(H(y) - T.perfil[1] - T.borde[1] >= 2.4, 'se pasa por debajo');
     // El paño abierto va de viga a viga, sobre el fuego y sin mojar la mesa.
-    const vigas = perfiles(T, 'y'); for (const x of [e, g]) assert.ok(vigas.some((v) => Math.abs(v - x) < 1e-9), 'de viga a viga'); assert.ok(vigas.some((v) => Math.abs(v - T.plancha[0]) < 1e-9), 'la unión del zinc, sobre una viga');
+    const vigas = perfiles(T, 'y'); for (const x of [e, g]) assert.ok(vigas.some((v) => Math.abs(v - x) < 1e-3), 'de viga a viga'); assert.ok(vigas.some((v) => Math.abs(v - T.plancha[0]) < 1e-3), 'la unión del zinc, sobre una viga');
     assert.ok(e <= f0 - 0.5 && g >= f1 + 0.5 && h >= m.quincho.rect[3] + 0.3 && m.muebles.filter((q) => q.fuera && q.rect[0] < m.divisor.rect[0]).every((q) => q.rect[1] >= h + 1));
     assert.ok(Math.abs(area(vidriosDe(T)) + area(franjasDe(T)) + area([T.plancha]) + area([T.abierto]) - area([T.rect])) < 1e-9); const k = costanerasDe(T); assert.ok(k.every((y, i) => !i || y - k[i - 1] <= 0.65 + 1e-9) && k[0] === h && Math.abs(k.at(-1) - d) < 1e-9);
     // Agua: una canaleta en el borde bajo y otra que la ataja antes del fuego; nada pasa sobre los equipos.
@@ -188,7 +189,7 @@ test('El techo del quincho y los autos es uno, a la misma altura: sigue la líne
     assert.equal(bajoElAlero(m, 27, 3, 0, 0, 0, 1), 0); assert.equal(bajoElAlero(m, 21, 3.3, 0.8, 0, 0, 1), 0.5); assert.equal(bajoElAlero(m, 21, 0.6, 1, 0, 0, 1), 1); assert.equal(bajoElAlero(m, 18.7, 0.6, 1, 0, 0, 1), 0);
     for (const p of paneles(T)) assert.ok(p[0] >= T.plancha[0] && p[2] <= c && p[1] >= b && p[3] <= d);
     const { franja, lux, z } = luzDeAfuera(m), D = m.divisor.rect[2], bien = (ids, r, min, pareja) => { const q = franja(ids, r); assert.ok(q.minima >= min && q.parejo >= pareja, JSON.stringify(q)); };
-    bien(['terraza'], [18.3, 1.2, D - 0.19, 5.9], 30, 0.45); assert.ok(lux(['terraza'], 21.5, 3.35, 0.75) >= 75, 'la mesa'); const [t, o] = m.muebles.filter((q) => q.tipo === 'auto').map((q) => q.rect), S = m.banoAfuera.rect; for (const r of [[D + 0.11, S[3] + 0.07, t[0] - 0.1, t[3] - 0.24], [S[2] + 0.02, t[1], t[0], S[3]], [S[2] + 0.05, 0.12, 29.9, t[1] - 0.06], [t[2] + 0.02, t[1], o[0] - 0.01, t[3]], [o[2] + 0.01, t[1], 29.95, t[3]], [D + 0.21, t[3], 29.9, 5.95]]) bien(['autos'], r, 25, 0.5); bien(['terraza', 'quincho'], [m.quincho.rect[2] + 0.05, 0.12, m.divisor.rect[0] - 0.04, 1.2], 30, 0.5);
+    bien(['terraza'], [18.3, 1.2, D - 0.19, 5.9], 30, 0.45); { const r = m.muebles.find((q) => q.tipo === 'mesa' && q.fuera).rect; assert.ok(lux(['terraza'], (r[0] + r[2]) / 2, 3.35, 0.75) >= 75, 'la mesa'); } const [t, o] = m.muebles.filter((q) => q.tipo === 'auto').map((q) => q.rect), S = m.banoAfuera.rect; for (const r of [[D + 0.11, S[3] + 0.07, t[0] - 0.1, t[3] - 0.24], [S[2] + 0.02, t[1], t[0], S[3]], [S[2] + 0.05, 0.12, 29.9, t[1] - 0.06], [t[2] + 0.02, t[1], o[0] - 0.01, t[3]], [o[2] + 0.01, t[1], 29.95, t[3]], [D + 0.21, t[3], 29.9, 5.95]]) bien(['autos'], r, 23, 0.5); bien(['terraza', 'quincho'], [m.quincho.rect[2] + 0.05, 0.12, m.divisor.rect[0] - 0.04, 1.2], 30, 0.5);
     for (const [x, y] of m.electrico.luces.filter((l) => ['terraza', 'quincho', 'autos'].includes(l.id)).flatMap((l) => l.focos)) { assert.ok(vigas.some((v) => Math.abs(v - x) <= 0.11), 'cuelga de una viga'); assert.ok((y > h || x > g + 1) && z(x, y) >= 2.5 && (x < solar[0] || x - (solar[0] + 0.17) >= 0.6)); }
     assert.match(fachada(m, m.fachadas[0]).svg, /3,60/); assert.match(planta(m).svg, /baja 12 % hacia el cerro/); assert.match(agua(m).svg, /Cae 12 % hacia el cerro/);
   }

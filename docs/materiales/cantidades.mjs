@@ -388,8 +388,9 @@ export function lista(m) {
   }
 
   const T = k.techoF, atras = T.caida === 'y', tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos, [tl, tf] = [T.rect[2] - T.rect[0], T.rect[3] - T.rect[1]];
-  // Hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Tubular de 120 × 120 y de 120 × 140 × 4 mm, comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
-  const extra = atras ? T.pilares.reduce((s, [, , x, y]) => s + altoAutos(T, x, y) - T.espesor - (x < 27 ? 2.44 : 2.14), 0) * 14.6 + (2 * tl - 3 * tf) * 15.8 : 0;
+  // Hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Pilar tubular de 120 × 120 × 4 mm y vigas de lo que diga `borde` (120 × 160 desde la V55, que salva 7 m sobre los autos), comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
+  const tubular = ([ancho, alto]) => (2 * (ancho + alto) * 1000 - 16) * 4 * 0.00785; // kg por metro, pared de 4 mm
+  const extra = atras ? T.pilares.reduce((s, [, , x, y]) => s + altoAutos(T, x, y) - T.espesor - (x < 27 ? 2.44 : 2.14), 0) * 14.6 + 2 * tl * tubular(T.borde) - 3 * tf * tubular([0.12, 0.14]) : 0;
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   if (extra) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);

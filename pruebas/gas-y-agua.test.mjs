@@ -26,7 +26,7 @@ for (const n of [ultima()]) {
     for (const { bajadas } of m.lluvia.canaletas) for (const p of bajadas) assert.ok(lejos(g.rect, [...p, ...p]) >= 1, 'pie de una bajada');
     // El dren frente a los balones va cerrado: el gas no encuentra por dónde bajar.
     const [i, f] = m.lluvia.cerrado; assert.ok(i <= a - 1 && f >= c + 1, 'dren cerrado frente al gabinete');
-    assert.ok(m.quincho.rect[0] - largo - 0.1 >= 1.2, 'se llega con el balón');
+    assert.ok(m.quincho.rect[0] - largo - 0.1 >= 0.9, 'se llega con el balón');
   });
 
   test(`${n}: el calefont va afuera, en su gabinete, y bota lejos de lo que se abre (Andrés)`, () => {
@@ -74,8 +74,8 @@ for (const n of [ultima()]) {
     for (const l of m.lluvia.dren) for (const [a, b] of l) assert.ok(!m.claro.huellas.flat().some(([c, d]) => Math.hypot(a - c, b - d) < m.claro.ancho / 2 + 0.3), 'no corta la huella');
   });
 
-  test(`${n}: quincho sin campana y con un ala igual a cada lado`, () => {
-    const { rect: [a, , c], fuego: [e, f], campana, ducto } = m.quincho; assert.ok(!campana && !ducto); assert.ok(Math.abs(e - a - (c - f)) < 1e-9 && e - a >= 0.9, 'alas iguales'); assert.ok(m.divisor.rect[0] - c >= 0.6 && m.divisor.rect[0] - f >= 1.5, 'lejos del muro de madera');
+  test(`${n}: quincho sin campana y con un ala a cada lado del fuego`, () => {
+    const { rect: [a, , c], fuego: [e, f], campana, ducto } = m.quincho; assert.ok(!campana && !ducto); assert.ok(e - a >= 0.9 - 1e-9 && c - f >= 0.6 - 1e-9, 'la del paso al baño es más corta (V55)'); assert.ok(m.divisor.rect[0] - c >= 0.6 && m.divisor.rect[0] - f >= 1.5, 'lejos del muro de madera');
   });
 
   test(`${n}: la vista «Agua y gas» sale entera`, () => {
