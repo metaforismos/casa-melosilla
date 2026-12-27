@@ -21,7 +21,7 @@ export function medidas(m) {
   const hojas = vent.map((v) => (v.hoja ? { dintel: v.dintel, ...v.hoja, v } : v.abre ? { ...v, v } : null)).filter(Boolean);
   const rec = Object.fromEntries(m.recintos.map((r) => [r.id, area(r.rects)])), util = Object.values(rec).reduce((a, b) => a + b), inclinado = m.cieloInclinado.reduce((s, i) => s + rec[i], 0);
   const vigas = m.vigas.tramos.reduce((s, [, a, b]) => s + b - a, 0), orilla = (r) => { const xs = r.rects.flatMap((q) => [q[0], q[2]]), ys = r.rects.flatMap((q) => [q[1], q[3]]); return 2 * (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)); };
-  const mueble = (t) => m.muebles.filter((x) => x.tipo === t && !x.fuera), frente = (x) => Math.max(x.rect[2] - x.rect[0], x.rect[3] - x.rect[1]);
+  const mueble = (t) => m.muebles.filter((x) => x.tipo === t && !x.fuera), frente = (x) => (x.tipo === 'despensa' ? x.rect[2] - x.rect[0] : Math.max(x.rect[2] - x.rect[0], x.rect[3] - x.rect[1])); // el mueble del aseo es más hondo que ancho
   return {
     planta: (L + e) * (F + e), contorno: 2 * (L + F), techo: (L + e) * (F + e) * Math.hypot(1, m.alturas.pendiente), largoFuera: L + e, fondoFuera: F + e, alto: (m.alturas.techoAlto * 2 - m.alturas.pendiente * F) / 2,
     muros: neto(ext), murosLana: neto(ext.filter((w) => w.ext !== 'S')), tabiques: neto(tab), tabLargo: tab.reduce((s, w) => s + largo(w), 0),
@@ -273,7 +273,8 @@ export function lista(m) {
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
   abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
-  r('closet-medida', 'Clósets', `Vestidor${closets.length > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  const obra = closets.filter((c) => c.obra), suelto = obra.length ? closets.length - obra.length : 0; // el mueble alto del aseo, en la logia (V53 de prueba)
+  r('closet-medida', 'Clósets', `Vestidor${closets.length - suelto > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length - suelto}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}${suelto ? ', y un mueble alto para el aseo en la logia' : ''}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
   if (m.interior?.tirador === 'madera') r('tirador-closet', 'Tiradores redondos de madera', 'Uno por puerta de clóset, con el mismo tono de los pomos', closets.reduce((s, c) => s + Math.max(1, Math.round(k.frente(c) / 0.5)), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 

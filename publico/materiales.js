@@ -15,6 +15,7 @@ function deMueble(m, q, mat, p) {
     case 'lavamanos': return mat === 'espejo' ? 'espejo' : cromo ? 'griferia-lavamanos' : 'lavamanos-muro';
     case 'tina': return cromo ? 'griferia-tina' : 'tina-180';
     case 'ducha': return mat === 'cristal' || (cromo && p[1] > d - 0.1) ? 'shower-door' : cromo ? 'griferia-ducha' : 'receptaculo';
+    case 'despensa': return 'closet-medida';
     case 'closet': return mat === 'pomo' ? 'tirador-closet' : 'closet-medida';
     case 'isla': case 'aereo': case 'meson':
       if (logia) return q.tipo === 'aereo' ? 'mueble-logia' : 'cubierta-postformada';
@@ -100,7 +101,7 @@ const ventanas = (m) => m.muros.flatMap((w) => w.vanos).filter((v) => v.tipo ===
  */
 export function loSuyo(m, clave, { p = [], de = {} }) {
   const v = de.vano, nombre = v?.recinto;
-  if (clave === 'closet-medida') { const [a, b, c, d] = de.mueble.rect, q = Math.max(c - a, d - b); return { medida: `${fmt(q)} m`, q }; }
+  if (clave === 'closet-medida') { const [a, b, c, d] = de.mueble.rect, q = de.mueble.tipo === 'despensa' ? c - a : Math.max(c - a, d - b); return { medida: `${fmt(q)} m`, q }; }
   if (!v) return A_GRANEL.has(clave) ? null : {}; // `{}`: la pieza vale lo que una unidad de la lista (un WC, un foco)
   if (v.tipo !== 'ventana') return /^puerta-/.test(clave) ? { nombre: `Puerta, ${nombre}`, medida: `${fmt(v.a - v.de)} × ${fmt(v.dintel)} m`, q: 1 } : null;
   if (/^ventana-/.test(clave)) {

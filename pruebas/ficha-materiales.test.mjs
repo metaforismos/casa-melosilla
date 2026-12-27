@@ -38,7 +38,7 @@ test(id + ': cada ventana, puerta y clóset muestra lo suyo, y entre todos suman
     if (vano.hoja || vano.abre) { const c = loQueEs(m, { mat: 'vidrio', de, hoja: true }), s = loSuyo(m, c, { p: en(vano.de, 1), de }); sumar(c, s); vistos.add(s.q.toFixed(3)); }
     for (const [a, b, z0, z1] of panosDe(vano)) for (const mat of ['vidrio', 'rodon']) { const p = en((a + b) / 2, (z0 + z1) / 2), c = loQueEs(m, { mat, p, de }), s = loSuyo(m, c, { p, de }); sumar(c, s); if (mat === 'vidrio') vistos.add(s.q.toFixed(3)); }
   }
-  for (const mueble of m.muebles.filter((q) => q.tipo === 'closet')) sumar('closet-medida', loSuyo(m, 'closet-medida', { de: { mueble } }));
+  for (const mueble of m.muebles.filter((q) => ['closet', 'despensa'].includes(q.tipo))) sumar('closet-medida', loSuyo(m, 'closet-medida', { de: { mueble } }));
   for (const [c, q] of Object.entries(suma)) assert.ok(Math.abs(q - fila(c).q) < 0.01, `${c}: ${q} y la lista dice ${fila(c).q}`);
   for (const c of ['ventana-proyectante', ...(m.pasto ? [] : ['ventana-abatible']), 'termopanel-m2', 'rodon-ventana', 'puerta-oculta', 'closet-medida']) assert.ok(suma[c], c);
   assert.ok(vistos.size > 8, 'las ventanas no valen todas lo mismo'); assert.equal(loSuyo(m, 'tabla-interior', { p: [1, 1, 1] }), null, 'una pared muestra el total'); assert.deepEqual(loSuyo(m, 'wc', { p: [1, 1, 1], de: { mueble: {} } }), {}, 'un WC, el precio de uno');
