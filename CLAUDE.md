@@ -43,6 +43,7 @@ Se levanta con `preview_start` → `casa-melosilla` (puerto 4400; configuración
 - **De los autos a la casa se llega bajo techo** (Andrés, V20). Hay prueba del paso techado y
   despejado hasta la puerta de la logia.
 - **Un solo techo desde la casa hasta el final de los autos, con una sola caída hacia afuera** (Andrés, V22: la «V» de la V20 y la V21 era «absurda»). Es `techoAutos` otra vez; `techoCochera` quedó solo en la V20 y la V21.
+  **Desde la V53 de prueba son dos otra vez, sin «V»** (Andrés, 27-dic: el de los autos a 3,60 m): los dos caen hacia afuera, el de los autos (`techoCochera`, con los pilares, los paneles y la plancha) pasa por encima del de la terraza (`techoAutos`) y cada uno tiene su canaleta. `techoSobre(m, x)` da el que corresponde a cada punto: las luces y la sombra lo usan.
   `apoyos` son vigas a medio camino, `placa` el paño de plancha por donde pasa el ducto y `paneles` los solares (`desde`, `filas`, `columnas`, `medida`). La caída es 5 % porque el alto parte bajo el techo de la casa y al final hay que pasar de pie.
 - **La puerta de entrada va en el muro de la terraza** (Andrés, V24), junto a la logia y bajo techo. Hay pruebas del paso recto desde los autos (1,50 m, sin mesa ni pilares), de que la hoja no topa y del paso interior.
   `techoPatio` ya no va. En la V24 la puerta antigua quedó de vidrio (`vidriada`) al patio; en la V25 se eliminó y el patio no tiene puertas. La puerta de la logia lleva `negra` para que no se confunda con la entrada.

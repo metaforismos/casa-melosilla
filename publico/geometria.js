@@ -59,8 +59,8 @@ export function piezasAfuera(m) {
     const caja = aparatos.find((q) => q.tipo === 'caja'); es = 'caja'; if (caja) { pieza([a, y0 + 0.15, a + 0.04, y1 - 0.1], caja.z[0] + 0.1, caja.z[0] + 0.14, 'bloque'); for (const q of aparatos) if (q !== caja) pieza([a, (q.de + q.a) / 2 - 0.02, a + 0.04, (q.de + q.a) / 2 + 0.02], caja.z[0] + 0.14, q.z[0], 'bloque'); }
   }
   if (m.electrico?.afuera) { // luces de afuera (V47): bajo las vigas del techo o en el muro
-    const { d, fondo } = m.electrico.afuera, t = m.techoAutos, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z', es: 'luz' }); };
-    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, altoAutos(t, x) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y', es: 'luz' }); } }
+    const { d, fondo } = m.electrico.afuera, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z', es: 'luz' }); };
+    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { const t = techoSobre(m, x); if (!q.tipo) disco(x, y, altoAutos(t, x) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y', es: 'luz' }); } }
   }
   for (const q of m.muebles) {
     if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
@@ -73,6 +73,8 @@ export function piezasAfuera(m) {
 }
 /** Techos del costado, desde la casa hacia afuera: el que se apoya en el muro y, desde la V20, el de los autos que sigue. */
 export const techosCostado = (m) => [m.techoAutos, m.techoCochera].filter(Boolean);
+/** El techo del costado que queda sobre `x`; donde se topan dos, el de más afuera. */
+export const techoSobre = (m, x) => techosCostado(m).findLast(({ rect: [a, , c] }) => x >= a && x <= c) ?? m.techoAutos;
 
 /** Lo que tapa por lado el marco y la hoja de una ventana de PVC que se abre (V48). Medida de referencia. */
 export const MARCO = 0.105;
@@ -93,6 +95,7 @@ export const porFuera = ({ rect: [a, b, c, d] }, k = 0.05) => [a - k, b - k, c +
 /** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45) y llega hasta la `plancha` de los autos (V47). */
 export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha, lamina }) {
   const c = plancha ? plancha[0] : borde;
+  if (c <= a) return []; // todo de plancha: el de los autos, aparte (V53 de prueba)
   if (!abierto) return [[a, b, c, d]];
   if (lamina) return [[a, abierto[3], c, d]];
   return alrededor([a, b, c, d], abierto);
@@ -101,9 +104,9 @@ export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha, lamina }) 
 /** Alto a la vista de cada tabla de siding, en metros: la de 19 cm menos lo que tapa la de arriba (0,58 m² útiles en 3,66 m, ficha de Volcan). */
 export const SIDING = 0.158;
 /** Con techo de policarbonato (`lamina`, V52), lo que queda a los dos lados del fuego va de zinc acanalado: el policarbonato se ablanda con el calor. */
-export const franjasDe = ({ rect: [a, b], abierto, plancha, lamina }) => (lamina && abierto ? [[a, b, abierto[0], abierto[3]], [abierto[2], b, plancha[0], abierto[3]]] : []);
+export const franjasDe = ({ rect: [a, b, c], abierto, plancha, lamina }) => (lamina && abierto ? [[a, b, abierto[0], abierto[3]], [abierto[2], b, plancha?.[0] ?? c, abierto[3]]] : []);
 /** Costaneras bajo el policarbonato: a lo ancho y cada 65 cm como máximo, que es lo que pide el fabricante para 0,5 mm. */
-export const costanerasDe = ({ rect: [a], plancha, lamina }) => { if (!lamina) return []; const n = Math.ceil((plancha[0] - a) / 0.65); return Array.from({ length: n + 1 }, (_, i) => a + ((plancha[0] - a) * i) / n); };
+export const costanerasDe = ({ rect: [a, , c], plancha, lamina }) => { if (!lamina) return []; const fin = plancha?.[0] ?? c, n = Math.ceil((fin - a) / 0.65); return Array.from({ length: n + 1 }, (_, i) => a + ((fin - a) * i) / n); };
 
 /** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
@@ -512,13 +515,14 @@ export function proyectar(m, vista) {
       (corta ? cortado : lejos).push({ clase: corta ? 'techo-cortado' : 'perfil', hondo: h, pts: rectP(s1 - ba, s1, H(s1) - bg, H(s1)) });
       const o = t.abierto && [t.abierto[caida === 'x' ? 0 : 1], t.abierto[caida === 'x' ? 2 : 3], t.abierto[caida === 'x' ? 1 : 0], t.abierto[caida === 'x' ? 3 : 2]];
       const sv = t.plancha ? t.plancha[0] : s1; // hasta dónde llega el vidrio
-      if (corta) for (const [u, v] of o && pos > o[2] && pos < o[3] ? sinHueco(s0, sv, o[0], o[1]) : [[s0, sv]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(u)], [v, H(v)]]) });
+      if (corta && sv > s0) for (const [u, v] of o && pos > o[2] && pos < o[3] ? sinHueco(s0, sv, o[0], o[1]) : [[s0, sv]]) cortado.push({ clase: 'vidrio-cortado', linea: P([[u, H(u)], [v, H(v)]]) });
       if (corta && t.plancha) cortado.push({ clase: 'techo-cortado', pts: P([[sv, H(sv) - 0.03], [s1, H(s1) - 0.03], [s1, H(s1)], [sv, H(sv)]]) });
       return;
     }
     const cercano = corta ? pos : hacia > 0 ? s0 : s1, lejano = hacia > 0 ? s1 : s0, z = Math.min(H(cercano), H(lejano)), zl = Math.max(H(cercano), H(lejano));
     const barra = (x) => [Math.max(k0, x - pa / 2), Math.min(k1, x + pa / 2)];
-    lejos.push({ clase: t.lamina ? 'vidrio-techo lamina' : 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
+    if (vidriosDe(t).length) lejos.push({ clase: t.lamina ? 'vidrio-techo lamina' : 'vidrio-techo', hondo: h, pts: rectP(k0, k1, z, zl) });
+    else if (hondo(s0) > 0) lejos.push({ clase: 'perfil', hondo: hondo(s0), pts: rectP(k0, k1, H(s0) - pg, H(s0)) }); // el borde alto de la plancha
     for (const x of perfiles(t, caida)) lejos.push({ clase: 'perfil', hondo: h, pts: rectP(...barra(x), z, zl) });
     const chapa = t.plancha && pos > t.plancha[0]; if (chapa && hacia < 0) lejos.push({ clase: 'cubierta', hondo: h, pts: rectP(k0, k1, H(cercano), H(t.plancha[0])) });
     if (corta) {

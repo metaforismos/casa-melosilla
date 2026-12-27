@@ -2,7 +2,7 @@
 // Uso: node herramientas/ficha.mjs [v30]   → docs/ficha.md
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { circuitos, demanda, focosDe } from '../publico/electrico.js';
-import { area, altoTecho, altoCieloRaso, altoMuro, esAlta, fmt, fondoCasa, largoCasa, paneles, tramo } from '../publico/geometria.js';
+import { area, altoTecho, altoCieloRaso, altoMuro, esAlta, fmt, fondoCasa, largoCasa, paneles, techosCostado, tramo } from '../publico/geometria.js';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
 
@@ -35,7 +35,7 @@ export function ficha(m) {
   // Área de un muro desde el piso hasta donde llega, sin descontar vanos y sin contar dos veces las esquinas.
   const caraMuro = (w) => { const t = tramo(w), x = w.ext ? e / 2 : 0, n = 200, paso = (t.fin - t.ini - 2 * x) / n; let s = 0; for (let i = 0; i < n; i++) s += paso * altoMuro(m, w, t.h ? t.fijo : t.ini + x + (i + 0.5) * paso); return s; };
   const vanos = (ws) => ws.flatMap((w) => w.vanos).reduce((s, v) => s + m2(v), 0), largo = (ws) => ws.reduce((s, w) => s + tramo(w).fin - tramo(w).ini, 0), suma = (ws) => ws.reduce((s, w) => s + caraMuro(w), 0);
-  const util = m.recintos.reduce((s, r) => s + area(r.rects), 0), techo = (L + e) * (F + e) * Math.hypot(1, m.alturas.pendiente), t = m.techoAutos, sol = paneles(t);
+  const util = m.recintos.reduce((s, r) => s + area(r.rects), 0), techo = (L + e) * (F + e) * Math.hypot(1, m.alturas.pendiente), ts = techosCostado(m);
   return `# Ficha de la casa, ${m.nombre}
 
 Sale del modelo \`modelo/${m.id}.json\` con \`node herramientas/ficha.mjs\`: no editarla a mano. Metros y m².
@@ -51,7 +51,7 @@ ${tabla(['Qué', 'Medida'], [
     ['Cielo plano (lo demás)', fmt(m.alturas.cielo)],
     ['Muros exteriores y tabiques', `${fmt(e)} y ${fmt(dentro[0].esp)} de espesor`],
     ...m.exterior.filter((x) => x.tipo === 'terraza' || x.tipo === 'autos').map((x) => [x.tipo === 'autos' ? 'Autos' : x.nombre, `${fmt(x.rect[2] - x.rect[0])} × ${fmt(x.rect[3] - x.rect[1])} · ${fmt(area([x.rect]))} m²`]),
-    ['Techo de la terraza y los autos', `${fmt(t.rect[2] - t.rect[0])} × ${fmt(t.rect[3] - t.rect[1])}, baja ${t.pendiente * 100} % hacia afuera, con ${sol.length} paneles de ${fmt(t.paneles.medida[0])} × ${fmt(t.paneles.medida[1])}`],
+    ...ts.map((t, i) => [ts.length < 2 ? 'Techo de la terraza y los autos' : i ? 'Techo de los autos' : 'Techo de la terraza', `${fmt(t.rect[2] - t.rect[0])} × ${fmt(t.rect[3] - t.rect[1])}, baja ${t.pendiente * 100} % hacia afuera${ts.length > 1 ? `, desde ${fmt(t.alto)} de alto` : ''}${t.paneles ? `, con ${paneles(t).length} paneles de ${fmt(t.paneles.medida[0])} × ${fmt(t.paneles.medida[1])}` : ''}`]),
   ])}
 
 ## Recintos
