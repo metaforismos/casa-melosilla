@@ -21,7 +21,7 @@ test('Materiales: las cantidades cuadran con el plano', () => {
 
 test('Materiales V53: siding en los muros y zinc solo en el techo', () => {
   const n = medidas(V53), piel = presupuesto(V53).find((p) => p.id === 'piel'), de = (id) => piel.renglones.find((x) => x.precio === id);
-  assert.ok(Math.abs(de('siding-pizarra').q - n.muros) < 0.01 && Math.abs(de('zinc-negro').q - n.techo) < 0.01); assert.equal(de('siding-pizarra').envases, 2, 'dos pallets');
+  assert.ok(Math.abs(de('siding-pizarra').q - n.muros) < 0.01 && Math.abs(de('zinc-negro').q - n.techo) < 0.01); assert.equal(de('siding-pizarra').envases, 2, 'dos pallets'); assert.ok(de('siding-pizarra').elegido, 'lo eligió Andrés');
   assert.ok(2 * 70 > n.muros, 'también alcanzan con los 70 m² que dice Sodimac'); assert.ok(Math.abs(de('mo-siding').q + de('mo-zinc').q - n.muros - n.techo) < 0.01, 'la mano de obra cubre todo una vez');
 });
 

@@ -11,7 +11,7 @@ const { cdp, js, errores, cerrar } = await abrir({ url: process.env.URL, ...(mov
 try {
   if (version === 'todas') {
     for (const v of JSON.parse(await js(`JSON.stringify([...document.querySelector('#version').options].map(o=>o.value))`))) {
-      const antes = errores.length; await elegir(js, v, 1300);
+      const antes = errores.length; await elegir(js, v); await nitida(js);
       console.log(v, await js(`document.querySelectorAll('#opciones button, #utiles button').length`), 'botones,', errores.length - antes, 'errores');
     }
   } else {

@@ -205,7 +205,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   });
   const NOMBRE = new Map(Object.entries(M).map(([k, v]) => [v, k])); // de un material a su nombre, para saber qué se tocó
   const sitio = lugar();
-  let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true, muros = [];
+  let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
   let dia = null; // la luz de un momento, si está puesta
   let zocalos = [], fijos = [], hojas = [], armarios = []; // lo que frena el paso, las hojas de puerta que se abren al acercarse y los módulos de clóset que se abren al tocarlos
   let amplio = 0; // lente para mirar de cerca un clóset abierto
@@ -787,13 +787,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     for (const q of m.recintos) if (q.piso) piso(q.rects, m.interior && q.piso === 'humedo' ? M.banoPiso : (q.piso !== 'humedo' && elegido) || M[q.piso], 0.004);
     if (m.interior && M.pared.userData.paso !== m.interior.tabla) { M.pared.map?.dispose(); M.pared.normalMap?.dispose(); M.pared.map = tablaPintada(m.interior.tabla); M.pared.normalMap = M.pared.map.userData.relieve; M.pared.userData.paso = m.interior.tabla; M.pared.needsUpdate = true; }
     const pared = m.interior ? M.pared : M.blanco; zocalos = guardapolvos(m);
-    const piel = M[m.revestimiento] ?? M.tabla; muros = [];
+    const piel = M[m.revestimiento] ?? M.tabla;
     for (const w of m.muros) {
       const e = w.esp / 2;
       if (!w.ext) casa.add(lamina(m, w, -e, e, pared, 0));
       else {
         const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
-        muros.push(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002)); casa.add(muros.at(-1), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
+        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
       }
       w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     }
@@ -891,6 +891,5 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, /** Los muros por fuera con el otro revestimiento que se está comparando (`compararCon`), o de vuelta con el suyo. */
-    get otraPiel() { return !!muros[0] && muros[0].material !== M[modelo.revestimiento]; }, ponerPiel(v) { for (const x of muros) x.material = M[v ? modelo.compararCon : modelo.revestimiento]; luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
 }
