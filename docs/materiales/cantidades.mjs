@@ -54,9 +54,9 @@ export function lista(m) {
   const mo = (precio, que, para, q, de, o) => r(precio, que, para, q, 0, de, { mo: true, ...o });
   const cimiento = k.contorno, central = 9.5, chicas = k.hojas.filter((h) => h.v.traslucido), proy = k.hojas.filter((h) => !h.v.traslucido && h.abre !== 'abatible'), abat = k.hojas.filter((h) => h.abre === 'abatible');
   const fijo = k.vent.map((v) => ({ v, q: k.m2(v) - k.hojas.filter((h) => h.v === v).reduce((s, h) => s + k.m2(h), 0) })).filter((f) => f.q > 0.01), grande = fijo.filter((f) => f.q > 1.2).reduce((s, f) => s + f.q, 0), chico = fijo.filter((f) => f.q <= 1.2).reduce((s, f) => s + f.q, 0), frente = k.vent.filter((v) => v.lado === 'S').reduce((s, v) => s + k.m2(v), 0);
-  const anchoVentanas = k.vent.reduce((s, v) => s + v.a - v.de, 0); // para los botaguas (V53 de prueba)
+  const anchoVentanas = k.vent.reduce((s, v) => s + v.a - v.de, 0); // para los botaguas (V53)
   const visitas = k.mueble('lavamanos').length; // el baño de visitas: solo WC y lavamanos
-  const banos = k.rec['bano-suite'] + k.rec['bano-2'], humedo = banos + k.rec.logia + (k.rec.visitas ?? 0), seco = k.util - humedo;
+  const banos = k.rec['bano-suite'] + k.rec['bano-2'], humedo = banos + k.rec.logia + (k.rec.visitas ?? 0) + (k.rec['wc-visitas'] ?? 0), seco = k.util - humedo;
 
   // Lo que pidió agregar quien construye (24-dic): relleno compactado, emplantillado y despejar el terreno. Los 20 cm son un supuesto.
   const RELLENO = 0.2;
@@ -180,12 +180,13 @@ export function lista(m) {
   mo('inst-ventana', 'Instalar las ventanas', 'Con sellos', k.vidrio, PLANO);
   }
 
-  const ocultas = k.puertas.filter((p) => p.oculta), giran = k.puertas.filter((p) => !p.ext && !p.oculta && p.tipo !== 'corredera'), corren = k.puertas.filter((p) => p.tipo === 'corredera');
+  const ocultas = k.puertas.filter((p) => p.oculta), giran = k.puertas.filter((p) => !p.ext && !p.oculta && p.tipo !== 'corredera'), blancas = giran.filter((p) => p.blanca), conChapa = giran.filter((p) => !p.blanca), corren = k.puertas.filter((p) => p.tipo === 'corredera');
   abre('puertas', 'casa', 'Puertas', { pedido: k.puertas.map((p) => `${p.id} · ${p.recinto}: ${fmt(p.a - p.de)} × ${fmt(p.dintel)} m de vano, ${p.tipo === 'corredera' ? 'corredera' : 'gira'}${p.ext ? ', exterior' : ''}${p.oculta ? ', escondida: sin marco, a ras del muro y con su misma tabla' : ''}`) });
   r('puerta-entrada', 'Puerta de entrada', '1,12 × 2,20 m, a la terraza', 1, 0, PLANO);
   r('puerta-logia-alt', 'Puerta de seguridad de la logia', 'Vano de 0,90 × 2,20 m: queda atrás, lejos de la entrada', 1, 0, PLANO);
   r('cerradura-ext', 'Cerraduras de seguridad', 'Puertas exteriores', 2, 0, PLANO);
-  if (giran.length) r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', giran.map((p) => p.recinto.toLowerCase()).join(', '), giran.length, 0, PLANO);
+  if (blancas.length) r('puerta-interior', 'Puerta interior blanca y lisa, con marco', blancas.map((p) => p.recinto).join(', '), blancas.length, 0, PLANO);
+  if (conChapa.length) r(m.interior ? 'puerta-enchapada' : 'puerta-interior', m.interior ? 'Puertas interiores lisas, con marco' : 'Puertas interiores con marco', conChapa.map((p) => p.recinto.toLowerCase()).join(', '), conChapa.length, 0, PLANO);
   if (giran.length) r('manilla', 'Manillas con bisagras', 'Puertas interiores que giran', giran.length, 0, PLANO);
   if (corren.length) r('puerta-corredera-alt', 'Puertas de corredera con riel', corren.map((p) => p.recinto.toLowerCase()).join(' y '), corren.length, 0, PLANO);
   if (ocultas.length) {
@@ -197,7 +198,7 @@ export function lista(m) {
   }
   mo('colocar-puerta', 'Poner las puertas', 'Marco, hoja y cerradura', k.puertas.length, PLANO, { fijo: 'puerta' });
 
-  const rh = (2.26 + 3 + 3 + 2.1 + 3 + (visitas ? 4.7 : 0)) * m.alturas.cielo;
+  const rh = (2.26 + 3 + 3 + 2.1 + 3 + (k.rec['wc-visitas'] ? 6.1 : visitas ? 4.7 : 0)) * m.alturas.cielo;
   abre('tabiques', 'casa', 'Tabiques, cielos y yeso-cartón', { pie: 'Yeso-cartón contra fuego (RF) en muros exteriores y cielos: sobre 140 m² la estructura debe resistir 30 minutos.' });
   r('pino-2x3', 'Pino seco de 2 × 3"', 'Tabiques, un pie cada 40 cm', k.tabiques * 3.5, 8, CALC);
   r('lana-50', 'Lana de vidrio o mineral, 5 cm', 'Dentro de los tabiques, por el ruido', k.tabiques, 5, PLANO);
@@ -253,7 +254,7 @@ export function lista(m) {
   r('espejo', 'Espejos', '', 2 + visitas, 0, EST);
   r('accesorios-bano', 'Juego de accesorios', '', 2 + visitas, 0, EST);
   r('extractor', 'Extractor con sensor', '', 2 + visitas, 0, PLANO);
-  if (visitas) r('ducto-extractor', 'Ducto al techo para el extractor', 'Baño de visitas, que no tiene ventana', visitas, 0, EST);
+  if (visitas && !k.rec['wc-visitas']) r('ducto-extractor', 'Ducto al techo para el extractor', 'Baño de visitas, que no tiene ventana', visitas, 0, EST);
   mo('mo-bano', 'Instalar los artefactos', 'Por baño', 2 + visitas, PLANO);
 
   const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
@@ -273,8 +274,8 @@ export function lista(m) {
 
   const closets = [...k.mueble('closet'), ...k.mueble('despensa')];
   abre('closets', 'casa', 'Clósets y recibidor', { pie: 'Con barra y repisas de tienda, sin puertas, cuesta bastante menos: sirve para llegar a vivir y hacerlos a medida después.' });
-  const obra = closets.filter((c) => c.obra), suelto = obra.length ? closets.length - obra.length : 0; // el mueble alto del aseo, en la logia (V53 de prueba)
-  r('closet-medida', 'Clósets', `Vestidor${closets.length - suelto > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length - suelto}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}${suelto ? ', y un mueble alto para el aseo en la logia' : ''}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
+  const obra = closets.filter((c) => c.obra), suelto = obra.length ? closets.length - obra.length : 0; // el mueble alto del aseo, en la logia (V53)
+  r('closet-medida', 'Clósets', `Vestidor${closets.length - suelto > 3 ? ', dormitorios y estudio' : ' y dormitorios'}: ${closets.length - suelto}${closets[0].obra ? ' en obra, entre tabiques, de piso a cielo y con puertas de tabla blanca' : ' muebles, instalados'}${suelto ? `, y un mueble alto para el aseo${k.mueble('despensa')[0].pellet ? ' y el pellet' : ''} en la logia` : ''}`, closets.reduce((s, c) => s + k.frente(c), 0), 0, PLANO);
   if (m.interior?.tirador === 'madera') r('tirador-closet', 'Tiradores redondos de madera', 'Uno por puerta de clóset, con el mismo tono de los pomos', closets.reduce((s, c) => s + Math.max(1, Math.round(k.frente(c) / 0.5)), 0), 0, PLANO);
   if (k.mueble('recibidor').length) r('recibidor', 'Percheros y recibidor', 'Entrada: dos tablas con colgadores y un mueble de 0,70 m, instalados', 1, 0, EST);
 
@@ -387,7 +388,7 @@ export function lista(m) {
   }
 
   const T = k.techoF, atras = T.caida === 'y', tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos, [tl, tf] = [T.rect[2] - T.rect[0], T.rect[3] - T.rect[1]];
-  // Hacia el cerro y a 3,60 m al frente (V53 de prueba): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Tubular de 120 × 120 y de 120 × 140 × 4 mm, comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
+  // Hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Tubular de 120 × 120 y de 120 × 140 × 4 mm, comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
   const extra = atras ? T.pilares.reduce((s, [, , x, y]) => s + altoAutos(T, x, y) - T.espesor - (x < 27 ? 2.44 : 2.14), 0) * 14.6 + (2 * tl - 3 * tf) * 15.8 : 0;
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);

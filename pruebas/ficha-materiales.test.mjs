@@ -7,7 +7,7 @@ import { piezasAfuera, piezasPiso, techosCostado } from '../publico/geometria.js
 import { ultima } from '../herramientas/ficha.mjs';
 import { paraLaCasa, presupuesto, cargarPrecios } from '../docs/materiales/armar.mjs';
 
-// La última decidida y, si hay, la de prueba: cada una con su lista.
+// La última versión, con su lista.
 const prueba = readdirSync(new URL('../publico/', import.meta.url)).map((f) => f.match(/^materiales-(v\d+p)\.json$/)?.[1]).filter(Boolean);
 for (const [id, archivo] of [[ultima(), 'materiales.json'], ...prueba.map((v) => [v, `materiales-${v}.json`])]) {
 const m = JSON.parse(readFileSync(new URL(`../modelo/${id}.json`, import.meta.url)));

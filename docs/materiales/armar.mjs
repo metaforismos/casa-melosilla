@@ -1,6 +1,6 @@
 // Junta las cantidades del modelo con los precios y arma la página privada de materiales y cotizaciones.
-// Uso: node docs/materiales/armar.mjs [v53p]   → local/materiales/index.html (página privada en Claude: lleva mano de obra y total) y publico/materiales.json (lo que muestra la página de la casa).
-// Una versión de prueba escribe la suya, publico/materiales-v53p.json, sin tocar la de la última decidida.
+// Uso: node docs/materiales/armar.mjs   → local/materiales/index.html (página privada en Claude: lleva mano de obra y total) y publico/materiales.json (lo que muestra la página de la casa).
+// Toma siempre la última versión.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { leerModelo, lista, medidas } from './cantidades.mjs';

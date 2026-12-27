@@ -400,7 +400,7 @@ for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => {
    La lista sale de docs/materiales y lo elegido se guarda en el servidor: lo que se marca tocando el 3D aparece en la lista, y al revés. */
 let mats = null, fichas = new Map(), abierta = null, prueba = null;
 const hayMateriales = () => !!mats && est.m?.id === mats.version;
-// La última decidida usa `materiales.json`; una de prueba (V53p) lleva la suya aparte.
+// La última usa `materiales.json`; una `vNNp`, si la hubiera, lleva la suya aparte.
 async function leerMateriales() {
   const id = est.m.id; if (mats?.version === id) return;
   try { mats = await pedir(/p$/.test(id) ? `/materiales-${id}.json` : '/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { mats = null; /* sin lista, el 3D funciona igual */ }
@@ -529,7 +529,7 @@ async function cargarVersion(id) {
 async function listar(elegida) {
   const ids = await pedir('/api/versiones'), sel = $('version');
   sel.replaceChildren(...ids.reverse().map((id) => { const o = crear('option', '', id.toUpperCase().replace(/^(V\d+)P$/, '$1 · prueba')); o.value = id; return o; }));
-  sel.value = ids.includes(elegida) ? elegida : ids[0]; // la más nueva, también si es de prueba (Andrés, 25-dic)
+  sel.value = ids.includes(elegida) ? elegida : ids[0]; // la más nueva (Andrés, 25-dic)
   return sel.value;
 }
 $('version').onchange = async (e) => { e.target.blur(); est.circuito = null; await cargarVersion(e.target.value); dibujar(); }; // sin foco, las flechas vuelven a mover el 3D

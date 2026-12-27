@@ -5,7 +5,7 @@ const R=fileURLToPath(new URL('../../../../',import.meta.url));
 const { presupuesto, cargarPrecios } = await import(R+'docs/materiales/armar.mjs');
 const { medidas } = await import(R+'docs/materiales/cantidades.mjs');
 const leer=(v)=>JSON.parse(readFileSync(R+`modelo/${v}.json`));
-const b=leer('v52'), p=leer('v53p');
+const b=leer('v52'), p=leer('v53');
 const a=structuredClone(b);
 a.alturas.salto=p.alturas.salto; a.cieloInclinado=p.cieloInclinado; a.vigas=p.vigas; a.cieloRaso=p.cieloRaso;
 for (const w of a.muros){ const q=p.muros.find(x=>x.id===w.id); if(q.alto!==undefined) w.alto=q.alto; }

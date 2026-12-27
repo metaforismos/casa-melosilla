@@ -1,6 +1,6 @@
 import { modelo, armar, zona, pega, afuera, momentoClaro } from './motor.mjs'; import * as M from './motor.mjs'; import { una } from './casos.mjs';
 import { momento, sol, haciaElSol, claridad } from '../../../../../publico/dia.js';
-const G = Math.PI / 180, T = { H: +(process.argv[2] ?? 8.3), terreno: { piso: 1 } }, A = armar(modelo('v53p'), T), luc = [una(5.6), una(8.4)], B = armar(modelo('v52'), { ...T, luc });
+const G = Math.PI / 180, T = { H: +(process.argv[2] ?? 8.3), terreno: { piso: 1 } }, A = armar(modelo('v53'), T), luc = [una(5.6), una(8.4)], B = armar(modelo('v52'), { ...T, luc });
 const { rayoSol } = M; const hh = (h) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 // Sol directo adentro: puntos cada 10 cm en piso y muros del pasillo, cada 10 minutos
 const P = []; for (let x = 4.27; x < 10.8; x += 0.1) { for (let y = 3.27; y < 4.4; y += 0.1) P.push([x, y, 0.01, 0, 0, 1]); for (let z = 0.05; z < 3.8; z += 0.1) P.push([x, 4.415, z, 0, -1, 0], [x, 3.225, z, 0, 1, 0]); }

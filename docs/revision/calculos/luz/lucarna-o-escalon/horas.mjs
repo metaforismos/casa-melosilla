@@ -1,7 +1,7 @@
 import { correr } from './paralelo.mjs'; import { op, zonas, una } from './casos.mjs'; import { momentoClaro, zona } from './motor.mjs';
 import { momento, sol, haciaElSol, claridad } from '../../../../../publico/dia.js';
 const t0 = Date.now(), G = Math.PI / 180, dias = [['21 dic', 12, 21], ['21 mar', 3, 21], ['21 jun', 6, 21]], H = +(process.argv[2] ?? 8.3), horas = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const quienes = { A: ['v53p', {}], B: ['v52', { luc: [una(5.6), una(8.4)] }], hoy: ['v52', {}] }, N = 7000;
+const quienes = { A: ['v53', {}], B: ['v52', { luc: [una(5.6), una(8.4)] }], hoy: ['v52', {}] }, N = 7000;
 const casos = [], quien = [];
 for (const [d, mes, dia] of dias) { const C = [], hs = []; for (const h of horas) { const s = sol(momento(2027, mes, dia, h)); if (s.alto < 3 * G) continue; const c = claridad(s.alto); C.push(momentoClaro(haciaElSol(s), c.sol, c.cielo)); hs.push([h, s.alto / G, s.azimut / G]); }
   for (const [k, [v, o]] of Object.entries(quienes)) { const z = zonas(N); delete z.medio; delete z.entrada; z.fondo[2] = N; for (const q of ['o1', 'o2', 'o3', 'o4']) z[q][2] = N / 2; casos.push({ v, o: { H, terreno: { piso: 1 }, ...o }, zonas: z, C }); quien.push([d, k, hs]); } }

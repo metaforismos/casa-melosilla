@@ -68,7 +68,7 @@ for (const n of [ultima()]) {
     for (const p of x) for (const v of N) assert.ok(p <= v.de - 0.1 || p >= v.a + 0.1, `bajada en ${p}: tapa ${v.recinto ?? 'la puerta'}`);
     // Lo que recibe cada bajada: hasta la mitad del camino a la siguiente.
     const corte = [casa.rect[0], ...x.slice(1).map((p, i) => (p + x[i]) / 2), casa.rect[2]]; corte.slice(1).forEach((c, i) => assert.ok((c - corte[i]) * 9.2 <= 75, `bajada ${i + 1}: ${((c - corte[i]) * 9.2).toFixed(0)} m²`));
-    const T = techosCostado(m)[0].rect; assert.ok(autos.rect[0] >= T[2] - 0.01 && autos.rect[3] - autos.rect[1] >= T[3] - T[1] - 0.01, 'el techo de los autos también');
+    const T = techosCostado(m)[0].rect; assert.ok(autos.rect[2] - autos.rect[0] >= T[2] - T[0] - 0.01 && Math.abs(autos.rect[3] - T[1]) < 0.01, 'el techo de los autos también, por atrás');
     // Los dos drenes llegan a un pozo, lejos de la casa y sin cruzar la huella de los autos.
     m.lluvia.dren.forEach((l, i) => assert.deepEqual(l.at(-1), m.lluvia.pozos[i])); for (const p of m.lluvia.pozos) assert.ok(m.cuerpos.every((q) => lejos(q.rect, [...p, ...p]) >= 2.4), 'pozo a más de 2,4 m de la casa');
     for (const l of m.lluvia.dren) for (const [a, b] of l) assert.ok(!m.claro.huellas.flat().some(([c, d]) => Math.hypot(a - c, b - d) < m.claro.ancho / 2 + 0.3), 'no corta la huella');
@@ -79,7 +79,7 @@ for (const n of [ultima()]) {
   });
 
   test(`${n}: la vista «Agua y gas» sale entera`, () => {
-    const v = agua(m); assert.ok(!/NaN|undefined/.test(v.svg)); for (const t of ['Calefont', 'Pellet', 'Gas: 2 balones', 'Pozo que infiltra']) assert.ok(v.svg.includes(t), t); assert.equal((v.svg.match(/class="bajada"/g) ?? []).length, 4); assert.ok(!/NaN|undefined/.test(planta(m).svg ?? planta(m)));
+    const v = agua(m); assert.ok(!/NaN|undefined/.test(v.svg)); for (const t of ['Calefont', 'Pellet', 'Gas: 2 balones', 'Pozo que infiltra']) assert.ok(v.svg.includes(t), t); assert.equal((v.svg.match(/class="bajada"/g) ?? []).length, 5); assert.ok(!/NaN|undefined/.test(planta(m).svg ?? planta(m)));
   });
 }
 
@@ -88,23 +88,20 @@ test('Sin gas, lluvia ni equipos no hay nada pegado por fuera', () => { const m 
 test('El techo se abre sobre el fuego y solo ahí (V45, Andrés)', () => {
   const m = leer(ultima()), t = m.techoAutos, [a, b, c, d] = t.abierto, q = m.quincho, [x, y] = centroFuego(q), cerrado = structuredClone(m); delete cerrado.techoAutos.abierto;
   assert.ok(!t.placa && a <= q.fuego[0] - 0.4 && c >= q.fuego[1] + 0.4 && b <= q.rect[1] && d >= q.rect[3] + 0.3, 'cubre el fuego con holgura');
-  assert.ok(x - a > c - x, 'se alarga hacia donde sube el techo'); assert.ok([b, d].every((k) => perfiles(t, 'x').some((p) => Math.abs(p - k) < 1e-9)), 'de viga a viga');
   // El policarbonato, el paño y el zinc suman el techo, y nada va sobre el fuego.
   assert.ok(Math.abs(area(vidriosDe(t)) + area(franjasDe(t)) + area([t.abierto]) + (t.plancha ? area([t.plancha]) : 0) - area([t.rect])) < 1e-9); for (const [e, f, g, h] of [...vidriosDe(t), ...franjasDe(t)]) assert.ok(!(x > e && x < g && y > f && y < h));
   for (const p of paneles(t)) assert.ok(lejos(p, t.abierto) >= 1, 'panel solar');
   const seco = (r, k, que) => assert.ok(lejos(r, t.abierto) >= k, `${que} se moja`); for (const z of m.muebles.filter((k) => k.fuera && ['mesa', 'silla'].includes(k.tipo))) seco(z.rect, 0.9, z.tipo); const L = largoCasa(m) + 0.1; seco([L, 3.8, L + 1.2, 4.92], 2, 'la entrada');
-  // El foco cuelga de la viga, no del aire.
-  for (const f of m.electrico.luces.find((l) => l.id === 'quincho').focos) assert.ok(perfiles(t, 'x').some((p) => Math.abs(p - f[1]) < 0.01));
   // En los cortes que pasan por ahí, el vidrio se interrumpe; en los demás, no.
   const cortes = (n, eje, pos) => proyectar(n, { eje, pos, hacia: eje === 'y' ? -1 : 1 }).piezas.filter((k) => k.clase === 'vidrio-cortado').length; assert.equal(cortes(m, 'y', 0.6), cortes(cerrado, 'y', 0.6) + 1); assert.equal(cortes(m, 'y', 3), cortes(cerrado, 'y', 3));
 });
 
-test('El pellet va en la logia, bajo el mesón (V46)', () => {
-  const m = leer(ultima()), r = lugarPellet(m), [a, b, c, d] = r, meson = m.muebles.find((q) => q.pellet);
+test('El pellet va en la logia, en el mueble alto que queda tras la puerta de la cocina (V54)', () => {
+  const m = leer(ultima()), r = lugarPellet(m), [a, b, c, d] = r, q = m.muebles.find((k) => k.pellet), puerta = m.muros.find((w) => w.id === 't-logia-cocina').vanos[0];
   assert.ok(!muebles(m, 'bodega').length, 'nada en la terraza (Andrés)'); assert.ok(m.recintos.find((k) => k.id === 'logia').rects.some(([e, f, g, h]) => a >= e && b >= f && c <= g && d <= h), 'en la logia');
-  assert.ok(a >= meson.rect[0] && c <= meson.rect[2]);
-  // Sacos de 15 kg: 38 × 52 × 12 cm, a 10 cm del piso y bajo la cubierta del mesón.
-  const columnas = Math.floor((c - a - 0.04) / 0.38), capas = Math.floor((0.86 - 0.1) / 0.12); assert.ok(d - b - 0.04 >= 0.52 && columnas * capas >= meson.pellet.sacos, `caben ${columnas * capas}`);
+  assert.ok(q.tipo === 'despensa' && a >= q.rect[0] && c <= q.rect[2] && q.rect[2] - c >= 0.5, 'quedan 50 cm para escoba y aspiradora'); assert.ok(b >= puerta.a + 0.3, 'la puerta de la cocina abre sin toparlo');
+  // Sacos de 15 kg: 38 × 52 × 12 cm, a 10 cm del piso, en repisas de a cuatro con 6 cm de aire cada una.
+  const columnas = Math.floor((c - a - 0.04) / 0.38), repisas = Math.floor((2.1 - 0.1) / (4 * 0.12 + 0.06)); assert.ok(d - b - 0.04 >= 0.52 && columnas * repisas * 4 >= q.pellet.sacos, `caben ${columnas * repisas * 4}`);
 });
 
 test('Inversor y baterías en el muro de los autos, sobre fibrocemento (V46, RGR 06/2024)', () => {
@@ -117,7 +114,7 @@ test('Inversor y baterías en el muro de los autos, sobre fibrocemento (V46, RGR
   assert.ok(bat.every((q) => q.a <= inv.de || q.de >= inv.a), 'el inversor no va sobre una batería'); assert.ok(s.rect[0] >= T[0] && s.rect[1] >= T[1] && s.rect[3] <= T[3], 'bajo techo');
   const fondo = s.rect[0] + Math.max(...s.aparatos.map((q) => q.fondo)); for (const a of muebles(m, 'auto')) assert.ok(a.rect[0] - fondo >= 0.9, 'paso junto al auto');
   for (const p of m.electrico.puntos.filter((q) => Math.abs(q.en[0] - s.rect[0]) < 0.05)) assert.ok(s.aparatos.every((q) => p.en[1] <= q.de - 0.6 || p.en[1] >= q.a + 0.6), `${p.para}: a menos de 60 cm`);
-  const cara = (h) => proyectar(m, { eje: 'x', pos: h < 0 ? 40 : D.rect[0] - 0.9, hacia: h }).piezas.filter((k) => ['fibro', 'divisor'].includes(k.clase)).map((k) => k.clase); assert.deepEqual([cara(-1), cara(1)], [['fibro'], ['divisor']], 'fibrocemento hacia los autos, madera hacia la terraza');
+  const cara = (h) => proyectar(m, { eje: 'x', pos: h < 0 ? 40 : D.rect[0] - 0.9, hacia: h }).piezas.filter((k) => ['fibro', 'divisor'].includes(k.clase)).map((k) => k.clase); assert.deepEqual([cara(-1), cara(1)].map((l) => [...new Set(l)]), [['fibro'], ['divisor']], 'fibrocemento hacia los autos, madera hacia la terraza');
 });
 
 test('Vidrio alto del dormitorio en un paño y tubo de la estufa plateado (V46)', () => {

@@ -43,9 +43,15 @@ for (const v of versiones) test(`${v.id}: de los autos se entra por la puerta y 
   const s = solidos(v), pasos = new Set(), clave = ([x, y]) => `${Math.round(x * 5)},${Math.round(y * 5)}`;
   let borde = [paradas(v).find((p) => p.id === 'autos').de.slice(0, 2)];
   pasos.add(clave(borde[0]));
-  const vistos = [];
+  const vistos = [], P = puertas(v);
   while (borde.length) {
     const q = borde.pop(); vistos.push(q);
+    // Una puerta de 65 o 70 cm se cruza por el medio, no por donde caiga la grilla.
+    for (const { h, centro: [x, y] } of P) {
+      const [al, fr] = h ? [x - q[0], y - q[1]] : [y - q[1], x - q[0]]; if (Math.abs(al) > 0.4 || Math.abs(fr) > 0.7 || Math.abs(fr) < 0.3) continue;
+      let n = h ? mover(s, q, al, 0) : mover(s, q, 0, al); for (let i = 0; i < 5; i++) n = h ? mover(s, n, 0, fr / 2.5) : mover(s, n, fr / 2.5, 0);
+      if (!pasos.has(clave(n))) { pasos.add(clave(n)); borde.push(n); }
+    }
     for (const [dx, dy] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) {
       const n = mover(s, q, dx, dy), c = clave(n);
       if (!pasos.has(c) && n[0] > -1 && n[0] < 40 && n[1] > -1 && n[1] < 14) { pasos.add(c); borde.push(n); }

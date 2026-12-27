@@ -34,7 +34,8 @@ test('cada pieza tiene por dónde recibir luz', () => {
 });
 
 test('abrir las puertas aclara el fondo del pasillo, y de día siempre hay luz junto a las ventanas', () => {
-  const x = 5, y = 3.82, a = luz(12, 12), b = luz(12, 12, puertas), fondo = (r) => (enElPiso(r, x, y).cielo + enElPiso(r, x + 0.8, y).cielo) / 2;
+  // Sin las lucarnas del techo (V53), que son las que alumbran hoy el pasillo.
+  const x = 5, y = 3.82, solo = { m: { ...m, lucarnas: undefined } }, a = luz(12, 12, [], solo), b = luz(12, 12, puertas, solo), fondo = (r) => (enElPiso(r, x, y).cielo + enElPiso(r, x + 0.8, y).cielo) / 2;
   assert.ok(fondo(b) > 2 * fondo(a), `cerradas ${fondo(a).toFixed(0)}, abiertas ${fondo(b).toFixed(0)}`);
   assert.ok(enElPiso(a, 15, 7.5).cielo > 5 * fondo(a)); assert.ok(a.luz.every(Number.isFinite));
 });

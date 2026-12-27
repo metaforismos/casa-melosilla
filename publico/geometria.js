@@ -7,7 +7,7 @@ export const area = (rects) => rects.reduce((s, [a, b, c, d]) => s + (c - a) * (
 /** Alto del borde superior del techo sobre el piso terminado. `techoAlto` se mide en el bosque (y = 0); con pendiente positiva baja hacia el frente y con negativa, hacia el bosque. */
 export const altoTecho = (m, y) => m.alturas.techoAlto - m.alturas.pendiente * y;
 
-/** Techo de los autos: plano aparte, que baja al alejarse de la casa. Con `modulos` es de vidrio (V14). Con `caida: 'y'` cae hacia el cerro, como el de la casa, y `alto` es el de ese borde (V53 de prueba). */
+/** Techo de los autos: plano aparte, que baja al alejarse de la casa. Con `modulos` es de vidrio (V14). Con `caida: 'y'` cae hacia el cerro, como el de la casa, y `alto` es el de ese borde (V53). */
 export const altoAutos = ({ rect, alto, pendiente, caida }, x, y) => alto - pendiente * (caida === 'y' ? y - rect[1] : x - rect[0]);
 /** Paneles solares sobre un techo del costado: `filas` en su caída y `columnas` a lo ancho. */
 export const paneles = ({ paneles: p }) => (!p ? [] : Array.from({ length: p.filas * p.columnas }, (_, i) => {
@@ -71,9 +71,9 @@ export function piezasAfuera(m) {
   }
   return l;
 }
-/** El muro de madera por partes: entero o, con `paso` (V53 de prueba), lo que sigue después de la entrada al baño y lo que queda sobre ella. */
+/** El muro de madera por partes: entero o, con `paso` (V53), lo que sigue después de la entrada al baño y lo que queda sobre ella. */
 export const trozosDivisor = ({ rect: [a, b, c, d], base, alto, paso: q }) => (q ? [{ rect: [a, q.a, c, d], z0: base, z1: alto }, { rect: [a, q.de, c, q.a], z0: q.dintel, z1: alto }] : [{ rect: [a, b, c, d], z0: base, z1: alto }]);
-/** Baño exterior (`banoAfuera`, V53 de prueba): se entra por el `paso` del muro de madera a un recodo y la puerta queda adentro, en el tabique, para que no se vea desde la mesa. Este es ese tabique, con la forma de un muro de la casa. */
+/** Baño exterior (`banoAfuera`, V53): se entra por el `paso` del muro de madera a un recodo y la puerta queda adentro, en el tabique, para que no se vea desde la mesa. Este es ese tabique, con la forma de un muro de la casa. */
 export const tabiqueBano = ({ banoAfuera: q }) => (q ? [{ id: 't-bano-afuera', de: [q.rect[0], q.tabique + q.muro / 2], a: [q.rect[2] - q.muro, q.tabique + q.muro / 2], esp: q.muro, alto: q.alto, vanos: [{ tipo: 'puerta', de: q.puerta.de, a: q.puerta.a, dintel: q.puerta.dintel, bisagra: 'a', giro: -1, recinto: q.nombre }] }] : []);
 /** Los muros de ese baño: tres de afuera, con la celosía hacia los autos, el tabique y la tapa. `es` dice qué cara es: fibrocemento por fuera, blanco en el baño y la misma madera del muro en el recodo. */
 export function piezasBano(m) {
@@ -106,7 +106,7 @@ export function lugarPellet(m) {
 export const sinHueco = (p, q, e, f) => [[p, Math.min(q, e)], [Math.max(p, f), q]].filter(([x, y]) => y - x > 0.001);
 /** Un rectángulo sin el hueco que lleva adentro: hasta cuatro pedazos. */
 export const alrededor = ([a, b, c, d], [e, f, g, h]) => [...sinHueco(a, c, e, g).map(([x, y]) => [x, b, y, d]), ...sinHueco(b, d, f, h).map(([x, y]) => [e, x, g, y])];
-/** Lucarnas (`lucarnas`, V53 de prueba): vidrio fijo en el techo. `rect` es el hueco libre y `brocal`, cuánto sube su base sobre la plancha, con la misma caída. `conHuecos` le saca a un rectángulo los que caen adentro y `porFuera` da el contorno del brocal. */
+/** Lucarnas (`lucarnas`, V53): vidrio fijo en el techo. `rect` es el hueco libre y `brocal`, cuánto sube su base sobre la plancha, con la misma caída. `conHuecos` le saca a un rectángulo los que caen adentro y `porFuera` da el contorno del brocal. */
 export const conHuecos = (m, r) => (m.lucarnas ?? []).filter(({ rect: q }) => q[0] > r[0] && q[1] > r[1] && q[2] < r[2] && q[3] < r[3]).reduce((l, { rect: q }) => l.flatMap((p) => (q[0] >= p[0] && q[1] >= p[1] && q[2] <= p[2] && q[3] <= p[3] ? alrededor(p, q) : [p])), [r]);
 export const porFuera = ({ rect: [a, b, c, d] }, k = 0.05) => [a - k, b - k, c + k, d + k];
 /** Paños de vidrio de un techo: todo, o lo que rodea al paño `abierto` sobre el fuego (V45) y llega hasta la `plancha` de los autos (V47). */
@@ -211,7 +211,7 @@ export function vigaApoyo(m) {
 }
 
 /**
- * Guardapolvos (V53 de prueba): `[{ rect, l, puerta? }]`, donde el piso de una pieza topa con un muro. Los baños no llevan: su cerámica baja hasta el piso.
+ * Guardapolvos (V53): `[{ rect, l, puerta? }]`, donde el piso de una pieza topa con un muro. Los baños no llevan: su cerámica baja hasta el piso.
  * Tampoco detrás de los clósets ni de los muebles de cocina. En una puerta escondida sigue por la cara a ras del muro, pegado a la hoja (`puerta`, el vano).
  */
 export function guardapolvos(m) {

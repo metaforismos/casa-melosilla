@@ -26,3 +26,6 @@ print(f'V32, living con dos hojas al frente: de día {viento(ser(c32+logia, 2*cu
 # V51: el espacio común baja a 7,20 m y la hoja de la cocina mide 0,60 x 0,80. Las dos del frente siguen iguales.
 v51, c51 = 15.97*2.61+39.99*3.14, hoja(.6, .8)
 print(f'V51, living con dos hojas al frente: de día {viento(ser(c51+logia, 2*cuarto), DIA)/v51:.1f} con la logia abierta y {viento(ser(c51, 2*cuarto), DIA)/v51:.1f} cerrada')
+# V54: la hoja de la logia mide 0,50 x 1,10.
+l54 = hoja(.5, 1.1)
+print(f'V54, living con dos hojas al frente: de día {viento(ser(c51+l54, 2*cuarto), DIA)/v51:.1f} con la logia abierta y {viento(ser(c51, 2*cuarto), DIA)/v51:.1f} cerrada')

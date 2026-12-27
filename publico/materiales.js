@@ -33,10 +33,10 @@ function deVano({ ext, id }, v, mat, hoja) {
   if (v.tipo === 'ventana') return hoja ? ((v.hoja ?? v).abre === 'abatible' ? 'ventana-abatible' : 'ventana-proyectante') : /vidrio|traslucido/.test(mat) ? 'termopanel-m2' : 'rodon-ventana'; // las que se abren llevan su propio marco
   if (v.oculta) return mat === 'pomo' ? 'pomo-haya' : 'puerta-oculta';
   if (ext) return v.negra ? 'puerta-logia-alt' : 'puerta-entrada';
-  return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : 'puerta-enchapada';
+  return v.tipo === 'corredera' ? 'puerta-corredera-alt' : mat === 'marco' ? 'manilla' : v.blanca ? 'puerta-interior' : 'puerta-enchapada';
 }
 export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta: 'canaleta', bajada: 'bajada-110', inversor: 'inversor-hibrido', bateria: 'bateria-5', caja: 'tablero-36', luz: 'luz-afuera-eglo', estufa: 'kit-muro-pellet', calefont: 'ducto-calefont', 'gabinete-calefont': 'gabinete-calefont' };
-/** El baño exterior (V53 de prueba), por cara. */
+/** El baño exterior (V53), por cara. */
 const BANO = { muro: 'fibrocemento-8', forro: 'fibrocemento-8', tapa: 'fibrocemento-8', madera: 'pino-muro-cara', celosia: 'celosia-aluminio', piso: 'pavimento-terraza' };
 const PISO = { cimiento: { partida: 'Fundación y radier' }, grada: 'hormigon-g20' };
 const LUCARNA = { vidrio: 'vidrio-lucarna', blanco: 'base-lucarna', marco: 'forro-lucarna' }, PISCINA = { vaso: 'piscina-revestimiento', agua: { partida: 'Piscina' }, terraza: 'borde-piscina' };

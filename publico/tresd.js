@@ -526,7 +526,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     eje.add(en); g.add(eje);
   }
 
-  /** Botaguas y cortagotera (`botaguas`, V53 de prueba): dos latas negras dobladas. La de abajo cae hacia afuera, sale `sale` del muro y baja en un doblez para que el agua gotee; la de arriba asoma sobre el vano. */
+  /** Botaguas y cortagotera (`botaguas`, V53): dos latas negras dobladas. La de abajo cae hacia afuera, sale `sale` del muro y baja en un doblez para que el agua gotee; la de arriba asoma sobre el vano. */
   function hojalata(w, v) {
     const t = tramo(w), q = w.ext === 'N' || w.ext === 'O' ? -1 : 1, e = t.esp / 2, { sale, doblez } = modelo.botaguas, z = v.ante, x0 = e - 0.05, x1 = e + sale, k = 0.02, g = 0.003;
     // Perfil visto de canto, en (hacia afuera, alto), estirado a lo ancho del vano.
@@ -610,7 +610,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       // La hoja cuelga de su bisagra para poder abrirse al acercarse.
       const bis = v.bisagra === 'a' ? v.a : v.de, s = v.bisagra === 'a' ? -1 : 1, eje = new THREE.Group();
       en = new THREE.Group();
-      C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : modelo.interior ? M.hoja : M.puerta);
+      C(v.de + 0.01, v.a - 0.01, -0.02, 0.02, 0.01, v.dintel, v.negra ? M.marco : v.blanca ? M.blanco : modelo.interior ? M.hoja : M.puerta);
       if (modelo.interior) { const l = v.bisagra === 'a' ? v.de + 0.07 : v.a - 0.07, q = v.bisagra === 'a' ? 1 : -1; for (const s of [1, -1]) { C(l - 0.022, l + 0.022, s * 0.02, s * 0.026, 0.93, 1.13, M.marco); C(l - 0.008, l + 0.008, s * 0.02, s * 0.06, 1.03, 1.046, M.marco); C(Math.min(l, l + q * 0.12), Math.max(l, l + q * 0.12), s * 0.05, s * 0.064, 1.03, 1.046, M.marco); } } // manilla por las dos caras
       const [x, y] = t.h ? [bis, t.fijo] : [t.fijo, bis];
       eje.position.set(x, 0, y); en.position.set(-x, 0, -y); eje.add(en); g.add(eje);
@@ -627,7 +627,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (modelo.interior && v.tipo !== 'ventana' && !v.oculta) {
       // Marco de madera por las dos caras del tabique: dibuja la puerta contra la pared blanca.
       const p = 0.07, e = t.esp / 2; en = g;
-      const mat = v.negra ? M.marco : M.cerco, dentro = w.ext === 'N' || w.ext === 'O' ? 1 : -1; // en un muro de afuera, solo por dentro
+      const mat = v.negra ? M.marco : v.blanca ? M.blanco : M.cerco, dentro = w.ext === 'N' || w.ext === 'O' ? 1 : -1; // en un muro de afuera, solo por dentro
       for (const s of w.ext ? [dentro] : [1, -1]) if (v.tipo !== 'corredera' || s !== v.cara) for (const [l0, l1, b0, b1] of [[v.de - p, v.de, 0, v.dintel + p], [v.a, v.a + p, 0, v.dintel + p], [v.de, v.a, v.dintel, v.dintel + p]]) C(l0, l1, Math.min(s * e, s * (e + 0.014)), Math.max(s * e, s * (e + 0.014)), b0, b1, mat);
       C(v.de, v.de + 0.012, -e, e, 0, v.dintel, mat); C(v.a - 0.012, v.a, -e, e, 0, v.dintel, mat); C(v.de, v.a, -e, e, v.dintel - 0.012, v.dintel, mat);
     }

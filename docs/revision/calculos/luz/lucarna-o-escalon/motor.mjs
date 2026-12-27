@@ -1,4 +1,4 @@
-// Trazado de rayos propio sobre el modelo real (v52 / v53p): casa, techo de zinc, corte del cerro y bosque como volumen, no como un horizonte parejo.
+// Trazado de rayos propio sobre el modelo real (v52 / v53): casa, techo de zinc, corte del cerro y bosque como volumen, no como un horizonte parejo.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const R = fileURLToPath(new URL('../../../../../', import.meta.url));
