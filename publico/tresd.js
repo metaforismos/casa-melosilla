@@ -653,7 +653,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
 
   /** Bloque que va de un rectángulo a otro más arriba: sirve para muros y para la campana, que se angosta. */
   const bloque = (q) => bloques([q], q.mat);
-  /** Varios bloques del mismo material en una sola malla: una baranda tiene cientos de barrotes. */
+  /** Varios bloques del mismo material en una sola malla: los guardapolvos son decenas de piezas. */
   function bloques(l, mat) {
     const caras = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(l.flatMap(({ r0, r1, z0, z1 }) => { const v = [[r0, z0], [r1, z1]].flatMap(([[a, b, c, d], z]) => [[a, z, b], [c, z, b], [c, z, d], [a, z, d]]); return caras.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v[i])); }), 3));
@@ -787,8 +787,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     if (m.interior) for (const c of ceramicas(m)) casa.add(caja(c.x0, c.y0, c.z0, c.x1, c.y1, c.z1, M.ceramica, false));
     for (const q of m.muebles) de({ mueble: q }, () => { const armado = enser(q, m); if (armado) casa.add(armado); else for (const c of cajas(q)) casa.add(mueble(c.x0, c.y0, c.z0 + (q.tipo === 'auto' ? -0.02 : 0.004), c.x1, c.y1, c.z1, m.interior && (c.mat === 'madera' || !M[c.mat]) ? M.mueble : M[c.mat] || M.madera)); });
     if (m.quincho) for (const q of partesQuincho(m.quincho)) de({ quincho: true }, () => casa.add(bloque(q)));
-    const sosten = piezasPiso(m); // piso en alto: pilotes, vigas, baranda y escalera
-    for (const es of new Set(sosten.map((q) => q.es))) de({ piso: es }, () => { const l = sosten.filter((q) => q.es === es), { mat } = l[0]; if (mat !== 'terraza') casa.add(bloques(l, mat)); else for (const { r0: [a, b, c, d], z0, z1 } of l) casa.add(caja(a, b, z0, c, d, z1, M.terraza)); });
+    const sosten = piezasPiso(m); // piso en alto: sobrecimiento y gradas
+    for (const es of new Set(sosten.map((q) => q.es))) de({ piso: es }, () => { const l = sosten.filter((q) => q.es === es); casa.add(bloques(l, l[0].mat)); });
     if (m.franja) de({ franja: true }, () => { const [a, b, c, d] = m.franja.rect; casa.add(caja(a, b, -0.02, c, d, -0.012, M.patio, false)); }); // hormigón al ras de la grava
     for (const q of piezasAfuera(m)) de({ afuera: q.es }, () => casa.add(q.tubo ? redondo(q) : bloque(q)));
     if (m.divisor) {

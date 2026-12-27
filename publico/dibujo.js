@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, matasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -129,9 +129,8 @@ function listaArboles(m, x, y) {
 }
 /** El pasto del frente, con sus metros cuadrados. */
 const elPasto = (m, nombre = true) => (m.pasto ? m.pasto.panos.map((b) => `<polygon class="pasto" points="${b.map((p) => p.join()).join(' ')}"/>`).join('') + (nombre ? texto(...m.pasto.rotulo, `Pasto, ${Math.round(areaPasto(m) / 10) * 10} m²`, 't-m t-suave t-fuerte halo-no') : '') : '');
-/** Las gradas al pasto, con sus jardineras, y la franja firme de los autos. */
-const alPasto = (m) => (m.escalera?.macizas ? rect(...m.escalera.rect, 'mueble mat-patio') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => { const [a, b, c, d] = m.escalera.rect, y = b + ((i + 1) * (d - b)) / (m.escalera.peldanos - 1); return linea(a, y, c, y, 'mueble'); }).join('') : '')
-  + (m.jardineras ?? []).map((q) => rect(...q.rect, 'mueble mat-cerco')).join('') + (m.franja ? rect(...m.franja.rect, 'mueble mat-patio') : '');
+/** Las gradas al pasto y la franja firme de los autos. */
+const alPasto = (m) => (m.escalera ? rect(...m.escalera.rect, 'mueble mat-patio') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => { const [a, b, c, d] = m.escalera.rect, y = b + ((i + 1) * (d - b)) / (m.escalera.peldanos - 1); return linea(a, y, c, y, 'mueble'); }).join('') : '') + (m.franja ? rect(...m.franja.rect, 'mueble mat-patio') : '');
 const elClaro = (m) => `<polygon class="claro" points="${m.claro.borde.map((p) => p.join()).join(' ')}"/>`;
 
 /** Cuánto se excava para la casa: tramos `[x0, x1, y]` de una grilla de `paso` metros, los metros cúbicos y lo más hondo. */
@@ -194,10 +193,9 @@ export function planta(m) {
   const sol = m.electrico?.equipos.find((q) => q.aparatos), vertical = (x, y, t) => texto(x, y, t, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(x)} ${n(y)})"`);
   const solar = sol ? sol.aparatos.filter((q) => q.tipo !== 'caja').map((q) => rect(sol.rect[0], q.de, sol.rect[0] + q.fondo, q.a, 'mueble mat-loza')).join('') + vertical(...sol.rotulo, sol.nombre) : '';
   const divisor = m.divisor ? rect(...m.divisor.rect, 'divisor-planta') + (m.divisor.fibro ? rect(m.divisor.rect[2] - 0.03, m.divisor.rect[1], m.divisor.rect[2], m.divisor.rect[3], 'mueble mat-bloque') : '') + texto(...m.divisor.rotulo, m.divisor.nombre, 't-m t-suave t-fuerte halo-no', `dy=".35em" transform="rotate(-90 ${n(m.divisor.rotulo[0])} ${n(m.divisor.rotulo[1])})"`) : '';
-  const [er, ex] = [m.escalera?.rect, m.exterior.find((e) => e.baja)], enAlto = (m.baranda?.tramos ?? []).map(([a, b, c, d]) => rect(a - 0.03, b - 0.03, c + 0.03, d + 0.03, 'poche')).join('') // piso en alto: baranda, escalera y rampa
-    + (er ? (m.escalera.macizas ? '' : rect(...er, 'mueble mat-loza') + Array.from({ length: m.escalera.peldanos - 2 }, (_, i) => er[1] + ((i + 1) * (er[3] - er[1])) / (m.escalera.peldanos - 1)).map((y) => linea(er[0], y, er[2], y, 'mueble')).join('')) + texto((er[0] + er[2]) / 2, er[3] + 0.45, `Baja ${fmt(m.terreno.piso + m.alturas.losa - 0.02)} m`, 't-m t-suave halo') : '')
+  const [er, ex] = [m.escalera?.rect, m.exterior.find((e) => e.baja)], enAlto = (er ? texto((er[0] + er[2]) / 2, er[3] + 0.4, `Gradas, baja ${fmt(m.terreno.piso + m.alturas.losa - 0.02)} m`, 't-m t-suave halo') : '') // piso en alto: gradas y entrada en rampa
     + (ex ? texto(ex.rotulo[0], ex.rotulo[1] + 0.65, `baja ${fmt(ex.baja)} m, ${porciento(ex.baja / (ex.rect[3] - ex.rect[1]))}`, 't-m t-suave') : '');
-  const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + alPasto(m) + (m.franja ? texto(...m.franja.rotulo, m.franja.nombre, 't-m t-suave halo-no', `dy=".35em" transform="rotate(-90 ${m.franja.rotulo})"`) : '') + (m.plantas ? matasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
+  const jardin = (m.grava ? rect(...m.grava, 'grava') : '') + alPasto(m) + (m.franja ? texto(...m.franja.rotulo, m.franja.nombre, 't-m t-suave halo-no', `dy=".35em" transform="rotate(-90 ${m.franja.rotulo})"`) : '') + (m.plantas ? plantasDe(m).map(([x, y]) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r=".26"/>`).join('') : '') + (m.arbustos ?? []).map(({ en: [x, y], radio }) => `<circle class="mata" cx="${n(x)}" cy="${n(y)}" r="${n(radio)}"/>`).join('') + (m.pantallas ?? []).map((q) => rect(...q.rect, 'pantalla-planta')).join('');
   // La hoja crece hacia el frente si hay algo dibujado más allá.
   const afuera = [...m.exterior, ...m.muebles, ...(m.piscina ? [{ rect: conBorde(m.piscina) }] : [])], abajo = Math.max(12.8, ...afuera.map((q) => q.rect[3] + 0.7)), derecha = Math.max(32.5, ...afuera.map((q) => q.rect[2] + 0.7), ...m.cotas.filter((q) => q.eje === 'y').map((q) => q.en + 0.65));
   return {
@@ -355,7 +353,7 @@ const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.m
 <pattern id="tablas-atras" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${b}"/><path d="M0 0V1" stroke="${jb}" stroke-width=".9"/></pattern>
 <pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}${m.divisor ? '\n<pattern id="tablas-divisor" width=".14" height="1" patternUnits="userSpaceOnUse"><rect width=".14" height="1" fill="#bb8d60"/><path d="M0 0V1" stroke="#80592f" stroke-width="1"/></pattern>' : ''}</defs>`; };
 
-const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z > 0 ? '.35em' : z ? '-.3em' : '-.05em'}"`)}</g>`;
+const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z > 0 ? '.35em' : z ? '.95em' : '-.05em'}"`)}</g>`;
 /** Marcas de nivel sin encimarse, en orden de importancia: la que queda a menos de 28 cm de otra ya puesta se omite. */
 const niveles = (u, zs, lado) => zs.reduce((l, z) => (l.some((q) => Math.abs(q - z) < 0.28) ? l : [...l, z]), []).map((z) => nivel(u, z, lado)).join('');
 
@@ -363,7 +361,8 @@ const niveles = (u, zs, lado) => zs.reduce((l, z) => (l.some((q) => Math.abs(q -
 function sueloEnAlto(m, { eje, pos, hacia }, U, [p, q], esCorte) {
   const { losa } = m.alturas, bajo = losa + m.terreno.piso, fin = Math.max(...m.exterior.map((e) => e.rect[2])), linea2 = (l) => `<polyline class="suelo" points="${l.map(([u, z]) => `${n(u)},${n(-z)}`).join(' ')}"/>`;
   const alto = eje === 'x' ? (u) => altoTerreno(m, U(1) * u, esCorte ? pos : hacia > 0 ? -0.3 : fin + 0.3) : (u) => altoTerreno(m, esCorte || hacia < 0 ? pos : -1, U(1) * u);
-  const l = []; for (let u = p; u <= q + 1e-9; u += 0.1) l.push([u, alto(u) - losa]);
+  const relleno = (x, y) => esCorte && [...m.cuerpos, ...m.exterior.filter((e) => e.tipo === 'terraza')].some(({ rect: [a, b, c, d] }) => x > a - 0.05 && x < c + 0.05 && y > b - 0.05 && y < d + 0.05); // adentro del sobrecimiento va relleno hasta la losa
+  const l = []; for (let u = p; u <= q + 1e-9; u += 0.1) l.push([u, (relleno(...(eje === 'x' ? [pos, U(1) * u] : [U(1) * u, pos])) ? Math.max(0, alto(u)) : alto(u)) - losa]);
   return { atras: eje === 'y' && hacia < 0 && alto(p) < -0.05 ? rect(p, losa, q, bajo, 'cerro') : '', delante: poli([...l, [q, -bajo - 0.35], [p, -bajo - 0.35]], 'cerro') + linea2(l) };
 }
 

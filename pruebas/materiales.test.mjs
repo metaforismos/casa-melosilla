@@ -27,10 +27,11 @@ test('Materiales: cada renglón tiene precio, tipo y fuente', () => {
   for (const v of [m, V53]) for (const p of presupuesto(v)) for (const x of p.renglones) assert.ok(x.total > 0 && Number.isFinite(x.total), `${v.id}, ${p.nombre}: ${x.que}`);
 });
 
-test('Materiales V53: el piso se reparte entre radier y losa, y lo de afuera sale del plano', () => {
+test('Materiales V53: radier en toda la casa y la terraza, y lo de afuera sale del plano', () => {
   const de = (partida, precio) => lista(V53).find((p) => p.id === partida).renglones.find((x) => x.precio === precio)?.q, cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.02, `${t}: ${a} ≠ ${b}`), n = medidas(V53);
-  cerca(de('fundacion', 'malla-acma') + de('terraza', 'malla-acma') + de('piso-aire', 'losa-colaborante'), n.planta + n.ext.terraza, 'radier más losa'); cerca(de('fundacion', 'malla-acma'), 18.2 * 5.4, 'radier de la casa');
-  cerca(de('piscina', 'piscina-impermeabilizante'), 7 * 3 + 2 * (7 + 3) * 1.5, 'fondo y muros de la piscina'); cerca(de('lucarnas', 'vidrio-lucarna'), 2 * 0.7 * 1, 'vidrio de las lucarnas'); cerca(de('jardin', 'pasto-rollo'), 228.86, 'pasto'); cerca(de('terraza', 'grava-autos'), 36.36 - 1.2 * 6, 'grava de los autos, sin la franja firme'); cerca(de('gradas', 'malla-acma'), 1.2 * 1.8, 'gradas');
+  cerca(de('fundacion', 'malla-acma'), n.planta, 'radier de la casa'); cerca(de('terraza', 'malla-acma'), n.ext.terraza, 'radier de la terraza'); assert.ok(!/pilote|colaborante|baranda/i.test(JSON.stringify(lista(V53))), 'sin pilotes');
+  cerca(de('fundacion', 'relleno-estabilizado'), 18.2 * 9.2 * 0.2 + 4.05, 'relleno');
+  cerca(de('piscina', 'piscina-impermeabilizante'), 7 * 3 + 2 * (7 + 3) * 1.5, 'fondo y muros de la piscina'); cerca(de('lucarnas', 'vidrio-lucarna'), 2 * 0.7 * 1, 'vidrio de las lucarnas'); cerca(de('jardin', 'pasto-rollo'), 232.48, 'pasto'); cerca(de('terraza', 'grava-autos'), 36.36 - 1.2 * 6, 'grava de los autos, sin la franja firme'); cerca(de('gradas', 'malla-acma'), 5.3 * 0.72, 'gradas');
   assert.equal(de('ventanas', 'ventana-abatible'), undefined, 'ninguna abre de lado (Andrés)'); cerca(de('ventanas', 'ventana-proyectante'), n.abre, 'las que se abren');
   assert.ok(!JSON.stringify(lista(V53)).includes('salida de emergencia'), 'ninguna ventana es salida de emergencia (Andrés)');
 });

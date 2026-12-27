@@ -40,7 +40,7 @@ test(id + ': cada ventana, puerta y clóset muestra lo suyo, y entre todos suman
   }
   for (const mueble of m.muebles.filter((q) => q.tipo === 'closet')) sumar('closet-medida', loSuyo(m, 'closet-medida', { de: { mueble } }));
   for (const [c, q] of Object.entries(suma)) assert.ok(Math.abs(q - fila(c).q) < 0.01, `${c}: ${q} y la lista dice ${fila(c).q}`);
-  for (const c of ['ventana-proyectante', ...(m.pilotes ? [] : ['ventana-abatible']), 'termopanel-m2', 'rodon-ventana', 'puerta-oculta', 'closet-medida']) assert.ok(suma[c], c);
+  for (const c of ['ventana-proyectante', ...(m.pasto ? [] : ['ventana-abatible']), 'termopanel-m2', 'rodon-ventana', 'puerta-oculta', 'closet-medida']) assert.ok(suma[c], c);
   assert.ok(vistos.size > 8, 'las ventanas no valen todas lo mismo'); assert.equal(loSuyo(m, 'tabla-interior', { p: [1, 1, 1] }), null, 'una pared muestra el total'); assert.deepEqual(loSuyo(m, 'wc', { p: [1, 1, 1], de: { mueble: {} } }), {}, 'un WC, el precio de uno');
 });
 
@@ -71,12 +71,12 @@ test(id + ': el radier se muestra completo y cada muro, tabique y techo dice qu�
   assert.equal(loQueLleva(m, 'zinc-negro', { p: [28, 3, 2.5], techo: true }), null, 'el techo de los autos es otra cosa');
 });
 
-if (m.pilotes) test(id + ': lo nuevo de la V53 se puede tocar, y donde el piso va en el aire no dice que debajo hay radier', () => {
+if (m.pasto) test(id + ': lo nuevo de la V53 se puede tocar, y bajo el piso va el radier', () => {
   for (const es of new Set(piezasPiso(m).map((q) => q.es))) esta(loQueEs(m, { p: [1, 8, -0.5], de: { piso: es } }), es);
   for (const mat of ['vidrio', 'blanco', 'marco']) esta(loQueEs(m, { mat, p: [6.2, 3.8, 3.5], de: { lucarna: true } }), `lucarna, ${mat}`);
   for (const mat of ['vaso', 'agua', 'terraza']) esta(loQueEs(m, { mat, p: [14, 13, -1], de: { piscina: true } }), `piscina, ${mat}`);
   const de = { jardin: 'pasto-rollo' }; assert.equal(loQueEs(m, { p: [14, 16, -1], de }), 'pasto-rollo'); assert.equal(loQueEs(m, { p: [60, 40, -1], de }), undefined, 'el bosque no es de la lista');
   esta('planta-frente', 'plantas'); assert.equal(loQueEs(m, { p: [5, m.plantas.y, -1], de: { jardin: 'grava-frente' } }), 'planta-frente'); assert.equal(loQueEs(m, { p: [5, 9.3, -1], de: { jardin: 'grava-frente' } }), 'grava-frente');
-  const partida = (y) => loQueLleva(m, 'piso-maderato', { p: [6, y, 0] }).partida; assert.equal(partida(4.8), 'Fundación y radier'); assert.equal(partida(7), 'Piso en el aire'); assert.ok(lista.partidas.find((p) => p.nombre === 'Piso en el aire').incluye);
+  for (const y of [4.8, 7]) assert.equal(loQueLleva(m, 'piso-maderato', { p: [6, y, 0] }).partida, 'Fundación y radier'); assert.ok(!lista.partidas.some((p) => /aire|Baranda/.test(p.nombre)));
 });
 }

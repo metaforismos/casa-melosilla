@@ -1,6 +1,8 @@
 # Subir el piso y apoyar la casa en pilotes (idea de Franklin, 25-dic-2026)
 
-**Dibujado como prueba, sin decidir:** V53 de prueba (`modelo/v53p.json`), en https://casa-melosilla.up.railway.app/?version=v53p. Andrés: «sí, dibuja la versión con el piso 1 m más arriba»; a Franklin le escribió «me gusta bastante». Sale de los comentarios de Franklin por WhatsApp a Andrés.
+**Descartado (Carla, 26-dic-2026): la casa va con radier a piso**, 40 cm sobre el pasto (Andrés, 27-dic). Queda como registro de lo estudiado. El dibujo con pilotes está en git, commit `aaf678a`; la V53 de prueba ya no los lleva. Los números del corte y del quincho valen solo para el piso 1 m más arriba.
+
+Salió de los comentarios de Franklin por WhatsApp a Andrés; se dibujó porque Andrés dijo «sí, dibuja la versión con el piso 1 m más arriba».
 
 ## Qué dijo Franklin
 1. Hay que sostener la tierra con contención: «eso haremos».
@@ -97,6 +99,7 @@ Dibujadas y cobradas en la V53 de prueba. Cálculo de Claude en `calculos/pilote
 8. Los dos autos salen retrocediendo, con la cola al oriente, y después de frente: les sobran unos 90 cm por lado sin pisar el pasto (cálculo propio con un Outback y 5 m de radio; lo repite `pruebas/piso-alto.test.mjs`). El borde del claro sale de las fotos: confirmarlo en terreno.
 
 ### Quincho fuera del radier (Andrés, 26-dic). Propuesto, sin dibujar en la V53
+**Hay que recalcularlo:** los números son con el piso 1 m más arriba; con el radier a 40 cm el corte ahí es más hondo.
 1. Andrés: «en vez de sacar una plancha de techo del quincho, hay que hacer el quincho fuera del radier no?».
 2. Lugar propuesto: el mismo eje, 1,20 m más atrás (`rect` [19,8, −1,15, 23,2, −0,35]), al nivel de la terraza y con su propia base. Se cocina parado en la terraza, bajo techo, y el fuego queda al aire libre, a 35 cm del borde. El techo va entero.
 3. Pide correr el corte del cerro 80 cm hacia atrás en unos 5 m de largo: cerca de 14 m³ más de tierra (hoy 357), y el talud de ahí llega a 3,8 m. El dren pasa por detrás. Cálculo con el cerro del modelo.

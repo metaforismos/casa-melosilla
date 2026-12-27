@@ -22,9 +22,6 @@ export function solidos(m) {
   for (const q of m.muebles) if (q.tipo !== 'auto') for (const c of cajas(q)) if (c.z0 < 1.2 && c.z1 > 1.5 || ['tina', 'bodega'].includes(q.tipo)) s.push([c.x0, c.y0, c.x1, c.y1]);
   if (m.divisor) s.push(m.divisor.rect);
   if (m.quincho) s.push(m.quincho.rect);
-  for (const [a, b, c, d] of m.baranda?.tramos ?? []) s.push([a - 0.03, b - 0.03, c + 0.03, d + 0.03]);
-  if (m.escalera) { const [a, b, c, d] = m.escalera.rect; s.push([a - 0.02, b, a + 0.04, d], [c - 0.04, b, c + 0.02, d]); } // sus dos pasamanos
-  for (const q of m.jardineras ?? []) s.push(q.rect);
   if (m.gas) s.push(m.gas.gabinete.rect, ...(m.gas.calefont ? [m.gas.calefont.rect] : []));
   if (m.piscina) s.push(m.piscina.rect);
   for (const { en: [x, y], tronco: t } of (m.arboles ?? []).filter(seQueda)) s.push([x - t / 2, y - t / 2, x + t / 2, y + t / 2]);

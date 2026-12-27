@@ -124,48 +124,16 @@ export const desnivel = ({ rect: [, b, , d], baja = 0 }, y) => (baja ? -baja * M
 /** Tierra que se pone bajo los autos y su rampa cuando la casa va en alto: 30 cm parejos alrededor y después un talud de 45°. */
 const relleno = (e, x, y) => { const [a, b, c, d] = e.rect; return desnivel(e, y) - Math.max(0, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) - 0.3); };
 
-/** Lo que sostiene un piso en alto y lo que lleva su borde: viga de fundación, pilotes con su dado, la viga maestra sobre ellos, las viguetas encima, la tapa que cierra el aislante por debajo, baranda y escalera. Bajo el piso hasta `-losa`; de ahí al suelo, lo que mida. */
+/** Con el piso más alto que el claro (`terreno.piso`): el sobrecimiento que cierra ese alto, metido 2 cm para que el agua del muro gotee afuera, y las gradas de la terraza al pasto. */
 export function piezasPiso(m) {
-  const { pilotes: p, baranda: q, escalera: s } = m, base = -m.alturas.losa, l = [], suelo0 = (y) => altoTerreno(m, y) + base;
-  const pieza = (es, r, z0, z1, mat = 'marco', r1 = r) => l.push({ r0: r, r1, z0, z1, mat, tipo: 'piso', es });
-  if (p) {
-    const [x0, x1] = p.largo, k = p.lado / 2, [ma, mh] = p.maestra, [va, vh] = p.vigueta, n = Math.ceil((x1 - x0) / p.cada - 1e-9), suelo = (y) => altoTerreno(m, y) + base;
-    pieza('cimiento', [x0 - k, p.desde - 0.15, x1 + k, p.desde + 0.15], base - 0.5, base, 'bloque');
-    pieza('maestra', [x0 - k, p.y - ma / 2, x1 + k, p.y + ma / 2], base - vh - mh, base - vh);
-    for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; pieza('vigueta', [x - va / 2, p.desde + 0.15, x + va / 2, p.hasta], base - vh, base); }
-    if (p.tapa) for (const [c, d] of [[p.desde + 0.15, p.y - ma / 2], [p.y + ma / 2, p.hasta]]) pieza('tapa', [p.tapa.x[0], c, p.tapa.x[1], d], base - vh - p.tapa.grueso, base - vh, 'fibro'); // la maestra la corta en dos
-    for (const x of p.x) {
-      pieza('dado', [x - p.dado / 2, p.y - p.dado / 2, x + p.dado / 2, p.y + p.dado / 2], suelo(p.y) - 0.3, suelo(p.y) + 0.1, 'bloque');
-      pieza('pilote', [x - k, p.y - k, x + k, p.y + k], suelo(p.y) + 0.1, base - vh - mh);
-    }
-  }
-  if (p?.celosia) { // listones de madera que tapan los pilotes, con malla metálica por detrás; abajo siguen el suelo
-    const { y, x: [x0, x1], cada, ancho, grueso: g, aire } = p.celosia, atras = p.desde + 0.25, alto = base - 0.03, abajo = (v) => suelo0(v) + aire;
-    const n = Math.round((x1 - x0 - ancho) / cada); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0 - ancho) * i) / n; pieza('celosia', [x, y, x + ancho, y + g], abajo(y), alto, 'canto'); }
-    for (let v = y - cada; v > atras; v -= cada) if (alto - abajo(v) > 0.08) pieza('celosia', [x0, v, x0 + g, v + ancho], abajo(v), alto, 'canto');
-    for (const z of [abajo(y) + 0.1, alto - 0.12]) pieza('celosia', [x0, y - 0.03, x1, y], z, z + 0.05, 'canto');
-    pieza('malla', [x0, y - 0.036, x1, y - 0.031], suelo0(y), alto); pieza('malla', [x0 + g + 0.005, atras, x0 + g + 0.01, y - 0.036], suelo0(y), alto);
-  }
-  if (q) for (const [a, b, c, d] of q.tramos) { // tramos rectos por el borde: pasamanos, larguero abajo, postes y barrotes verticales
-    const h = b === d, largo = h ? c - a : d - b, e = 0.02, r = (u, v, g = e) => (h ? [a + u, b - g, a + v, b + g] : [a - g, b + u, a + g, b + v]), n = Math.max(1, Math.round(largo / 1.5)), v = Math.ceil(largo / q.cada);
-    pieza('baranda', r(0, largo, 0.025), q.alto - 0.04, q.alto); pieza('baranda', r(0, largo, 0.012), 0.06, 0.085);
-    for (let i = 0; i <= n; i++) { const u = (largo - 0.04) * (i / n); pieza('baranda', r(u, u + 0.04), -0.02, q.alto - 0.04); }
-    for (let i = 1; i < v; i++) { const u = (largo * i) / v; pieza('barrote', r(u - 0.006, u + 0.006, 0.006), 0.085, q.alto - 0.04); }
-  }
-  if (s) {
-    const { rect: [a, b, c, d], peldanos: n } = s, suelo = altoTerreno(m, d) + base, alto = (-0.02 - suelo) / n, paso = (d - b) / (n - 1), y = (i) => b + i * paso;
-    if (s.macizas) for (let i = 0; i < n - 1; i++) pieza('grada', [a, y(i), c, y(i + 1)], suelo - 0.2, -0.02 - alto * (i + 1), 'patio');
-    else for (let i = 0; i < n - 1; i++) pieza('peldano', [a, y(i), c, y(i + 1) + 0.02], -0.02 - alto * (i + 1) - 0.04, -0.02 - alto * (i + 1), 'terraza');
-    if (!s.macizas) for (const x of [a, c - 0.05]) pieza('zanca', [x, d - 0.2, x + 0.05, d], suelo, -0.02 - alto - 0.04, 'marco', [x, b, x + 0.05, b + 0.2]);
-    for (const x of s.macizas ? [a] : [a, c - 0.04]) { // pasamanos inclinado, con un poste abajo; al otro lado de las gradas van las jardineras
-      pieza('baranda', [x, d - 0.06, x + 0.04, d], suelo + 0.9, q.alto, 'marco', [x, b, x + 0.04, b + 0.06]); pieza('baranda', [x, d - 0.04, x + 0.04, d], suelo, suelo + 0.93);
-      for (let i = 0; i < n - 1; i++) for (const f of [0.25, 0.75]) { const yy = y(i) + paso * f, t = (yy - b) / (d - b); pieza('barrote', [x + 0.014, yy - 0.006, x + 0.026, yy + 0.006], -0.02 - alto * (i + 1), q.alto + (suelo + 0.9 - q.alto) * t); }
-    }
-  }
-  for (const { rect: [a, b, c, d], alto } of m.jardineras ?? []) {
-    const hondo = base - m.terreno.piso - 0.2;
-    for (const q of [[a, b, c, b + 0.1], [a, d - 0.1, c, d], [a, b + 0.1, a + 0.1, d - 0.1], [c - 0.1, b + 0.1, c, d - 0.1]]) pieza('jardinera', q, hondo, alto, 'bloque');
-    pieza('tierra', [a + 0.1, b + 0.1, c - 0.1, d - 0.1], hondo, alto - 0.06, 'cerco');
+  const l = [], base = -m.alturas.losa, pieza = (es, r, z0, z1, mat) => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'piso', es });
+  if (!m.terreno?.piso) return l;
+  const G = 0.15, hondo = base - m.terreno.piso - 0.2;
+  for (const { rect: [a, b, c, d] } of m.cuerpos) { const [x0, y0, x1, y1] = [a - 0.08, b - 0.08, c + 0.08, d + 0.08]; for (const r of [[x0, y1 - G, x1, y1], [x0, y0, x1, y0 + G], [x0, y0 + G, x0 + G, y1 - G], [x1 - G, y0 + G, x1, y1 - G]]) pieza('cimiento', r, hondo, base, 'bloque'); }
+  for (const { rect: [a, , c, d] } of m.exterior.filter((e) => e.tipo === 'terraza')) pieza('cimiento', [a, d - G, c, d], hondo, base, 'bloque');
+  if (m.escalera) {
+    const { rect: [a, b, c, d], peldanos: n } = m.escalera, suelo = altoTerreno(m, d) + base, alto = (-0.02 - suelo) / n, paso = (d - b) / (n - 1);
+    for (let i = 0; i < n - 1; i++) pieza('grada', [a, b + i * paso, c, b + (i + 1) * paso], suelo - 0.2, -0.02 - alto * (i + 1), 'patio');
   }
   return l;
 }
@@ -176,8 +144,6 @@ export const aLaObra = (m, x, y) => Math.min(...[...m.cuerpos, ...m.exterior, ..
 
 /** Dónde va cada mata de la fila frente a la casa (`plantas`). */
 export const plantasDe = ({ plantas: { x: [a, b], y, cada } }) => { const n = Math.round((b - a) / cada); return Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, y]); };
-/** Todas las matas: las de esa fila, `[x, y]`, y las de las jardineras, `[x, y, z]`. */
-export const matasDe = (m) => [...plantasDe(m), ...(m.jardineras ?? []).flatMap(({ rect: [a, b, c, d], alto, matas: n }) => Array.from({ length: n }, (_, i) => [a + ((c - a) * (i + 0.5)) / n, (b + d) / 2, alto - 0.06]))];
 /** ¿Hay pasto en ese punto? Va en uno o más paños, porque la huella de los autos lo parte. */
 export const enPasto = (m, x, y) => !!m.pasto?.panos.some((b) => dentroDe(b, x, y));
 /** Metros cuadrados de pasto, sin la piscina ni su borde. */
