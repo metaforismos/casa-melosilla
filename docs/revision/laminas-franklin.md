@@ -16,6 +16,26 @@ Andrés, 27-dic: «hay que tomar de franklin el tema estructural, pero el diseñ
 
 **Lo que contestó Franklin (27-dic, WhatsApp):** su precio incluye cosas que no estaban en el primero; las 28 zapatas son porque el suelo es vegetal; y «el SIP es tabiquería, no cumple ninguna norma». Lo último es exagerado: LP lo vende como estructural ([ficha](https://lpchile.cl/wp-content/uploads/2025/09/20250827-Ficha-Panel-SIP.pdf)) y el MINVU tiene un muro SIP en su listado de fuego, pero no encontramos norma chilena de cálculo propia del SIP. Sobre la tierra vegetal tiene razón ([OGUC 5.7.12](https://modulor.cl/oguc/titulo-5/capitulo-7/fundaciones/)); cuántas zapatas y a qué hondura lo dice una calicata.
 
+## Auditoría
+Andrés, 27-dic: Franklin «no es constructor ni ingeniero, es administrador de empresas entusiasta de la construcción e instalador eléctrico certificado SEC, así que necesitaremos auditar bien lo que entregue». Por cómo hablan («tu planta», «es mi propuesta», «si los querías»), las láminas parecen hechas con un asistente de IA: es inferencia, no lo dijo.
+
+**Quién tiene que firmar**
+1. **Estructura:** con acero y sobre 100 m², el permiso exige proyecto de cálculo firmado por ingeniero civil o arquitecto, con sismo y tensión del terreno justificada ([OGUC 5.1.7](https://modulor.cl/oguc/titulo-5/capitulo-1/disposiciones-generales-y-permisos-de-edificacion/)). La Dirección de Obras no revisa el cálculo: nadie más lo va a mirar.
+2. **Construcción:** el constructor ante la municipalidad es arquitecto, ingeniero civil, ingeniero constructor o constructor civil, o una empresa que actúe a través de uno ([OGUC 1.1.2](https://modulor.cl/oguc/titulo-1/capitulo-1/normas-de-competencia-definiciones-y-plazos/)). Responde por las fallas ([1.2.6](https://modulor.cl/oguc/titulo-1/capitulo-2/de-las-responsabilidades/)). Preguntar quién firma por Ciavatt.
+3. **Electricidad:** depende de la clase de su licencia. La D llega a 10 kW de alumbrado y 5 kW de fuerza ([D.S. 92, art. 6](https://iura.cl/dto-92-ministerio-de-economa/6.html)) y la casa pide cerca de 18: haría falta C, B o A. Para declarar el solar (TE4), Modulor dice A o B, sin fuente oficial encontrada.
+4. **Alcantarillado:** proyecto aprobado por la SEREMI de Salud (lo dice la lámina 13).
+
+**Qué revisé y cómo dio**
+1. Peso del techo sobre las vigas: rehecho aparte (`calculos/estructura/previo.mjs`), da el mismo orden que la lámina 10. Bien.
+2. Medidas, pendiente y caudal del canal: cuadran entre sí.
+3. Sismo: **no está calculado** (láminas 10, 11 y 12 lo dicen; la fuerza de 2.600 kg en el frente es supuesta). Es lo que manda en Chile.
+4. Suelo: no hay estudio; los 1,6 kg/cm² son lo que la casa pide, no lo que el terreno aguanta.
+5. Desnivel: 1 m en 9 m, contra 35 % de las fotos y 24 % del plano de venta. Cambia la tierra de 49 a 660 m³.
+6. Datos que no son nuestros: planta de 19 m, pozo con bomba, «ventanas aprobadas».
+7. «El SIP no cumple ninguna norma» no trae respaldo, y de ahí sale el acero completo: $16,7 M más que la V56. **Que lo decida un calculista contratado por Andrés, no por Franklin**, comparando las dos opciones. La V56 sigue guardada.
+
+**Regla:** no se compra ni se fabrica nada de estructura sin planos firmados.
+
 ## Cuánto cambiaba el costo sobre la V56 (antes de decidir)
 En millones de pesos, sin imprevistos, sobre los $198,8 M de la V56. Se recalcula con `node docs/revision/calculos/laminas-franklin/costos.mjs`: los kilos y m³ salen de los perfiles que da cada lámina, llevados a 18 m; los precios son los de la lista. Es orden de magnitud, no cotización.
 
@@ -61,6 +81,6 @@ Todo junto: **$31 M a $52 M más** ($34 M a $58 M con imprevistos). La estructur
 4. ¿Hay un pozo en el terreno?
 5. ¿La batería es la Growatt ALP? ¿Cuánto cuesta partir con 10 kWh y 10 paneles?
 6. ¿Cuánto cuesta dejar ahora solo el tubo de aguas grises?
-7. ¿Qué calculista firma, cuándo y cuánto cobra?
+7. ¿Qué profesional firma como constructor? ¿De qué clase es su licencia SEC? (El calculista lo contrata Andrés.)
 8. ¿De cuántos amperes es el empalme?
 9. Precio por partida sobre la V57, materiales y mano de obra por separado.
