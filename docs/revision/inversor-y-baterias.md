@@ -6,6 +6,14 @@ Lo hicieron tres agentes de IA (precios, tamaño, norma) y la sesión comprobó 
 
 **Actualización (27-dic): la luz es monofásica** (Andrés). Vale la columna de 8 kW. Se instala al principio de la obra, así que ya no aplica el argumento de tenerlo guardado (`../etapa-inicial.md`).
 
+## El Growatt de 16 kW que quiere Franklin (27-dic-2026)
+1. **Existe:** [SPM 16000TL-HU](https://en.growatt.com/products/spm-16000-20000tl-hu), híbrido monofásico, batería de 48 V ([ficha](https://en.growatt.com/upload/file/SPM%2016000~20000TL-HU_Datasheet_EN_202609.pdf)).
+2. **No está autorizado por la SEC** ([buscador](https://wlhttp.sec.cl/productManager/search), leído el 27-dic). De Growatt hay diez híbridos autorizados: SPH 10000TL-HU, SPM 5000 y 6000TL-HU y siete MIN TL-XH2. Sin autorización no se inscribe (TE4) ni se vende lo que sobra.
+3. **El tamaño no lo prohíbe:** el límite de 10 kW en monofásico cuenta los paneles si suman menos que el inversor, y aquí son 6,15 kW (10) o 9,84 (16). Hay uno monofásico de 16 kW autorizado: Deye SUN-16K-SG01LP1-EU-AM3-P (Res. 40746, 23-jul-2026). No encontré su precio en Chile. Corrige la frase de más abajo «los autorizados son todos trifásicos».
+4. **Pero no se aprovecha:** el empalme monofásico da 13 kW como máximo y dos baterías de 5 kWh no entregan 16 kW.
+5. **Si quiere Growatt:** SPH 10000TL-HU, 10 kW, monofásico y autorizado, $1.960.191 con IVA en Natura Energy; $235.881 más que el GoodWe de 8 kW.
+6. **Puede que hable de la batería:** la Growatt HOPE 16.0LM-A1 es de 16 kWh ($2.211.531, Natura Energy). Pedirle el modelo exacto. Falta confirmar si está autorizada y si es compatible con el inversor.
+
 ## Recomendación
 1. **No comprar equipos todavía.** Pedirle a Franklin que consiga el precio por escrito, sin pagar.
 2. **El empalme decide el inversor:** 8 kW si llega monofásica, 10 kW si llega trifásica. 15 kW, en ningún caso.

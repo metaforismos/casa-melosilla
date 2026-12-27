@@ -28,7 +28,7 @@ export async function abrir({ url = 'http://localhost:4400/', ancho = 1280, alto
     await cdp('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: dpr ?? (movil ? 2 : 1), mobile: movil });
     if (movil) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
     await cdp('Page.navigate', { url }); await dormir(1500);
-    await js(`(async()=>{for(let i=0;i<120;i++){if(document.querySelector('#tresd canvas')&&document.querySelector('#aviso').hidden)return;await new Promise(r=>setTimeout(r,250))}})()`);
+    await js(`(async()=>{for(let i=0;i<120&&document.querySelector('#tresd');i++){if(document.querySelector('#tresd canvas')&&document.querySelector('#aviso').hidden)return;await new Promise(r=>setTimeout(r,250))}})()`);
     return { cdp, js, errores, cerrar };
   } catch (e) { await cerrar(); throw e; }
 }

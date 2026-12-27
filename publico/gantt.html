@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gantt · Casa Melosilla</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 14'%3E%3Cpath d='M1 1h23v10h-7V6H5v7H1z' fill='%23153731'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="gantt.css">
+<link rel="modulepreload" href="plan.js">
+</head>
+<body class="gantt">
+<header>
+  <h1><a href="./" aria-label="Casa Melosilla: volver a la casa"><svg viewBox="1 1 23 12" aria-hidden="true"><path d="M1 1h23v10h-7V6H5v7H1z"/></svg></a>Inversión inicial</h1>
+  <p id="dura" aria-live="polite"></p>
+  <p id="estado" role="status"></p>
+</header>
+<div id="ajustes">
+  <label>Parte el <input type="date" id="inicio" min="2026-01-01" max="2099-12-31"></label>
+  <label><span class="oculto">Días de trabajo</span><select id="semana"><option value="5">Lunes a viernes</option><option value="6">Lunes a sábado</option></select></label>
+  <button type="button" id="agregar">Agregar<span class="mas-ancho"> tarea</span></button>
+  <button type="button" id="deshacer" disabled>Deshacer</button>
+</div>
+<main>
+  <section id="tabla" aria-label="Tareas">
+    <div id="escala" aria-hidden="true"><span></span><div></div></div>
+    <ol id="tareas"></ol>
+    <p id="ayuda">Arrastra una barra para moverla y su borde derecho para alargarla. Toca una tarea para cambiar lo demás. Se guarda sola. Son días de trabajo, sin descontar feriados. Los plazos son supuestos, para partir: corrígelos.</p>
+  </section>
+  <form id="tarea" aria-label="Tarea" hidden></form>
+</main>
+<script type="module" src="gantt.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { limpiar } from './publico/plan.js';
 
 const raiz = fileURLToPath(new URL('.', import.meta.url));
 const publico = join(raiz, 'publico');
@@ -16,14 +17,15 @@ const abierta = process.env.ABIERTA === '1';
 const clave = abierta ? '' : (process.env.CLAVE ?? '').trim();
 const discoFijo = process.env.DATOS || process.env.RAILWAY_VOLUME_MOUNT_PATH;
 const archivoNotas = join(discoFijo || join(raiz, 'datos'), 'notas.json');
+const archivoGantt = join(dirname(archivoNotas), 'gantt.json'), archivoGanttAntes = join(dirname(archivoNotas), 'gantt-antes.json');
 const puerto = Number(process.env.PORT || 4400);
 const anfitrion = process.env.HOST || (publicado ? '0.0.0.0' : '127.0.0.1');
 if (!clave && !abierta && anfitrion !== '127.0.0.1') { console.error('Falta CLAVE (o ABIERTA=1): sin clave solo se abre en este computador'); process.exit(1); }
 if (publicado && !discoFijo) { console.error('Falta el disco fijo: las notas se borrarían en cada deploy'); process.exit(1); }
-// Disco nuevo: parte con las notas del repositorio. Si ya tiene notas, no se tocan.
+// Disco nuevo: parte con las notas y la Gantt del repositorio. Si ya las tiene, no se tocan.
 if (discoFijo) {
   await mkdir(discoFijo, { recursive: true });
-  await copyFile(join(raiz, 'datos', 'notas.json'), archivoNotas, constants.COPYFILE_EXCL).catch((e) => { if (e.code !== 'EEXIST') throw e; });
+  for (const [de, a] of [['notas.json', archivoNotas], ['gantt.json', archivoGantt]]) await copyFile(join(raiz, 'datos', de), a, constants.COPYFILE_EXCL).catch((e) => { if (e.code !== 'EEXIST') throw e; });
 }
 
 // Una vez publicada, las notas viven allá: la página local las lee y las escribe en la publicada, y deja aquí una copia.
@@ -56,6 +58,17 @@ async function elegir({ clave, opcion }) {
   return enFila(async () => {
     const l = await leerElegidos(); l[clave] = opcion === null ? { opcion: clave, elegido: false } : { opcion, elegido: true, fecha: new Date().toISOString() };
     await writeFile(archivoElegidos + '.tmp', JSON.stringify(l, null, 1) + '\n'); await rename(archivoElegidos + '.tmp', archivoElegidos); return l;
+  });
+}
+// La Gantt de la obra (publico/gantt.html): la mueve cualquiera con el link. `rev` evita que dos personas se pisen, y una vez por hora queda copia de cómo estaba antes, por si alguien la desarma.
+const leerGantt = async () => JSON.parse(await readFile(archivoGantt, 'utf8')), leerGanttAntes = async () => JSON.parse(await readFile(archivoGanttAntes, 'utf8').catch((e) => { if (e.code === 'ENOENT') return '[]'; throw e; }));
+async function moverGantt(b) {
+  const plan = limpiar(b);
+  return enFila(async () => {
+    const antes = await leerGantt(), copias = await leerGanttAntes(), ahora = new Date(), guardar = async (f, v) => { await writeFile(f + '.tmp', JSON.stringify(v, null, 1) + '\n'); await rename(f + '.tmp', f); };
+    if (b.rev !== antes.rev) throw Object.assign(new Error('Alguien más cambió la Gantt: esta es la última'), { estado: 409 });
+    if (!copias.length || ahora - new Date(copias.at(-1).copia) > 3600e3) await guardar(archivoGanttAntes, [...copias, { copia: ahora.toISOString(), ...antes }].slice(-100));
+    const nueva = { rev: antes.rev + 1, fecha: ahora.toISOString(), ...plan }; await guardar(archivoGantt, nueva); return nueva;
   });
 }
 // Las escrituras van en fila para que dos notas seguidas no se pisen.
@@ -98,8 +111,8 @@ function probar(req, intento) {
   fallas.set(ip, { n: f && ahora < f.hasta ? f.n + 1 : 1, hasta: ahora + 15 * 60e3 });
   return false;
 }
-// Sin clave cualquiera puede escribir: 30 notas por dirección cada 15 minutos. Marcar materiales es un toque, así que tiene su propio tope.
-const TOPES = { notas: 30, elecciones: 200 };
+// Sin clave cualquiera puede escribir: 30 notas por dirección cada 15 minutos. Marcar materiales es un toque y mover la Gantt, muchos: tienen su propio tope.
+const TOPES = { notas: 30, elecciones: 200, gantt: 600 };
 const escrituras = new Map();
 function frenar(req, que) {
   const TOPE = TOPES[que], ip = `${que} ${quien(req)}`, ahora = Date.now(), e = escrituras.get(ip), n = e && ahora < e.hasta ? e : { n: 0, hasta: ahora + 15 * 60e3 };
@@ -132,7 +145,7 @@ async function estatico(archivo) {
   return n;
 }
 
-/** La portada pide el código en una carpeta con el sello de lo publicado (`c/<sello>/tresd.js`), y todo lo que ese código importa sale
+/** Cada página pide su código en una carpeta con el sello de lo publicado (`c/<sello>/tresd.js`), y todo lo que ese código importa sale
  *  de ahí. Un iPhone reusó archivos del 3D de una versión anterior sin preguntar si habían cambiado y la página no abrió (24-dic).
  *  `vendor/` va sin sello porque no cambia: si se actualiza three.js, cambiarle el nombre. */
 const SELLADO = /^\/c\/[\w.-]+\//;
@@ -166,6 +179,12 @@ async function api(req, ruta) {
     if (remota) return enPublicada(ruta, datos).catch((e) => { if (e.estado !== 404) throw e; return datos ? elegir(datos) : leerElegidos(); });
     return datos ? elegir(datos) : leerElegidos();
   }
+  if (ruta === '/api/gantt') {
+    const datos = req.method === 'POST' ? await cuerpo(req) : undefined;
+    const p = remota ? await enPublicada(ruta, datos).catch((e) => { if (e.estado !== 404 || datos) throw e; return leerGantt(); }) : datos ? await moverGantt(datos) : await leerGantt();
+    return { ...p, codigo: await codigo() };
+  }
+  if (req.method === 'GET' && ruta === '/api/gantt/antes') return remota ? enPublicada(ruta) : leerGanttAntes();
   if (req.method === 'GET' && ruta === '/api/notas') return leerNotas();
   if (req.method === 'POST' && ruta === '/api/notas') {
     const b = await cuerpo(req);
@@ -218,13 +237,13 @@ const servidor = createServer(async (req, res) => {
     }
     if (!autorizado(req)) return String(req.headers.accept).includes('text/html') ? pedirClave(401) : json(401, { error: 'Falta la clave' });
     if (ruta.startsWith('/api/')) {
-      if (abierta && req.method === 'POST') frenar(req, ruta === '/api/elecciones' ? 'elecciones' : 'notas');
+      if (abierta && req.method === 'POST') frenar(req, { '/api/elecciones': 'elecciones', '/api/gantt': 'gantt' }[ruta] ?? 'notas');
       const r = await api(req, ruta);
       return r === null ? json(404, { error: 'No existe' }) : json(200, r);
     }
-    const archivo = normalize(join(publico, ruta === '/' ? 'index.html' : ruta.replace(SELLADO, '/')));
+    const archivo = normalize(join(publico, { '/': 'index.html', '/gantt': 'gantt.html' }[ruta] ?? ruta.replace(SELLADO, '/')));
     if (!archivo.startsWith(publico + sep)) return json(404, { error: 'No existe' });
-    const { crudo, chico, etag } = await (archivo === join(publico, 'index.html') ? portada : estatico)(archivo);
+    const { crudo, chico, etag } = await (extname(archivo) === '.html' ? portada : estatico)(archivo);
     const cabeceras = { 'content-type': tipos[extname(archivo)] || 'application/octet-stream', 'cache-control': 'private, no-cache', etag, vary: 'accept-encoding' };
     if (String(req.headers['if-none-match']).includes(etag)) { res.writeHead(304, cabeceras); return res.end(); }
     const va = chico && /\bgzip\b/.test(req.headers['accept-encoding']) ? chico : crudo;

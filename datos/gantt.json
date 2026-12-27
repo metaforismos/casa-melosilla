@@ -1,0 +1,23 @@
+{
+ "rev": 1,
+ "inicio": null,
+ "semana": 5,
+ "tareas": [
+  {"id":1,"nombre":"Levantamiento del terreno","dias":2,"tras":[],"espera":0},
+  {"id":2,"nombre":"Limpieza de terreno y árboles","dias":5,"tras":[1],"espera":0},
+  {"id":3,"nombre":"Corte del cerro y emparejar","dias":15,"tras":[2],"espera":0},
+  {"id":4,"nombre":"Trazado de toda la casa","dias":2,"tras":[3],"espera":0},
+  {"id":5,"nombre":"Poyos de los pilares","dias":3,"tras":[4],"espera":0},
+  {"id":6,"nombre":"Techo de los autos","dias":10,"tras":[5],"espera":5},
+  {"id":7,"nombre":"Radier del estanque","dias":3,"tras":[2],"espera":0},
+  {"id":8,"nombre":"Estanque de 5.400 litros","dias":1,"tras":[7],"espera":5},
+  {"id":9,"nombre":"Planza, 100 m","dias":3,"tras":[2],"espera":0},
+  {"id":10,"nombre":"Control de llenado, sin electricidad","dias":1,"tras":[8,9],"espera":0},
+  {"id":11,"nombre":"Fosa y desagües","dias":5,"tras":[4],"espera":0},
+  {"id":12,"nombre":"Pisos de hormigón: franja, baño y bodega","dias":3,"tras":[6,11],"espera":0},
+  {"id":13,"nombre":"Clóset solar y bodega","dias":6,"tras":[12],"espera":3},
+  {"id":14,"nombre":"Baño exterior","dias":8,"tras":[13],"espera":0},
+  {"id":15,"nombre":"Empalme eléctrico: trámite y obra","dias":30,"tras":[1],"espera":0},
+  {"id":16,"nombre":"Sistema fotovoltaico","dias":5,"tras":[13],"espera":0}
+ ]
+}

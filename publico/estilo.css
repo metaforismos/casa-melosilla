@@ -232,3 +232,4 @@ svg * { vector-effect: non-scaling-stroke; }
 }
 @media (pointer: fine) { #gesto { bottom: 14px; max-width: min(430px, calc(100% - 132px)); } }
 @media (pointer: coarse) { #como { display: none; } }
+#a-gantt { display: block; margin: 0 0 14px; padding: 11px 0; color: var(--vidrio-linea); font-weight: 620; } [data-panel="circuitos"] #a-gantt, [data-hoja="nota"] #a-gantt { display: none; }

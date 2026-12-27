@@ -2,6 +2,8 @@
 
 Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo día. **Es un orden de obra y una suma, no una cotización:** los precios son los de la lista de materiales; los marcados «est.» son estimación propia. Falta el precio de Franklin.
 
+**Los plazos están en la Gantt**, que mueve Franklin: https://casa-melosilla.up.railway.app/gantt
+
 ## Confirmado por Andrés (27-dic)
 1. **Agua:** la entrega el dueño de la parcelación por una planza. El estanque va en el cerro, sobre un radier.
 2. **El techo del estacionamiento es lo primero**, «para habilitar el trabajo». Ahí van los paneles.
@@ -28,7 +30,7 @@ Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo d
 5. El techo fija el lugar y la altura de la casa, porque va 7 cm bajo el suyo: por eso el trazado de todo va antes.
 
 ## Luz monofásica
-1. Inversor: **8 kW monofásico** (GoodWe GW8000-ES-C10, $1.724.310), con una batería de 16 kWh y 10 paneles. Los de 15 kW autorizados son todos trifásicos. En monofásico el sistema debe ser menor a 10 kW (`revision/inversor-y-baterias.md`).
+1. Inversor: **8 kW monofásico** (GoodWe GW8000-ES-C10, $1.724.310), con una batería de 16 kWh y 10 paneles. En monofásico el sistema debe ser menor a 10 kW, contando los paneles si suman menos que el inversor. Franklin quiere un Growatt de 16 kW, que no está autorizado (`revision/inversor-y-baterias.md`).
 2. **La casa pide 17,9 kW con las reglas de la SEC y el empalme monofásico más grande da 13 kW** (63 A; RIC 01, tabla de empalmes monofásicos). El de 40 A da 8.
 3. Lo que más baja: encimera a gas, 15,4 kW; y sin bomba de agua, 14,3. Falta cerca de 1 kW, que sale del aire acondicionado o de no usar secadora y horno a la vez. Lo resuelve el instalador que firme.
 4. Preguntarle a Franklin de cuántos amperes sería. Sobre 10 kW cambia la tarifa.

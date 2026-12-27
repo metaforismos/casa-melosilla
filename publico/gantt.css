@@ -1,0 +1,39 @@
+/* La Gantt: mismos colores y letra que la casa. El nombre va a la izquierda en el computador y encima de su barra en el teléfono. */
+.gantt { --izq: 330px; --dia: 1%; }
+.gantt header { align-items: center; padding-bottom: 12px; }
+.gantt h1 a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+#dura { margin: 0; font-size: 17px; font-weight: 620; } #estado { margin: 0 0 0 auto; color: var(--suave); } #estado.falla { color: var(--marca); }
+#ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 24px; }
+#ajustes label { display: flex; align-items: center; gap: 8px; } #ajustes :is(input, select, button), #tarea :is(input:not([type="checkbox"]), .paso button) { min-height: 40px; padding: 0 12px; border: 1px solid #b9c7c1; border-radius: 8px; background: #fff; }
+#ajustes button:hover:enabled, #tarea button:hover:enabled { background: var(--velo); } #ajustes button:disabled { color: #93a39d; border-color: var(--linea); cursor: default; }
+.gantt main { grid-template-rows: minmax(0, 1fr); } .gantt main:has(#tarea:not([hidden])) { grid-template-columns: minmax(0, 1fr) 340px; }
+#tabla { position: relative; overflow-y: auto; padding: 0 24px 24px; }
+#escala { position: sticky; top: 0; z-index: 3; display: flex; height: 34px; align-items: end; background: var(--fondo); border-bottom: 1px solid var(--linea); color: var(--suave); font-size: 13px; } #escala > span { flex: 0 0 var(--izq); padding-bottom: 6px; }
+#escala > div { position: relative; flex: 1; height: 100%; } #escala i { position: absolute; bottom: 6px; padding-left: 4px; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#tareas { list-style: none; margin: 0; padding: 0; }
+.renglon { display: flex; min-height: 44px; border-bottom: 1px solid var(--linea); } .renglon.activa { background: var(--marca-velo); }
+.renglon > button { flex: 0 0 var(--izq); padding: 5px 16px 5px 0; text-align: left; line-height: 1.3; } .renglon > button:hover { color: var(--vidrio-linea); } .renglon small { display: block; color: var(--suave); font-size: 13px; }
+.pista { position: relative; flex: 1; min-width: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .moviendo .pista { cursor: grabbing; }
+.pista .raya { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--linea); pointer-events: none; }
+.barra { position: absolute; top: 11px; height: 22px; min-width: 6px; border-radius: 5px; background: var(--tinta); } .activa .barra { background: var(--marca); }
+.demora { position: absolute; top: 21px; border-top: 2px dotted var(--suave); pointer-events: none; }
+.borde { position: absolute; right: -9px; top: -11px; bottom: -11px; width: 16px; cursor: ew-resize; } .borde::after { content: ""; position: absolute; left: 1px; top: 16px; bottom: 16px; border-left: 2px solid rgb(255 255 255 / .7); }
+#ayuda { max-width: 78ch; margin: 14px 0 0; color: var(--suave); }
+
+#tarea { position: relative; overflow-y: auto; padding: 16px 20px 24px; border-left: 1px solid var(--linea); }
+#tarea > label { display: block; margin-bottom: 12px; color: var(--suave); } #tarea > label input { display: block; width: 100%; margin-top: 4px; color: var(--texto); font-size: 16px; }
+.paso { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .paso > span { flex: 1; } .paso button { width: 44px; padding: 0 !important; font-size: 20px; } .paso input { width: 62px; padding: 0 4px !important; text-align: center; font-size: 16px; }
+#tarea details { margin: 4px 0 12px; padding: 0; } #tarea summary { padding: 12px 0; font-weight: 400; } #tarea summary b { font-weight: 620; } #tarea details label { display: flex; gap: 10px; align-items: center; min-height: 40px; line-height: 1.3; } #tarea details input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--tinta); }
+#tarea .fila { gap: 8px; } #tarea .fila button { flex: 1; min-height: 44px; border: 1px solid var(--linea); border-radius: 8px; color: var(--texto); } #tarea .fila button:disabled { color: #93a39d; } #tarea .fila .borrar { color: var(--marca); } #tarea .fila .principal { background: var(--tinta); color: #fff; border-color: var(--tinta); font-weight: 620; } #tarea .fila .principal:hover { background: #0e2723; }
+
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  .gantt { --izq: 0px; }
+  .gantt header { order: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: calc(10px + env(safe-area-inset-top)) 16px 8px; border: 0; } .gantt h1 { grid-column: 1 / -1; } #estado { margin: 0; text-align: right; } #estado.falla { position: fixed; z-index: 40; inset: calc(8px + env(safe-area-inset-top)) 12px auto; padding: 12px 14px; border-radius: 8px; background: var(--tinta); color: #fff; text-align: left; font-size: 15px; } .gantt h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 18px; } .mas-ancho { display: none; } .gantt h1 a { padding: 10px 0; margin: -10px 0; } #dura { font-size: 15px; } #estado { font-size: 13px; align-self: center; }
+  #ajustes { padding: 4px 16px 8px; gap: 8px; } #ajustes :is(input, select, button) { min-height: 44px; font-size: 16px; padding: 0 10px; } #ajustes button { flex: 1; white-space: nowrap; } #ajustes label:first-child { flex: 1 0 100%; } #inicio { flex: 1; } #ajustes select { padding: 0 6px; }
+  .gantt main { display: flex; flex-direction: column; } #tabla { flex: 1; min-height: 0; padding: 0 16px 16px; } #escala > span { display: none; }
+  .renglon { position: relative; display: block; } .renglon > button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 7px 0 0; } .renglon small { flex: none; } .pista { height: 38px; } .barra { top: 5px; } .demora { top: 15px; }
+  .borde { right: -22px; width: 30px; top: -5px; } .borde::after { left: 4px; top: 10px; }
+  #tarea { flex: none; max-height: 58dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--linea); border-radius: 14px 14px 0 0; box-shadow: 0 -6px 18px rgb(21 55 49 / .14); }
+  .activa.renglon { margin: 0 -16px; padding: 0 16px; }
+}
+@media (max-height: 500px) and (pointer: coarse) { .gantt main { display: grid; } #tarea { max-height: none; border-radius: 0; } }

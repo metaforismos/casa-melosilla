@@ -84,6 +84,18 @@ test('lo elegido en materiales se guarda, se quita y no acepta cualquier cosa', 
   assert.equal((await leer())['piso-maderato'].elegido, false);
 });
 
+test('la Gantt parte del repositorio, la mueve cualquiera, nadie pisa a nadie y queda copia de cómo estaba', async () => {
+  const con = { ...basico, 'content-type': 'application/json' }, leer = async (r = '') => (await fetch(url + '/api/gantt' + r, { headers: basico })).json(), mover = (b) => fetch(url + '/api/gantt', { method: 'POST', headers: con, body: JSON.stringify(b) });
+  const base = JSON.parse(await readFile(join(raiz, 'datos', 'gantt.json'), 'utf8')), { codigo, ...p } = await leer(); assert.ok(codigo); assert.deepEqual(p, base); assert.deepEqual(await leer('/antes'), []);
+  p.tareas[0].dias = 9; p.inicio = '2027-03-01'; const r = await mover(p); assert.equal(r.status, 200); assert.equal((await r.json()).rev, 2);
+  const tarde = await mover({ ...p, inicio: null }); assert.equal(tarde.status, 409, 'el que venía atrasado no pisa'); assert.match((await tarde.json()).error, /Alguien más/);
+  assert.equal((await mover({ rev: 2, tareas: [] })).status, 400); assert.equal((await fetch(url + '/api/gantt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401, 'con clave, sin entrar no se mueve');
+  assert.equal((await mover({ ...p, rev: 2, semana: 6 })).status, 200);
+  const hoy = await leer(), antes = await leer('/antes'); assert.equal(hoy.rev, 3); assert.equal(hoy.semana, 6); assert.equal(hoy.tareas[0].dias, 9); assert.equal(antes.length, 1, 'una copia por hora'); assert.deepEqual(antes[0].tareas, base.tareas);
+  assert.equal(JSON.parse(await readFile(join(disco, 'gantt.json'), 'utf8')).rev, 3, 'queda en el disco fijo');
+  const hoja = await (await fetch(url + '/gantt', { headers: { ...html, cookie: sesion } })).text(); assert.match(hoja, /src="c\/[\w.-]+\/gantt\.js"/);
+});
+
 test('los archivos van comprimidos y no se bajan dos veces', async () => {
   const a = await fetch(url + '/vendor/three.core.js', { headers: basico });
   assert.equal(a.headers.get('content-encoding'), 'gzip');
