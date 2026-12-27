@@ -98,6 +98,8 @@ export function vidriosDe({ rect: [a, b, borde, d], abierto, plancha, lamina }) 
   return alrededor([a, b, c, d], abierto);
 }
 
+/** Alto a la vista de cada tabla de siding, en metros: la de 19 cm menos lo que tapa la de arriba (0,58 m² útiles en 3,66 m, ficha de Volcan). */
+export const SIDING = 0.158;
 /** Con techo de policarbonato (`lamina`, V52), lo que queda a los dos lados del fuego va de zinc acanalado: el policarbonato se ablanda con el calor. */
 export const franjasDe = ({ rect: [a, b], abierto, plancha, lamina }) => (lamina && abierto ? [[a, b, abierto[0], abierto[3]], [abierto[2], b, plancha[0], abierto[3]]] : []);
 /** Costaneras bajo el policarbonato: a lo ancho y cada 65 cm como máximo, que es lo que pide el fabricante para 0,5 mm. */

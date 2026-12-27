@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { guardapolvos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
+import { SIDING, guardapolvos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo } from '../../publico/geometria.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -101,11 +101,18 @@ export function lista(m) {
   mo('montaje-vigas', 'Montar vigas y postes', 'Vigas del living, del dormitorio principal y de los cielos planos', 1, EST, { fijo: 'vigas' });
   if (fe) mo('mo-acero', 'Fabricar y montar la viga de fierro', 'Con sus postes, placas y pintura', kgFe + 2 * altoPoste * 8.6, PLANO);
 
-  abre('piel', 'casa', 'Revestimiento de zinc negro', { pie: 'La lana va solo en el cerro y los dos costados, por fuego y ruido. Pedir acero prepintado negro: aguanta más el fuego que el zinc puro.' });
+  const tabla = m.revestimiento === 'pizarra', enZinc = tabla ? k.techo : k.muros + k.techo; // V53: siding de fibrocemento en los muros; el techo sigue en zinc
+  abre('piel', 'casa', tabla ? 'Siding pizarra y techo de zinc negro' : 'Revestimiento de zinc negro', { pie: `La lana va solo en el cerro y los dos costados, por fuego y ruido. Pedir acero prepintado negro: aguanta más el fuego que el zinc puro.${tabla ? ' Cada corte del siding se pinta: falta sumar un tarro chico de retoque.' : ''}` });
   r('membrana', 'Membrana que respira', 'Muros y techo', k.muros + k.techo, 12, PLANO);
   r('lana-rigida-50', 'Lana mineral rígida, 5 cm', 'Por fuera del panel, en el cerro y los costados', k.murosLana, 5, PLANO);
-  r('pino-2x2', 'Listón de 2 × 2"', 'Cámara de aire detrás del zinc, cada 60 cm', (k.muros + k.techo) * 1.9, 8, CALC);
-  r('zinc-negro', 'Plancha prepintada negra', 'Muros y techo. El techo mide 9,3 m y la plancha 6: pedirla al largo bota menos', k.muros + k.techo, 40, PLANO);
+  r('pino-2x2', 'Listón de 2 × 2"', tabla ? 'Cámara de aire: cada 60 cm bajo el zinc y cada 40 detrás del siding' : 'Cámara de aire detrás del zinc, cada 60 cm', tabla ? k.techo * 1.9 + k.muros * 2.75 : (k.muros + k.techo) * 1.9, 8, CALC);
+  r('zinc-negro', 'Plancha prepintada negra', `${tabla ? 'Techo' : 'Muros y techo. El techo'}${tabla ? ', que' : ''} mide 9,3 m y la plancha 6: pedirla al largo bota menos`, enZinc, 40, PLANO);
+  if (tabla) {
+    const tablas = k.muros / (3.66 * SIDING);
+    r('siding-pizarra', 'Siding de fibrocemento pizarra', 'Muros por fuera. Cada pallet cubre unos 87 m²', k.muros, 10, PLANO);
+    r('tornillo-siding', 'Tornillos para fibrocemento', 'Uno por tabla en cada listón', k.muros / (SIDING * 0.4), 10, CALC);
+    r('sello-siding', 'Sello de uniones', 'Entre tabla y tabla, y contra ventanas y esquinas. Un tubo cada 8 m', (tablas * 0.19 + k.bordeVanos + 4 * k.alto) / 8, 10, CALC);
+  }
   r('hojalateria', 'Forros, esquineros y remates negros', 'Bordes del techo, esquinas y contorno de ventanas', 2 * (k.largoFuera + k.fondoFuera) + 4 * k.alto + k.bordeVanos, 10, CALC);
   r('canaleta', 'Canaleta', 'Borde del techo hacia el cerro', k.largoFuera, 5, PLANO);
   const ll = m.lluvia, largoDe = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0); // V44: canaletas, bajadas y dren salen del plano
@@ -113,7 +120,8 @@ export function lista(m) {
   else r('bajada', 'Bajadas de agua', 'Tres bajadas', 3 * 2.9, 5, EST);
   r('malla-pavesas', 'Malla metálica fina', 'Tapa la cámara de aire contra chispas', (k.contorno * 2 + k.bordeVanos * 0.4) * 0.1, 10, EST);
   r('tornillo-madera', 'Tornillos y clavos', 'Zinc, listones y tabiques', 1, 0, EST, { fijo: 'tornillos' });
-  mo('mo-zinc', 'Poner membrana, listones y plancha', 'Muros y techo', k.muros + k.techo, PLANO);
+  mo('mo-zinc', 'Poner membrana, listones y plancha', tabla ? 'Techo' : 'Muros y techo', enZinc, PLANO);
+  if (tabla) mo('mo-siding', 'Poner membrana, listones y siding', 'Muros, con los cortes pintados y las uniones selladas', k.muros, PLANO);
 
   const luc = m.lucarnas ?? [];
   if (luc.length) {

@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
+import { SIDING, fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa } from './geometria.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -346,11 +346,11 @@ function piezaSvg(p, minimo) {
   return `<path class="${p.clase}${atras}" fill-rule="evenodd" d="${d}"/>` + p.vanos.filter((v) => !pasos.includes(v)).map((v) => vanoFrente(v)).join('');
 }
 
-/** Revestimiento de los muros: tablas de madera, o zinc negro si el modelo lo pide. */
-const PIELES = { madera: ['var(--tabla)', '#bfa57e', 'var(--tabla-atras)', '#a9926d'], zinc: ['#3a4245', '#5b6569', '#4a5356', '#6b767a'] };
-const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera; return `<defs>
-<pattern id="tablas" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${a}"/><path d="M0 0V1" stroke="${ja}" stroke-width=".9"/></pattern>
-<pattern id="tablas-atras" width=".18" height="1" patternUnits="userSpaceOnUse"><rect width=".18" height="1" fill="${b}"/><path d="M0 0V1" stroke="${jb}" stroke-width=".9"/></pattern>
+/** Revestimiento de los muros: tablas de madera, zinc negro o siding pizarra (tabla horizontal), según el modelo. */
+const PIELES = { madera: ['var(--tabla)', '#bfa57e', 'var(--tabla-atras)', '#a9926d'], zinc: ['#3a4245', '#5b6569', '#4a5356', '#6b767a'], pizarra: ['#4b4d53', '#2b2c30', '#5a5c62', '#3c3d42'] };
+const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera, [an, al, raya] = m.revestimiento === 'pizarra' ? [1, SIDING, 'M0 0H1'] : [0.18, 1, 'M0 0V1'], patron = (id, color, junta) => `<pattern id="${id}" width="${an}" height="${al}" patternUnits="userSpaceOnUse"><rect width="${an}" height="${al}" fill="${color}"/><path d="${raya}" stroke="${junta}" stroke-width=".9"/></pattern>`; return `<defs>
+${patron('tablas', a, ja)}
+${patron('tablas-atras', b, jb)}
 <pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}${m.divisor ? '\n<pattern id="tablas-divisor" width=".14" height="1" patternUnits="userSpaceOnUse"><rect width=".14" height="1" fill="#bb8d60"/><path d="M0 0V1" stroke="#80592f" stroke-width="1"/></pattern>' : ''}</defs>`; };
 
 const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z > 0 ? '.35em' : z ? '.95em' : '-.05em'}"`)}</g>`;

@@ -177,6 +177,7 @@ function opciones() {
     o.replaceChildren(...m.cortes.map((p) => boton(`${p.id}. ${p.nombre}`, igual(p), () => { cerrarHoja(); est.corte = { ...p }; dibujar(true); })), giro);
   } else if (est.vista === '3d' && escena) {
     const parada = (c) => boton(c.nombre, c.id === escena.mirada, () => { cerrarHoja(); pararEn(c.id); }), util = [boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); })];
+    if (m.compararCon) util.unshift(boton(chico.matches ? 'Zinc' : 'Muros en zinc', escena.otraPiel, () => { escena.ponerPiel(!escena.otraPiel); opciones(); })); // mientras se decide el revestimiento
     if (m.interior) util.unshift(boton(chico.matches ? 'Luz' : 'Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)));
     if (hayMateriales()) util.unshift(boton(chico.matches ? 'Materiales' : 'Tocar materiales', escena.tocando, () => tocarMateriales(!escena.tocando)));
     const adentro = ({ de: [x, y, z] }) => z < 3 && m.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d), l = escena.miradas;

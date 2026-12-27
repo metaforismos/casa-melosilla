@@ -1,6 +1,6 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
+import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
@@ -62,6 +62,21 @@ function tela(metros, base, dibuja, l = 1024) {
   return h ? relieve(h, t) : t;
 }
 const tablaPintada = (paso) => tela(paso * 8, '#f4f2ec', (g, l, r, alto) => { const h = alto(), r2 = azar(53); for (let i = 0; i < 8; i++) { const y = (i * l) / 8; h.fillStyle = gris(128 + (r2() - 0.5) * 10); h.fillRect(0, y, l, l / 8); h.fillStyle = '#2c2c2c'; h.fillRect(0, y, l, 6); g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '120,110,95'},${0.02 + r() * 0.035})`; g.fillRect(0, y, l, l / 8); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, y + 6, l, 3); g.fillStyle = '#a9a59b'; g.fillRect(0, y, l, 4); g.fillStyle = '#cfcbc1'; g.fillRect(0, y + 4, l, 2); } });
+/** Siding de fibrocemento: tabla horizontal montada, con la veta en relieve. El borde de abajo de cada una sale y le hace sombra a la siguiente; cada 3,66 m va una unión, corrida de una fila a otra. */
+const siding = (base) => {
+  const F = 8, LARGO = 3.66, t = tela(SIDING * F, base, (g, l, r, alto) => {
+    const h = alto(), b = l / F;
+    for (let i = 0; i < F; i++) {
+      const y = i * b, x = ((i * 3) % F) * (l / F) + r() * 40, q = h.createLinearGradient(0, y, 0, y + b); q.addColorStop(0, '#5c5c5c'); q.addColorStop(1, '#c4c4c4'); h.fillStyle = q; h.fillRect(0, y, l, b);
+      g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${r() * 0.05})`; g.fillRect(0, y, l, b);
+      for (let k = 0; k < 34; k++) { const v = y + 8 + r() * (b - 12), d = (r() - 0.5) * 7, u = r() * l, w = 60 + r() * 420, osc = r() < 0.7; g.strokeStyle = `rgba(${osc ? '0,0,0' : '255,255,255'},${0.04 + r() * 0.08})`; h.strokeStyle = osc ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.12)'; h.lineWidth = g.lineWidth = 1 + r() * 1.6; for (const z of [g, h]) for (const o of [0, -l]) { z.beginPath(); z.moveTo(u + o, v); z.bezierCurveTo(u + o + w * 0.3, v + d, u + o + w * 0.7, v - d, u + o + w, v); z.stroke(); } }
+      const s = g.createLinearGradient(0, y, 0, y + 20); s.addColorStop(0, 'rgba(0,0,0,.72)'); s.addColorStop(0.35, 'rgba(0,0,0,.42)'); s.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = s; g.fillRect(0, y, l, 20);
+      g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, y + b - 3, l, 3); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x % l, y, 1.6, b);
+    }
+  });
+  for (const q of [t, t.userData.relieve]) q.repeat.x = 1 / LARGO;
+  return t;
+};
 const maderaLisa = (base, veta) => tela(1.3, base, (g, l, r) => { for (let i = 0; i < 190; i++) { const x = r() * l, d = (r() - 0.5) * 26; g.strokeStyle = `rgba(${r() < 0.6 ? veta : '255,238,208'},${0.03 + r() * 0.07})`; g.lineWidth = 0.8 + r() * 3; for (const k of [-l, 0, l]) { g.beginPath(); g.moveTo(x + k, 0); g.bezierCurveTo(x + k + d, l * 0.33, x + k - d, l * 0.66, x + k, l); g.stroke(); } } });
 const palmetas = (base, junta, w, h) => tela(w * 2, base, (g, l, r, alto) => { const f = (w * 2) / h, a = l / 2, b = l / f, z = alto(); z.strokeStyle = '#4a4a4a'; z.lineWidth = 4; for (let j = 0; j < f; j++) for (let i = -1; i < 2; i++) { const x = i * a + (j % 2 ? a / 2 : 0), y = j * b; g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '70,60,48'},${r() * 0.05})`; g.fillRect(x, y, a, b); g.strokeStyle = junta; g.lineWidth = 3; g.strokeRect(x, y, a, b); z.strokeRect(x, y, a, b); } });
 /** Porcelanato rústico de la terraza (RAK Lounge gris, Andrés): piezas de `w` × `h` metros a junta seguida, con el jaspeado a lo largo y el grano de la foto de la tienda. */
@@ -174,7 +189,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
 
   const M = {
-    tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#444c4f', '#1f2527', 0.2, 0), roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), blanco: mate('#f3f0ea'), cubierta: mate('#ffffff', { map: girada(tablas('#55625f', '#3a4341', 0.2, 0)), side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, ...brilla(0.7) }),
+    tabla: mate('#ffffff', { map: tablas('#dcc49d', '#a98a5e') }), zinc: mate('#ffffff', { map: tablas('#444c4f', '#1f2527', 0.2, 0), roughness: 0.42, metalness: 0.55, ...brilla(0.8) }), pizarra: mate('#ffffff', { map: siding('#39414b'), roughness: 0.85 }), blanco: mate('#f3f0ea'), cubierta: mate('#ffffff', { map: girada(tablas('#55625f', '#3a4341', 0.2, 0)), side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, ...brilla(0.7) }),
     piso: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), galeria: mate('#ffffff', { map: tablas('#cfb088', '#8d6b45', 0.16), roughness: 0.55, ...brilla(0.35) }), maderato: mate('#f6e7d0', { map: gres(), roughness: 0.7, ...brilla(0.2) }), humedo: mate('#ffffff', { map: grano('#cfd6d4', 0.08), roughness: 0.4, ...brilla(0.4) }), losa: mate('#ffffff', { map: grano('#b5b2a8') }), patio: mate('#dcd8c8'), terraza: mate('#d0d5dc', { map: porcelanato('#cdc3be', '#a39a94', 0.6, 0.3), roughness: 0.82 }), mata: mate('#6f8a5a', { flatShading: true }), acceso: mate('#ffffff', { map: grano('#97806d', 0.34) }), autos: mate('#ffffff', { map: grano('#a9a59b', 0.16) }),
     agua: mate('#4f9fb0', { transparent: true, opacity: 0.78, roughness: 0.06, ...brilla(1.1) }), vaso: mate('#d5e6e6'), bloque: mate('#b4b2a9'), panel: mate('#14202f', { roughness: 0.12, metalness: 0.6, ...brilla(1) }), marco: mate('#2b3230', { roughness: 0.45, metalness: 0.4, ...brilla(0.6) }), puerta: mate('#ffffff', { map: tablas('#b98a55', '#7c5429', 0.12) }), vidrio: conLuzReal(new THREE.MeshPhysicalMaterial({ color: '#2c3f3d', transparent: true, opacity: 0.15, roughness: 0.02, depthWrite: false, ior: 2.3, ...brilla(5) }), 'ventana'), // `ior`: de frente refleja como un termopanel, con sus cuatro caras traslucido: mate('#e8f1f2', { transparent: true, opacity: 0.8, depthWrite: false }),
     madera: mate('#ffffff', { map: tablas('#c69d68', '#a87f4d', 0.3), roughness: 0.6 }), textil: mate('#f2efe8'), tapiz: mate('#8fa39a'), piedra: mate('#8b908c'), loza: mate('#fafafa', { roughness: 0.2, ...brilla(0.6) }), oscuro: mate('#23302d'), auto: mate('#9aa4a7', { roughness: 0.28, metalness: 0.6, ...brilla(1) }), autoVidrio: mate('#1d2426', { roughness: 0.06, ...brilla(1.2) }),
@@ -190,7 +205,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   });
   const NOMBRE = new Map(Object.entries(M).map(([k, v]) => [v, k])); // de un material a su nombre, para saber qué se tocó
   const sitio = lugar();
-  let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
+  let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true, muros = [];
   let dia = null; // la luz de un momento, si está puesta
   let zocalos = [], fijos = [], hojas = [], armarios = []; // lo que frena el paso, las hojas de puerta que se abren al acercarse y los módulos de clóset que se abren al tocarlos
   let amplio = 0; // lente para mirar de cerca un clóset abierto
@@ -772,13 +787,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     for (const q of m.recintos) if (q.piso) piso(q.rects, m.interior && q.piso === 'humedo' ? M.banoPiso : (q.piso !== 'humedo' && elegido) || M[q.piso], 0.004);
     if (m.interior && M.pared.userData.paso !== m.interior.tabla) { M.pared.map?.dispose(); M.pared.normalMap?.dispose(); M.pared.map = tablaPintada(m.interior.tabla); M.pared.normalMap = M.pared.map.userData.relieve; M.pared.userData.paso = m.interior.tabla; M.pared.needsUpdate = true; }
     const pared = m.interior ? M.pared : M.blanco; zocalos = guardapolvos(m);
-    const piel = m.revestimiento === 'zinc' ? M.zinc : M.tabla;
+    const piel = M[m.revestimiento] ?? M.tabla; muros = [];
     for (const w of m.muros) {
       const e = w.esp / 2;
       if (!w.ext) casa.add(lamina(m, w, -e, e, pared, 0));
       else {
         const alMenos = w.ext === 'N' || w.ext === 'O'; // la cara de afuera mira al lado negativo del eje
-        casa.add(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
+        muros.push(lamina(m, w, alMenos ? -e : e - PIEL, alMenos ? -e + PIEL : e, piel, 0.002)); casa.add(muros.at(-1), lamina(m, w, alMenos ? -e + PIEL : -e, alMenos ? e : e - PIEL, pared, PIEL + 0.002));
       }
       w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     }
@@ -876,5 +891,6 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, /** Los muros por fuera con el otro revestimiento que se está comparando (`compararCon`), o de vuelta con el suyo. */
+    get otraPiel() { return !!muros[0] && muros[0].material !== M[modelo.revestimiento]; }, ponerPiel(v) { for (const x of muros) x.material = M[v ? modelo.compararCon : modelo.revestimiento]; luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
 }
