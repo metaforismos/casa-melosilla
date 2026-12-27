@@ -1,5 +1,5 @@
 import { area, fmt, guias } from './geometria.js';
-import { planta, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
+import { planta, estructura, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
 import { circuitos, demanda } from './electrico.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,7 @@ const pedir = async (ruta, datos) => {
   return j;
 };
 
-const est = { m: null, capa: 'todo', circuito: null, piezas: [], vista: '3d', panel: false, prestado: false, fachada: 'F1', corte: null, herramienta: null, medida: [], elegidos: {}, cursor: null, punto: null, activa: null, notas: [], sello: null };
+const est = { m: null, plano: 'casa', capa: 'todo', circuito: null, piezas: [], vista: '3d', panel: false, prestado: false, fachada: 'F1', corte: null, herramienta: null, medida: [], elegidos: {}, cursor: null, punto: null, activa: null, notas: [], sello: null };
 const svg = $('lienzo'), mini = $('mini');
 /* Teléfono, parado o acostado: el dibujo ocupa toda la pantalla y lo demás se abre en hojas. */
 const chico = matchMedia('(max-width: 900px), (max-height: 500px) and (pointer: coarse)');
@@ -187,15 +187,18 @@ function opciones() {
     o.replaceChildren(...CAPAS.map(([id, t]) => boton(t, !est.circuito && est.capa === id, () => { cerrarHoja(); est.capa = id; est.circuito = null; decirPunto(); dibujar(); })));
     if (chico.matches) o.append(crear('h2', '', 'Circuitos'), ...circuitos(m).map((c) => boton(`${c.id}. ${c.nombre}`, est.circuito === c.id, () => { cerrarHoja(); est.circuito = c.id; decirPunto(); dibujar(); }, 'ancha')));
   }
+  else if (est.vista === 'planta' && m.estructura) o.replaceChildren(...PLANOS.map((p) => boton(p.nombre, est.plano === p.id, () => { cerrarHoja(); est.plano = p.id; dibujar(true); })));
   else o.replaceChildren();
   $('utiles').hidden = est.vista !== '3d';
   if (chico.matches) selector();
 }
+/* V57: en «Planta», lo que no se ve de la casa: sus fundaciones y su esqueleto. */
+const PLANOS = [{ id: 'casa', nombre: 'Casa' }, { id: 'fundacion', nombre: 'Fundaciones' }, { id: 'acero', nombre: 'Estructura' }];
 const CAPAS = [['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']];
 /* En el teléfono una sola barra dice qué se ve: «‹ Comedor ›». El nombre abre la lista y las flechas pasan al vecino. */
 function selector() {
-  const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
-  const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else est.corte = { ...x }; dibujar(true); } };
+  const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes, planta: m.estructura && PLANOS }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'planta' ? x.id === est.plano : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
+  const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else if (est.vista === 'planta') est.plano = x.id; else est.corte = { ...x }; dibujar(true); } };
   $('recorrido').hidden = !l && est.vista !== 'electrico';
   $('lugar').textContent = est.vista === 'electrico' ? (est.circuito ? `Circuito ${est.circuito}` : CAPAS.find(([id]) => id === est.capa)[1]) : l?.[i]?.nombre ?? 'Otro corte';
   for (const [id, k, t, dice] of [['antes', -1, '‹', 'Anterior'], ['despues', 1, '›', 'Siguiente']]) { const b = $(id); b.hidden = !l; b.style.visibility = ''; b.textContent = t; b.setAttribute('aria-label', dice); if (l) b.onclick = () => va(l[(Math.max(0, i) + k + l.length) % l.length]); }
@@ -327,11 +330,12 @@ async function dibujar(ajustar) {
   }
   if (esLista) { opciones(); return pintarLista(); }
   const f = m.fachadas.find((x) => x.id === est.fachada);
-  const d = est.vista === 'planta' ? planta(m) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
+  if (!m.estructura) est.plano = 'casa';
+  const d = est.vista === 'planta' ? (est.plano === 'casa' ? planta(m) : estructura(m, est.plano)) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
   // Con el teléfono parado, el largo de la casa va a lo alto de la pantalla y los nombres siguen derechos.
   const parado = chico.matches && innerHeight > innerWidth, giraba = girado; girado = parado && ['planta', 'electrico', 'agua'].includes(est.vista);
   svg.innerHTML = `<g id="plano"${girado ? ' transform="rotate(90)"' : ''}>${chico.matches && d.leyenda ? d.svg.replace(d.leyenda, '') : d.svg}<g id="encima"></g></g>`; est.piezas = d.piezas ?? [];
-  svg.setAttribute('aria-label', est.vista === 'planta' ? 'Planta' : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
+  svg.setAttribute('aria-label', est.vista === 'planta' ? { casa: 'Planta', fundacion: 'Fundaciones', acero: 'Estructura de acero' }[est.plano] : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
   const gira = ([x, y, w, h]) => (girado ? [-(y + h), x, h, w] : [x, y, w, h]), nueva = gira(chico.matches && d.leyenda ? [d.caja[0], d.caja[1], d.caja[2], est.vista === 'agua' ? 16.6 : 11.4] : d.caja), cambia = giraba !== girado || base.some((x, i) => x !== nueva[i]);
   base = nueva; cerca = chico.matches ? gira(deCerca(m, d.caja)) : null;
   encuadrar(ajustar || cambia ? cerca ?? base : caja); decirAjustar(); if (girado) acomodarNombres(m);

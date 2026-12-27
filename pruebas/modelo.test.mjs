@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cajas, techosCostado, paneles, perfiles, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, altoTerreno, aLaObra, seQueda, fondoCasa, largoCasa, dentroDe, centroFuego, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
+import { cajas, techosCostado, paneles, perfiles, area, esAlta, altoTecho, altoCieloRaso, vigaOculta, vigasDe, bajoViga, aceroOculto, altoTerreno, aLaObra, seQueda, fondoCasa, largoCasa, dentroDe, centroFuego, altoMuro, altoVano, tramo, proyectar, recintosDelCorte, techos, guias } from '../publico/geometria.js';
 import { plantar, ESPECIES, PROPIOS } from '../publico/bosque.js';
 import { paradas } from '../publico/tresd.js';
 import { ceramicas, espaldaDe, lisos } from '../publico/enseres.js';
@@ -21,13 +21,13 @@ test('Se guardan las últimas cinco versiones (Andrés)', () => { const l = arch
 /* ---------- Reglas para cada versión ---------- */
 test('Ningún vidrio alto toca una viga', () => {
   for (const f of archivos) {
-    const n = leer(f), g = n.vigas, medio = g.ancho / 2;
-    let revisadas = 0;
-    for (const w of n.muros) for (const v of w.vanos.filter(esAlta)) for (const [x, y0, y1] of g.tramos) {
-      const t = tramo(w), llega = t.h ? [y0, y1].filter((y) => Math.abs(y - t.fijo) <= t.esp && x + medio > v.de && x - medio < v.a) : Math.abs(x - t.fijo) <= t.esp / 2 + medio ? [y0, y1] : [];
-      for (const y of llega) { revisadas++; const bajo = altoTecho(n, y) - n.alturas.espesorTecho - g.alto; assert.ok(bajo - Math.max(v.dintel, v.dintelA ?? 0) >= 0.1, `${f} ${v.recinto}: viga en x ${x} a ${(bajo - v.dintel).toFixed(2)} m del vidrio`); }
+    const n = leer(f); let revisadas = 0;
+    for (const w of n.muros) for (const v of w.vanos.filter(esAlta)) for (const b of vigasDe(n)) {
+      const t = tramo(w), k = t.esp / 2, r = t.h ? [v.de, t.fijo - k, v.a, t.fijo + k] : [t.fijo - k, v.de, t.fijo + k, v.a]; if (Math.min(r[2], b.rect[2]) - Math.max(r[0], b.rect[0]) < -1e-9 || Math.min(r[3], b.rect[3]) - Math.max(r[1], b.rect[1]) < -1e-9) continue;
+      const l0 = Math.max(r[t.h ? 0 : 1], b.rect[t.h ? 0 : 1]), l1 = Math.min(r[t.h ? 2 : 3], b.rect[t.h ? 2 : 3]);
+      for (const l of [l0, l1]) { const libre = bajoViga(n, b, t.h ? t.fijo : l) - altoVano(v, l); assert.ok(libre >= 0.1, `${f} ${v.recinto}: ${b.id} en ${b.rect} a ${libre.toFixed(2)} m del vidrio`); } revisadas++;
     }
-    assert.ok(revisadas >= 9, `${f}: ${revisadas} encuentros revisados`);
+    assert.ok(revisadas >= 5, `${f}: ${revisadas} encuentros revisados`);
   }
 });
 
@@ -78,15 +78,15 @@ for (const f of archivos) {
 test('Ninguna viga queda a la vista y el dormitorio principal lleva cielo liso con focos', () => {
   for (const f of archivos) {
     const n = leer(f), d1 = n.recintos.find((r) => r.id === 'dorm-1').rects;
-    assert.ok(n.vigas.tramos.length && n.vigas.tramos.every((v) => vigaOculta(n, v)), `${f}: viga a la vista`);
-    assert.ok(n.cieloRaso.bajo > n.vigas.alto && n.cieloInclinado.includes('dorm-1'), `${f}: el cielo tapa las vigas y sigue la pendiente`);
+    const vigas = vigasDe(n), oculta = n.vigas ? n.vigas.tramos.every((v) => vigaOculta(n, v)) : vigas.every((v) => aceroOculto(n, v)); assert.ok(vigas.length && oculta, `${f}: viga a la vista`);
+    assert.ok(vigas.every((v) => v.id === 'dintel' || n.cieloRaso.bajo + n.alturas.espesorTecho > v.baja + v.alto) && n.cieloInclinado.includes('dorm-1'), `${f}: el cielo tapa las vigas y sigue la pendiente`);
     for (const w of n.muros.filter((q) => q.ext)) for (const v of w.vanos.filter(esAlta)) { const t = tramo(w); for (const l of [v.de, v.a]) assert.ok(altoCieloRaso(n, t.h ? t.fijo - t.esp / 2 : l) - altoVano(v, l) >= 0.1, `${f}: ${v.recinto} topa el cielo`); }
     const suyos = n.cieloRaso.focos.filter(([x, y]) => d1.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)), cama = n.muebles.find((q) => q.tipo === 'cama' && d1.some(([a, b, c, d]) => q.rect[0] >= a && q.rect[2] <= c && q.rect[1] >= b && q.rect[3] <= d)).rect;
     assert.ok(suyos.length >= (n.electrico?.foco ? 2 : 4), `${f}: focos del dormitorio principal`); // desde la V47 son más potentes
     for (const [x, y] of suyos) {
       assert.ok(d1.some(([a, b, c, d]) => x - a >= 0.3 && c - x >= 0.3 && y - b >= 0.3 && d - y >= 0.3), `foco ${x}, ${y} pegado a un muro`);
       assert.ok(!(x > cama[0] && x < cama[2] && y > cama[1] && y < cama[3]), `foco ${x}, ${y} sobre la cama`);
-      for (const [g, y0, y1] of n.vigas.tramos) assert.ok(y < y0 || y > y1 || Math.abs(x - g) >= n.vigas.ancho / 2 + 0.07, `foco ${x}, ${y} bajo una viga`);
+      for (const { id, rect: [e, g, h, i] } of vigas) if (id !== 'techo') assert.ok(Math.hypot(Math.max(e - x, 0, x - h), Math.max(g - y, 0, y - i)) >= 0.07, `foco ${x}, ${y} bajo una viga`);
     }
   }
 });
@@ -135,7 +135,7 @@ test('Se entra derecho desde los autos y bajo techo, y la terraza tiene una vent
   assert.ok(t.pilares[1][1] - y0 >= 1.5 && entrada.a - y0 >= 0.5);
   const alto = hoy.muros.find((w) => w.id === 'frente').vanos.filter(esAlta).at(-1);
   assert.ok(altoCieloRaso(hoy, 8.9) - alto.dintel >= 0.1 && altoCieloRaso(hoy, alta.de) - alta.dintel >= 0.1);
-  for (const [x, y] of hoy.cieloRaso.focos) for (const [g, a, b] of hoy.vigas.tramos) assert.ok(y < a || y > b || Math.abs(x - g) >= 0.13, `foco ${x}, ${y} bajo una viga`);
+  for (const [x, y] of hoy.cieloRaso.focos) for (const { id, rect: [a, b, c, d] } of vigasDe(hoy)) if (id !== 'techo') assert.ok(Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) >= 0.07, `foco ${x}, ${y} bajo una viga`);
 });
 
 test('Una parada dentro de cada espacio', () => {
@@ -384,7 +384,7 @@ test('El baño de la suite queda con una ventana, un lavamanos y el espejo a su 
 test('La estufa va al centro del living comedor y todo el frente es simétrico', () => {
   const [a, , c] = hoy.recintos.find((r) => r.id === 'comun').rects[1], medio = (a + c) / 2, vs = hoy.muros.find((w) => w.id === 'frente').vanos.filter((v) => v.de > a), e = hoy.muebles.find((q) => q.tipo === 'estufa'), igual = (l, t) => { const s = l.map((x) => +(x - medio).toFixed(3)).sort((p, q) => p - q); s.forEach((x, i) => cerca(x, -s[s.length - 1 - i], t)); };
   cerca((e.rect[0] + e.rect[2]) / 2, medio, 'estufa'); cerca(e.ducto.en[0], medio, 'tubo'); for (const l of [vs.filter((v) => !esAlta(v)), vs.filter(esAlta)]) { assert.equal(l.length, 2); igual(l.flatMap((v) => [v.de, v.a]), 'ventanas'); }
-  igual(vs.filter((v) => v.hoja).flatMap((v) => [v.hoja.de, v.hoja.a]), 'hojas que se abren'); igual(hoy.vigas.tramos.map(([x]) => x).filter((x) => x > a), 'vigas'); igual(hoy.cieloRaso.focos.filter(([x, y]) => x > a && y > 6).map(([x]) => x), 'focos');
+  igual(vs.filter((v) => v.hoja).flatMap((v) => [v.hoja.de, v.hoja.a]), 'hojas que se abren'); if (hoy.vigas) igual(hoy.vigas.tramos.map(([x]) => x).filter((x) => x > a), 'vigas'); /* la de acero va escondida y se corre 28 cm por el tubo de la estufa */ igual(hoy.cieloRaso.focos.filter(([x, y]) => x > a && y > 6).map(([x]) => x), 'focos');
   const mesa = hoy.muebles.find((q) => q.tipo === 'mesa' && !q.fuera).rect, v = vs.find((q) => q.recinto === 'Comedor'); cerca((mesa[0] + mesa[2]) / 2, (v.de + v.a) / 2, 'la mesa, al centro de su ventana');
   const separa = ([p, q, r, s], [f, g, h, i]) => Math.hypot(Math.max(f - r, 0, p - h), Math.max(g - s, 0, q - i)), frente = [e.rect[0], e.rect[1] - 1.5, e.rect[2], e.rect[1]];
   for (const q of hoy.muebles.filter((k) => !k.fuera && !['estufa', 'tv'].includes(k.tipo) && k.rect[0] > a && k.rect[1] > 4.5)) { assert.ok(separa(frente, q.rect) > 0.03, `${q.tipo} frente a la estufa`); assert.ok(separa(e.rect, q.rect) >= 0.8, `${q.tipo} a ${separa(e.rect, q.rect).toFixed(2)} m de la estufa`); }

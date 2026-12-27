@@ -250,6 +250,31 @@ export function vigaApoyo(m) {
 }
 
 /**
+ * Estructura de acero (V57): marcos, viga principal, maestra, dintel, amarres y vigas de techo (`costaneras`). De cada una, su `rect` en planta, hacia dónde corre (`eje`),
+ * su `alto` y lo que `baja` su cara de arriba desde la cubierta. Los pilares van en `estructura.pilares` como `[x, y, perfil]`.
+ */
+export function acero(m) {
+  const e = m.estructura; if (!e) return [];
+  const P = e.perfiles, sobre = P[e.costaneras.perfil].alto + e.plancha, orilla = m.muros.find((w) => w.ext).esp / 2;
+  const pieza = (id, perfil, [a, b], [c, d], baja) => { const k = P[perfil].ancho / 2, x = Math.abs(d - b) < 1e-9; return { id, perfil, eje: x ? 'x' : 'y', rect: x ? [a, b - k, c, b + k] : [a - k, b, a + k, d], alto: P[perfil].alto, ancho: 2 * k, largo: Math.hypot(c - a, d - b), baja }; };
+  return [...e.vigas.map((v) => pieza(v.id, v.perfil, v.de, v.a, sobre + (v.id === 'dintel' ? P['IPE 240'].alto : 0))), ...e.costaneras.y.map((y) => pieza('techo', e.costaneras.perfil, [-orilla, y], [largoCasa(m) + orilla, y], e.plancha))];
+}
+/** Las vigas de cualquier versión, de madera (hasta la V56) o de acero, con la misma forma. */
+export const vigasDe = (m) => (m.vigas ? m.vigas.tramos.map(([x, y0, y1]) => ({ id: 'madera', eje: 'y', rect: [x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], alto: m.vigas.alto, ancho: m.vigas.ancho, largo: y1 - y0, baja: m.alturas.espesorTecho })) : acero(m));
+/** Cara de abajo de una viga en `y`. */
+export const bajoViga = (m, v, y) => altoTecho(m, y) - v.baja - v.alto;
+/** ¿No se ve desde ninguna pieza? Va dentro de un muro o sobre el cielo, en todo su largo. */
+export function aceroOculto(m, v) {
+  const [a, b, c, d] = v.rect, muros = m.muros.map((w) => { const t = tramo(w), k = t.esp / 2 + 1e-6; return { alto: w.alto, r: t.h ? [t.ini - k, t.fijo - k, t.fin + k, t.fijo + k] : [t.fijo - k, t.ini - k, t.fijo + k, t.fin + k] }; }), en = ([e, f, g, h], x, y) => x > e && x < g && y > f && y < h;
+  for (let i = 0; i <= 200; i++) for (const lado of [0, 1]) {
+    const f = i / 200, [x, y] = v.eje === 'x' ? [a + (c - a) * f, lado ? d : b] : [lado ? c : a, b + (d - b) * f];
+    if (muros.some((w) => typeof w.alto !== 'number' && en(w.r, x, y))) continue;
+    const r = m.recintos.find((q) => q.rects.some((k) => en(k, x, y))); if (r && bajoViga(m, v, y) < altoCielo(m, r, y) - 1e-6) return false;
+  }
+  return true;
+}
+
+/**
  * Guardapolvos (V53): `[{ rect, l, puerta? }]`, donde el piso de una pieza topa con un muro. Los baños no llevan: su cerámica baja hasta el piso.
  * Tampoco detrás de los clósets ni de los muebles de cocina. En una puerta escondida sigue por la cara a ras del muro, pegado a la hoja (`puerta`, el vano).
  */
@@ -513,10 +538,16 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'viga-cortada', pts }); else lejos.push({ clase: 'viga', hondo: cerca, pts });
   }
 
+  const dobleT = (y, a, z0, z1, e, n) => P([[y - a, z0], [y + a, z0], [y + a, z0 + e], [y + n, z0 + e], [y + n, z1 - e], [y + a, z1 - e], [y + a, z1], [y - a, z1], [y - a, z1 - e], [y - n, z1 - e], [y - n, z0 + e], [y - a, z0 + e]]);
   const fe = vigaApoyo(m);
   if (fe && eje === 'x' && pos > fe.x[0] && pos < fe.x[1]) { // el perfil doble T, cortado
-    const a = fe.ala / 2, e = 0.011, n = 0.005, y = fe.y;
-    cortado.push({ clase: 'fierro-cortado', pts: P([[y - a, fe.z0], [y + a, fe.z0], [y + a, fe.z0 + e], [y + n, fe.z0 + e], [y + n, fe.z1 - e], [y + a, fe.z1 - e], [y + a, fe.z1], [y - a, fe.z1], [y - a, fe.z1 - e], [y - n, fe.z1 - e], [y - n, fe.z0 + e], [y - a, fe.z0 + e]]) });
+    cortado.push({ clase: 'fierro-cortado', pts: dobleT(fe.y, fe.ala / 2, fe.z0, fe.z1, 0.011, 0.005) });
+  }
+  for (const v of acero(m).filter((q) => q.id !== 'techo')) { // V57: ocultas, así que solo salen donde el corte las cruza. Las vigas de techo caben en su grosor
+    const [a, b, c, d] = v.rect, [p0, p1, l0, l1] = eje === 'x' ? [a, c, b, d] : [b, d, a, c]; if (pos <= p0 || pos >= p1) continue;
+    const z = (l) => bajoViga(m, v, eje === 'x' ? l : pos);
+    if (v.eje === eje && v.perfil.startsWith('IPE')) { const k = (l0 + l1) / 2; cortado.push({ clase: 'fierro-cortado', pts: dobleT(k, v.ancho / 2, z(k), z(k) + v.alto, 0.0098, 0.0031) }); }
+    else cortado.push({ clase: 'fierro-cortado', pts: P([[l0, z(l0)], [l1, z(l1)], [l1, z(l1) + v.alto], [l0, z(l0) + v.alto]]) });
   }
 
   const H = (y) => altoTecho(m, y);

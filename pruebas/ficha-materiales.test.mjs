@@ -58,7 +58,7 @@ test(id + ': todo mueble, ventana, puerta y pieza de afuera lleva a un material 
 test(id + ': el radier se muestra completo y cada muro, tabique y techo dice quÃ© lleva por dentro', () => {
   const [f] = lista.partidas, tiene = (l) => { for (const c of l) assert.ok(claves.has(c), c); };
   assert.deepEqual(loQueEs(m, { mat: 'losa', p: [1, 2, -0.1] }), { partida: f.nombre }); assert.match(f.incluye, /mano de obra/);
-  tiene(['relleno-estabilizado', 'emplantillado', 'hormigon-g20', 'hormigon-g25', 'fierro-10', 'malla-acma', 'eps-radier', 'polietileno'].filter((c) => assert.ok(f.filas.some((x) => x.clave === c), `falta ${c}`) ?? true));
+  tiene(['relleno-estabilizado', 'emplantillado', ...(m.estructura ? ['malla-c188'] : ['hormigon-g20', 'malla-acma']), 'hormigon-g25', 'fierro-10', 'eps-radier', 'polietileno'].filter((c) => assert.ok(f.filas.some((x) => x.clave === c), `falta ${c}`) ?? true));
   for (const c of ['piso-maderato', 'porcelanato-bano', 'pavimento-terraza']) assert.equal(loQueLleva(m, c, { p: [1, 1, 0] }).partida, f.nombre, c);
   for (const w of m.muros) {
     const h = w.de[1] === w.a[1], de = h ? w.de[0] : w.de[1], a = h ? w.a[0] : w.a[1], k = w.esp / 2, v = [...w.vanos, { de: a, a }][0], l = de + Math.max(0.05, (v.de - de) / 2);
@@ -67,7 +67,7 @@ test(id + ': el radier se muestra completo y cada muro, tabique y techo dice quÃ
       if (l > de + 0.3) assert.equal(x.claves.includes('sip-114'), !!w.ext, `${w.id}: solo los muros de afuera son de panel SIP`);
     }
   }
-  const techo = loQueLleva(m, 'pintura-cielo', { p: [5, 5, 2.5], techo: true }); tiene(techo.claves); assert.ok(techo.claves.includes('sip-162-alt'));
+  const techo = loQueLleva(m, 'pintura-cielo', { p: [5, 5, 2.5], techo: true }); tiene(techo.claves); assert.ok(techo.claves.includes(m.estructura ? 'lana-120' : 'sip-162-alt'));
   assert.equal(loQueLleva(m, 'zinc-negro', { p: [28, 3, 2.5], techo: true }), null, 'el techo de los autos es otra cosa');
 });
 

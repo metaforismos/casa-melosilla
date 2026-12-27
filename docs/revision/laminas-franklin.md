@@ -1,9 +1,22 @@
 # Las 31 láminas de Franklin (27-dic-2026)
 
 Fuente: `docs/fuentes/laminas-franklin-2026-12-27.pdf` (Ciavatt Constructora). Todas dicen «preliminar, no apto para construir sin revisión del calculista».
-**La planta de las láminas no vale:** es la antigua de 19 m (Andrés, 27-dic: «trae el plano antiguo, no lo tomes como referencia respecto a la planta»). Manda la V56, de 18 × 9 m. De aquí se usa solo lo técnico. Nada de esto está todavía en el modelo ni en la lista.
+**La planta de las láminas no vale:** es la antigua de 19 m (Andrés, 27-dic: «trae el plano antiguo, no lo tomes como referencia respecto a la planta»). Manda la V56, de 18 × 9 m. De aquí se usa solo lo técnico. 
 
-## Cuánto cambia el costo
+## Qué se tomó (V57)
+Andrés, 27-dic: «hay que tomar de franklin el tema estructural, pero el diseño se mantiene integramente el nuestro».
+
+1. **Entra:** esqueleto de acero (28 pilares, 4,4 t), zapatas con vigas de fundación, radier con malla C-188 y techo de plancha PV-4 sobre vigas de acero, con lana de 12 cm y barrera de vapor. En el techo de quincho y autos, solo las zapatas de 90 × 90 × 100.
+2. **Cambia para que calce en nuestra planta:** 28 pilares y no 34, porque los seis de los bordes de ventana no hacen falta. Los de los tabiques bajan a 75 × 75 × 4 para caber en 12 cm. La viga principal va en x 14,10, para librar el tubo de la estufa, y apoya en un dintel sobre la ventana de la cocina. La zapata de 80 × 80 va donde baja la viga maestra. La lana va corrida bajo las vigas de techo, para que el acero no la corte.
+3. **No entra:** panel de 160 mm en los muros, fibrocemento detrás del siding, ventanales al piso, techo de quincho de 14 m. Como el acero sostiene todo, el panel solo cierra y basta el de 114 mm que ya estaba.
+4. **Costo:** la obra pasa de $198,8 M a $215,5 M ($241,3 M con imprevistos). Por partida, en millones: acero 24,1 en vez de 9,5 de vigas de madera; fundación 21,3 en vez de 15,2; panel 5,5 en vez de 11,7; techo y siding 13,1 en vez de 11,4; techo de los autos 11,7 en vez de 11,1.
+5. **Qué lo mueve:** fabricar y montar el acero va a $3.800 el kilo, sacado de la tabla del MINVU, y son $16,7 M. A $2.000 bajaría $7,9 M. No hay precio de mercado publicado: lo da Franklin. Las zapatas dependen del suelo.
+6. **Cuenta previa** (`calculos/estructura/previo.mjs`): con 1,45 kN/m² de techo, ninguna viga pasa de 120 MPa ni de L/350, y la zapata más cargada da 1,2 kg/cm². No ve sismo, viento ni uniones.
+7. **Sin resolver:** en el frente no cabe ninguna cruz entre nuestras ventanas (él las dibujó en paños de 1,70 m o más; el mayor nuestro mide 1,36).
+
+**Lo que contestó Franklin (27-dic, WhatsApp):** su precio incluye cosas que no estaban en el primero; las 28 zapatas son porque el suelo es vegetal; y «el SIP es tabiquería, no cumple ninguna norma». Lo último es exagerado: LP lo vende como estructural ([ficha](https://lpchile.cl/wp-content/uploads/2025/09/20250827-Ficha-Panel-SIP.pdf)) y el MINVU tiene un muro SIP en su listado de fuego, pero no encontramos norma chilena de cálculo propia del SIP. Sobre la tierra vegetal tiene razón ([OGUC 5.7.12](https://modulor.cl/oguc/titulo-5/capitulo-7/fundaciones/)); cuántas zapatas y a qué hondura lo dice una calicata.
+
+## Cuánto cambiaba el costo sobre la V56 (antes de decidir)
 En millones de pesos, sin imprevistos, sobre los $198,8 M de la V56. Se recalcula con `node docs/revision/calculos/laminas-franklin/costos.mjs`: los kilos y m³ salen de los perfiles que da cada lámina, llevados a 18 m; los precios son los de la lista. Es orden de magnitud, no cotización.
 
 | Láminas | Qué propone | Más que la V56 | Qué hacer |
@@ -43,11 +56,11 @@ Todo junto: **$31 M a $52 M más** ($34 M a $58 M con imprevistos). La estructur
 
 ## Preguntas para Franklin
 1. ¿El desnivel de 1 m en los 9 m de fondo lo midió? ¿Dónde? ¿Propone correr la casa 3,5 m hacia el frente?
-2. ¿Por qué un esqueleto de acero completo si los muros SIP cargan? ¿Cuánto cuesta esa opción y cuánto con acero solo en el living?
-3. ¿Las 28 zapatas salen de un estudio de suelo? Con SIP que carga, ¿basta un cimiento corrido?
+2. ¿A cuánto el kilo de acero fabricado y montado? ¿Cómo refuerza el frente, donde no caben cruces? ¿Le sirve el panel de 114 mm, si solo cierra?
+3. ¿Las zapatas salen de una calicata? Si el suelo firme está cerca, ¿cuántas y a qué hondura?
 4. ¿Hay un pozo en el terreno?
 5. ¿La batería es la Growatt ALP? ¿Cuánto cuesta partir con 10 kWh y 10 paneles?
 6. ¿Cuánto cuesta dejar ahora solo el tubo de aguas grises?
 7. ¿Qué calculista firma, cuándo y cuánto cobra?
 8. ¿De cuántos amperes es el empalme?
-9. Precio por partida sobre la V56, materiales y mano de obra por separado.
+9. Precio por partida sobre la V57, materiales y mano de obra por separado.

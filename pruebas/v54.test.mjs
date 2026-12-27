@@ -37,7 +37,7 @@ test('El WC tiene lugar a los lados y al frente, y su propia ventana al cerro, q
 
 test('La logia es un rectángulo, un poco más grande que antes de recibir los 50 cm, y nada topa con sus dos puertas', () => {
   const [G, ...mas] = rec(m, 'logia'), cocina = vano('t-logia-cocina', 'Logia'), cerro = muro(m, 'norte').vanos.find((v) => v.recinto === 'Logia' && v.tipo === 'puerta'), vent = muro(m, 'norte').vanos.find((v) => v.recinto === 'Logia' && v.tipo === 'ventana');
-  assert.equal(mas.length, 0); assert.ok(area([G]) > area(rec(leer('v52'), 'logia')) && Math.abs(G[3] - G[1] - 3) < 1e-9); const suyos = m.muebles.filter((q) => q.rect[0] >= G[0] && q.rect[2] <= G[2] && q.rect[3] <= G[3]);
+  assert.equal(mas.length, 0); assert.ok(area([G]) > 2.84 * 1.88 + 1.27 * 1.12 && Math.abs(G[3] - G[1] - 3) < 1e-9); const suyos = m.muebles.filter((q) => q.rect[0] >= G[0] && q.rect[2] <= G[2] && q.rect[3] <= G[3]);
   assert.deepEqual(suyos.map((q) => q.tipo).sort(), ['aereo', 'congelador', 'despensa', 'lavadora', 'lavadora', 'meson']);
   for (const q of suyos) for (const hoja of [[G[2] - (cocina.a - cocina.de), cocina.de, G[2], cocina.a], [cerro.de, G[1], cerro.a, G[1] + cerro.a - cerro.de]]) assert.ok(!topan(q.rect, hoja), `${q.tipo} topa con una puerta`);
   // La puerta de la cocina, abierta, queda delante del mueble alto (Andrés) y no de las máquinas.

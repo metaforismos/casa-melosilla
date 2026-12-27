@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { circuitos, demanda, focosDe, mandosDe, piezas } from '../publico/electrico.js';
 import { electrico } from '../publico/dibujo.js';
 import { ultima } from '../herramientas/ficha.mjs';
-import { largoCasa, tabiqueBano } from '../publico/geometria.js';
+import { largoCasa, tabiqueBano, vigasDe } from '../publico/geometria.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../modelo/${f}.json`, import.meta.url)));
 const hoy = leer(ultima()), versiones = [hoy];
@@ -91,7 +91,7 @@ test('Pocos focos, y con luz suficiente en cada pieza (V47)', async () => {
   const { luzDePiezas } = await import('../docs/revision/calculos/luz/focos.mjs'), { plafones } = await import('../publico/enseres.js'), m = leer(ultima()), e = m.electrico, cielo = (n) => n.electrico.luces.filter((l) => !l.tipo && l.circuito !== 19).flatMap((l) => focosDe(n, l));
   assert.ok(cielo(m).length <= 27, 'Andrés: «demasiados focos»'); /* 26 hasta la V53; el WC de visitas quedó en pieza aparte */ for (const p of luzDePiezas(m)) assert.ok(p.media >= 80, `${p.id}: ${p.media.toFixed(0)} lux`);
   // El foco entra entre las vigas, no topa un muro y cabe en el espacio del cielo.
-  for (const [x, y] of m.cieloRaso.focos) for (const [g, a, b] of m.vigas.tramos) assert.ok(y < a || y > b || Math.abs(x - g) >= m.vigas.ancho / 2 + e.foco.d / 2 + 0.1, `foco ${x}, ${y}`);
+  for (const [x, y] of m.cieloRaso.focos) for (const { id, rect: [a, b, c, d] } of vigasDe(m)) if (id !== 'techo') assert.ok(Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) >= e.foco.d / 2 + 0.1, `foco ${x}, ${y}`); // las de techo del acero quedan sobre la lana
   for (const f of cielo(m)) { const [a, b, c, d] = m.recintos.flatMap((r) => r.rects).find(([a, b, c, d]) => f[0] > a && f[0] < c && f[1] > b && f[1] < d); assert.ok(Math.min(f[0] - a, c - f[0], f[1] - b, d - f[1]) >= 0.3, `foco ${f} pegado a un muro`); }
   for (const q of m.muebles.filter((k) => k.tipo === 'closet')) for (const f of cielo(m)) assert.ok(!dentro(f, q.rect, -0.02), `foco ${f} dentro de un clóset`);
   // El 3D muestra los mismos focos que el plano eléctrico, y en los baños van sellados.
