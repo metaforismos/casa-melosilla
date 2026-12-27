@@ -28,6 +28,7 @@ Punto de partida para seguir otro día. Al 27-dic-2026.
 - **Sistema solar: propuesta en `revision/inversor-y-baterias.md` (25-dic), superada en parte: el inversor ya es el Growatt de 10 kW (27-dic).** Franklin propone comprarlo ya, con 10 a 15 kW, 16 paneles, 4 baterías y la conexión del auto; tendrá reunión con sus proveedores para sostener precios. Los tres expertos recomiendan 8 kW (monofásico) o 10 kW (trifásico), 10 paneles preparados para 16, una batería de 16 kWh y no comprar hasta conocer el empalme. Con la luz monofásica, la lista lleva desde la V56 el inversor de 8 kW; siguen dos baterías de 5 kWh.
 - **Gantt de la inversión inicial** (27-dic): https://casa-melosilla.up.railway.app/gantt, para que Franklin la mueva. Los plazos con que partió (13 semanas) son supuestos de Claude: esperar los suyos. Franklin quedó de costear los siete puntos.
 - **Inversor: Growatt SPH 10000TL-HU, 10 kW monofásico** (Franklin, 27-dic), ya en el plano y la lista de la V56; total $198,8 M, $222,6 M con imprevistos. **Falta elegir las baterías:** las Pylontech Fidus de la lista no están entre las que aprueba Growatt. Opciones y qué confirmar del clóset en `docs/revision/inversor-y-baterias.md`.
+- **Láminas de Franklin** (27-dic, 31 páginas: fundaciones, acero, techo, aguas, quincho, terminaciones): evaluadas en `docs/revision/laminas-franklin.md`, con lo que costaría cada cosa y las preguntas para él. Traen la planta antigua de 19 m, que no se toma (Andrés). Tomarlas enteras sumaría $31 M a $52 M. Nada está en el modelo todavía: esperar sus respuestas, sobre todo si midió el desnivel de 1 m y por qué acero completo.
 - **Etapa inicial: `docs/etapa-inicial.md`** (propuesta de Franklin con las respuestas de Andrés, 27-dic). Orden, costo ($29 M; $19 M sin el solar) y qué cambia con luz monofásica y con el estanque en el cerro.
 - Sistema solar con inversor híbrido y dos baterías (Andrés, 24-dic). Falta que Franklin elija marca, confirme que inversor y baterías sean compatibles y autorizados por la SEC, y diga dónde van: bajo techo y fuera de dormitorios, cocina y baños.
 - Todavía no hay parcela elegida: las candidatas son la 31, la 32 y la 33.
@@ -84,6 +85,7 @@ Nota abierta en la página: 11 (ventana alta del costado; no volver a preguntarl
 | Sol, calor, paneles, guardado y pasos libres | `docs/revision/calculos/` |
 | Ventanas altas, ventana interior y lucarna: qué opinan los arquitectos | `docs/revision/luz-del-pasillo.md` |
 | Dónde se puede ahorrar: lugar, tamaño, terraza, materiales (25-dic; Andrés tomó solo el policarbonato, no volver a proponer el resto) | `docs/revision/optimizaciones.md` |
+| Láminas de Franklin: costo, qué tomar y preguntas | `docs/revision/laminas-franklin.md` |
 | Terraza, privacidad, humo e incendio | `docs/terraza-y-asado.md` |
 | Medidas de cada versión y lo que se supuso | `modelo/vNN.json` (`supuestos`) |
 | Fotos del terreno, plano de venta, presentación del loteo y clave | `local/` (no se sube) |

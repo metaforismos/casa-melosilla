@@ -97,6 +97,7 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 31. **Living, comedor y cocina miden 7,20 m de largo, no 8,20** (V51, Andrés: «Sí, con 7,20 m»). Preguntó por 6,20 m: ahí se pierde la isla. La casa queda de 18 × 9 m.
 32. **Es una casa para tres personas** (Andrés, 25-dic). La mesa del comedor es para seis: ellos tres y visitas. La de ocho era propuesta mía. No agrandar muebles ni piezas pensando en más gente.
 33. **Anchos redondeados a 10 cm** (Andrés, 27-dic: «solo por facilidad redondear los numeros»), entre centros de muro, desde la V53. Hacia el cerro: 1,80 · 2,30 · 2,20 · 2,90 · 3,50 · 5,30. Hacia el frente: 4,10 · 3,90 · 2,80 · 7,20. Los dos suman 18 m. Quién cede es propuesta mía: el baño de la suite (8 cm), el dormitorio principal (6) y el baño 2 (2). Los fondos quedan como estaban, porque por dentro ya son redondos: 3,00 m y el pasillo de 1,20.
+34. **La planta es la de la V56, no la de las láminas de Franklin** (Andrés, 27-dic: «trae el plano antiguo, no lo tomes como referencia respecto a la planta»). De ellas se usa solo lo técnico, y cuidando el costo.
 
 ## El terreno
 1. El árbol que se conserva queda frente al living y comedor (Andrés, visita del 23-dic). **En la V53 se saca** (Andrés, 25-dic: «elimina el árbol frente a la piscina y deja todo el espacio disponible con pasto»). El árbol gris se queda.
