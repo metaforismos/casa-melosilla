@@ -1,6 +1,22 @@
 [
  {
   "id": "inversor-hibrido",
+  "producto": "Inversor híbrido monofásico 10 kW Growatt SPH 10000TL-HU",
+  "marca": "Growatt",
+  "formato": "1 un",
+  "precio": 1960191,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Natura Energy",
+  "url": "https://www.naturaenergy.cl/product/inversor-hibrido-growatt-10kw-sph-10000tl-hu-afci",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "Lo eligió quien construye. Autorizado por la SEC (buscador, 27-dic). Precio de oferta; el normal es $2.177.990. Confirmar stock. En SolarBess, $2.147.990",
+  "corto": "Growatt SPH de 10 kW"
+ },
+ {
+  "id": "inversor-goodwe-8",
   "producto": "Inversor híbrido monofásico 8 kW GoodWe GW8000-ES-C10",
   "marca": "GoodWe",
   "formato": "1 un",
@@ -12,8 +28,11 @@
   "url": "https://www.solares.cl/tienda/inversores-hibridos-monofasicos/inversor-hibrido-monofasico-8kw-goodwe-gw8000-es-c10",
   "tipo": "pagina",
   "fecha": "2026-12-25",
-  "nota": "Monofásico, porque la luz de la parcela lo es. Confirmar autorización SEC, medidas y que acepte las baterías",
-  "corto": "GoodWe ES de 8 kW"
+  "nota": "El que estaba en la lista hasta el 27-dic. Autorizado por la SEC",
+  "corto": "GoodWe ES de 8 kW",
+  "opcion_de": [
+   "inversor-hibrido"
+  ]
  },
  {
   "id": "hibrido-deye",
@@ -66,7 +85,7 @@
   "url": "https://dmu.cl/bateria-litio-5kwh-anticorrosion-fidus-pylontech",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "La tienda pide cotizar antes de comprar. El cable al inversor se compra aparte",
+  "nota": "IP65, sirve afuera. No está en la lista de baterías que aprueba Growatt (21-dic-2026): pedir la carta de compatibilidad antes de comprar. El cable al inversor se compra aparte",
   "corto": "Dos Pylontech Fidus de 5 kWh"
  },
  {
@@ -101,7 +120,7 @@
   "url": "https://www.solares.cl/tienda/baterias-de-litio/goodwe-lx-u5-0-30-bateria-litio-lfp-lynx-u-g3-para-48v-5kwh",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "La misma marca del inversor. Con stock el 24-dic",
+  "nota": "No está en la lista de baterías que aprueba Growatt (21-dic-2026). Con stock el 24-dic",
   "corto": "Dos GoodWe de 5 kWh",
   "opcion_de": [
    "bateria-5"
@@ -120,8 +139,27 @@
   "url": "https://dmu.cl/bateria-litio-16kwh-fidus-l16-pro-pylontech",
   "tipo": "pagina",
   "fecha": "2026-12-24",
-  "nota": "Una sola en vez de dos: guarda 60 % más. La tienda la declara compatible con GoodWe ES y Deye y pide cotizar antes de comprar",
+  "nota": "Una sola en vez de dos: guarda 60 % más. No está en la lista de baterías que aprueba Growatt (21-dic-2026). La tienda pide cotizar antes de comprar",
   "corto": "Una Pylontech de 16 kWh",
+  "opcion_de": [
+   "bateria-5"
+  ]
+ },
+ {
+  "id": "bateria-dyness-16",
+  "producto": "Batería de litio Dyness PowerBrick Plus 16 kWh 51,2 V IP65",
+  "marca": "Dyness",
+  "formato": "1 batería de 16 kWh",
+  "precio": 2637990,
+  "iva_incluido": true,
+  "rinde": 2,
+  "unidad": "un",
+  "tienda": "SolarBess",
+  "url": "https://www.solarbess.cl/product/bateria-de-litio-314ah-16-076kwh-dyness-powerbrick-plus-ip65",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "Una sola en vez de dos: guarda 60 % más. IP65, sirve afuera. Growatt aprueba la serie Power de Dyness (21-dic-2026): confirmar que incluye este modelo",
+  "corto": "Una Dyness de 16 kWh",
   "opcion_de": [
    "bateria-5"
   ]

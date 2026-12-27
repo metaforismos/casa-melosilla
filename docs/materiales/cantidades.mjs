@@ -538,9 +538,9 @@ export function lista(m) {
     mo('mo-pasto', 'Emparejar, poner el pasto y el riego', 'Con la grava y las plantas', m2 + (g || 0), EST);
   }
 
-  abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. Marca y modelo los define Franklin: el inversor y las baterías tienen que ser compatibles y estar autorizados por la SEC.` });
+  abre('solar', 'afuera', 'Paneles solares', { pie: `Partir con 10 paneles, que ocupan cerca de 27 m² de los ${fmt(autos)} m² del techo de los autos, y dos baterías. Si se corta la luz, los 10 kWh sostienen estufa, refrigerador, internet y luces cerca de dos días sin sol; no alcanzan para los splits. El inversor es el Growatt que eligió Franklin, autorizado por la SEC. Las baterías de la lista no están entre las que aprueba Growatt: falta elegirlas.` });
   r('panel-solar', 'Paneles de unos 600 W', m.gas ? 'Con el agua a gas y la estufa a pellet bastarían unos 5; los otros dejan margen para un auto eléctrico' : 'Cubren en el año la casa toda eléctrica', 10, 0, EST);
-  r('inversor-hibrido', 'Inversor híbrido de 8 kW', 'Monofásico, como la luz de la parcela. Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
+  r('inversor-hibrido', 'Inversor híbrido de 10 kW', 'Monofásico, como la luz de la parcela. Sigue funcionando con las baterías cuando se corta la luz', 1, 0, EST);
   r('bateria-5', 'Baterías de litio de 5 kWh', 'Dos para partir; se pueden sumar más', 2, 0, EST);
   r('estructura-solar', 'Estructura de aluminio', 'Por panel', 10, 0, EST);
   mo('inst-solar', 'Instalar y tramitar la conexión', 'Mano de obra, cables, protecciones y trámite TE4', 1, EST, { fijo: 'solar' });

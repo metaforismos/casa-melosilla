@@ -107,8 +107,8 @@ test('El pellet va en la logia, en el mueble alto que queda tras la puerta de la
 test('Inversor y baterías en el muro de los autos, sobre fibrocemento (V46, RGR 06/2024)', () => {
   const m = leer(ultima()), D = m.divisor, s = m.electrico.equipos.find((q) => q.aparatos), de = (t) => s.aparatos.filter((q) => q.tipo === t), [inv] = de('inversor'), bat = de('bateria'), T = m.techoAutos.rect;
   assert.ok(D.fibro >= 0.008 && s.rect[0] === D.rect[2], 'colgados de la cara de los autos'); assert.equal(bat.length, 2);
-  // Medidas de los equipos cotizados: GoodWe GW6000-ES-20 G2 y Pylontech Fidus.
-  assert.ok(inv.a - inv.de >= 0.505 && inv.z[1] - inv.z[0] >= 0.434 && inv.fondo >= 0.154); for (const q of bat) assert.ok(q.a - q.de >= 0.36 - 1e-9 && q.z[1] - q.z[0] >= 0.63 - 1e-9 && q.fondo >= 0.165);
+  // Medidas de los equipos cotizados: Growatt SPH 10000TL-HU (44 × 88 × 25,4 cm) y Pylontech Fidus.
+  assert.ok(inv.a - inv.de >= 0.44 - 1e-9 && inv.z[1] - inv.z[0] >= 0.88 - 1e-9 && inv.fondo >= 0.254); for (const q of bat) assert.ok(q.a - q.de >= 0.36 - 1e-9 && q.z[1] - q.z[0] >= 0.63 - 1e-9 && q.fondo >= 0.165);
   assert.ok(inv.z[0] >= 0.6 && inv.z[1] <= 2 && bat.every((q) => q.z[1] <= 2.2), 'alturas'); for (const q of s.aparatos) assert.ok(q.de >= D.rect[1] + 0.6 && q.a <= D.rect[3] - 0.6, 'dentro del muro y a 60 cm del paso');
   for (const q of s.aparatos.filter((k) => k !== inv)) assert.ok(Math.max(q.de - inv.a, inv.de - q.a, inv.z[0] - q.z[1], q.z[0] - inv.z[1]) >= 0.15 - 1e-9, `${q.tipo}: 15 cm al inversor`);
   assert.ok(bat.every((q) => q.a <= inv.de || q.de >= inv.a), 'el inversor no va sobre una batería'); assert.ok(s.rect[0] >= T[0] && s.rect[1] >= T[1] && s.rect[3] <= T[3], 'bajo techo');

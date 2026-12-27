@@ -6,13 +6,21 @@ Lo hicieron tres agentes de IA (precios, tamaño, norma) y la sesión comprobó 
 
 **Actualización (27-dic): la luz es monofásica** (Andrés). Vale la columna de 8 kW. Se instala al principio de la obra, así que ya no aplica el argumento de tenerlo guardado (`../etapa-inicial.md`).
 
-## El Growatt de 16 kW que quiere Franklin (27-dic-2026)
+## El Growatt de 16 kW, descartado (27-dic-2026)
 1. **Existe:** [SPM 16000TL-HU](https://en.growatt.com/products/spm-16000-20000tl-hu), híbrido monofásico, batería de 48 V ([ficha](https://en.growatt.com/upload/file/SPM%2016000~20000TL-HU_Datasheet_EN_202609.pdf)).
 2. **No está autorizado por la SEC** ([buscador](https://wlhttp.sec.cl/productManager/search), leído el 27-dic). De Growatt hay diez híbridos autorizados: SPH 10000TL-HU, SPM 5000 y 6000TL-HU y siete MIN TL-XH2. Sin autorización no se inscribe (TE4) ni se vende lo que sobra.
 3. **El tamaño no lo prohíbe:** el límite de 10 kW en monofásico cuenta los paneles si suman menos que el inversor, y aquí son 6,15 kW (10) o 9,84 (16). Hay uno monofásico de 16 kW autorizado: Deye SUN-16K-SG01LP1-EU-AM3-P (Res. 40746, 23-jul-2026). No encontré su precio en Chile. Corrige la frase de más abajo «los autorizados son todos trifásicos».
 4. **Pero no se aprovecha:** el empalme monofásico da 13 kW como máximo y dos baterías de 5 kWh no entregan 16 kW.
 5. **Si quiere Growatt:** SPH 10000TL-HU, 10 kW, monofásico y autorizado, $1.960.191 con IVA en Natura Energy; $235.881 más que el GoodWe de 8 kW.
 6. **Puede que hable de la batería:** la Growatt HOPE 16.0LM-A1 es de 16 kWh ($2.211.531, Natura Energy). Pedirle el modelo exacto. Falta confirmar si está autorizada y si es compatible con el inversor.
+
+## Decidido: Growatt SPH 10000TL-HU (Franklin, 27-dic-2026)
+Franklin: «Es el de 10000 monofasico». Reemplaza en la lista y en el plano al GoodWe de 8 kW.
+1. **Ficha** ([mayo-2025](https://en.growatt.com/upload/file/SPH_10000TL-HU_Datasheet_EN_202505.pdf)): 44 × 88,3 × 25,4 cm, 48,8 kg, IP65, batería de 40 a 60 V, hasta 15 kW de paneles, 3 entradas, respaldo de 10 kW, hasta 60 dB, garantía de 5 años (10 opcional).
+2. **SEC:** figura autorizado (buscador, 27-dic). **Precio:** $1.960.191 con IVA en [Natura Energy](https://www.naturaenergy.cl/product/inversor-hibrido-growatt-10kw-sph-10000tl-hu-afci), en oferta (normal, $2.177.990; confirmar stock); $2.147.990 en [SolarBess](https://www.solarbess.cl/product/inversor-hibrido-growatt-10kw-sph-10000tl-hu-afci-sec).
+3. **Cabe en el clóset** con lo que pide el manual (jul-2026, p. 10): 30 cm a las baterías, 50 al otro lado, 30 arriba y abajo. **No cumple los 50 cm al frente con las puertas cerradas** (quedan 15): el instalador dice si bastan las celosías o si las puertas del inversor van enteras de celosía. Cuelga de perfiles de acero, no del fibrocemento.
+4. **Baterías, por definir.** Las de la lista (Pylontech Fidus) no están entre las que [aprueba Growatt](https://community.growatt.com/upload/file/Growatt_Approved_LV_Battery_List.pdf) (21-dic-2026). Sí están: todas las Growatt HOPE, Pylontech UF5000, UP5000, US5000 y Pelio-L, y Dyness series DL y Power. Las HOPE 5.0L-B1 son solo para interior, según su manual, y el clóset está afuera. La que calza con las dos cosas es la Dyness PowerBrick Plus de 16 kWh, IP65, $2.637.990 en [SolarBess](https://www.solarbess.cl/product/bateria-de-litio-314ah-16-076kwh-dyness-powerbrick-plus-ip65): confirmar que «serie Power» la incluye. Habría que dibujarla.
+5. Con 10 paneles (6,15 kW) o con 16 (9,84) sigue bajo los 10 kW que se permiten en monofásico.
 
 ## Recomendación
 1. **No comprar equipos todavía.** Pedirle a Franklin que consiga el precio por escrito, sin pagar.

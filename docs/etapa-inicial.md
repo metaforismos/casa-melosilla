@@ -20,7 +20,7 @@ Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo d
 | 3 | Agua: planza y válvula (est. $0,14 M), estanque ($0,7 M), su radier (est. $0,42 M), zanjas y rebalse (est. $0,46 M) | $1,7 M |
 | 4 | Techo de los autos solo ($5,35 M), poyos de sus pilares (est. $0,45 M) y franja de hormigón ($0,25 M) | $6,05 M |
 | 5 | Baño ($2,2 M), fosa ($2,2 M), clóset y bodega (est. $1,5 M) | $5,9 M |
-| 6 | Empalme monofásico ($0,6 M) y sistema solar ($10,05 M) | $10,65 M |
+| 6 | Empalme monofásico ($0,6 M) y sistema solar ($10,3 M) | $10,9 M |
 | | **Total** | **$29 M; $19 M sin el solar** |
 
 1. Casi todo esto ya estaba en el total de la casa: es adelantarlo. Lo nuevo son $2,9 M (planza, radier del estanque, zanjas, poyos, clóset y bodega) y ya está en la lista de la V56.
@@ -30,7 +30,7 @@ Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo d
 5. El techo fija el lugar y la altura de la casa, porque va 7 cm bajo el suyo: por eso el trazado de todo va antes.
 
 ## Luz monofásica
-1. Inversor: **8 kW monofásico** (GoodWe GW8000-ES-C10, $1.724.310), con una batería de 16 kWh y 10 paneles. En monofásico el sistema debe ser menor a 10 kW, contando los paneles si suman menos que el inversor. Franklin quiere un Growatt de 16 kW, que no está autorizado (`revision/inversor-y-baterias.md`).
+1. Inversor: **10 kW monofásico** (Growatt SPH 10000TL-HU, $1.960.191; Franklin, 27-dic) y 10 paneles. Las baterías, por elegir. En monofásico el sistema debe ser menor a 10 kW, contando los paneles si suman menos que el inversor. Detalle en `revision/inversor-y-baterias.md`.
 2. **La casa pide 17,9 kW con las reglas de la SEC y el empalme monofásico más grande da 13 kW** (63 A; RIC 01, tabla de empalmes monofásicos). El de 40 A da 8.
 3. Lo que más baja: encimera a gas, 15,4 kW; y sin bomba de agua, 14,3. Falta cerca de 1 kW, que sale del aire acondicionado o de no usar secadora y horno a la vez. Lo resuelve el instalador que firme.
 4. Preguntarle a Franklin de cuántos amperes sería. Sobre 10 kW cambia la tarifa.

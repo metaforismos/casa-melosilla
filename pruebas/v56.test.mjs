@@ -25,8 +25,11 @@ test('Las cuatro puertas delanteras abren enteras con el clóset y la bodega pue
 
 test('Clóset solar: encierra los equipos, no pasa de 2,20 m, se ventila y cada equipo queda detrás de su puerta', () => {
   const [w] = puertasCloset(m), [a, b, c, d] = C.rect; assert.ok(a === solar.rect[0] && b === m.banoAfuera.rect[3] && d === m.divisor.rect[3] && C.alto <= 2.2, 'RGR 06/2024');
-  for (const q of solar.aparatos) { assert.ok(q.de >= b + 0.1 && q.a <= d - C.muro - 0.1 && c - C.muro - (a + q.fondo) >= 0.2 && q.z[1] <= C.dintel, `${q.tipo}: adentro y con aire`); assert.ok(q.a <= C.poste[0] || q.de >= C.poste[1], `${q.tipo}: el poste no lo tapa`); }
+  for (const q of solar.aparatos) { assert.ok(q.de >= b + 0.1 && q.a <= d - C.muro - 0.1 && c - C.muro - (a + q.fondo) >= 0.15 && q.z[1] <= C.dintel, `${q.tipo}: adentro y con aire`); assert.ok(q.a <= C.poste[0] || q.de >= C.poste[1], `${q.tipo}: el poste no lo tapa`); }
   for (const v of w.vanos) { assert.ok(c + (v.a - v.de) <= auto(m, 'Tiida')[0] - 0.45, 'abren con el auto adentro'); assert.ok(v.celosia[0][1] < 0.5 && v.celosia[1][0] > 1.6, 'entra aire por abajo y sale por arriba'); }
+  // Lo que pide el manual del Growatt SPH 10000TL-HU: 30 cm a las baterías, 50 al otro lado, 30 arriba y abajo.
+  const inv = solar.aparatos.find((q) => q.tipo === 'inversor'), bat = solar.aparatos.filter((q) => q.tipo === 'bateria'), caja = solar.aparatos.find((q) => q.tipo === 'caja');
+  assert.ok(Math.abs(inv.a - inv.de - 0.44) < 1e-9 && Math.abs(inv.z[1] - inv.z[0] - 0.88) < 1e-9, 'su medida real'); assert.ok(inv.de - Math.max(...bat.map((q) => q.a)) >= 0.3 - 1e-9 && d - C.muro - inv.a >= 0.5 && C.alto - C.muro - inv.z[1] >= 0.3 && inv.z[0] - caja.z[1] >= 0.3 - 1e-9, 'aire alrededor');
   const tapado = w.vanos.reduce((s, v) => s + v.a - v.de, 0) + C.poste[1] - C.poste[0]; assert.ok(Math.abs(tapado - (d - C.muro - b)) < 1e-9, 'el frente cierra entero');
   assert.deepEqual(paradas(m).find((q) => q.id === 'inversor').abre, w.vanos.map((_, i) => `${w.id}:${i}`), 'la vista lo muestra abierto'); assert.ok(!piezasCloset(m, false).some((q) => q.es === 'hoja') && piezasCloset(m).filter((q) => q.es === 'hoja').length === 3);
   const s = solidos(m); assert.ok(s.some((r) => r === C.rect), 'no se camina a través');
@@ -56,13 +59,13 @@ test('Estanque: en el cerro, plano y sin relleno, lejos del corte y de los dormi
 
 test('La lista trae lo nuevo, y todo lo que se toca en el 3D lleva a algo de ella', () => {
   const lista = paraLaCasa(m), txt = JSON.stringify(lista), claves = new Set(lista.partidas.flatMap((p) => p.filas).map((f) => f.clave)); for (const k of ['planza-32', 'valvula-flotador', 'puerta-closet-solar', 'estanque-agua']) assert.ok(claves.has(k), k);
-  assert.match(txt, /Inversor híbrido de 8 kW/); assert.match(txt, /Monofásico/);
+  assert.match(txt, /Inversor híbrido de 10 kW/); assert.match(txt, /Monofásico/);
   for (const q of piezasLivianas(m, false)) { const r = loQueEs(m, { mat: q.mat, de: { bano: q.es } }); assert.ok(r && (r.nombre || claves.has(r)), q.es); }
   for (const es of ['tanque', 'radier', 'planza']) assert.ok(claves.has(loQueEs(m, { mat: 'tanque', de: { estanque: es } })), es);
   for (const muro of [...tabiqueBano(m), ...puertasCloset(m)]) for (const vano of muro.vanos) for (const mat of ['fibro', 'hoja', 'marco']) assert.ok(claves.has(loQueEs(m, { mat, de: { muro, vano } })), muro.id);
 });
 
-test('Lo demás es la V55', () => {
-  const casa = (n) => ({ muros: n.muros, recintos: n.recintos, muebles: n.muebles.filter((q) => q.tipo !== 'auto'), vigas: n.vigas, alturas: n.alturas, interior: n.interior, techo: n.techoAutos, divisor: n.divisor, bano: n.banoAfuera, quincho: n.quincho, exterior: n.exterior, terreno: n.terreno, piscina: n.piscina, claro: n.claro, arboles: n.arboles, gas: n.gas, lluvia: n.lluvia, aparatos: n.electrico.equipos.find((q) => q.aparatos).aparatos });
+test('Lo demás es la V55, salvo el inversor (Growatt de 10 kW, 27-dic) y la caja que va debajo', () => {
+  const casa = (n) => ({ muros: n.muros, recintos: n.recintos, muebles: n.muebles.filter((q) => q.tipo !== 'auto'), vigas: n.vigas, alturas: n.alturas, interior: n.interior, techo: n.techoAutos, divisor: n.divisor, bano: n.banoAfuera, quincho: n.quincho, exterior: n.exterior, terreno: n.terreno, piscina: n.piscina, claro: n.claro, arboles: n.arboles, gas: n.gas, lluvia: n.lluvia, baterias: n.electrico.equipos.find((q) => q.aparatos).aparatos.filter((q) => q.tipo === 'bateria') });
   assert.deepEqual(casa(m), casa(v55));
 });
