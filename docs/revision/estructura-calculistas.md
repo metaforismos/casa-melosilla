@@ -6,7 +6,7 @@
 1. **Con su propio peso, sí.** Ninguna viga ni pilar de la casa pasa de 60 % de lo que resiste, siempre que la unión de marco y pilar quede rígida.
 2. **Con un sismo a lo largo de la casa, no cumple la norma.** En ese sentido hay solo dos cruces, las dos atrás, y nada une el frente con ellas.
 3. **Se arregla sin mover ventanas, puertas ni muros:** cruces sobre el cielo y dentro de muros ciegos.
-4. **Los arreglos suman cerca de $4 M** (± 30 %) sobre los $215,5 M de la obra. No incluyen el cerro.
+4. **Los arreglos suman cerca de $4 M** (± 30 %) sobre los $214,6 M de la obra. No incluyen el cerro.
 5. **El cerro es lo que más plata puede mover:** de $0 a $20 M solo detrás de la casa, según lo que se mida.
 
 ## Qué hay que cambiar
