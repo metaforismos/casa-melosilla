@@ -2,6 +2,7 @@
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
 import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, altoTecho } from '../../publico/geometria.js';
+import { aceroAfuera } from '../../publico/estructura.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -120,7 +121,7 @@ export function lista(m) {
   if (E) {
     const id = { '200x100x4': 'tubo-200x100x4', '150x50x3': 'tubo-150x50x3', '100x100x4': 'tubo-100x100x4', '75x75x4': 'poste-viga', '150x100x5': 'tubo-150x100x5', '100x50x3': 'tubo-100x50x3', 'IPE 240': 'ipe-240' };
     const que = { '200x100x4': ['Marcos de 200 × 100 × 4 mm', 'Van sobre los muros, del cerro al frente, y sostienen las vigas de techo'], '150x50x3': ['Vigas de techo de 150 × 50 × 3 mm', `${m.estructura.costaneras.y.length} a lo largo de la casa`], '100x100x4': ['Pilares de 100 × 100 × 4 mm', 'En los muros de afuera'], '75x75x4': ['Pilares de 75 × 75 × 4 mm', 'En los tabiques, que miden 12 cm'], '150x100x5': ['Pilares de 150 × 100 × 5 mm', 'En el frente'], '100x50x3': ['Amarres de 100 × 50 × 3 mm', 'Unen los pilares a los lados del pasillo'], 'IPE 240': ['Viga principal y viga maestra, IPE 240', 'La principal cruza el living comedor del cerro al frente, en dos tramos; la maestra la recibe a la entrada de la cocina'] };
-    abre('acero', 'casa', 'Estructura de acero', { incluye: `${Math.round(E.kg / 10) * 10} kilos: ${m.estructura.pilares.length} pilares y todas las vigas, escondidos en los muros y sobre los cielos.`, pie: 'Las medidas son las que propuso quien construye, llevadas a esta planta. Los pilares van en el plano del panel, con lana por fuera, para no engrosar los muros. Las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' });
+    abre('acero', 'casa', 'Estructura de acero', { incluye: `${Math.round(E.kg / 10) * 10} kilos: ${m.estructura.pilares.length} pilares y todas las vigas, escondidos en los muros y sobre los cielos. Falta la mano de obra de fabricar y montar.`, pie: 'Las medidas son las que propuso quien construye, llevadas a esta planta. Los pilares van en el plano del panel, con lana por fuera, para no engrosar los muros. Las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' });
     for (const [k, l] of Object.entries(E.metros).sort((a, b) => b[1] - a[1])) r(id[k], ...que[k], l, k === 'IPE 240' ? 0 : 8, PLANO);
     r('cruz-16', 'Cruces de fierro de 16 mm', `${m.estructura.cruces.length} paños de muro sin ventanas, contra el sismo`, E.cruces, 8, CALC);
     r('placas-acero', 'Placas y uniones', 'Bases de los pilares y uniones entre vigas', E.placas, 0, EST);
@@ -435,9 +436,7 @@ export function lista(m) {
   }
 
   const T = k.techoF, atras = T.caida === 'y', tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos, [tl, tf] = [T.rect[2] - T.rect[0], T.rect[3] - T.rect[1]];
-  // Hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo en vez de tres de 6 m. Pilar tubular de 120 × 120 × 4 mm y vigas de lo que diga `borde` (120 × 160 desde la V55, que salva 7 m sobre los autos), comparado con el techo bajo de la V52 (pilares de 2,44 y 2,14 m).
-  const tubular = ([ancho, alto]) => (2 * (ancho + alto) * 1000 - 16) * 4 * 0.00785; // kg por metro, pared de 4 mm
-  const extra = atras ? T.pilares.reduce((s, [, , x, y]) => s + altoAutos(T, x, y) - T.espesor - (x < 27 ? 2.44 : 2.14), 0) * 14.6 + 2 * tl * tubular(T.borde) - 3 * tf * tubular([0.12, 0.14]) : 0;
+  const { extra } = aceroAfuera(T); // hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
   r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
   if (extra) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);

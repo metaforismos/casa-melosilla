@@ -1,3 +1,4 @@
+import { GRUPOS, suParte } from './estructura.js';
 import { area, fmt, guias } from './geometria.js';
 import { planta, estructura, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
 import { circuitos, demanda } from './electrico.js';
@@ -179,9 +180,11 @@ function opciones() {
     const parada = (c) => boton(c.nombre, c.id === escena.mirada, () => { cerrarHoja(); pararEn(c.id); }), util = [boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); })];
     if (m.interior) util.unshift(boton(chico.matches ? 'Luz' : 'Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)));
     if (hayMateriales()) util.unshift(boton(chico.matches ? 'Materiales' : 'Tocar materiales', escena.tocando, () => tocarMateriales(!escena.tocando)));
+    if (m.estructura && hayMateriales()) util.push(boton('Estructura', escena.estructura, () => verEstructura(!escena.estructura)));
+    if (escena.estructura) util.splice(0, util.length - 1); // ahí no hay techo que sacar ni luz que cambiar, y tocar ya muestra el costo
     const adentro = ({ de: [x, y, z] }) => z < 3 && m.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d), l = escena.miradas;
     o.replaceChildren(crear('h2', '', 'Adentro'), ...l.filter(adentro).map(parada), crear('h2', '', 'Afuera'), ...l.filter((c) => !adentro(c)).map(parada)); $('utiles').replaceChildren(...util);
-    $('luz').hidden = !m.interior || !luz.puesta;
+    $('luz').hidden = !m.interior || !luz.puesta; $('mapa').toggleAttribute('hidden', escena.estructura); ayuda();
     recorrido();
   } else if (est.vista === 'electrico') {
     o.replaceChildren(...CAPAS.map(([id, t]) => boton(t, !est.circuito && est.capa === id, () => { cerrarHoja(); est.capa = id; est.circuito = null; decirPunto(); dibujar(); })));
@@ -197,13 +200,14 @@ const PLANOS = [{ id: 'casa', nombre: 'Casa' }, { id: 'fundacion', nombre: 'Fund
 const CAPAS = [['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']];
 /* En el teléfono una sola barra dice qué se ve: «‹ Comedor ›». El nombre abre la lista y las flechas pasan al vecino. */
 function selector() {
+  if (est.vista === '3d' && escena?.estructura) { $('recorrido').hidden = false; $('lugar').textContent = 'Estructura'; $('antes').hidden = $('despues').hidden = true; return; }
   const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes, planta: m.estructura && PLANOS }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'planta' ? x.id === est.plano : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
   const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else if (est.vista === 'planta') est.plano = x.id; else est.corte = { ...x }; dibujar(true); } };
   $('recorrido').hidden = !l && est.vista !== 'electrico';
   $('lugar').textContent = est.vista === 'electrico' ? (est.circuito ? `Circuito ${est.circuito}` : CAPAS.find(([id]) => id === est.capa)[1]) : l?.[i]?.nombre ?? 'Otro corte';
   for (const [id, k, t, dice] of [['antes', -1, '‹', 'Anterior'], ['despues', 1, '›', 'Siguiente']]) { const b = $(id); b.hidden = !l; b.style.visibility = ''; b.textContent = t; b.setAttribute('aria-label', dice); if (l) b.onclick = () => va(l[(Math.max(0, i) + k + l.length) % l.length]); }
 }
-$('lugar').onclick = () => (hoja() === 'opciones' ? cerrarHoja() : abrirHoja('opciones'));
+$('lugar').onclick = () => (est.vista === '3d' && escena?.estructura ? verPiezas({ grupo: null }) : hoja() === 'opciones' ? cerrarHoja() : abrirHoja('opciones'));
 /* Hojas del teléfono: suben desde abajo y se cierran tocando afuera o con «atrás». En el computador solo la lista de lugares usa esto: se abre sobre la barra. */
 const hoja = () => document.body.dataset.hoja;
 function abrirHoja(h) { if (!hoja() && chico.matches) history.pushState({ hoja: 1 }, ''); document.body.dataset.hoja = h; $('velo').hidden = h === 'ficha'; $('lugar').setAttribute('aria-expanded', h === 'opciones'); const b = h === 'opciones' && $('opciones').querySelector('[aria-pressed=true]'); if (b) { b.scrollIntoView({ block: 'nearest' }); if (!chico.matches) b.focus(); } }
@@ -229,6 +233,10 @@ addEventListener('popstate', () => {
 function recorrido() {
   if (chico.matches) return; // ahí manda `selector`
   for (const id of ['antes', 'despues']) { $(id).hidden = false; $(id).removeAttribute('aria-label'); } $('antes').textContent = 'Anterior';
+  if (escena.estructura) {
+    $('lugar').textContent = 'Estructura'; $('recorrido').querySelector('p').textContent = `Lo que sostiene la casa, sin muros ni techo. En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
+    $('antes').style.visibility = 'hidden'; $('despues').textContent = 'Volver a la casa'; $('despues').title = ''; $('despues').onclick = () => verEstructura(false); return;
+  }
   const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
   $('lugar').textContent = l[i].nombre; $('recorrido').querySelector('p').textContent = l[i].texto;
   $('antes').style.visibility = i ? '' : 'hidden';
@@ -287,7 +295,8 @@ function ubicar({ x, y, giro, aire }) {
 $('mapa').addEventListener('click', (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('mapa').getScreenCTM().inverse()); escena.irA([p.x, p.y], { deUna: true }); });
 $('centrar').onclick = () => pararEn(escena.mirada);
 const tactil = matchMedia('(pointer: coarse)').matches;
-$('gesto').textContent = tactil ? 'Arrastra para mirar. Toca el piso para caminar.' : 'Mira alrededor con dos dedos. Haz clic donde quieras ir, o usa las flechas del teclado.';
+const ayuda = () => { $('gesto').textContent = escena?.estructura ? 'Gira con dos dedos y sepáralos para acercarte. Haz clic en una pieza para ver su costo.' : tactil ? 'Arrastra para mirar. Toca el piso para caminar.' : 'Mira alrededor con dos dedos. Haz clic donde quieras ir, o usa las flechas del teclado.'; };
+ayuda();
 /* En el computador la ayuda sale sola hasta que alguien camina por primera vez; después, con «?». */
 const YA = 'sabe-moverse', yaSabe = () => { try { return !!localStorage.getItem(YA); } catch { return false; } };
 $('gesto').hidden = !tactil && yaSabe();
@@ -418,6 +427,7 @@ function tocarMateriales(si) { escena.tocarMateriales(si); quitarFicha(); $('ges
 function seToco(q, suyo, lleva) {
   avisar(null);
   if (!q) return quitarFicha();
+  if (q.pieza) return verPiezas(q);
   if (typeof q === 'string' && fichas.has(q)) return verFicha(q, null, suyo, lleva);
   if (q.partida) return verPartida(q.partida);
   verFicha(null, q.nombre ?? 'Esto');
@@ -426,9 +436,31 @@ function seToco(q, suyo, lleva) {
 function verFicha(clave, nombre, suyo, lleva) { mostrarFicha({ clave, nombre, suyo, lleva }); }
 const verPartida = (partida) => mostrarFicha({ partida });
 function mostrarFicha(que) { abierta = que; prueba = null; $('ficha').hidden = false; $('ficha').scrollTop = 0; if (chico.matches) abrirHoja('ficha'); pintarFichaMaterial(); }
+/* ---------- La estructura sola (V57) ----------
+   Se toca una pieza y se ve cuánto cuesta ella; de ahí se pasa a su grupo y de su grupo al total. `que` es `{ pieza }` o `{ grupo }`, y `grupo: null` es toda la estructura. */
+function verEstructura(si) {
+  if (si && luz.puesta) ponerLuz(false);
+  est.anduvo = false; quitarFicha(); $('gesto').hidden = $('centrar').hidden = true; escena.verEstructura(si); opciones(); avisar(null);
+  if (si) { if (chico.matches) avisar('Toca una pieza para ver su costo'); else verPiezas({ grupo: null }); }
+}
+const parte = (clave, q) => { const f = fichas.get(clave); return suParte(f, hoyVa(f).o, q); }, valer = (l) => l.reduce((s, p) => s + p.lleva.reduce((a, [k, q]) => a + parte(k, q), 0), 0);
+function verPiezas(que) { mostrarFicha({ hueso: que }); escena.marcarPiezas(que.pieza ? [que.pieza] : que.grupo ? escena.piezas.filter((p) => p.grupo === que.grupo) : []); }
+function pintarHueso({ pieza, grupo }) {
+  const l = escena.piezas, g = GRUPOS.find((x) => x.id === (pieza?.grupo ?? grupo)), del = (id) => l.filter((p) => p.grupo === id), arriba = (t, v, que) => renglones('Es parte de', [[t, v, () => verPiezas(que)]]);
+  if (!g) {
+    const r = renglones('Lleva', GRUPOS.map((x) => [x.nombre, valer(del(x.id)), () => verPiezas({ grupo: x.id })]));
+    r.querySelectorAll('button > span').forEach((s, i) => { const c = crear('i', 'color'); c.style.background = GRUPOS[i].color; s.prepend(c); s.className = 'con-color'; });
+    return [crear('h2', '', 'Toda la estructura'), crear('p', 'precio', pesos(valer(l))), crear('p', 'cuanto', 'Solo materiales: falta la mano de obra. Las medidas las confirma el calculista.'), r];
+  }
+  const lleva = new Map(); for (const p of pieza ? [pieza] : del(g.id)) for (const [k, q] of p.lleva) lleva.set(k, (lleva.get(k) ?? 0) + q);
+  const trae = renglones('Lleva', [...lleva].map(([k, q]) => { const { o } = hoyVa(fichas.get(k)), u = o.unidad === 'un' ? (/galón/.test(o.formato) ? 'galones' : 'unidades') : { kg: 'kilos' }[o.unidad] ?? UNIDAD[o.unidad] ?? o.unidad; return [`${fichas.get(k).que}, ${(q < 100 ? cifra2 : cifra)(q)} ${u}`, parte(k, q), () => verFicha(k)]; })), n = del(g.id).length;
+  if (pieza) return [crear('h2', '', pieza.nombre), crear('p', 'producto', pieza.medida), crear('p', 'precio', pesos(valer([pieza]))), crear('p', 'cuanto', g.dice), trae, ...(n > 1 ? [arriba(g.id === 'afuera' ? g.nombre : `${g.nombre}: ${n}`, valer(del(g.id)), { grupo: g.id })] : [arriba('Toda la estructura', valer(l), { grupo: null })])];
+  return [crear('h2', '', g.nombre), crear('p', 'precio', pesos(valer(del(g.id)))), crear('p', 'cuanto', `${n > 1 && g.id !== 'afuera' ? `Son ${n}. ` : ''}${g.dice}`), trae, arriba('Toda la estructura', valer(l), { grupo: null })];
+}
 function quitarFicha() { if (!abierta) return; abierta = null; $('ficha').hidden = true; escena?.desmarcar(); if (hoja() === 'ficha') cerrarHoja(); }
 function pintarFichaMaterial() {
   const c = $('ficha'), no = crear('button', 'cerrar', '×'); no.type = 'button'; no.setAttribute('aria-label', 'Cerrar'); no.onclick = quitarFicha;
+  if (abierta.hueso) return c.replaceChildren(no, ...pintarHueso(abierta.hueso));
   if (abierta.partida) { // un conjunto: su total y cada cosa que lleva
     const p = mats.partidas.find((x) => x.nombre === abierta.partida);
     return c.replaceChildren(no, crear('h2', '', p.nombre), crear('p', 'precio', pesos(sumar(p.filas))), crear('p', 'cuanto', p.incluye), renglones('Lleva', p.filas.map((f) => [f.que, hoyVa(f).o.total, () => verFicha(f.clave)])));

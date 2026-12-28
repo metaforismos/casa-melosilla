@@ -5,6 +5,7 @@ import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
 import { loQueEs, loQueLleva, loSuyo } from './materiales.js';
+import { GRUPOS, piezasEstructura } from './estructura.js';
 import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, ruta, esRueda } from './paseo.js';
 
@@ -152,6 +153,9 @@ const MIRADAS = [
   { id: 'aire', nombre: 'Desde el aire', de: [27, 27, 18], a: [14, 4.8, 0], fov: 40, ancho: 66, texto: 'La casa completa. Toca un lugar para bajar hasta ahí, o «Sin techo» para ver los espacios por dentro.' },
 ];
 
+/** Desde dónde se mira la estructura sola: de frente y no tan alto, para que se vea también lo que va enterrado. */
+const ESQUELETO = { de: [36.4, 36, 16.6], a: [20.9, 2.4, 0], fov: 36, ancho: 63 }, ESQUELETO_PARADO = { de: [49, 25.4, 21.4], a: [18, 4.2, 0], fov: 50, ancho: 36 }; // en un teléfono parado, a lo largo
+
 /** Paradas de una versión: `miradas` del modelo cambia las que ya existen, saca una (`quita`) o suma otras; `tras` dice detrás de cuál van. */
 export function paradas(m) {
   const l = MIRADAS.map((q) => ({ ...q, ...m?.miradas?.find((x) => x.id === q.id) })).filter((q) => !q.quita);
@@ -208,6 +212,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   let casa = null, techo = null, modelo = null, lista = MIRADAS, mirada = 'llegada', conTecho = true;
   let dia = null; // la luz de un momento, si está puesta
   let zocalos = [], fijos = [], hojas = [], armarios = []; // lo que frena el paso, las hojas de puerta que se abren al acercarse y los módulos de clóset que se abren al tocarlos
+  let huesos = null, solo = false, pintadas = []; // la estructura sola (V57), si es lo que se ve, y las piezas que están marcadas
   let amplio = 0; // lente para mirar de cerca un clóset abierto
 
   /* ---------- Moverse ----------
@@ -325,8 +330,9 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   let tocando = false;
   const marca = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 48), new THREE.MeshBasicMaterial({ color: '#ad4a29', side: THREE.DoubleSide, depthTest: false }));
   marca.visible = false; marca.material.toneMapped = false; capa.add(marca);
-  const desmarcar = () => { if (marca.visible) { marca.visible = false; luz.repasar(); } };
+  const desmarcar = () => { if (pintadas.length) marcarPiezas([]); if (marca.visible) { marca.visible = false; luz.repasar(); } };
   function tocar(ev) {
+    if (solo) { const t = golpeHueso(ev); return alTocar(t ? { pieza: huesos.piezas[t.object.userData.pieza] } : null); }
     const t = casa && golpe(ev); if (!t) return alTocar(null);
     let o = t.object, hondo = 0, arriba = false; const mat = NOMBRE.get(o.userData.suyo ?? o.material) ?? (o.userData.espejo ? 'espejo' : '');
     while (o && !o.userData.de && o !== casa) { o = o.parent; hondo++; if (o === techo) arriba = true; }
@@ -340,6 +346,14 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     const { left, top, width, height } = r.domElement.getBoundingClientRect();
     rayo.setFromCamera(new THREE.Vector2(((ev.clientX - left) / width) * 2 - 1, 1 - ((ev.clientY - top) / height) * 2), camara);
     return rayo.intersectObjects(casa.children.filter((o) => o.visible && (conTecho || o !== techo)), true)[0];
+  }
+  /** En la estructura se toca lo que se ve. A un fierro delgado se le puede errar por unos puntos, y el radier deja tocar lo que se ve debajo. */
+  function golpeHueso(ev) {
+    const l = [...huesos.children, ...techo.children].filter((o) => o.userData.pieza !== undefined), { left, top, width, height } = r.domElement.getBoundingClientRect(), k = ev.pointerType === 'touch' ? 11 : 5;
+    const es = (...g) => (t) => g.includes(huesos.piezas[t.object.userData.pieza].grupo), hormigon = es('radier', 'fundacion', 'zapata'), en = (dx, dy) => { rayo.setFromCamera(new THREE.Vector2(((ev.clientX + dx - left) / width) * 2 - 1, 1 - ((ev.clientY + dy - top) / height) * 2), camara); return rayo.intersectObjects(l, false); };
+    const justo = en(0, 0); if (justo[0] && !es('radier')(justo[0])) return justo[0];
+    let cerca = null; for (const c of [k / 2, k]) for (let i = 0; i < 8; i++) { const [t] = en(c * Math.cos(i * 0.7854), c * Math.sin(i * 0.7854)); if (t && !hormigon(t)) return t; cerca ??= t; }
+    return justo.find((t) => !es('radier')(t)) ?? justo[0] ?? cerca;
   }
   function apuntar(ev) {
     const t = casa && golpe(ev);
@@ -358,7 +372,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   lienzo.addEventListener('pointermove', (ev) => {
     const a = dedos.get(ev.pointerId);
     if (!a) { // sin apretar: el aro muestra dónde se va a llegar
-      if (ev.pointerType !== 'mouse' || viaje || tocando) return;
+      if (ev.pointerType !== 'mouse' || viaje || tocando || solo) return;
       if (!encima) requestAnimationFrame(() => {
         if (!encima) return;
         const q = apuntar(encima), antesVisible = aro.visible; encima = null;
@@ -378,11 +392,11 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       separa = s; arrastre = 99;
     }
   });
-  for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (ev) => { dedos.delete(ev.pointerId); separa = 0; lienzo.style.cursor = tocando ? 'pointer' : 'grab'; });
+  for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (ev) => { dedos.delete(ev.pointerId); separa = 0; lienzo.style.cursor = tocando || solo ? 'pointer' : 'grab'; });
   lienzo.addEventListener('pointerleave', sinAro);
   lienzo.addEventListener('click', (ev) => {
     if (arrastre > (ev.pointerType === 'touch' ? 12 : 5) || ev.detail > 1) return;
-    if (tocando) return tocar(ev);
+    if (tocando || solo) return tocar(ev);
     const q = apuntar(ev);
     if (q) { sinAro(); if (q.modulo) tocarArmario(q.modulo); else irA(q.en, q); }
   });
@@ -695,6 +709,44 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     x.position.set((a + c) / 2, (z0 + z1) / 2, (b + d) / 2); return x;
   }
 
+  /* ---------- La estructura sola (V57) ----------
+     Lo que sostiene la casa, sin muros, techo ni bosque, con el suelo transparente. Se arma la primera vez que se pide. */
+  const HUESO = Object.fromEntries(GRUPOS.map(({ id, color }) => [id, mate(color, id === 'radier' ? { transparent: true, opacity: 0.62, depthWrite: false } : { roughness: 0.75 })])), CIELO = escena.background;
+  const TIERRA = mate('#a98f63', { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), MARCADA = mate('#ffc21a', { roughness: 0.6 }), MARCADA_CLARA = mate('#ffc21a', { transparent: true, opacity: 0.6, depthWrite: false });
+  function armarHuesos(m) {
+    const g = new THREE.Group(); g.piezas = piezasEstructura(m);
+    g.piezas.forEach((q, i) => {
+      const mat = HUESO[q.grupo], pon = (x) => { x.userData.pieza = i; g.add(x); };
+      for (const { r: [a, b, c, d], z0, z1 } of q.cajas ?? []) pon(caja(a, b, z0, c, d, z1, mat, q.grupo !== 'radier'));
+      for (const { r, baja, alto } of q.vigas ?? []) pon(inclinada(r, (y) => altoTecho(m, y) - baja, alto, mat));
+      for (const [p, s] of q.barras ?? []) { // van de 16 mm: aquí más gruesas, o de lejos no se verían
+        const a = new THREE.Vector3(p[0], p[2], p[1]), b = new THREE.Vector3(s[0], s[2], s[1]), x = malla(new THREE.CylinderGeometry(0.022, 0.022, a.distanceTo(b), 8), mat);
+        x.position.lerpVectors(a, b, 0.5); x.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize()); pon(x);
+      }
+      if (q.fuera) for (const o of techo.children) if (o.userData.hueso) o.userData.pieza = i;
+    });
+    const [x0, y0, x1, y1] = [-2, -0.9, 32, 11.5], p = new THREE.PlaneGeometry(1, 1, 68, 25), v = p.attributes.position;
+    for (let i = 0; i < v.count; i++) { const x = x0 + (v.getX(i) + 0.5) * (x1 - x0), y = y0 + (0.5 - v.getY(i)) * (y1 - y0); v.setXYZ(i, x, altoTerreno(m, y, x) - m.alturas.losa, y); }
+    p.computeVertexNormals(); g.add(malla(p, TIERRA, false)); return g;
+  }
+  function marcarPiezas(l) {
+    for (const [o, mat] of pintadas) o.material = mat; pintadas = [];
+    const van = new Set(l.map((q) => huesos.piezas.indexOf(q)));
+    if (solo && van.size) for (const o of [...huesos.children, ...techo.children]) if (van.has(o.userData.pieza)) { pintadas.push([o, o.material]); o.material = o.material === HUESO.radier ? MARCADA_CLARA : MARCADA; }
+    pintar();
+  }
+  /** Deja a la vista solo la estructura, o devuelve la casa completa. No mueve la cámara. */
+  function soloHuesos(v) {
+    if (v && !huesos) casa.add(huesos = armarHuesos(modelo));
+    if (pintadas.length) marcarPiezas([]);
+    solo = v; for (const o of casa.children) o.visible = v ? o === huesos || o === techo : o !== huesos;
+    for (const o of techo.children) { o.visible = !v || !!o.userData.hueso; if (o.userData.hueso) o.material = v ? HUESO.afuera : M.marco; }
+    if (!v) verTecho();
+    escena.background = v ? new THREE.Color('#e6edea').multiplyScalar(1.9) : CIELO; sinAro(); desmarcar(); lienzo.style.cursor = v || tocando ? 'pointer' : 'grab'; luz.cambio();
+  }
+  function verEstructura(v) { if (v === solo || (v && !modelo.estructura)) return; if (!v) return ir(mirada); soloHuesos(true); pararse(esqueleto()); }
+  const esqueleto = () => (camara.aspect < 0.8 ? ESQUELETO_PARADO : ESQUELETO);
+
   /* ---------- Luz de un momento ----------
      El sol va donde está a esa hora y `dia-obrero.js` calcula cuánta luz llega a cada pieza, según qué puertas estén abiertas. De noche se prende la luz de la pieza. */
   const K = 1 / 20000, INVISIBLE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // K: de lux a la escala del 3D
@@ -702,6 +754,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   const vista = (lux) => 200 * (lux / 200) ** 0.8; // cómo se ve una luz al lado de otra: diez veces menos lux no se ve diez veces más oscuro
   /** Sin techo, con la luz del momento, el techo no se ve pero sigue dando sombra: así las piezas muestran la luz que de verdad tienen. */
   function verTecho() {
+    if (solo) return; // la luz del momento se apaga un instante después: el techo se repone al volver a la casa
     const oculto = !conTecho && !!dia; techo.visible = conTecho || oculto;
     techo.traverse((o) => { if (!o.isMesh) return; o.userData.suyo ??= o.material; o.material = oculto ? INVISIBLE : o.userData.suyo; });
   }
@@ -759,7 +812,8 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
 
   function cargar(m) {
     if (casa) { escena.remove(casa); casa.traverse((o) => { o.userData.soltar?.(); if (!sitio.compartidas.has(o.geometry)) o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
-    modelo = m; casa = new THREE.Group(); techo = new THREE.Group();
+    const era = solo; if (era) soloHuesos(false);
+    modelo = m; casa = new THREE.Group(); techo = new THREE.Group(); huesos = null; pintadas = [];
     fijos = solidos(m); hojas = []; armarios = []; luz.cambio();
     const { losa, cielo } = m.alturas, de = (que, f) => { const n = casa.children.length; f(); for (const o of casa.children.slice(n)) o.userData.de = que; }; // cada pieza sabe de qué parte del modelo salió
     let campo = new THREE.CircleGeometry(170, 64);
@@ -837,6 +891,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     for (const w of [...tabiqueBano(m), ...puertasCloset(m)]) w.vanos.forEach((v, n) => de({ muro: w, vano: v }, () => vano(casa, w, v, n)));
     for (const t of techos(m)) techo.add(losaTecho(m, t.rect));
     for (const q of m.lucarnas ?? []) { const l = lucarna(m, q); l.userData.de = { lucarna: true }; techo.add(l); }
+    const sinAfuera = techo.children.length;
     for (const t of techosCostado(m)) {
       const { rect: [a, b, c, d], espesor: g, pilares } = t, H = (s) => altoAutos(t, s, s), enY = t.caida === 'y';
       // Si cae en x se dibuja de frente y se estira en y; si cae hacia el cerro, como el de la casa.
@@ -869,6 +924,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       if (t.placa) plano(...t.placa, -0.012, 0.012, M.cubierta); // paño de plancha por donde pasa el ducto
       for (const p of paneles(t)) plano(...p, -t.paneles.sobre - t.paneles.espesor, t.paneles.espesor, M.panel);
     }
+    for (const o of techo.children.slice(sinAfuera)) if (o.material === M.marco) o.userData.hueso = true; // el fierro del techo de afuera, para ver la estructura sola
     if (m.techoPatio) {
       const t = m.techoPatio, { rect: [a, b, c, d], perfil: [pa, pg], borde: [ba, bg], pilares } = t, H = (y) => altoPatio(t, y), v = 0.02;
       techo.add(inclinada(t.rect, H, v, M.vidrio, false), caja(a, d - ba, H(d) - bg, c, d, H(d) - v, M.marco));
@@ -900,11 +956,13 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
     // Si la parada actual no existe en esta versión o se mira desde otro lugar, la cámara se acomoda.
     const donde = () => JSON.stringify(lista.find((c) => c.id === mirada) ?? null), antes = donde();
     lista = paradas(m);
-    if (donde() === 'null') ir('llegada'); else if (donde() !== antes) ir(mirada); else pintar();
+    if (donde() === 'null') ir('llegada'); else if (era || donde() !== antes) ir(mirada); else pintar();
   }
   function ir(id) {
-    const q = lista.find((c) => c.id === id);
-    mirada = id;
+    if (solo) soloHuesos(false);
+    mirada = id; pararse(lista.find((c) => c.id === id));
+  }
+  function pararse(q) {
     const d = q.a.map((v, i) => v - q.de[i]), largo = Math.hypot(...d);
     // Las paradas desde lo alto giran alrededor de la casa; las demás son a pie.
     Object.assign(e, { aire: q.de[2] > 3, x: q.de[0], y: q.de[1], z: q.de[2], giro: Math.atan2(d[1], d[0]), inclina: Math.asin(d[2] / largo), centro: q.a, lejos: largo });
@@ -913,7 +971,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
   /** En pantallas angostas se abre el lente para que las vistas de afuera muestren la casa entera. */
   function encuadre() {
-    const q = lista.find((c) => c.id === mirada);
+    const q = solo ? esqueleto() : lista.find((c) => c.id === mirada);
     e.fov = caminado ? lente(e.x, e.y) : abrirLente(tope(q.fov), q.ancho);
     camara.fov = e.fov; camara.updateProjectionMatrix();
   }
@@ -924,5 +982,5 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
   }
   new ResizeObserver(medir).observe(el);
   ir('llegada');
-  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
+  return { get miradas() { return lista; }, get mirada() { return mirada; }, get techo() { return conTecho; }, get modelo() { return modelo; }, get tocando() { return tocando; }, get estructura() { return solo; }, get piezas() { return huesos?.piezas ?? []; }, verEstructura, marcarPiezas, tocarMateriales(v) { tocando = v; sinAro(); desmarcar(); lienzo.style.cursor = v ? 'pointer' : 'grab'; }, desmarcar, cargar, ir, irA, medir, ponerTecho(v) { conTecho = v; if (techo) verTecho(); luz.cambio(); pintar(); }, get nitida() { return luz.fin && !dia?.espera; }, luzDelDia, get luzAqui() { return dia?.hecha ? informe() : null; } };
 }

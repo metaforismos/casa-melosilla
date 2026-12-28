@@ -188,7 +188,7 @@ svg * { vector-effect: non-scaling-stroke; }
 #ficha label { display: grid; grid-template-columns: 20px 1fr auto; gap: 0 8px; align-items: start; padding: 7px 0; line-height: 1.35; cursor: pointer; } #ficha input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--tinta); } #ficha label b { font-weight: 500; }
 #ficha .pie { position: sticky; bottom: -16px; padding: 8px 0 16px; margin-bottom: -16px; background: var(--fondo); display: flex; align-items: center; gap: 14px; margin-top: 12px; } #ficha .pie strong { font-weight: 620; } #ficha .pie button { min-height: 44px; border-radius: 8px; color: var(--suave); } #ficha .pie .principal { flex: 1; background: var(--tinta); color: #fff; font-weight: 620; }
 #ficha .lleva { margin-top: 10px; } #ficha .lleva h3 { margin: 0; padding: 8px 0 4px; font-size: inherit; font-weight: 620; border-top: 1px solid var(--linea); }
-#ficha .lleva button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 5px 0; text-align: left; line-height: 1.35; border-bottom: 1px solid var(--linea); } #ficha .lleva button:hover { background: var(--velo); } #ficha .lleva b { font-weight: 500; white-space: nowrap; }
+#ficha .lleva button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 5px 0; text-align: left; line-height: 1.35; border-bottom: 1px solid var(--linea); } #ficha .lleva button:hover { background: var(--velo); } #ficha .lleva b { font-weight: 500; white-space: nowrap; } #ficha .con-color { display: flex; gap: 8px; } #ficha .color { flex: none; width: 12px; height: 12px; margin-top: .3em; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(21 55 49 / .25); }
 #lista { position: absolute; inset: 0; overflow-y: auto; padding: 14px 24px 32px; background: var(--fondo); } #lista > * { max-width: 680px; }
 @media (min-width: 901px) { #dibujo:has(#ficha:not([hidden])) #lista { padding-right: 352px; } }
 #lista .total { margin: 0 0 6px; } #lista .total strong { font-size: 24px; font-weight: 640; }
@@ -210,7 +210,7 @@ svg * { vector-effect: non-scaling-stroke; }
   #recorrido { gap: 6px; min-height: 0; padding: 4px 8px; } #recorrido :is(#lugar, #antes, #despues):hover { background: none; } #recorrido p, #recorrido #centrar, #mapa, #circuitos, #barra :is(.sep, #menos, #mas), #luz .supone { display: none; }
   #recorrido :is(#antes, #despues) { flex: none; width: 56px; min-height: 48px; padding: 0; background: none; color: var(--texto); font-size: 28px; line-height: 1; font-weight: 400; }
   #recorrido #antes { order: -1; margin: 0; } #recorrido #lugar { flex: 1; min-width: 0; min-height: 48px; margin: 0; padding: 0 16px; font-size: 17px; font-weight: 620; }
-  #utiles { right: auto; left: 10px; top: calc(10px + env(safe-area-inset-top)); } #utiles button { min-height: 44px; }
+  #utiles { right: auto; left: 10px; top: calc(10px + env(safe-area-inset-top)); } #utiles { gap: 6px; } #utiles button { min-height: 44px; padding: 0 9px; font-size: 15px; }
   #lienzo { height: calc(100% - 66px); } #lienzo:not(.media) .menor { display: none; }
   #barra { left: 10px; bottom: 10px; } #barra button { min-height: 46px; } #aviso { left: 10px; bottom: 66px; } #dibujo:has(#tresd:not([hidden])) #aviso { bottom: 14px; } #punto { left: 10px; bottom: 66px; max-width: calc(100% - 20px); } #gesto { bottom: 14px; }
   #guia { flex-basis: 20dvh; padding: 6px 12px; }
