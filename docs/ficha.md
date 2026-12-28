@@ -94,7 +94,7 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 
 ## Circuitos eléctricos
 
-Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. 44 enchufes, 4 conexiones fijas y 19 interruptores. Con las reglas del RIC 03 la casa pide 18,3 kW; lo que va con batería, 2,9 kW.
+Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. 44 enchufes, 4 conexiones fijas, 2 paneles calefactores y 19 interruptores. Con las reglas del RIC 03 la casa pide 18,5 kW; lo que va con batería, 2,9 kW.
 
 | N° | Circuito | Automático | Cable | Diferencial | Carga | Con batería |
 |---|---|---|---|---|---|---|
@@ -115,8 +115,9 @@ Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la
 | 15 | Lavadora | 16 A | 2,5 mm² | 8 | 2,1 kW | – |
 | 16 | Secadora y mesón de la logia | 16 A | 2,5 mm² | 8 | 2,6 kW | – |
 | 17 | Calefont | 16 A | 2,5 mm² | 3 | 0,1 kW | Sí |
-| 18 | Aire acondicionado de los dormitorios | 16 A | 2,5 mm² | 5 | 3,0 kW | – |
+| 18 | Aire acondicionado del dormitorio principal | 16 A | 2,5 mm² | 5 | 1,2 kW | – |
 | 19 | Afuera: luces y enchufes | 16 A | 2,5 mm² | 9 | 1,2 kW | – |
+| 20 | Paneles calefactores de Alicia y el dormitorio 3 | 16 A | 2,5 mm² | 8 | 2,0 kW | – |
 
 ## Lo que está supuesto
 
@@ -204,10 +205,10 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 80. Altura de los puntos: interruptores a 1,10 m y, los que se usan desde la cama, a 0,85 m; enchufes a 0,30 m, sobre los veladores a 0,65 m, sobre escritorios a 0,90 m y sobre los mesones a 1,10 m
 81. Baños: ningún enchufe ni interruptor queda a menos de 60 cm de la tina o la ducha, ni a menos de 30 cm del lavamanos a baja altura. En la norma el vidrio de la ducha no cuenta como separación. El baño de visitas va sin enchufe
 82. Antes de hormigonar el piso hay que dejar los tubos del enchufe de la isla, del que va detrás del sofá, de la terraza y de los autos, el desagüe y el agua del baño exterior y los desagües de los dos baños contiguos y del baño de visitas: después hay que romper
-83. Si se corta la luz siguen andando los circuitos 1 a 5 y el 17: luces de adentro, refrigerador, congelador, estufa a pellet, internet, el computador del estudio, la bomba de agua y el calefont, así que hay agua caliente. No siguen la encimera, el horno, el aire acondicionado ni los demás enchufes
+83. Si se corta la luz siguen andando los circuitos 1 a 5 y el 17: luces de adentro, refrigerador, congelador, estufa a pellet, internet, el computador del estudio, la bomba de agua y el calefont, así que hay agua caliente. No siguen la encimera, el horno, el aire acondicionado, los paneles calefactores ni los demás enchufes
 84. Potencia de los equipos: valores típicos (encimera 7,2 kW, horno 3 kW, lavadora 2,1 kW, secadora 2,4 kW, lavavajillas 2 kW). Mandan las placas de los equipos que se compren
 85. Con todos los circuitos sumados según la norma, la casa pide cerca de 18 kW. En monofásico serían unos 82 A, más de lo que da un empalme común, y la luz de la parcela es monofásica (Andrés, 27-dic). El empalme monofásico más grande da 13 kW, así que hay que bajar el consumo: con encimera a gas y sin bomba de agua quedan 14,3, y el resto sale de no usar todo a la vez. Lo calcula el instalador
-86. Sin lugar todavía en el plano: la bomba de agua (si hace falta), el medidor y las máquinas de afuera del aire acondicionado. Esas máquinas van a 1 m o más de los balones de gas
+86. Sin lugar todavía en el plano: la bomba de agua (si hace falta), el medidor y la máquina de afuera del aire acondicionado. Esa máquina va a 1 m o más de los balones de gas
 87. Gas: dos balones de 45 kg en un gabinete metálico de 0,90 × 0,50 × 1,50 m sobre radier, afuera y detrás de la cocina. Es el único tramo de muro de atrás que deja 1 m libre a las ventanas de los dos lados. El D.S. 66 no los deja adentro de una casa de este tamaño y, para un equipo de hasta dos, pide 1 m a puertas, ventanas, fuego, enchufes y cámaras. Se cambian entrando por el paso de 95 cm entre la casa y el quincho
 88. Gas, por confirmar con el instalador autorizado, que firma la declaración ante la SEC: si cuenta el enchufe del mesón que queda al otro lado del muro, y que la campana de la cocina bote por el techo a 1 m o más de los balones. La cañería va por fuera, baja, desde el gabinete hasta el calefont: unos 5,5 m
 89. Calefont de 13 litros afuera (Andrés), en un gabinete metálico de 45 × 28,5 × 81 cm para intemperie, contra el muro del cerro y justo al otro lado de la logia: el agua entra por el mismo rincón de antes. Queda a 3,2 m de los balones y a 60 cm de la hoja que se abre en la logia. El reglamento no obliga a sacarlo (lo prohíbe en baños y dormitorios), pero afuera pide protegerlo del viento y la lluvia. Con 13 litros bastan dos balones, uno en uso y otro de reserva, incluso a 0 °C; con 16 litros la norma podría pedir cuatro. Alcanza para una ducha y la cocina a la vez

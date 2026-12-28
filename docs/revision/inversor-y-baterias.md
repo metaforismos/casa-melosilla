@@ -36,7 +36,7 @@ Franklin: «2 baterías para los consumos pasivos, una batería para aire ali 2 
 | 16 paneles y 6 de 5 | 97 % | 91 % | 103 h |
 
 3. **Plata:** cuatro baterías más cuestan $3,8 a $4,4 M y ahorran $85 mil al año con 10 paneles, $154 mil con 16. Los 6 paneles cuestan $2 M y ahorran $490 mil al año, si la distribuidora paga lo que sobra ($145 mil si no).
-4. **Los tres aires gastan 6 kWh al día en julio,** 1,7 de ellos entre las 22 y las 6. No hace falta una batería por pieza: todas alimentan un solo sistema.
+4. **Los tres aires gastan 6 kWh al día en julio,** 1,7 de ellos entre las 22 y las 6. No hace falta una batería por pieza: todas alimentan un solo sistema. **Desde el 27-dic Alicia y el dormitorio 3 van con panel eléctrico:** la luz propia de junio a agosto baja unos 4 puntos con 10 paneles solares y 6 con 16; la conclusión es la misma.
 5. **Norma:** seis suman 30 kWh y sobre 20 la SEC pide un lugar cerrado solo para eso, con ventilación, luz de emergencia, extintor, alarma y evaluación de peligros (RGR 06/2024, 7.10). El clóset de la V56 está dibujado para dos.
 6. **Red de respaldo:** es como trabaja un inversor híbrido, sol primero, después batería y al final red. El empalme no se achica: en invierno tiene que poder con la casa.
 7. Para que el aire siga en un corte, el circuito 18 tiene que pasar al tablero de respaldo; hoy no está.

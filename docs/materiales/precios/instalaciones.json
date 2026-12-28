@@ -447,6 +447,21 @@
   "nota": "Precio normal; internet $319.990."
  },
  {
+  "id": "panel-calefactor",
+  "producto": "Estufa eléctrica Anwo panel convectivo wifi 1000W PN1000DL",
+  "marca": "Anwo",
+  "formato": "1 un",
+  "precio": 99990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/121643529/Calefactor-Estufa-Electrica-Portatil-Anwo-Convectivo-Liso-1000W-Wifi/121643530",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "500 o 1.000 W, con termostato y kit para colgarlo del muro. 60 × 38 × 9 cm."
+ },
+ {
   "id": "inst-split",
   "producto": "Instalación Aire Acondicionado Split",
   "marca": "Servicios Hogar Sodimac",

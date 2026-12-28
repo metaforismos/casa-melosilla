@@ -225,7 +225,7 @@ export function planta(m) {
 /* ---------- Plano eléctrico (V42) ---------- */
 /** Hacia adentro de la pieza desde el muro donde va. */
 const NORMAL = { N: [0, 1], S: [0, -1], O: [1, 0], E: [-1, 0] };
-const CAPAS = { todo: null, enchufes: ['enchufe', 'fija', 'split', 'tablero'], luces: ['foco', 'aplique', 'barra', 'extractor', 'interruptor', 'sensor'], respaldo: null, red: ['red', 'humo', 'tablero', 'solar', 'ducto'] };
+const CAPAS = { todo: null, enchufes: ['enchufe', 'fija', 'split', 'panel', 'tablero'], luces: ['foco', 'aplique', 'barra', 'extractor', 'interruptor', 'sensor'], respaldo: null, red: ['red', 'humo', 'tablero', 'solar', 'ducto'] };
 /** Símbolo de una pieza, apoyado en su muro. `corre` lo separa del muro cuando otro ya ocupa ese lugar. */
 function simbolo({ clase, en: [x, y], espalda, rect: r, piso }, corre = 0) {
   const [u, v] = NORMAL[espalda] ?? [0, 0], P = (l, a) => [x + u * (a + corre) - v * l, y + v * (a + corre) + u * l], circ = (cx, cy, k, c = '') => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${k}"${c && ` class="${c}"`}/>`;
@@ -240,13 +240,14 @@ function simbolo({ clase, en: [x, y], espalda, rect: r, piso }, corre = 0) {
   if (clase === 'barra') return espalda ? pol([-0.4, 0], [0.4, 0], [0.4, 0.08], [-0.4, 0.08]) : rect(x - 0.6, y - 0.04, x + 0.6, y + 0.04, '');
   if (clase === 'extractor') return rect(x - 0.14, y - 0.14, x + 0.14, y + 0.14, 'hueco') + cruz(0.14);
   if (clase === 'split') return pol([-0.4, 0], [0.4, 0], [0.4, 0.17], [-0.4, 0.17]) + linea(...P(-0.32, 0.11), ...P(0.32, 0.11));
+  if (clase === 'panel') return pol([-0.3, 0], [0.3, 0], [0.3, 0.12], [-0.3, 0.12]) + [-0.15, 0, 0.15].map((l) => linea(...P(l, 0), ...P(l, 0.12))).join('');
   if (clase === 'sensor') return `<polygon points="${n(x)},${n(y - 0.17)} ${n(x + 0.17)},${n(y)} ${n(x)},${n(y + 0.17)} ${n(x - 0.17)},${n(y)}"/>` + circ(x, y, 0.045);
   if (clase === 'humo') return circ(x, y, 0.13, 'hueco') + circ(x, y, 0.045);
   return espalda ? pol([-0.12, 0], [0.12, 0], [0, 0.2]) : `<polygon points="${n(x)},${n(y - 0.13)} ${n(x + 0.13)},${n(y + 0.1)} ${n(x - 0.13)},${n(y + 0.1)}"/>`;
 }
 /** Cuánto se separa cada pieza de su muro para no taparse con la de al lado: velador, luz de lectura e interruptor van casi en el mismo punto, a distinta altura. */
 function separar(l) {
-  const ancho = (q) => (['split', 'barra'].includes(q.clase) ? 0.42 : 0.13), hondo = (q) => (q.clase === 'interruptor' ? 0.3 : q.clase === 'split' ? 0.2 : q.clase === 'barra' ? 0.1 : 0.25), puestas = [], corre = new Map();
+  const ancho = (q) => (['split', 'barra', 'panel'].includes(q.clase) ? 0.42 : 0.13), hondo = (q) => (q.clase === 'interruptor' ? 0.3 : q.clase === 'split' ? 0.2 : q.clase === 'barra' ? 0.1 : 0.25), puestas = [], corre = new Map();
   for (const q of l.filter((x) => x.espalda && !x.rect).sort((a, b) => ancho(b) - ancho(a) || (a.clase === 'interruptor') - (b.clase === 'interruptor'))) {
     const enX = q.espalda === 'N' || q.espalda === 'S', [eje, lado] = enX ? [q.en[0], q.en[1]] : [q.en[1], q.en[0]]; let k = 0;
     for (const p of puestas.filter((x) => x.espalda === q.espalda && Math.abs(x.lado - lado) < 0.05 && Math.abs(x.eje - eje) < x.ancho + ancho(q)).sort((a, b) => a.k - b.k)) if (p.k < k + hondo(q) && k < p.k + p.hondo) k = p.k + p.hondo;

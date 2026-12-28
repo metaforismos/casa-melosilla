@@ -87,6 +87,13 @@ for (const m of versiones) {
   });
 }
 
+test('Paneles calefactores: circuito propio, uno por pieza y con el lugar despejado (V57, Andrés: «Los aires son muy invasivos»)', () => {
+  const e = hoy.electrico, l = e.puntos.filter((p) => p.tipo === 'panel'), c = circuitos(hoy).find((q) => q.id === l[0].circuito);
+  assert.deepEqual(l.map((p) => recinto(hoy, p.en)), [['dorm-2'], ['dorm-3']]); assert.equal(c.puntos.length, 2, 'solo los paneles'); assert.ok(!c.respaldo);
+  // Mide 60 × 38 × 9 cm: 30 cm libres a cada lado, medio metro al frente y ninguna puerta ni ventana en su muro. La alfombra no estorba.
+  for (const p of l) { const s = p.espalda === 'E' ? -1 : 1, x = [p.en[0], p.en[0] + s * 0.59].sort((a, b) => a - b), zona = [x[0], p.en[1] - 0.6, x[1], p.en[1] + 0.54]; for (const q of hoy.muebles.filter((k) => k.tipo !== 'alfombra' && !k.fuera)) assert.ok(q.rect[2] <= zona[0] + 1e-6 || q.rect[0] >= zona[2] - 1e-6 || q.rect[3] <= zona[1] + 1e-6 || q.rect[1] >= zona[3] - 1e-6, `${p.para}: lo topa ${q.nombre ?? q.tipo}`); assert.ok(p.en[1] + 0.3 <= 8.9 - 0.2, 'no topa el muro del frente'); }
+});
+
 test('Pocos focos, y con luz suficiente en cada pieza (V47)', async () => {
   const { luzDePiezas } = await import('../docs/revision/calculos/luz/focos.mjs'), { plafones } = await import('../publico/enseres.js'), m = leer(ultima()), e = m.electrico, cielo = (n) => n.electrico.luces.filter((l) => !l.tipo && l.circuito !== 19).flatMap((l) => focosDe(n, l));
   assert.ok(cielo(m).length <= 27, 'Andrés: «demasiados focos»'); /* 26 hasta la V53; el WC de visitas quedó en pieza aparte */ for (const p of luzDePiezas(m)) assert.ok(p.media >= 80, `${p.id}: ${p.media.toFixed(0)} lux`);

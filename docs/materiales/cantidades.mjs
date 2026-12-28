@@ -331,7 +331,7 @@ export function lista(m) {
   function electricidad() {
     const e = m.electrico, c = circuitos(m), de = (...t) => e.puntos.filter((p) => t.includes(p.tipo)), dentro = e.luces.filter((l) => l.circuito !== 19), focos = (l, t) => l.filter((q) => (q.tipo ?? 'foco') === t).reduce((s, q) => s + focosDe(m, q).length, 0);
     const cielo = focos(dentro, 'foco'), muro = focos(dentro, 'aplique'), tiras = focos(dentro, 'barra'), fuera = e.luces.filter((l) => l.circuito === 19).reduce((s, l) => s + focosDe(m, l).length, 0), luces = cielo + muro + tiras;
-    const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), comunes = enchufes.length - cocina.length - lluvia.length - piso.length, red = de('red').length, fijas = de('fija').length, sensores = e.luces.filter((l) => Array.isArray(l.sensor)).length, puntos = luces + fuera + sensores + enchufes.length + fijas + red, dif = new Set(c.map((q) => q.dif)).size;
+    const enchufes = de('enchufe'), cocina = enchufes.filter((p) => p.w >= 1000), lluvia = enchufes.filter((p) => p.ip), piso = enchufes.filter((p) => p.piso), paneles = de('panel').length, comunes = enchufes.length - cocina.length - lluvia.length - piso.length + paneles, red = de('red').length, fijas = de('fija').length, sensores = e.luces.filter((l) => Array.isArray(l.sensor)).length, puntos = luces + fuera + sensores + enchufes.length + fijas + paneles + red, dif = new Set(c.map((q) => q.dif)).size;
     abre('electricidad', 'casa', 'Electricidad', { pie: `Cantidades del plano eléctrico: ${c.length} circuitos, ${enchufes.length} enchufes y ${luces + fuera} luces. Los metros de cable y de tubo son estimados. El tablero de respaldo va con los paneles solares. La luz de la parcela es monofásica: el empalme está cotizado en 40 A y la casa pide más. Falta saber de cuántos amperes lo dan.` });
     if (e.foco) {   // desde la V47, lámparas elegidas en EGLO
       const sellados = dentro.filter((l) => !l.tipo && l.ip).reduce((s, l) => s + focosDe(m, l).length, 0), espejos = dentro.filter((l) => l.tipo === 'barra' && l.ip).length;
@@ -348,14 +348,14 @@ export function lista(m) {
       r('tira-led', 'Tiras de luz', 'Espejos de los baños y mueble aéreo de la cocina', tiras, 0, PLANO);
       r('lampara-exterior', 'Luces de exterior', 'Entrada, terraza, quincho, autos y logia', fuera, 0, PLANO);
     }
-    r('enchufe', 'Enchufes dobles', '', comunes, 0, PLANO);
+    r('enchufe', 'Enchufes dobles', paneles ? 'Dos son para los paneles calefactores' : '', comunes, 0, PLANO);
     r('enchufe-16', 'Enchufes dobles de 16 A', 'Cocina, logia y baños', cocina.length, 0, PLANO);
     r('enchufe-exterior', 'Enchufes con tapa contra la lluvia', 'Terraza, quincho, autos y frente', lluvia.length, 0, PLANO);
     r('enchufe-piso', 'Enchufe en el piso', 'Detrás del sofá', piso.length, 0, PLANO);
     r('interruptor', 'Interruptores', '', e.interruptores.length, 0, PLANO);
     r('toma-red', 'Puntos de red', 'Router, wifi del pasillo, dos TV y el escritorio de Alicia', red, 0, PLANO);
     r('cable-15', 'Cable de 1,5 mm²', 'Luces', luces * 12, 5, EST);
-    r('cable-25', 'Cable de 2,5 mm²', 'Enchufes, luces de afuera y equipos', (enchufes.length + fuera + fijas + de('split').length) * 18, 5, EST);
+    r('cable-25', 'Cable de 2,5 mm²', 'Enchufes, luces de afuera y equipos', (enchufes.length + fuera + fijas + paneles + de('split').length) * 18, 5, EST);
     r('cable-4', 'Cable de 4 mm²', 'Horno', 48, 5, EST);
     r('cable-6', 'Cable de 6 mm²', 'Del medidor al tablero, 20 m supuestos en trifásico', 100, 5, EST);
     r('cable-10', 'Cable de 10 mm²', 'Encimera', 51, 5, EST);
@@ -402,8 +402,8 @@ export function lista(m) {
   mo('mo-gasfiter', 'Gasfitería completa', 'Dos baños, cocina y logia', 1, EST);
   if (visitas) mo('mo-gasfiter-visitas', 'Gasfitería del baño de visitas', 'Agua fría y caliente, y desagüe de WC y lavamanos', visitas, EST);
 
-  const estufa = k.mueble('estufa').length;
-  abre('clima', 'casa', m.gas ? 'Calefacción' : 'Calefacción y agua caliente', { pie: estufa ? 'La estufa calienta el living, el comedor y la cocina, y un split cada dormitorio: con las puertas cerradas el calor no llega a las piezas. El living queda sin aire frío; si en verano hace falta, se suma un split. La instalación la firma alguien autorizado y la estufa lleva sello SEC.' : 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
+  const estufa = k.mueble('estufa').length, calefactores = m.electrico?.puntos.filter((p) => p.tipo === 'panel').length ?? 0;
+  abre('clima', 'casa', m.gas ? 'Calefacción' : 'Calefacción y agua caliente', { pie: estufa ? `La estufa calienta el living, el comedor y la cocina${calefactores ? '. El dormitorio principal lleva aire y los otros dos, un panel eléctrico' : ', y un split cada dormitorio'}: con las puertas cerradas el calor no llega a las piezas. El living queda sin aire frío; si en verano hace falta, se suma un split. La instalación la firma alguien autorizado y la estufa lleva sello SEC.` : 'Un split por recinto, como propuso el experto en energía. Se pueden poner de a uno.' });
   if (estufa) {
     r('estufa-pellet', 'Estufa a pellet de 6 kW', 'Living, comedor y cocina', estufa, 0, PLANO);
     if (k.mueble('estufa')[0].ducto.muro) {
@@ -419,9 +419,10 @@ export function lista(m) {
   } else r('split-18', 'Split de 18.000 BTU', 'Living, comedor y cocina', 1, 0, EST);
   const equipos = m.electrico?.puntos.filter((p) => p.tipo === 'split') ?? [], doce = equipos.filter((p) => p.btu === 12000).length;
   if (doce) r('split-12', 'Split de 12.000 BTU', 'Dormitorio principal, con su paso y el vestidor', doce, 0, CALC);
-  r('split-9', 'Split de 9.000 BTU', doce ? 'Dormitorio de Alicia y dormitorio 3' : 'Un equipo por dormitorio', 3 - doce, 0, EST);
+  if (3 - doce - calefactores > 0) r('split-9', 'Split de 9.000 BTU', 'Un equipo por dormitorio', 3 - doce - calefactores, 0, EST);
+  if (calefactores) r('panel-calefactor', 'Panel calefactor de 1.000 W', 'Dormitorio de Alicia y dormitorio 3, colgado del muro y con termostato', calefactores, 0, CALC);
   if (!m.gas) r('termo-bc', 'Agua caliente', 'Para toda la casa', 1, 0, EST);
-  mo('inst-split', 'Instalar los splits', '', estufa ? 3 : 4, EST);
+  mo('inst-split', calefactores ? 'Instalar el split' : 'Instalar los splits', '', (estufa ? 3 : 4) - calefactores, EST);
   if (m.gas) {
     const tubo = m.gas.caneria, largo = tubo.slice(1).reduce((s, q, i) => s + Math.hypot(...q.map((v, j) => v - tubo[i][j])), 0);
     abre('gas', 'casa', 'Gas y agua caliente', { pie: 'Lo instala y lo declara (TC6) alguien autorizado por la SEC. El calefont va afuera, en un gabinete ventilado: hay que confirmar que el fabricante lo permita a la intemperie. Los balones llenos se compran aparte: cada uno cuesta entre $64.000 y $115.000.' });

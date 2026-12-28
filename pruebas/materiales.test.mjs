@@ -78,6 +78,6 @@ test('Materiales: los baños van enteros con cerámica y el living se calienta c
   const bano = 2 * (2.165 + 3) * 2.55 - vano(/^Baño suite/), bano2 = 2 * (2.065 + 3) * 2.55 - vano(/^Baño 2/), visitas = 2 * (1.45 + 1) * 2.55 - vano(/^Baño de visitas/);
   assert.ok(Math.abs(tablas(m).liso - (bano + bano2 + visitas)) < 0.4, `baños: ${tablas(m).liso} contra ${bano + bano2 + visitas}`);
   assert.ok(de('ceramica-muro').q > tablas(m).liso); assert.ok(de('estufa-pellet') && !de('split-18')); assert.equal(de('split-9').q, 3);
-  const hoy = (id) => lista(HOY).flatMap((p) => p.renglones).find((x) => x.precio === id)?.q; assert.deepEqual([hoy('split-12'), hoy('split-9'), hoy('inst-split')], [1, 2, 3], 'el del dormitorio principal es de 12.000 BTU (Andrés, 27-dic)');
+  const hoy = (id) => lista(HOY).flatMap((p) => p.renglones).find((x) => x.precio === id)?.q; assert.deepEqual([hoy('split-12'), hoy('split-9'), hoy('inst-split'), hoy('panel-calefactor')], [1, undefined, 1, 2], 'aire de 12.000 BTU solo en el dormitorio principal y panel eléctrico en los otros dos (Andrés, 27-dic)');
   assert.equal(de('tirador-closet').q, 6 + 5 + 3 + 1, 'un tirador por puerta de clóset, y uno en el mueble del aseo');
 });

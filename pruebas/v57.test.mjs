@@ -12,8 +12,10 @@ const muros = m.muros.map((w) => ({ w, t: tramo(w) })), junta = (a, b) => Math.a
 
 test('El diseño es la V56 entera: cambia solo lo que va por dentro', () => {
   const casa = ({ id, nombre, fecha, resumen, supuestos, vigas: v, estructura: s, ...n }) => n;
-  // Lo único distinto, aprobado por Andrés el 27-dic: el aire del dormitorio principal pasa de 9.000 a 12.000 BTU, en el mismo lugar.
-  const antes = structuredClone(v56), aire = antes.electrico.puntos.find((p) => p.tipo === 'split' && /principal/.test(p.para)); Object.assign(aire, { para: `${aire.para}, de 12.000 BTU`, btu: 12000, w: 1200 });
+  // Lo único distinto, aprobado por Andrés el 27-dic: aire de 12.000 BTU en el dormitorio principal, en el mismo lugar, y un panel eléctrico con su circuito en vez de aire en los otros dos («Paneles eléctricos»).
+  const antes = structuredClone(v56), e = antes.electrico, aires = e.puntos.filter((p) => p.tipo === 'split'), panel = (para, x, espalda) => ({ tipo: 'panel', en: [x, 8.35], espalda, alto: 0.15, circuito: 20, para, w: 1000 });
+  Object.assign(aires[0], { para: `${aires[0].para}, de 12.000 BTU`, btu: 12000, w: 1200 }); e.circuitos.find((c) => c.id === 18).nombre = 'Aire acondicionado del dormitorio principal'; e.circuitos.push({ id: 20, nombre: 'Paneles calefactores de Alicia y el dormitorio 3', amp: 16, cable: 2.5, dif: 8, fuerza: true });
+  e.puntos[e.puntos.indexOf(aires[1])] = panel('Panel calefactor de Alicia, de 1.000 W', 7.94, 'E'); e.puntos[e.puntos.indexOf(aires[2])] = panel('Panel calefactor del dormitorio 3, de 1.000 W', 8.06, 'O');
   assert.deepEqual(casa(m), casa(antes)); assert.equal(m.vigas, undefined);
   assert.equal(planta(m).svg, planta(v56).svg, 'la planta, igual'); for (const f of m.fachadas) assert.equal(fachada(m, f).svg, fachada(v56, f).svg, `fachada ${f.id}`);
   for (const c of m.cortes) assert.ok(!/NaN|undefined/.test(corte(m, c).svg)); for (const k of ['fundacion', 'acero']) assert.ok(!/NaN|undefined/.test(estructura(m, k).svg));

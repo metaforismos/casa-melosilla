@@ -156,7 +156,8 @@
  {
   "id": "guardapolvo-pvc",
   "opcion_de": [
-   "guardapolvo", "guardapolvo-blanco"
+   "guardapolvo",
+   "guardapolvo-blanco"
   ],
   "corto": "PVC blanco de 9 cm",
   "producto": "PVC blanco de 9 cm",
@@ -1235,6 +1236,44 @@
   "tipo": "pagina",
   "fecha": "2026-12-27",
   "nota": "En oferta por internet: $349.990."
+ },
+ {
+  "id": "panel-vidrio",
+  "opcion_de": [
+   "panel-calefactor"
+  ],
+  "corto": "Anwo de vidrio",
+  "producto": "Panel eléctrico vidrio NDFL.1000V 1000W Wifi blanco/verde",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 109990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/panel-electrico-vidrio-ndfl1000v-1000w-wifi-blancoverde-1392737/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "Frente de vidrio, 55 × 41 cm."
+ },
+ {
+  "id": "panel-solius",
+  "opcion_de": [
+   "panel-calefactor"
+  ],
+  "corto": "Bosca Atlantic Solius",
+  "producto": "Calefactor eléctrico Solius 1000W",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 159990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Easy",
+  "url": "https://www.easy.cl/calefactor-electrico-solius-1000-w-1209406/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "60 × 48 × 13 cm."
  },
  {
   "id": "split18-ecomaster",

@@ -169,7 +169,7 @@ svg * { vector-effect: non-scaling-stroke; }
 .tenue { opacity: .34; } .tenue .hoja, .tenue .giro { stroke: var(--tinta); }
 .pe * { stroke: var(--tinta); stroke-width: 1.3px; fill: none; stroke-linecap: round; } .pe .hueco { fill: #fff; } .pe text { stroke: none; }
 .pe-enchufe path, .pe-enchufe circle { fill: #177589; stroke: #177589; } .pe-enchufe .hueco { stroke: #177589; } .pe-fija polygon { fill: var(--marca); stroke: var(--marca); }
-.pe-foco circle, .pe-aplique circle, .pe-barra * { fill: #ffd766; } .pe-interruptor circle { fill: var(--tinta); } .pe-red polygon { fill: #6b4fa0; stroke: #6b4fa0; } .pe-split polygon { fill: #d5ebf0; }
+.pe-foco circle, .pe-aplique circle, .pe-barra * { fill: #ffd766; } .pe-interruptor circle { fill: var(--tinta); } .pe-red polygon { fill: #6b4fa0; stroke: #6b4fa0; } .pe-split polygon { fill: #d5ebf0; } .pe-panel polygon { fill: #f3cdbb; }
 .pe-humo circle:last-of-type { fill: var(--tinta); } .pe .cuerpo { fill: var(--marca); stroke: var(--marca); } .pe-solar .cuerpo { fill: #26384f; stroke: #26384f; } .pe-ducto .cuerpo { fill: #fff; }
 .lejos .pe * { stroke-width: .6px; } .apagada { opacity: .16; } .trazo-luz { fill: none; stroke: #b98a12; stroke-width: 1.1px; stroke-dasharray: 5 3; } .pe .n-circ { font-size: .17px; font-weight: 640; fill: var(--texto); text-anchor: middle; display: none; } .cerca .n-circ { display: inline; }
 #punto { position: absolute; left: 24px; bottom: 66px; margin: 0; padding: 8px 12px; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; max-width: min(520px, calc(100% - 48px)); }

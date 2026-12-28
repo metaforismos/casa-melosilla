@@ -11,7 +11,7 @@ function electricidad(m) {
   const kw = (x) => x.toFixed(1).replace('.', ','), d = demanda(m), n = (tipo) => m.electrico.puntos.filter((p) => p.tipo === tipo).length;
   return `## Circuitos eléctricos
 
-Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. ${n('enchufe')} enchufes, ${n('fija')} conexiones fijas y ${m.electrico.interruptores.length} interruptores. Con las reglas del RIC 03 la casa pide ${kw(d.pedida)} kW; lo que va con batería, ${kw(d.respaldo)} kW.
+Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. ${n('enchufe')} enchufes, ${n('fija')} conexiones fijas${n('panel') ? `, ${n('panel')} paneles calefactores` : ''} y ${m.electrico.interruptores.length} interruptores. Con las reglas del RIC 03 la casa pide ${kw(d.pedida)} kW; lo que va con batería, ${kw(d.respaldo)} kW.
 
 | N° | Circuito | Automático | Cable | Diferencial | Carga | Con batería |
 |---|---|---|---|---|---|---|
