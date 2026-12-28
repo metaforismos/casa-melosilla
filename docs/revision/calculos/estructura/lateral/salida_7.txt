@@ -1,0 +1,31 @@
+
+Lo dibujado, sin diafragma
+  frente, ventana 2,10 × 1,40          deriva calculada 74.32 ‰ · el vano se ladea 208.1 mm · holgura mínima por lado 62.4 mm · si toda la deformación se junta en el vano 171.2 mm
+  frente, vidrio alto 2,90 × 0,74      deriva calculada 74.32 ‰ · el vano se ladea 110.0 mm · holgura mínima por lado 43.8 mm · si toda la deformación se junta en el vano 227.4 mm
+  frente, dormitorio 2,90 × 1,40       deriva calculada 74.32 ‰ · el vano se ladea 208.1 mm · holgura mínima por lado 70.2 mm · si toda la deformación se junta en el vano 192.5 mm
+  comedor a la terraza 2,20 × 1,40     deriva calculada 18.05 ‰ · el vano se ladea  50.5 mm · holgura mínima por lado 15.4 mm · si toda la deformación se junta en el vano 36.4 mm
+  cocina a la terraza 1,70 × 0,80      deriva calculada 22.71 ‰ · el vano se ladea  36.3 mm · holgura mínima por lado 12.4 mm · si toda la deformación se junta en el vano 51.0 mm
+  baño suite y baño 2 (x 1,8–6,3)      sismo x: 6.74 ‰ (hasta 1 ‰ la norma no pide más)  baño suite y baño 2 (x 1,8–6,3)      sismo y: 18.74 ‰ (hasta 1 ‰ la norma no pide más)
+  baño visitas (x 9,2)                 sismo x: 6.53 ‰ (hasta 1 ‰ la norma no pide más)  baño visitas (x 9,2)                 sismo y: 21.30 ‰ (hasta 1 ‰ la norma no pide más)
+
+Lo dibujado, techo rígido (optimista)
+  frente, ventana 2,10 × 1,40          deriva calculada  2.93 ‰ · el vano se ladea   8.2 mm · holgura mínima por lado  2.5 mm · si toda la deformación se junta en el vano  6.7 mm
+  frente, vidrio alto 2,90 × 0,74      deriva calculada  2.93 ‰ · el vano se ladea   4.3 mm · holgura mínima por lado  1.7 mm · si toda la deformación se junta en el vano  9.0 mm
+  frente, dormitorio 2,90 × 1,40       deriva calculada  2.93 ‰ · el vano se ladea   8.2 mm · holgura mínima por lado  2.8 mm · si toda la deformación se junta en el vano  7.6 mm
+  comedor a la terraza 2,20 × 1,40     deriva calculada  3.31 ‰ · el vano se ladea   9.3 mm · holgura mínima por lado  2.8 mm · si toda la deformación se junta en el vano  6.7 mm
+  cocina a la terraza 1,70 × 0,80      deriva calculada  4.17 ‰ · el vano se ladea   6.7 mm · holgura mínima por lado  2.3 mm · si toda la deformación se junta en el vano  9.4 mm
+  baño suite y baño 2 (x 1,8–6,3)      sismo x: 2.51 ‰ (hasta 1 ‰ la norma no pide más)  baño suite y baño 2 (x 1,8–6,3)      sismo y: 1.14 ‰ (hasta 1 ‰ la norma no pide más)
+  baño visitas (x 9,2)                 sismo x: 2.51 ‰ (hasta 1 ‰ la norma no pide más)  baño visitas (x 9,2)                 sismo y: 1.89 ‰ (hasta 1 ‰ la norma no pide más)
+
+Solución
+  frente, ventana 2,10 × 1,40          deriva calculada  1.52 ‰ · el vano se ladea   4.3 mm · holgura mínima por lado  1.3 mm · si toda la deformación se junta en el vano  3.5 mm
+  frente, vidrio alto 2,90 × 0,74      deriva calculada  1.52 ‰ · el vano se ladea   2.3 mm · holgura mínima por lado  0.9 mm · si toda la deformación se junta en el vano  4.7 mm
+  frente, dormitorio 2,90 × 1,40       deriva calculada  1.52 ‰ · el vano se ladea   4.3 mm · holgura mínima por lado  1.4 mm · si toda la deformación se junta en el vano  3.9 mm
+  comedor a la terraza 2,20 × 1,40     deriva calculada  1.21 ‰ · el vano se ladea   3.4 mm · holgura mínima por lado  1.0 mm · si toda la deformación se junta en el vano  2.4 mm
+  cocina a la terraza 1,70 × 0,80      deriva calculada  1.52 ‰ · el vano se ladea   2.4 mm · holgura mínima por lado  0.8 mm · si toda la deformación se junta en el vano  3.4 mm
+  baño suite y baño 2 (x 1,8–6,3)      sismo x: 1.13 ‰ (hasta 1 ‰ la norma no pide más)  baño suite y baño 2 (x 1,8–6,3)      sismo y: 0.87 ‰ (hasta 1 ‰ la norma no pide más)
+  baño visitas (x 9,2)                 sismo x: 1.12 ‰ (hasta 1 ‰ la norma no pide más)  baño visitas (x 9,2)                 sismo y: 0.45 ‰ (hasta 1 ‰ la norma no pide más)
+
+Límite por vidrio: con 5 mm de holgura por lado, la de 2,10 × 1,40 aguanta 17 mm en 1.4 m = 11.9 ‰ real = 6.0 ‰ calculado. Sin holgura (apretada contra el rodón): 0.
+Periodos de la solución: 0.24 s (x 46 %, y 2 %) | 0.18 s (x 6 %, y 31 %) | 0.16 s (x 34 %, y 0 %) | 0.15 s (x 8 %, y 4 %) | 0.13 s (x 0 %, y 3 %) | 0.12 s (x 0 %, y 46 %)
+Con el techo de los autos amarrado (+5,8 kN en x = 18): peor 2.09 ‰, exceso 1.39 ‰; tirón en 18_2.06 -39 kN

@@ -1,0 +1,24 @@
+Malla C-188: 188 mm²/m = 0.19 % (mínimo por retracción 0,18 %); fisura con 4.6 kN·m/m; resiste φMn = 4.0 con la malla al medio, 2.7 a 3,5 cm de arriba (tira abajo), 5.3 a 3,5 cm de arriba (tira arriba)
+
+CARGAS PUNTUALES con el relleno sosteniendo (Westergaard, dentro y al borde); fr = 2.77 MPa
+  Piano de 230 kg, 4 ruedas; una carga el doble                      P = 1.15 kN; tensión MPa (x1,6) dentro/borde: k=10: 0.35/0.55; k=20: 0.33/0.52; k=50: 0.30/0.48; peor uso 36 % de 0,55·fr; bajo la pata, 0.32 MPa
+  Piano de cola de 450 kg, 3 patas (por si acaso)                    P = 1.50 kN; tensión MPa (x1,6) dentro/borde: k=10: 0.45/0.72; k=20: 0.43/0.68; k=50: 0.40/0.62; peor uso 47 % de 0,55·fr; bajo la pata, 0.42 MPa
+  Tina de 1,80 x 0,80: 350 l + tina 60 kg + 2 personas, 4 patas      P = 1.42 kN; tensión MPa (x1,6) dentro/borde: k=10: 0.43/0.68; k=20: 0.41/0.64; k=50: 0.38/0.59; peor uso 45 % de 0,55·fr; bajo la pata, 0.40 MPa
+  Estufa a pellet de 150 kg, sobre un punto                          P = 1.50 kN; tensión MPa (x1,6) dentro/borde: k=10: 0.45/0.72; k=20: 0.43/0.68; k=50: 0.40/0.62; peor uso 47 % de 0,55·fr; bajo la pata, 0.42 MPa
+  Estante de libros, 600 kg en 2 m, por pata                         P = 1.50 kN; tensión MPa (x1,6) dentro/borde: k=10: 0.45/0.72; k=20: 0.43/0.68; k=50: 0.40/0.62; peor uso 47 % de 0,55·fr; bajo la pata, 0.42 MPa
+  Peso repartido sobre el plumavit: radier 2,85 + piso 2,0 = 4,9 kN/m²; tina llena 4.0 kN/m² más el radier. Plumavit de 20 kg/m³: 95 a 100 kPa al 10 %; para carga permanente se usa cerca de un tercio, 30 kPa → uso 23 %; de 10 kg/m³ (corriente), unos 15 kPa → 46 %
+  Tabique sobre el radier (x = 10,3; 1,07 kN/m): M = P/(4λ) = 0.29 kN·m/m, uso 6 % de la fisura
+
+SI EL RELLENO SE HUNDE: paño colgado entre vigas, 1,2·2,85 + 1,6·2,0 = 6,6 kN/m²
+  Franja de 2,3 m del frente (cerro 35 %), paños de 3,9    M = 3.2 (simple) a 2.1 (continuo) kN·m/m → uso 52 a 79 %; una vez fisurado baja cerca de 3 mm
+  3,0 m (cerro 24 %)                                       M = 4.1 (simple) a 2.7 (continuo) kN·m/m → uso 67 a 103 %; una vez fisurado baja cerca de 6 mm
+  dormitorio completo 3,9 x 4,5 (1 m en 9 m)               M = 6.0 (simple) a 3.9 (continuo) kN·m/m → uso 98 a 150 %; una vez fisurado baja cerca de 14 mm
+  dormitorio principal 4,1 x 4,5                           M = 6.2 (simple) a 4.0 (continuo) kN·m/m → uso 101 a 155 %; una vez fisurado baja cerca de 15 mm
+  living 3,9 x 4,5                                         M = 6.0 (simple) a 3.9 (continuo) kN·m/m → uso 98 a 150 %; una vez fisurado baja cerca de 14 mm
+
+CUÁNTO SE HUNDE EL RELLENO: espesor x compresión propia
+  25 cm de relleno: bien compactado (0,5 a 1 %) 1 a 2 mm; echado sin control (3 a 6 %) 8 a 15 mm
+  50 cm de relleno: bien compactado (0,5 a 1 %) 2 a 5 mm; echado sin control (3 a 6 %) 15 a 30 mm
+  90 cm de relleno: bien compactado (0,5 a 1 %) 4 a 9 mm; echado sin control (3 a 6 %) 27 a 54 mm
+
+JUNTAS: 24 a 36 veces el espesor = 2.4000000000000004 a 3.6 m; paños de 3 x 3 m, corte de 2,5 a 3 cm. Acero que pide el roce para 9 m: 49 mm²/m; hay 188

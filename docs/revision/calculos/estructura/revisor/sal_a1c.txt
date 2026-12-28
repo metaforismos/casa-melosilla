@@ -1,0 +1,4 @@
+paneles al máximo + plancha + pies: x: CM 1.73 peor 2.11 (0_7.87 8 mm) borde 0.39 y: CM 1.12 peor 2.56 (12.7_0 7 mm) borde 1.44 | cruz más usada c7 83 % (25 kN)
+dibujada, marco-pilar rígido factor 5.0
+dibujada, marco-pilar que gira factor < 0,01
+con la solución, marco-pilar que gira factor 38.8

@@ -1,0 +1,9 @@
+bien Viga simple 4 m, 10 kN/m: momento                      20.000  a mano    20.000
+bien   flecha, mm                                            2.398  a mano     2.379
+bien Dos tramos: momento sobre el apoyo                     19.896  a mano    20.000
+bien   reacción del medio (10/8·wL)                         49.948  a mano    50.000
+bien   reacción de punta (3/8·wL)                           15.026  a mano    15.000
+bien Viga larga sobre suelo: M = P/(4λ)                     22.870  a mano    22.872
+bien   hundimiento = Pλ/(2kb) + w/(kb), mm                   3.733  a mano     3.733
+bien Casa: lo que entra sale por las zapatas               766.997  a mano   766.999
+   muros que van sobre el radier, no sobre vigas: 7.0 kN; en vigas 147.7 kN; nudos 540

@@ -1,0 +1,48 @@
+FRENTE (los números: deriva CM/peor en ‰, exceso de borde, uso de la cruz más cargada, tirón, kilos y costo del total)
+a0) solo cruces de techo hacia los muros que hay             x 3.63/5.59 T_18_6.74 y 0.61/1.60 T_15.35_0 exc 1.96/0.99  R 1.38 cruz 7 10.8_3.16 tirón -56  kg 272 $2.22M
+          frente se corre 17.7 mm · cuesta $+0.0 M sobre no hacer nada en esta dirección
+a0) ídem, con cruces en los 15 paños del techo               x 2.54/3.65 T_18_6.74 y 0.57/1.56 T_18_0    exc 1.12/0.98  R 0.97 cruz 7 10.8_3.16 tirón -39  kg 366 $3.12M
+          frente se corre 11.1 mm · cuesta $+0.9 M sobre no hacer nada en esta dirección
+a1) techo + n8                                               x 1.51/2.57 T_14.1_6.74 y 0.60/1.55 T_15.35_0 exc 1.06/0.95  R 0.64 n8 a           tirón -42  kg 335 $2.79M
+          frente se corre 7.7 mm · cuesta $+0.6 M sobre no hacer nada en esta dirección
+a2) techo + n8 + n9  << elegida                              x 1.12/2.01 T_0_6.74  y 0.60/1.54 T_15.35_0 exc 0.89/0.94  R 0.46 cruz 6 18_0    tirón -29  kg 397 $3.35M
+          frente se corre 5.9 mm · cuesta $+1.1 M sobre no hacer nada en esta dirección
+b) marco 150x100x5 + 200x100x4, articulada                   x 3.05/4.52 T_18_6.74 y 0.60/1.56 T_15.35_0 exc 1.46/0.96  R 1.21 cruz 7 10.8_3.16 tirón -49  kg 438 $3.13M
+          frente se corre 14.7 mm · cuesta $+0.9 M sobre no hacer nada en esta dirección
+b) marco 250x100x6p + 250x100x6v, articulada                 x 2.27/3.31 T_18_6.74 y 0.59/1.51 T_15.35_0 exc 1.04/0.92  R 0.94 cruz 7 10.8_3.16 tirón -38  kg 981 $6.11M
+          frente se corre 10.1 mm · cuesta $+3.9 M sobre no hacer nada en esta dirección
+b) marco 300x150x8p + 300x150x8v, articulada                 x 1.56/2.24 T_18_5.94 y 0.56/1.41 T_15.35_0 exc 0.69/0.84  R 0.71 cruz 7 10.8_3.16 tirón -29  kg 1911 $11.23M
+          frente se corre 6.0 mm · cuesta $+9.0 M sobre no hacer nada en esta dirección
+b) marco 150x100x5 + 200x100x4, empotrada                    x 2.03/3.05 T_18_6.74 y 0.51/1.21 T_18_0    exc 1.02/0.70  R 0.82 cruz 7 10.8_3.16 tirón -33  kg 438 $3.13M
+          frente se corre 9.1 mm · cuesta $+0.9 M sobre no hacer nada en esta dirección
+b) marco 250x100x6p + 250x100x6v, empotrada                  x 1.20/1.79 T_18_5.94 y 0.49/1.15 T_14.1_0  exc 0.59/0.65  R 0.58 cruz 7 10.8_3.16 tirón -23  kg 981 $6.11M
+          frente se corre 4.2 mm · cuesta $+3.9 M sobre no hacer nada en esta dirección
+b) marco 300x150x8p + 300x150x8v, empotrada                  x 0.83/1.23 T_1.8_2.11 y 0.45/1.00 T_14.1_0  exc 0.40/0.55  R 0.49 cruz 7 10.8_3.16 tirón -20  kg 1911 $11.23M
+          frente se corre 2.0 mm · cuesta $+9.0 M sobre no hacer nada en esta dirección
+c) cruces en 2 paños ciegos del frente, Ø20                  x 2.04/3.25 T_18_6.74 y 0.59/1.53 T_15.35_0 exc 1.21/0.93  R 0.84 cruz 7 10.8_3.16 tirón -34  kg 497 $4.24M
+          frente se corre 8.4 mm · cuesta $+2.0 M sobre no hacer nada en esta dirección
+c) cruces en 4 paños ciegos del frente, Ø20                  x 1.67/2.70 T_18_6.74 y 0.59/1.51 T_15.35_0 exc 1.04/0.92  R 0.72 cruz 7 10.8_3.16 tirón -29  kg 721 $6.27M
+          frente se corre 6.1 mm · cuesta $+4.0 M sobre no hacer nada en esta dirección
+c) cruces en 2 paños ciegos del frente, Ø25                  x 1.79/2.88 T_18_6.74 y 0.59/1.52 T_15.35_0 exc 1.09/0.93  R 0.75 cruz 7 10.8_3.16 tirón -37  kg 519 $4.37M
+          frente se corre 6.9 mm · cuesta $+2.1 M sobre no hacer nada en esta dirección
+c) cruces en 4 paños ciegos del frente, Ø25                  x 1.45/2.38 T_18_6.74 y 0.59/1.51 T_15.35_0 exc 0.94/0.92  R 0.67 cruz 7 10.8_3.16 tirón -27  kg 765 $6.51M
+          frente se corre 4.8 mm · cuesta $+4.3 M sobre no hacer nada en esta dirección
+
+COSTADO x = 18
+nada en x = 18                                               x 1.21/2.25 T_18_7.87 y 1.22/5.06 T_18_0    exc 1.03/3.84  R 0.48 cruz 5 10.8_4.48 tirón -30  kg 336 $2.79M
+          $+0.00 M
+n11b (y 2,06–3,16) Ø20                                       x 1.13/2.04 T_0_6.74  y 0.67/1.93 T_18_0    exc 0.91/1.26  R 0.61 n11b a         tirón -27  kg 388 $3.30M
+          $+0.51 M
+n11b Ø25  << elegida                                         x 1.12/2.01 T_0_6.74  y 0.60/1.54 T_15.35_0 exc 0.89/0.94  R 0.46 cruz 6 18_0    tirón -29  kg 397 $3.35M
+          $+0.56 M
+n11 (y 4,97–5,94)                                            x 1.15/2.07 T_0_6.74  y 0.78/2.56 T_18_0    exc 0.93/1.78  R 0.60 n11 a          tirón -28  kg 394 $3.34M
+          $+0.54 M
+las dos Ø20                                                  x 1.11/1.99 T_0_6.74  y 0.58/1.48 T_15.35_0 exc 0.88/0.90  R 0.47 cruz 6 18_0    tirón -27  kg 446 $3.85M
+          $+1.06 M
+en vez de eso, n12 en x = 12,7                               x 1.20/2.23 T_18_7.87 y 1.10/4.81 T_18_0    exc 1.03/3.70  R 0.46 cruz 6 18_0    tirón -30  kg 379 $3.25M
+          $+0.46 M
+
+SOBRA
+sin cruz 2                                                   x 1.12/2.01 T_0_6.74  y 0.67/1.54 T_15.35_0 exc 0.89/0.87  R 0.46 cruz 6 18_0    tirón -29  kg 397 $3.35M
+sin cruz 3                                                   x 1.12/2.01 T_0_6.74  y 0.65/1.54 T_15.35_0 exc 0.89/0.89  R 0.46 cruz 6 18_0    tirón -29  kg 397 $3.35M
+sin cruz 2 ni cruz 3                                         x 1.12/2.01 T_0_6.74  y 0.90/2.26 T_6.3_0   exc 0.89/1.36  R 0.51 cruz 1 0_0     tirón -29  kg 397 $3.35M

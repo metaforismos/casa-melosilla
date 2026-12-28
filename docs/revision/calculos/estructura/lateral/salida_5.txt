@@ -1,0 +1,8 @@
+Lo dibujado + plancha, G' 5250                       corte plancha x 4.09 kN/m (plancha x0-4.1 y3.16-4.48 0) y 3.23 (plancha x10.8-14.1 y5.61-6.74 1) = 195 % | deriva CM/peor ‰ x 3.45/4.38 T_18_9 y 1.94/6.20 T_18_0 | cruz más exigida 158 % cruz 7 10.8_3.16
+Cruces de muro nuevas + plancha, G' 5250             corte plancha x 2.09 kN/m (plancha x4.1-8 y4.48-5.61 0) y 1.32 (plancha x9.2-12.7 y0-1.05 1) = 99 % | deriva CM/peor ‰ x 0.96/1.28 T_18_9 y 0.56/1.47 T_18_0 | cruz más exigida 50 % cruz 6 18_0
+Solución (cruces de techo) + plancha, G' 5250        corte plancha x 1.96 kN/m (plancha x8-10.8 y4.48-5.61 0) y 0.92 (plancha x10.8-14.1 y3.16-4.48 1) = 94 % | deriva CM/peor ‰ x 0.78/1.00 T_18_9 y 0.54/1.41 T_18_0 | cruz más exigida 45 % cruz 6 18_0
+Lo dibujado + plancha, G' 1312                       corte plancha x 3.24 kN/m (plancha x0-4.1 y3.16-4.48 0) y 2.68 (plancha x10.8-14.1 y5.61-6.74 1) = 154 % | deriva CM/peor ‰ x 4.48/6.47 T_18_9 y 2.70/9.16 T_18_0 | cruz más exigida 181 % cruz 7 10.8_3.16
+Cruces de muro nuevas + plancha, G' 1312             corte plancha x 1.63 kN/m (plancha x4.1-8 y4.48-5.61 0) y 1.03 (plancha x9.2-12.7 y0-1.05 1) = 78 % | deriva CM/peor ‰ x 1.23/2.05 T_18_9 y 0.66/1.74 T_14.1_0 | cruz más exigida 52 % n9 a
+Solución (cruces de techo) + plancha, G' 1312        corte plancha x 1.29 kN/m (plancha x8-10.8 y4.48-5.61 0) y 0.48 (plancha x10.8-14.1 y3.16-4.48 1) = 62 % | deriva CM/peor ‰ x 0.87/1.21 T_18_9 y 0.56/1.48 T_18_0 | cruz más exigida 47 % cruz 6 18_0
+Viga y = 9 sola, de lado, con viento: w 1.71 kN/m, M 3.60 kN·m contra 3.37 = 107 %, flecha 62 mm; en la plancha: corte 0.78 kN/m
+A mano: el paño del frente (y ≥ 4,48) mueve 26.7 kN en x; sobre 18 m de plancha son 1.48 kN/m, más el giro que toman los marcos

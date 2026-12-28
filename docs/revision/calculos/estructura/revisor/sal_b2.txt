@@ -1,0 +1,14 @@
+EI viga de fundación fisurada 14013 kN·m²; giro de un pie amarrado: 6EI/L (giran igual los dos) = 14299 y 12011 kN·m/rad
+Movimiento, mm. Centro = 0,50 F por pórtico (tope 0,002h: y 6,2, x 6,9); borde x 22,94 = 0,89 F (tope 0,003h: 9,3)
+  150×4 pies perfectos                       centro y 3.6 x 4.7 · borde 6.4 cumple
+  150×4 zapata 90 suelta, suelo 1,2          centro y 7.8 x 9.6 · borde 13.8 NO
+  150×4 zapata 110 suelta, suelo 1,2         centro y 5.9 x 7.4 · borde 10.5 NO
+  150×4 zapata 110 suelta, suelo 0,5         centro y 8.0 x 9.9 · borde 14.1 NO
+  150×4 zapata 90 + vigas 25×40, suelo 0,5   centro y 3.9 x 5.2 · borde 7.0 cumple
+  150×6 pies perfectos                       centro y 2.8 x 3.6 · borde 4.9 cumple
+  150×6 zapata 90 suelta, suelo 1,2          centro y 6.9 x 8.3 · borde 12.3 NO
+  150×6 zapata 110 suelta, suelo 1,2         centro y 5.2 x 6.3 · borde 9.2 cumple
+  150×6 zapata 110 suelta, suelo 0,5         centro y 7.1 x 8.5 · borde 12.6 NO
+  150×6 zapata 90 + vigas 25×40, suelo 0,5   centro y 3.1 x 4.1 · borde 5.6 cumple
+peso extra: 4×12,4 m... kg de 120×4 a 150×4 51 a 150×6 163
+vigas de amarre 22.2 m × $39 mil = $0.86 M; pesan 55 kN → succión: 0,6×(19,4+13.8) = 19.9 contra 13,4

@@ -1,0 +1,50 @@
+
+=== tirón hacia arriba en cada pie (kN; sismo solo, peor signo y torsión) y neto con 0,6 del peso
+  techo ninguno 12.7_3.16 -88 (neto -84) · 10.8_3.16 -88 (neto -87) · 18_0 -12 (neto -11) · 15.35_0 -11 (neto -10) · 0_0 -9 (neto -8) · 0_3.16 -8 (neto -7) · 4.1_0 -6 (neto -5) · 4.1_3.16 -6 (neto -5) · 10.8_4.48 -5 (neto -3) · 10.8_9 -5 (neto -3) · 4.1_9 -5 (neto -2) · 4.1_4.48 -4 (neto -2) · 18_9 -4 (neto -3) · 18_3.16 -4 (neto -1) · 12.7_0 -4 (neto -3) · 8_9 -4 (neto -2) · 8_4.48 -4 (neto -2) · 9.2_0 -4 (neto -2) · 9.2_3.16 -4 (neto -2) · 6.3_0 -3 (neto -2) · 6.3_3.16 -3 (neto -2) · 1.8_0 -3 (neto -2) · 1.8_3.16 -3 (neto -2) · 13.55_0 -3 (neto -2)
+     sismo −x: momento en el apoyo de la viga principal sobre el dintel 3.3 kN·m, corte 5.4 kN
+  techo rigido 10.8_3.16 -34 (neto -34) · 12.7_3.16 -33 (neto -30) · 18_0 -30 (neto -29) · 15.35_0 -30 (neto -29) · 10.8_4.48 -21 (neto -18) · 10.8_9 -18 (neto -16) · 8_4.48 -14 (neto -12) · 0_0 -14 (neto -13) · 0_3.16 -13 (neto -12) · 8_9 -12 (neto -10) · 4.1_0 -9 (neto -8) · 4.1_3.16 -8 (neto -7) · 4.1_4.48 -7 (neto -4) · 4.1_9 -6 (neto -3)
+     sismo −x: momento en el apoyo de la viga principal sobre el dintel 8.5 kN·m, corte 31.9 kN
+
+=== base articulada · techo sin diafragma · C 0.312
+  periodos: 1.48 s (x 43 %, y 0 %) | 0.85 s (x 0 %, y 8 %) | 0.77 s (x 0 %, y 6 %) | 0.76 s (x 0 %, y 30 %)
+  sismo x acc +0: CM 77 mm (h/43) · peor T_8_9 215 mm = 28.0 × 0,002h | y0:1 y3.16:19 y4.48:52 y6.74:136 y9:215
+  sismo x acc +1: CM 100 mm (h/33) · peor T_8_9 285 mm = 37.1 × 0,002h | y0:-1 y3.16:21 y4.48:65 y6.74:178 y9:285
+  sismo x acc -1: CM 54 mm (h/61) · peor T_8_9 145 mm = 18.9 × 0,002h | y0:3 y3.16:16 y4.48:38 y6.74:94 y9:145
+  sismo y acc +0: CM 23 mm (h/141) · peor T_9.2_0 57 mm = 10.3 × 0,002h | x0:1 x1.8:37 x4.1:1 x6.3:46 x8:1 x9.2:57 x10.8:1 x12.7:46 x14.1:46 x18:43
+  sismo y acc +1: CM 28 mm (h/119) · peor T_18_0 63 mm = 11.4 × 0,002h | x0:1 x1.8:23 x4.1:1 x6.3:40 x8:1 x9.2:59 x10.8:2 x12.7:61 x14.1:61 x18:63
+  sismo y acc -1: CM 19 mm (h/171) · peor T_9.2_0 55 mm = 9.9 × 0,002h | x0:2 x1.8:52 x4.1:1 x6.3:52 x8:1 x9.2:55 x10.8:1 x12.7:31 x14.1:30 x18:22
+  cruces, sismo x: cruz 6 15.35_0 16 · cruz 7 10.8_3.16 103 · cruz 6 18_0 15 · cruz 7 12.7_3.16 103 (kN)
+  cruces, sismo y: cruz 1 0_0 12 · cruz 2 4.1_0 9 · cruz 3 4.1_4.48 7 · cruz 4 8_4.48 7 · cruz 5 10.8_4.48 8 · cruz 6 18_0 1 · cruz 7 10.8_3.16 1 · cruz 6 15.35_0 1 · cruz 7 12.7_3.16 1 · cruz 1 0_3.16 12 · cruz 2 4.1_3.16 8 · cruz 3 4.1_9 7 · cruz 4 8_9 6 · cruz 5 10.8_9 7 (kN)
+
+=== base articulada · techo rígido · C 0.312
+  periodos: 0.37 s (x 52 %, y 14 %) | 0.24 s (x 47 %, y 26 %) | 0.14 s (x 1 %, y 61 %)
+  sismo x acc +0: CM 8 mm (h/402) · peor T_0_9 10 mm = 1.3 × 0,002h | y0:6 y3.16:8 y4.48:8 y6.74:9 y9:10
+  sismo x acc +1: CM 9 mm (h/383) · peor T_0_9 11 mm = 1.5 × 0,002h | y0:6 y3.16:8 y4.48:9 y6.74:10 y9:11
+  sismo x acc -1: CM 8 mm (h/423) · peor T_0_9 9 mm = 1.2 × 0,002h | y0:6 y3.16:7 y4.48:8 y6.74:9 y9:9
+  sismo y acc +0: CM 4 mm (h/839) · peor T_18_0 8 mm = 1.5 × 0,002h | x0:-0 x1.8:1 x4.1:2 x6.3:3 x8:4 x9.2:4 x10.8:5 x12.7:6 x14.1:6 x18:8
+  sismo y acc +1: CM 5 mm (h/691) · peor T_18_0 12 mm = 2.1 × 0,002h | x0:-1 x1.8:-0 x4.1:2 x6.3:3 x8:4 x9.2:5 x10.8:6 x12.7:8 x14.1:9 x18:12
+  sismo y acc -1: CM 3 mm (h/1069) · peor T_18_0 5 mm = 0.9 × 0,002h | x0:1 x1.8:2 x4.1:2 x6.3:3 x8:3 x9.2:3 x10.8:4 x12.7:4 x14.1:4 x18:5
+  cruces, sismo x: cruz 1 0_0 20 · cruz 2 4.1_0 5 · cruz 3 4.1_4.48 4 · cruz 4 8_9 8 · cruz 5 10.8_9 17 · cruz 6 15.35_0 44 · cruz 7 10.8_3.16 40 · cruz 1 0_3.16 20 · cruz 2 4.1_3.16 4 · cruz 3 4.1_9 3 · cruz 4 8_4.48 8 · cruz 5 10.8_4.48 17 · cruz 6 18_0 43 · cruz 7 12.7_3.16 39 (kN)
+  cruces, sismo y: cruz 1 0_3.16 9 · cruz 2 4.1_0 13 · cruz 3 4.1_4.48 11 · cruz 4 8_4.48 22 · cruz 5 10.8_4.48 32 · cruz 6 15.35_0 5 · cruz 7 12.7_3.16 8 · cruz 1 0_0 9 · cruz 2 4.1_3.16 13 · cruz 3 4.1_9 10 · cruz 4 8_9 21 · cruz 5 10.8_9 31 · cruz 6 18_0 5 · cruz 7 10.8_3.16 7 (kN)
+
+=== base empotrada · techo sin diafragma · C 0.312
+  periodos: 0.57 s (x 51 %, y 0 %) | 0.43 s (x 0 %, y 8 %) | 0.38 s (x 0 %, y 6 %) | 0.38 s (x 0 %, y 29 %)
+  sismo x acc +0: CM 15 mm (h/218) · peor T_4.1_7.87 28 mm = 3.8 × 0,002h | y0:2 y3.16:9 y4.48:15 y6.74:26 y9:29
+  sismo x acc +1: CM 18 mm (h/182) · peor T_4.1_9 39 mm = 5.1 × 0,002h | y0:1 y3.16:9 y4.48:17 y6.74:32 y9:39
+  sismo x acc -1: CM 12 mm (h/272) · peor T_4.1_6.74 19 mm = 2.7 × 0,002h | y0:3 y3.16:9 y4.48:13 y6.74:19 y9:20
+  sismo y acc +0: CM 6 mm (h/527) · peor T_9.2_0 14 mm = 2.6 × 0,002h | x0:1 x1.8:9 x4.1:1 x6.3:11 x8:1 x9.2:14 x10.8:1 x12.7:11 x14.1:11 x18:10
+  sismo y acc +1: CM 7 mm (h/458) · peor T_18_0 16 mm = 2.8 × 0,002h | x0:1 x1.8:6 x4.1:1 x6.3:10 x8:1 x9.2:15 x10.8:2 x12.7:15 x14.1:15 x18:16
+  sismo y acc -1: CM 5 mm (h/621) · peor T_9.2_0 14 mm = 2.5 × 0,002h | x0:2 x1.8:13 x4.1:1 x6.3:13 x8:1 x9.2:14 x10.8:1 x12.7:8 x14.1:8 x18:5
+  cruces, sismo x: cruz 6 15.35_0 19 · cruz 7 10.8_3.16 41 · cruz 6 18_0 19 · cruz 7 12.7_3.16 41 (kN)
+  cruces, sismo y: cruz 1 0_0 11 · cruz 2 4.1_0 9 · cruz 3 4.1_4.48 7 · cruz 4 8_4.48 6 · cruz 5 10.8_4.48 7 · cruz 1 0_3.16 11 · cruz 2 4.1_3.16 8 · cruz 3 4.1_9 7 · cruz 4 8_9 6 · cruz 5 10.8_9 7 (kN)
+
+=== base empotrada · techo rígido · C 0.312
+  periodos: 0.31 s (x 62 %, y 10 %) | 0.21 s (x 36 %, y 31 %) | 0.14 s (x 1 %, y 59 %)
+  sismo x acc +0: CM 6 mm (h/531) · peor T_0_9 7 mm = 1.0 × 0,002h | y0:5 y3.16:6 y4.48:6 y6.74:7 y9:7
+  sismo x acc +1: CM 6 mm (h/511) · peor T_0_9 8 mm = 1.1 × 0,002h | y0:5 y3.16:6 y4.48:6 y6.74:7 y9:8
+  sismo x acc -1: CM 6 mm (h/553) · peor T_0_0 5 mm = 0.9 × 0,002h | y0:5 y3.16:6 y4.48:6 y6.74:6 y9:7
+  sismo y acc +0: CM 3 mm (h/1139) · peor T_18_0 5 mm = 1.0 × 0,002h | x0:1 x1.8:1 x4.1:2 x6.3:2 x8:3 x9.2:3 x10.8:3 x12.7:4 x14.1:4 x18:5
+  sismo y acc +1: CM 3 mm (h/974) · peor T_18_0 8 mm = 1.4 × 0,002h | x0:-0 x1.8:0 x4.1:1 x6.3:2 x8:3 x9.2:4 x10.8:4 x12.7:5 x14.1:6 x18:8
+  sismo y acc -1: CM 2 mm (h/1370) · peor T_18_0 3 mm = 0.6 × 0,002h | x0:2 x1.8:2 x4.1:2 x6.3:2 x8:2 x9.2:2 x10.8:3 x12.7:3 x14.1:3 x18:3
+  cruces, sismo x: cruz 1 0_0 13 · cruz 2 4.1_0 4 · cruz 3 4.1_4.48 3 · cruz 4 8_9 4 · cruz 5 10.8_9 10 · cruz 6 15.35_0 35 · cruz 7 10.8_3.16 31 · cruz 1 0_3.16 14 · cruz 2 4.1_3.16 3 · cruz 3 4.1_9 3 · cruz 4 8_4.48 4 · cruz 5 10.8_4.48 9 · cruz 6 18_0 35 · cruz 7 12.7_3.16 30 (kN)
+  cruces, sismo y: cruz 1 0_0 10 · cruz 2 4.1_0 12 · cruz 3 4.1_4.48 10 · cruz 4 8_4.48 16 · cruz 5 10.8_4.48 22 · cruz 6 15.35_0 5 · cruz 7 12.7_3.16 4 · cruz 1 0_3.16 9 · cruz 2 4.1_3.16 12 · cruz 3 4.1_9 9 · cruz 4 8_9 16 · cruz 5 10.8_9 22 · cruz 6 18_0 4 · cruz 7 10.8_3.16 4 (kN)

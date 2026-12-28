@@ -1,0 +1,199 @@
+
+====== 0. PESOS
+ancho que carga cada viga de techo {0.0: 0.625, 1.05: 1.055, 2.11: 1.055, 3.16: 1.185, 4.48: 1.225, 5.61: 1.13, 6.74: 1.13, 7.87: 1.13, 9.0: 0.665}
+kg por tipo {'marco': 859, 'principal': 278, 'amarre': 18, 'maestra': 163, 'dintel': 32, 'enlace': 4, 'techo': 1451, 'pilar': 1108, 'cruz': 105} | acero de techo con placas 3030 kg = 0.178 kN/m2
+
+====== 1. VIGAS DE TECHO 150x50x3 (a mano, tramo a tramo)
+más exigida: y 4.48, x 0.0 a 4.1
+D+Lr               w 1.26 kN/m  M 2.66  uso 50 % (sin inclinar 38)  corte 4 %  flecha 8.3 mm = L/494 (de lado 5.6)  apoyo 2.59 kN
+D+Lr con D 0,35    w 1.40 kN/m  M 2.94  uso 55 % (sin inclinar 42)  corte 4 %  flecha 9.2 mm = L/446 (de lado 6.2)  apoyo 2.87 kN
+Lr sola            w 0.97 kN/m  M 2.04  uso 38 % (sin inclinar 29)  corte 3 %  flecha 6.4 mm = L/644 (de lado 4.3)  apoyo 1.99 kN
+D + 1 kN al medio: M 1.83, uso 34 %, flecha del kN 2.6 mm = L/1600
+y = 9 sobre vidrios fijos: L/860
+   si además le cuelgan 0.33 kN/m de muro o vidrio: 6.9 mm = L/591
+   si además le cuelgan 0.8 kN/m de muro o vidrio: 10.0 mm = L/409
+con 150x50x2: uso 75 %, L/350
+con 100x50x3: uso 84 %, L/180
+con 100x50x4: uso 66 %, L/224
+Horizontal: si el muro del frente se apoya arriba en la viga y = 9 (paneles parados) o la del cerro en y = 0
+   y 9: viento 0.85: M de lado 3.55, uso 137 % (+10 % del peso), flecha 63 mm = L/65  | mismo tubo acostado: uso 50 %, L/369
+   y 9: viento 0.6: M de lado 2.51, uso 97 % (+10 % del peso), flecha 44 mm = L/93  | mismo tubo acostado: uso 36 %, L/523
+   y 0: viento 0.85: M de lado 2.34, uso 90 % (+8 % del peso), flecha 37 mm = L/104  | mismo tubo acostado: uso 33 %, L/589
+   y 0: viento 0.6: M de lado 1.65, uso 64 % (+8 % del peso), flecha 26 mm = L/148  | mismo tubo acostado: uso 23 %, L/834
+
+====== 2. MARCO ESPACIAL: vigas, D+Lr (secciones de cálculo)
+-- A techo simple, principal continua
+  maestra y3.16              uso   48 %  M  18.27  Mz  0.16  V 14.07  N  -0.42  flecha 6.4 mm = L/827 (L 5.30)  [maestra y3.16/1]
+  marco x4.1 y4.48-9         uso   45 %  M   9.17  Mz  0.01  V  2.15  N  -0.97  flecha 7.9 mm = L/577 (L 4.55)  [marco x4.1 y4.48-9/2]
+  marco x8 y4.48-9           uso   38 %  M   7.89  Mz  0.01  V  1.83  N  -0.83  flecha 6.8 mm = L/669 (L 4.55)  [marco x8 y4.48-9/2]
+  vigas de techo             uso   38 %  M   2.67  Mz -0.00  V  2.61  N  -0.01  flecha 8.3 mm = L/492 techo y4.48/1  [techo y4.48/1]
+  marco x10.8 y4.48-9        uso   35 %  M   7.19  Mz  0.01  V  1.73  N  -0.76  flecha 6.2 mm = L/737 (L 4.55)  [marco x10.8 y4.48-9/2]
+  principal x14.1 y0-9       uso   24 %  M  12.99  Mz  0.01  V  4.56  N  -0.03  flecha 5.3 mm = L/1107 (L 5.88)  [principal x14.1 y0-9/7]
+  marco x0 y0-9              uso   19 %  M  -3.90  Mz -0.03  V  4.68  N  -0.83  flecha 2.7 mm = L/1694 (L 4.55)  [marco x0 y0-9/5]
+  marco x9.2 y0-3.16         uso   17 %  M   3.54  Mz -0.01  V  3.79  N  -0.58  flecha 1.4 mm = L/2217 (L 3.18)  [marco x9.2 y0-3.16/1]
+  marco x12.7 y0-3.16        uso   15 %  M   2.66  Mz  0.23  V  3.00  N   0.14  flecha 1.0 mm = L/3086 (L 3.18)  [marco x12.7 y0-3.16/3]
+  marco x6.3 y0-3.16         uso   14 %  M   2.91  Mz  0.01  V  0.11  N  -0.11  flecha 1.2 mm = L/2698 (L 3.18)  [marco x6.3 y0-3.16/2]
+  marco x4.1 y0-3.16         uso   12 %  M   2.55  Mz  0.00  V  0.21  N  -0.54  flecha 1.0 mm = L/3120 (L 3.18)  [marco x4.1 y0-3.16/2]
+  marco x1.8 y0-3.16         uso   11 %  M   2.33  Mz -0.01  V  2.55  N  -0.39  flecha 0.9 mm = L/3366 (L 3.18)  [marco x1.8 y0-3.16/1]
+  marco x18 y0-9             uso   10 %  M  -1.73  Mz -0.15  V  2.93  N   0.25  flecha 0.6 mm = L/5522 (L 3.18)  [marco x18 y0-9/3]
+  dintel y0                  uso    9 %  M   1.47  Mz -0.16  V  1.39  N  -0.05  flecha 0.1 mm = L/19861 (L 1.25)  [dintel y0/2]
+  amarre x4.1 y3.16-4.48     uso    1 %  M   0.02  Mz -0.00  V  0.05  N  -0.46  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x4.1 y3.16-4.48/1]
+  amarre x10.8 y3.16-4.48    uso    0 %  M   0.02  Mz -0.00  V  0.05  N   0.03  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x10.8 y3.16-4.48/1]
+-- B techo continuo, principal continua
+  marco x4.1 y4.48-9         uso   47 %  M   9.70  Mz  0.03  V  2.24  N  -1.01  flecha 8.3 mm = L/545 (L 4.55)  [marco x4.1 y4.48-9/2]
+  vigas de techo             uso   46 %  M  -3.18  Mz -0.05  V  3.10  N  -0.10  flecha 4.2 mm = L/934 techo y4.48/5  [techo y3.16/6]
+  maestra y3.16              uso   43 %  M  16.36  Mz  0.11  V  4.46  N  -0.32  flecha 6.2 mm = L/859 (L 5.30)  [maestra y3.16/2]
+  marco x8 y4.48-9           uso   38 %  M   7.79  Mz  0.04  V  1.86  N  -0.82  flecha 6.7 mm = L/678 (L 4.55)  [marco x8 y4.48-9/2]
+  marco x10.8 y4.48-9        uso   35 %  M   7.07  Mz  0.03  V  1.56  N  -0.75  flecha 6.1 mm = L/748 (L 4.55)  [marco x10.8 y4.48-9/2]
+  principal x14.1 y0-9       uso   24 %  M  12.90  Mz  0.01  V  4.31  N  -0.03  flecha 5.1 mm = L/1146 (L 5.88)  [principal x14.1 y0-9/7]
+  marco x0 y0-9              uso   18 %  M  -3.60  Mz  0.08  V  4.32  N  -0.80  flecha 2.5 mm = L/1827 (L 4.55)  [marco x0 y0-9/5]
+  marco x9.2 y0-3.16         uso   17 %  M   3.42  Mz  0.06  V  3.66  N   0.25  flecha 1.4 mm = L/2305 (L 3.18)  [marco x9.2 y0-3.16/3]
+  marco x12.7 y0-3.16        uso   14 %  M   2.54  Mz  0.20  V  2.87  N   0.29  flecha 1.0 mm = L/3321 (L 3.18)  [marco x12.7 y0-3.16/3]
+  marco x6.3 y0-3.16         uso   14 %  M   2.84  Mz -0.03  V  2.99  N   0.26  flecha 1.1 mm = L/2791 (L 3.18)  [marco x6.3 y0-3.16/3]
+  marco x4.1 y0-3.16         uso   12 %  M   2.53  Mz  0.02  V  2.66  N  -0.17  flecha 1.0 mm = L/3130 (L 3.18)  [marco x4.1 y0-3.16/3]
+  dintel y0                  uso   12 %  M   2.09  Mz -0.15  V  1.91  N   0.22  flecha 0.1 mm = L/13956 (L 1.25)  [dintel y0/2]
+  marco x1.8 y0-3.16         uso   11 %  M   2.35  Mz -0.01  V  2.53  N   0.23  flecha 0.9 mm = L/3398 (L 3.18)  [marco x1.8 y0-3.16/3]
+  marco x18 y0-9             uso   11 %  M  -1.81  Mz  0.18  V  3.65  N   0.36  flecha 0.5 mm = L/6039 (L 3.18)  [marco x18 y0-9/6]
+  amarre x4.1 y3.16-4.48     uso    1 %  M   0.02  Mz -0.00  V  0.05  N  -0.46  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x4.1 y3.16-4.48/1]
+  amarre x10.8 y3.16-4.48    uso    0 %  M   0.02  Mz -0.00  V  0.05  N  -0.10  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x10.8 y3.16-4.48/1]
+-- C techo simple, principal articulada
+  marco x4.1 y4.48-9         uso   45 %  M   9.17  Mz  0.01  V  2.15  N  -0.97  flecha 7.9 mm = L/577 (L 4.55)  [marco x4.1 y4.48-9/2]
+  maestra y3.16              uso   41 %  M  15.51  Mz  0.21  V 11.99  N  -0.39  flecha 5.5 mm = L/968 (L 5.30)  [maestra y3.16/1]
+  marco x8 y4.48-9           uso   38 %  M   7.89  Mz  0.01  V  1.83  N  -0.83  flecha 6.8 mm = L/669 (L 4.55)  [marco x8 y4.48-9/2]
+  vigas de techo             uso   38 %  M   2.67  Mz -0.00  V  2.61  N  -0.07  flecha 8.3 mm = L/492 techo y4.48/1  [techo y4.48/1]
+  marco x10.8 y4.48-9        uso   35 %  M   7.22  Mz  0.01  V  1.74  N  -0.77  flecha 6.2 mm = L/734 (L 4.55)  [marco x10.8 y4.48-9/2]
+  principal x14.1 y0-9       uso   29 %  M  15.88  Mz  0.01  V  1.03  N  -0.53  flecha 6.9 mm = L/856 (L 5.88)  [principal x14.1 y0-9/6]
+  marco x0 y0-9              uso   19 %  M  -3.90  Mz  0.01  V  4.68  N  -0.83  flecha 2.7 mm = L/1694 (L 4.55)  [marco x0 y0-9/5]
+  marco x9.2 y0-3.16         uso   17 %  M   3.54  Mz -0.01  V  3.79  N  -0.58  flecha 1.4 mm = L/2216 (L 3.18)  [marco x9.2 y0-3.16/1]
+  marco x12.7 y0-3.16        uso   16 %  M   2.78  Mz  0.28  V  2.93  N   0.13  flecha 1.1 mm = L/2935 (L 3.18)  [marco x12.7 y0-3.16/3]
+  marco x6.3 y0-3.16         uso   14 %  M   2.91  Mz  0.00  V  0.11  N  -0.11  flecha 1.2 mm = L/2698 (L 3.18)  [marco x6.3 y0-3.16/2]
+  marco x4.1 y0-3.16         uso   12 %  M   2.55  Mz  0.00  V  0.21  N  -0.54  flecha 1.0 mm = L/3120 (L 3.18)  [marco x4.1 y0-3.16/2]
+  dintel y0                  uso   12 %  M   2.09  Mz -0.18  V  1.93  N  -0.07  flecha 0.1 mm = L/14073 (L 1.25)  [dintel y0/2]
+  marco x1.8 y0-3.16         uso   11 %  M   2.33  Mz -0.01  V  2.55  N  -0.39  flecha 0.9 mm = L/3366 (L 3.18)  [marco x1.8 y0-3.16/1]
+  marco x18 y0-9             uso   10 %  M  -1.69  Mz -0.19  V  2.90  N   0.23  flecha 0.6 mm = L/5495 (L 3.18)  [marco x18 y0-9/3]
+  amarre x4.1 y3.16-4.48     uso    1 %  M   0.02  Mz -0.00  V  0.05  N  -0.46  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x4.1 y3.16-4.48/1]
+  amarre x10.8 y3.16-4.48    uso    0 %  M   0.02  Mz -0.00  V  0.05  N   0.03  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x10.8 y3.16-4.48/1]
+-- D como C y maestra articulada en pilares
+  marco x4.1 y4.48-9         uso   44 %  M   9.17  Mz  0.00  V  2.15  N  -0.97  flecha 7.9 mm = L/577 (L 4.55)  [marco x4.1 y4.48-9/2]
+  maestra y3.16              uso   43 %  M  16.55  Mz -0.16  V 12.05  N   0.00  flecha 6.2 mm = L/858 (L 5.30)  [maestra y3.16/1]
+  marco x8 y4.48-9           uso   38 %  M   7.89  Mz  0.00  V  1.83  N  -0.83  flecha 6.8 mm = L/669 (L 4.55)  [marco x8 y4.48-9/2]
+  vigas de techo             uso   38 %  M   2.67  Mz -0.00  V  2.61  N   0.00  flecha 8.3 mm = L/492 techo y4.48/1  [techo y4.48/1]
+  marco x10.8 y4.48-9        uso   35 %  M   7.22  Mz  0.00  V  1.74  N  -0.77  flecha 6.2 mm = L/734 (L 4.55)  [marco x10.8 y4.48-9/2]
+  principal x14.1 y0-9       uso   29 %  M  15.87  Mz  0.00  V  1.04  N  -0.53  flecha 6.9 mm = L/856 (L 5.88)  [principal x14.1 y0-9/6]
+  marco x0 y0-9              uso   19 %  M  -3.90  Mz  0.00  V  4.68  N  -0.83  flecha 2.7 mm = L/1694 (L 4.55)  [marco x0 y0-9/5]
+  marco x9.2 y0-3.16         uso   17 %  M   3.54  Mz  0.01  V  3.79  N  -0.58  flecha 1.4 mm = L/2216 (L 3.18)  [marco x9.2 y0-3.16/1]
+  marco x6.3 y0-3.16         uso   14 %  M   2.91  Mz  0.00  V  0.11  N  -0.11  flecha 1.2 mm = L/2698 (L 3.18)  [marco x6.3 y0-3.16/2]
+  marco x12.7 y0-3.16        uso   14 %  M   2.79  Mz  0.00  V  2.99  N   0.18  flecha 1.1 mm = L/2899 (L 3.18)  [marco x12.7 y0-3.16/3]
+  marco x4.1 y0-3.16         uso   12 %  M   2.55  Mz  0.00  V  0.21  N  -0.54  flecha 1.0 mm = L/3120 (L 3.18)  [marco x4.1 y0-3.16/2]
+  dintel y0                  uso   12 %  M   2.11  Mz -0.21  V  1.95  N  -0.07  flecha 0.1 mm = L/13946 (L 1.25)  [dintel y0/2]
+  marco x1.8 y0-3.16         uso   11 %  M   2.33  Mz  0.00  V  2.55  N  -0.39  flecha 0.9 mm = L/3366 (L 3.18)  [marco x1.8 y0-3.16/1]
+  marco x18 y0-9             uso    9 %  M  -1.93  Mz  0.00  V  3.44  N  -0.49  flecha 0.6 mm = L/5515 (L 3.18)  [marco x18 y0-9/7]
+  amarre x4.1 y3.16-4.48     uso    1 %  M   0.02  Mz -0.00  V  0.05  N  -0.46  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x4.1 y3.16-4.48/1]
+  amarre x10.8 y3.16-4.48    uso    0 %  M   0.02  Mz -0.00  V  0.05  N   0.03  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x10.8 y3.16-4.48/1]
+-- E como D con techo continuo
+  marco x4.1 y4.48-9         uso   47 %  M   9.69  Mz  0.04  V  2.24  N  -1.01  flecha 8.3 mm = L/546 (L 4.55)  [marco x4.1 y4.48-9/2]
+  maestra y3.16              uso   39 %  M  14.91  Mz  0.08  V  4.46  N  -0.40  flecha 5.4 mm = L/978 (L 5.30)  [maestra y3.16/2]
+  marco x8 y4.48-9           uso   38 %  M   7.76  Mz  0.05  V  1.86  N  -0.82  flecha 6.7 mm = L/681 (L 4.55)  [marco x8 y4.48-9/2]
+  vigas de techo             uso   36 %  M  -2.56  Mz  0.02  V  4.02  N  -0.11  flecha 4.5 mm = L/865 techo y4.48/5  [techo y3.16/7]
+  marco x10.8 y4.48-9        uso   36 %  M   7.28  Mz  0.03  V  1.59  N  -0.77  flecha 6.3 mm = L/727 (L 4.55)  [marco x10.8 y4.48-9/2]
+  principal x14.1 y0-9       uso   28 %  M  15.03  Mz  0.05  V  3.90  N  -1.03  flecha 6.6 mm = L/891 (L 5.88)  [principal x14.1 y0-9/5]
+  marco x0 y0-9              uso   18 %  M  -3.60  Mz  0.08  V  4.32  N  -0.79  flecha 2.5 mm = L/1826 (L 4.55)  [marco x0 y0-9/5]
+  marco x9.2 y0-3.16         uso   18 %  M   3.48  Mz  0.07  V  3.72  N   0.26  flecha 1.4 mm = L/2270 (L 3.18)  [marco x9.2 y0-3.16/3]
+  dintel y0                  uso   15 %  M   2.67  Mz -0.17  V  2.42  N   0.27  flecha 0.1 mm = L/10972 (L 1.25)  [dintel y0/2]
+  marco x12.7 y0-3.16        uso   15 %  M   2.86  Mz  0.08  V  3.02  N   0.34  flecha 1.1 mm = L/2939 (L 3.18)  [marco x12.7 y0-3.16/3]
+  marco x6.3 y0-3.16         uso   14 %  M   2.84  Mz -0.02  V  2.99  N   0.26  flecha 1.1 mm = L/2795 (L 3.18)  [marco x6.3 y0-3.16/3]
+  marco x4.1 y0-3.16         uso   12 %  M   2.53  Mz -0.01  V  0.19  N  -0.44  flecha 1.0 mm = L/3130 (L 3.18)  [marco x4.1 y0-3.16/2]
+  marco x1.8 y0-3.16         uso   12 %  M   2.35  Mz -0.03  V  2.52  N   0.24  flecha 0.9 mm = L/3399 (L 3.18)  [marco x1.8 y0-3.16/3]
+  marco x18 y0-9             uso   11 %  M  -1.83  Mz  0.19  V  3.71  N   0.37  flecha 0.5 mm = L/6000 (L 3.18)  [marco x18 y0-9/6]
+  amarre x4.1 y3.16-4.48     uso    1 %  M   0.02  Mz -0.00  V  0.05  N  -0.46  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x4.1 y3.16-4.48/1]
+  amarre x10.8 y3.16-4.48    uso    0 %  M   0.02  Mz -0.00  V  0.05  N  -0.11  flecha 0.0 mm = L/94386 (L 1.33)  [amarre x10.8 y3.16-4.48/1]
+
+====== 2b. LO MISMO A MANO, como vigas de dos puntas sueltas (techo máximo para el tramo)
+D+Lr
+  Marco x 4,1, y 4,48 a 9 (carga 4,0 m)        200x100x4  w 4.35  M  11.3  uso  54 %  flecha 10.8 mm = L/421  apoyos 9.9 / 9.9
+  Marco x 8 (3,35 m)                           200x100x4  w 3.67  M   9.5  uso  46 %  flecha  9.1 mm = L/499  apoyos 8.4 / 8.4
+     ídem x 4,1 con acero de 317               200x100x4  w 4.35  M  11.3  uso  43 %  flecha 10.8 mm = L/421  apoyos 9.9 / 9.9
+  Marcos del cerro, x 9,2 (3,2 m)              200x100x4  w 3.52  M   4.4  uso  21 %  flecha  2.1 mm = L/1526  apoyos 5.6 / 5.6
+  Principal, tramo de 5,84 m (3,6 m)           IPE 240    w 4.07  M  17.6  uso  32 %  flecha  8.1 mm = L/723  apoyos 12.0 / 12.0
+  Principal, tramo de 3,16 m                   IPE 240    w 4.07  M   5.1  uso   9 %  flecha  0.7 mm = L/4569  apoyos 6.5 / 6.5
+  Maestra con la principal encima, a 1,4 m     IPE 240    w 1.56  M  23.2  uso  59 %  flecha  7.4 mm = L/717  apoyos 17.7 / 9.0
+     carga de la principal sobre la maestra 18.4 kN
+     ídem si la maestra girara libre 5,3 m     IPE 240    w 1.56  M  23.2  uso  78 %  flecha  7.4 mm = L/717  apoyos 17.7 / 9.0
+  Dintel, con la principal a 0,55 m            200x100x4  w 0.79  M   2.7  uso  13 %  flecha  0.3 mm = L/5429  apoyos 5.2 / 2.7
+  Amarre 100x50x3                              100x50x3   w 0.27  M   0.1  uso   2 %  flecha  0.1 mm = L/24228  apoyos 0.2 / 0.2
+D 0,35 + Lr
+  Marco x 4,1, y 4,48 a 9 (carga 4,0 m)        200x100x4  w 4.79  M  12.4  uso  60 %  flecha 11.9 mm = L/382  apoyos 10.9 / 10.9
+  Marco x 8 (3,35 m)                           200x100x4  w 4.04  M  10.5  uso  50 %  flecha 10.0 mm = L/453  apoyos 9.2 / 9.2
+     ídem x 4,1 con acero de 317               200x100x4  w 4.79  M  12.4  uso  47 %  flecha 11.9 mm = L/383  apoyos 10.9 / 10.9
+  Marcos del cerro, x 9,2 (3,2 m)              200x100x4  w 3.87  M   4.9  uso  24 %  flecha  2.3 mm = L/1387  apoyos 6.2 / 6.2
+  Principal, tramo de 5,84 m (3,6 m)           IPE 240    w 4.46  M  19.3  uso  35 %  flecha  8.9 mm = L/659  apoyos 13.1 / 13.1
+  Principal, tramo de 3,16 m                   IPE 240    w 4.46  M   5.6  uso  10 %  flecha  0.8 mm = L/4164  apoyos 7.1 / 7.1
+  Maestra con la principal encima, a 1,4 m     IPE 240    w 1.69  M  25.4  uso  65 %  flecha  8.1 mm = L/656  apoyos 19.4 / 9.8
+     carga de la principal sobre la maestra 20.2 kN
+     ídem si la maestra girara libre 5,3 m     IPE 240    w 1.69  M  25.4  uso  85 %  flecha  8.1 mm = L/656  apoyos 19.4 / 9.8
+  Dintel, con la principal a 0,55 m            200x100x4  w 0.79  M   3.0  uso  14 %  flecha  0.4 mm = L/5012  apoyos 5.6 / 2.9
+  Amarre 100x50x3                              100x50x3   w 0.27  M   0.1  uso   2 %  flecha  0.1 mm = L/24228  apoyos 0.2 / 0.2
+
+====== 3. SUCCIÓN
+Viga de techo, succión de bordes y esquinas − 0,6D: M 1.41 kN·m en y 7.87, x 0.0 a 4.1, uso 20 %
+Tirón por unión viga de techo–marco (tramo suelto): [((4.1, 7.87), 2.6), ((4.1, 4.48), 2.54), ((14.1, 7.87), 2.35), ((4.1, 5.61), 2.33)] kN; continua × 1,2
+Aprieta por unión, D+Lr: 5.06 kN en (4.1, 4.48)
+Total: succión 117 kN; peso del techo 70 kN (0,6D 42); falta sujetar 75 kN. Con D 0,35: 64. Pilares 11 kN
+Tirón en el pie de cada pilar (0,7 W − 0,6 D) contra 0,6 del peso de su zapata, y contra zapata + 1,5 m de viga de fundación por lado no contado
+   4.1_4.48   tirón   5.8 kN  zapata 10.4  uso   93 %
+   8_4.48     tirón   4.5 kN  zapata 10.4  uso   72 %
+   12.7_3.16  tirón   7.8 kN  zapata 18.4  uso   71 %
+   10.8_4.48  tirón   4.1 kN  zapata 10.4  uso   66 %
+   0_4.48     tirón   3.8 kN  zapata 10.4  uso   60 %
+   18_3.16    tirón   3.6 kN  zapata 10.4  uso   57 %
+   14.1_9     tirón   4.5 kN  zapata 13.8  uso   55 %
+   4.1_9      tirón   4.5 kN  zapata 13.8  uso   54 %
+   principal x14.1 y0-9: M levantando 6.5, uso 24 % con el ala de abajo suelta en todo el largo
+   marco x4.1 y4.48-9: M levantando 4.1, uso 20 % con el ala de abajo suelta en todo el largo
+   maestra y3.16: M levantando 5.7, uso 19 % con el ala de abajo suelta en todo el largo
+
+====== 4. PILARES
+Pandeo del conjunto con D+Lr (pies articulados). Factor mínimo sano ≈ 4,8 (con menos, los efectos de segundo orden pasan de 50 %)
+  tal cual                         factores [5.2, 11.8, 12.9, 14.5]  se va primero: [('T_8_9', [1.0, 0.0, 0.0]), ('T_10.8_9', [1.0, -0.0, -0.0]), ('T_4.1_9', [1.0, 0.0, 0.0])]
+  tal cual, techo continuo         factores [14.4, 15.4, 21.2, 22.2]  se va primero: [('T_12.7_2.11', [-0.0, 0.28, -0.05]), ('T_12.7_1.05', [-0.0, 0.28, -0.04]), ('T_12.7_3.16', [-0.01, 0.28, 0.0])]
+  techo arriostrado en su plano    factores [17.9, 19.9, 23.0, 24.8]  se va primero: [('T_18_0', [-0.0, -0.0, 0.0]), ('T_18_1.05', [-0.0, -0.0, 0.0]), ('T_18_2.11', [-0.0, -0.0, 0.0])]
+  pies empotrados                  factores [28.0, 34.7, 35.7, 36.0]  se va primero: [('T_8_9', [1.0, 0.0, 0.0]), ('T_4.1_9', [1.0, 0.0, 0.0]), ('T_10.8_9', [1.0, -0.0, 0.0])]
+pilar      perfil     largo esb.  N D+Lr  uso N uso total  manda                     P    My    Mz  flecha viento   carga critica conjunto
+4.1_9      150x100x5   3.84   94    12.3     6%       57%  D+W y                   4.8  6.86  0.02  13.3 mm L/289  uso 37%  ancho 4.00
+18_5.94    100x100x4   3.47   89     7.5     5%       55%  D+W x                   3.1  0.01  4.04  11.0 mm L/315  uso 37%  ancho 2.92
+14.1_9     150x100x5   3.84   94    13.9     7%       51%  D+W y                   5.5  6.17  0.06  12.0 mm L/321  uso 37%  ancho 3.60
+0_4.48     100x100x4   3.30   84    10.4     7%       50%  0,6D+W x               -3.3  0.06  3.62   9.0 mm L/367  uso 37%  ancho 2.92
+18_3.16    100x100x4   3.14   80    13.2     9%       48%  D+W x                   5.2  0.02  3.44   7.5 mm L/419  uso 37%  ancho 2.97
+8_9        150x100x5   3.84   94     9.8     5%       47%  D+W y                   3.9  5.72  0.05  11.1 mm L/345  uso 37%  ancho 3.35
+12.7_3.16  75x75x4     3.14  109    22.5    28%       45%  D+Lr                   22.5  0.19  0.62   0.0 mm L/0  uso 37%  ancho 0.00
+10.8_9     150x100x5   3.84   94     9.0     4%       43%  D+W y                   3.6  5.22  0.04  10.1 mm L/378  uso 37%  ancho 3.05
+9.2_0      100x100x4   2.76   71     6.7     4%       37%  D+W y                   2.6  2.72  0.01   4.8 mm L/572  uso 37%  ancho 3.20
+4.1_4.48   75x75x4     3.30  114    13.6    18%       36%  D+Lr                   13.6  1.04  0.06   0.0 mm L/0  uso 37%  ancho 0.00
+0_3.16     100x100x4   3.14   80     0.5     0%       33%  0,6D+W x                0.8  0.02  2.44   5.6 mm L/556  uso 37%  ancho 2.24
+10.8_4.48  75x75x4     3.30  114    10.9    14%       32%  D+Lr                   10.9  0.77  0.25   0.0 mm L/0  uso 37%  ancho 0.00
+0_9        150x100x5   3.84   94     5.6     3%       31%  0,6D+W y               -1.2  3.56  0.37   7.9 mm L/489  uso 37%  ancho 2.36
+8_4.48     75x75x4     3.30  114    11.0    14%       31%  D+Lr                   10.4  0.81  0.17   0.0 mm L/0  uso 37%  ancho 0.00
+6.3_0      100x100x4   2.76   71     5.3     3%       30%  D+W y                   2.2  2.17  0.01   3.8 mm L/718  uso 37%  ancho 2.55
+18_9       150x100x5   3.84   94     3.9     2%       28%  D+W y                   1.8  3.29  0.24   6.8 mm L/563  uso 37%  ancho 2.05
+12.7_0     100x100x4   2.76   71     5.1     3%       27%  D+W y                   2.1  1.88  0.11   3.3 mm L/842  uso 37%  ancho 2.18
+4.1_0      100x100x4   2.76   71     5.2     3%       26%  D+W y                   2.2  1.93  0.00   3.4 mm L/814  uso 37%  ancho 2.25
+1.8_0      100x100x4   2.76   71     4.7     3%       24%  D+W y                   2.0  1.75  0.00   3.1 mm L/893  uso 37%  ancho 2.05
+15.35_0    100x100x4   2.52   65     3.1     2%       22%  D+W y                   1.2  1.60  0.04   2.3 mm L/1081  uso 37%  ancho 2.22
+18_0       100x100x4   2.76   71     3.8     2%       22%  0,6D+W x               -0.8  0.06  1.56   2.5 mm L/1090  uso 37%  ancho 1.68
+0_0        100x100x4   2.76   71     2.3     1%       19%  D+W x                   1.1  0.04  1.39   2.5 mm L/1090  uso 37%  ancho 1.68
+13.55_0    100x100x4   2.52   65     4.6     3%       15%  D+0,75W+0,75Lr y        4.0  0.97  0.10   1.4 mm L/1815  uso 37%  ancho 1.33
+9.2_3.16   75x75x4     3.14  109     7.4     9%       15%  D+Lr                    6.9  0.41  0.04   0.0 mm L/0  uso 37%  ancho 0.00
+6.3_3.16   75x75x4     3.14  109     6.6     8%       13%  D+Lr                    6.6  0.33  0.03   0.0 mm L/0  uso 37%  ancho 0.00
+1.8_3.16   75x75x4     3.14  109     6.0     7%       10%  D+Lr                    5.4  0.26  0.02   0.0 mm L/0  uso 37%  ancho 0.00
+4.1_3.16   75x75x4     3.14  109     5.8     7%        9%  D+Lr                    5.6  0.19  0.01   0.0 mm L/0  uso 37%  ancho 0.00
+10.8_3.16  75x75x4     3.14  109     2.9     4%        4%  D+Lr                    2.9  0.09  0.01   0.0 mm L/0  uso 37%  ancho 0.00
+Sumas N: 214 kN
+Frente x 4,1 con viento de 0,60 en vez de 0,85: M 4.42 | acero de 317: 15.4 kN·m | girado (15 cm hacia el viento): 16.4
+   si además el muro cuelga del pilar a 10 cm: + 0.71 kN·m
+   con 100x100x4: flexión sola 84 %, flecha L/170
+   con 100x100x5: flexión sola 69 %, flecha L/204
+   con 150x100x4: flexión sola 67 %, flecha L/239
+   con 150x100x3: flexión sola 101 %, flecha L/185
+   12.7_3.16 si el techo se puede ir de lado (K 2,1): esbeltez 229, aguanta 20 kN contra 23; sujeto (K 1): 82
+   4.1_4.48 si el techo se puede ir de lado (K 2,1): esbeltez 240, aguanta 18 kN contra 14; sujeto (K 1): 77
+   8_4.48 si el techo se puede ir de lado (K 2,1): esbeltez 240, aguanta 18 kN contra 11; sujeto (K 1): 77

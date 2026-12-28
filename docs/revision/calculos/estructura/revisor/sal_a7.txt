@@ -1,0 +1,26 @@
+control Taylor φ=20, c=5,58, H 5, γ 18, 45°, cerro plano: 1.0 (debe dar 1,00)
+== cerro 35 %: alto del corte 4.52 m
+  tierra suelta      seco 1.04 | mojado 0.64 (cuña 0.88) | mojado leve ru 0,15 0.86 | sismo 0,15 0.82
+  arcilla blanda     seco 1.27 | mojado 0.89 (cuña 1.33) | mojado leve ru 0,15 1.13 | sismo 0,15 1.01
+  arcilla firme      seco 1.82 | mojado 1.33 (cuña 2.07) | mojado leve ru 0,15 1.65 | sismo 0,15 1.38
+  maicillo limoso    seco 1.81 | mojado 1.29 (cuña 1.94) | mojado leve ru 0,15 1.61 | sismo 0,15 1.42
+  maicillo arenoso   seco 2.00 | mojado 1.40 (cuña 2.08) | mojado leve ru 0,15 1.77 | sismo 0,15 1.59
+  maicillo firme     seco 2.73 | mojado 1.96 (cuña 3.00) | mojado leve ru 0,15 2.45 | sismo 0,15 2.10
+== cerro 24 %: alto del corte 2.54 m
+  tierra suelta      seco 1.28 | mojado 0.85 (cuña 1.19) | mojado leve ru 0,15 1.11 | sismo 0,15 1.03
+  arcilla blanda     seco 1.76 | mojado 1.30 (cuña 1.99) | mojado leve ru 0,15 1.61 | sismo 0,15 1.40
+  arcilla firme      seco 2.66 | mojado 2.03 (cuña 3.21) | mojado leve ru 0,15 2.47 | sismo 0,15 2.04
+  maicillo limoso    seco 2.55 | mojado 1.91 (cuña 2.95) | mojado leve ru 0,15 2.34 | sismo 0,15 2.01
+  maicillo arenoso   seco 2.77 | mojado 2.04 (cuña 3.10) | mojado leve ru 0,15 2.52 | sismo 0,15 2.20
+  maicillo firme     seco 3.91 | mojado 2.95 (cuña 4.61) | mojado leve ru 0,15 3.61 | sismo 0,15 3.07
+== cerro 11 %: alto del corte 0.86 m
+  tierra suelta      seco 2.22 | mojado 1.63 (cuña 2.42) | mojado leve ru 0,15 2.02 | sismo 0,15 1.79
+  arcilla blanda     seco 3.84 | mojado 3.04 (cuña 4.86) | mojado leve ru 0,15 3.66 | sismo 0,15 3.01
+  arcilla firme      seco 6.27 | mojado 5.07 (cuña 8.27) | mojado leve ru 0,15 6.06 | sismo 0,15 4.80
+  maicillo limoso    seco 5.71 | mojado 4.57 (cuña 7.36) | mojado leve ru 0,15 5.48 | sismo 0,15 4.46
+  maicillo arenoso   seco 5.96 | mojado 4.72 (cuña 7.52) | mojado leve ru 0,15 5.69 | sismo 0,15 4.69
+  maicillo firme     seco 8.97 | mojado 7.21 (cuña 11.68) | mojado leve ru 0,15 8.64 | sismo 0,15 6.96
+== 35 % con muro bajo y talud 1,5:1 encima, mojado: solo lo que queda sobre el muro
+1.0 m: {'tierra suelta': 0.93, 'arcilla blanda': 1.13, 'arcilla firme': 1.54, 'maicillo limoso': 1.58, 'maicillo arenoso': 1.79, 'maicillo firme': 2.35}
+1.5 m: {'tierra suelta': 1.04, 'arcilla blanda': 1.27, 'arcilla firme': 1.76, 'maicillo limoso': 1.78, 'maicillo arenoso': 2.0, 'maicillo firme': 2.66}
+2.0 m: {'tierra suelta': 1.23, 'arcilla blanda': 1.53, 'arcilla firme': 2.2, 'maicillo limoso': 2.17, 'maicillo arenoso': 2.4, 'maicillo firme': 3.29}

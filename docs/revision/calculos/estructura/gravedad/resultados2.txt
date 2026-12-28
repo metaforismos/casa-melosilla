@@ -1,0 +1,131 @@
+
+====== 5. ESTABILIDAD: cuánto depende de que marco y pilar queden rígidos
+  marco–pilar rígido, techo sin cruces                    factor 5.18  aumento de los momentos por moverse de lado × 1.45  se mueve T_8_9 [1.0, 0.0, 0.0]
+  marco–pilar que gira, techo sin cruces                  factor 0.00  inestable o casi  se mueve T_9.2_0 [-0.0, -1.0, 0.0]
+  marco–pilar que gira, techo con cruces (plano rígido)   factor 12.39  aumento de los momentos por moverse de lado × 1.15  se mueve P1_4.1_4.48 [-1.0, -0.1, -0.0]
+  Principal sin cortar: M sobre la maestra -5.6 kN·m; tirón en cada ala 24.0 kN
+  Principal sin cortar: 1 kN hacia el cerro en el pilar x 14,1 mueve 4.18 mm
+  Principal cortada (articulada): 1 kN hacia el cerro en el pilar x 14,1 mueve 4.25 mm
+
+====== 6. UNIONES
+  M12 8.8              corte 21.0 kN, tracción 35.1 kN por perno
+  M16 8.8              corte 37.4 kN, tracción 62.3 kN por perno
+  Ø16 A36              corte 18.1 kN, tracción 30.2 kN por perno
+  M12 corriente (4.6)  corte 10.2 kN, tracción 17.0 kN por perno
+Viga de techo–marco: tirón 3.1 kN (con techo continuo), aprieta 5,1 a 6,1. 2 M12 8.8 al corte 42 kN; aplastamiento de la pared de 2,8 mm 32 kN; filete de 4 mm × 100 41 kN
+   volcamiento de la viga parada sobre 5 cm: sismo 0.48 kN × 0,15 m = 0.072 kN·m; viento en y = 9 si el muro se apoya arriba 6.8 kN × 0,075 = 0.51. Placa lisa 6 × 100: 0.135; 8 × 100: 0.240; el peso solo devuelve 0.038
+   escuadra con costilla de 6 × 60 mm: 0.81 kN·m
+Principal–maestra: V 13.1 kN por el lado largo (D 0,35 + Lr), 7,1 por el corto. 2 M16 8.8 un plano 75 kN; aplastamiento alma 6,2 95; alma despatinada arriba y abajo: M 0.79 contra 8.4 kN·m; filete 5 mm × 2 × 150 153 kN
+   con la carga a 5 cm de los pernos (separados 7 cm): cada perno lleva 11.4 kN de 37
+Marco–pilar: aprieta 23 kN, levanta 7,8; 4 M12 8.8 aguantan 140 kN; aplastamiento del marco sobre el pilar: 170 kN
+Pie: 4 Ø16 a tracción 121 kN contra 7,8 de succión; corte 72 contra 6.5 de viento; placa 200×200: hormigón 0.56 MPa, espesor que pide 5.6 mm
+   con tirón: 1.9 kN por perno a 4,5 cm del pilar pide 6.3 mm → placa de 12 mm sobra; anclaje liso Ø16 con gancho ≥ 40 cm, adentro de la canasta
+
+====== 7. TECHO DE LOS AUTOS
+Paneles 5.20 × 5.73 m, 0.168 kN/m² con rieles (rieles 0,03 supuestos); cubierta 0,05 supuesta
+Peso 1.04 kN/m bajo paneles y 0.55 donde no; sobrecarga 2.20 kN/m (1.82 si se reduce por área); viento hacia abajo de techo abierto 0.55 kN/m² (de memoria)
+viga de borde     kg/m | tramo suelto 7 m: uso, flecha | continua en el pilar del medio: uso, flecha
+160x120x3         12.7 |   181 %   85.8 mm L/82  |   137 %   47.6 mm L/147  | con viento abajo 169 %
+160x120x4         16.8 |   118 %   67.0 mm L/105  |    89 %   37.1 mm L/189  | con viento abajo 110 %
+160x120x5         20.7 |    98 %   55.7 mm L/126  |    74 %   30.8 mm L/227  | con viento abajo 91 %
+160x120x6         24.5 |    84 %   48.3 mm L/145  |    64 %   26.7 mm L/262  | con viento abajo 78 %
+160x120x8         31.9 |    67 %   39.1 mm L/179  |    51 %   21.6 mm L/323  | con viento abajo 62 %
+160x120x10        38.8 |    57 %   33.8 mm L/207  |    43 %   18.7 mm L/374  | con viento abajo 53 %
+200x100x4         18.0 |    95 %   44.4 mm L/158  |    71 %   24.6 mm L/285  | con viento abajo 88 %
+200x100x5         22.3 |    78 %   36.9 mm L/190  |    59 %   20.4 mm L/342  | con viento abajo 73 %
+150x150x5         22.3 |    93 %   54.9 mm L/128  |    70 %   30.4 mm L/231  | con viento abajo 86 %
+IPE 180           18.8 |    79 %   38.0 mm L/184  |    60 %   21.1 mm L/333  | con viento abajo 74 %
+IPE 200           22.4 |    60 %   26.1 mm L/269  |    45 %   14.4 mm L/485  | con viento abajo 56 %
+IPE 220           26.2 |    47 %   18.5 mm L/379  |    36 %   10.2 mm L/685  | con viento abajo 44 %
+IPE 240           30.7 |    37 %   13.3 mm L/525  |    28 %    7.4 mm L/949  | con viento abajo 34 %
+   a mano, 7 m con carga pareja de 3.23 kN/m: M 19.8 I 743 cm4, Madm 16.5
+   solo peso, sin sobrecarga:  160x120x4 suelto 21 mm, continua 12 mm; IPE 200 suelto 8 mm, continua 5 mm;
+Transversales, 5,88 m cada 0,992 m, con paneles y sin paneles
+  120x60x2     5.4 kg/m  uso  145 %   62.0 mm L/95   sin paneles L/114   solo peso 17 mm
+  120x60x3     8.0 kg/m  uso   98 %   44.2 mm L/133   sin paneles L/159   solo peso 13 mm
+  120x60x4    10.5 kg/m  uso   76 %   35.5 mm L/166   sin paneles L/198   solo peso 11 mm
+  150x50x3     9.0 kg/m  uso   84 %   28.3 mm L/208   sin paneles L/248   solo peso 8 mm
+  150x50x4    11.7 kg/m  uso   64 %   22.7 mm L/259   sin paneles L/309   solo peso 7 mm
+  150x100x3   11.3 kg/m  uso   53 %   18.8 mm L/313   sin paneles L/373   solo peso 6 mm
+  150x100x4   14.9 kg/m  uso   41 %   15.0 mm L/392   sin paneles L/463   solo peso 5 mm
+Succión
+  0.7: tirón por pilar x 22,94: 12.8 kN (sin paneles puestos 13.7); x 29,94: 4.3; contra la casa 2.8. Zapata 90×90×100 pesa 19.4, × 0,6 = 11.7 → uso 110 % (sin paneles 118 %)
+  1.0: tirón por pilar x 22,94: 19.7 kN (sin paneles puestos 20.7); x 29,94: 6.9; contra la casa 4.1. Zapata 90×90×100 pesa 19.4, × 0,6 = 11.7 → uso 169 % (sin paneles 177 %)
+Aprieta D+Lr: pilar x 22,94 22.5 kN, x 29,94 9.0, contra la casa 3.6 en cada borde (continua); suelta 6.7
+Pilares 120x120x4 sin cruces, pies empotrados (mástil), alto hasta el eje de la viga, desde z −0,10
+  altos 2.73 y 3.46 m; peso 19.6 kN
+  120x120x4   14.2 kg/m | D+Lr con K 2,1: 30 % | R=3: F 6.1 kN, pie 5.6 kN·m (56 %), se corre 18 mm (tope 5.5) | R=2: F 9.2 kN, pie 8.4 kN·m (82 %), se corre 28 mm (tope 5.5) | R=3, suelo C: F 4.9 kN, pie 4.5 kN·m (46 %), se corre 15 mm (tope 5.5)
+  120x120x5   17.5 kg/m | D+Lr con K 2,1: 25 % | R=3: F 6.1 kN, pie 5.6 kN·m (46 %), se corre 15 mm (tope 5.5) | R=2: F 9.2 kN, pie 8.4 kN·m (67 %), se corre 23 mm (tope 5.5) | R=3, suelo C: F 4.9 kN, pie 4.5 kN·m (38 %), se corre 12 mm (tope 5.5)
+  150x150x4   18.0 kg/m | D+Lr con K 2,1: 16 % | R=3: F 6.1 kN, pie 5.6 kN·m (38 %), se corre 9 mm (tope 5.5) | R=2: F 9.2 kN, pie 8.4 kN·m (56 %), se corre 14 mm (tope 5.5) | R=3, suelo C: F 4.9 kN, pie 4.5 kN·m (31 %), se corre 7 mm (tope 5.5)
+  150x150x5   22.3 kg/m | D+Lr con K 2,1: 13 % | R=3: F 6.1 kN, pie 5.6 kN·m (28 %), se corre 8 mm (tope 5.5) | R=2: F 9.2 kN, pie 8.4 kN·m (41 %), se corre 11 mm (tope 5.5) | R=3, suelo C: F 4.9 kN, pie 4.5 kN·m (23 %), se corre 6 mm (tope 5.5)
+  200x200x5   30.1 kg/m | D+Lr con K 2,1: 7 % | R=3: F 6.1 kN, pie 5.6 kN·m (18 %), se corre 3 mm (tope 5.5) | R=2: F 9.2 kN, pie 8.4 kN·m (26 %), se corre 5 mm (tope 5.5) | R=3, suelo C: F 4.9 kN, pie 4.5 kN·m (15 %), se corre 2 mm (tope 5.5)
+  volcamiento de la zapata de 90 en el pilar corto (R 3): momento abajo 7.6 kN·m, carga 24.3, excentricidad 0.31 m (tercio central 0.15, borde 0.45)
+  si los pies fueran articulados y sin cruces: no hay nada que lo pare de lado (mecanismo)
+  Colgarlo de los pilares x 18 (y 0 y 5,94) les suma 6.7 kN: 18_5.94 pasa de 7,5 a 14.2 kN; con 10 cm de excentricidad +0.67 kN·m (9 % más)
+
+====== 8. LO QUE SOBRA
+  Vigas de techo                                 150x50x3 → 150x50x2:   510 kg, solo material $867 mil, con la tarifa entera $2,804 mil
+  Principal                                      IPE 240 → IPE 200:    81 kg, solo material $137 mil, con la tarifa entera $444 mil
+  Principal y maestra                            IPE 240 → IPE 200:   128 kg, solo material $218 mil, con la tarifa entera $705 mil
+  Marcos cortos del cerro (5)                    200x100x4 → 200x100x3:    75 kg, solo material $127 mil, con la tarifa entera $411 mil
+  Todos los marcos                               200x100x4 → 200x100x3:   231 kg, solo material $393 mil, con la tarifa entera $1,270 mil
+  Pilares del pasillo                            75x75x4 → 75x75x3:    60 kg, solo material $102 mil, con la tarifa entera $330 mil
+  Dintel                                         200x100x4 → 150x50x3:    18 kg, solo material $30 mil, con la tarifa entera $97 mil
+  Principal 5,88 m con IPE 200       uso 52 %  flecha L/369
+  Maestra con IPE 200                uso 108 %  flecha L/364
+  Maestra con IPE 220                uso 80 %  flecha L/516
+  Marco x 4,1 con 200x100x3          uso 72 %  flecha L/327
+  Marco cerro x 9,2 con 200x100x3    uso 28 %  flecha L/1189
+  Marco cerro x 9,2 con 150x50x3     uso 60 %  flecha L/391
+  Lo que se agrega: viga acostada 150x50x3 en y = 9: 174 kg = $ 958 mil; en y = 0 lo mismo
+  Autos, bordes a IPE 200: +144 kg = $ +794 mil
+  Autos, bordes a IPE 220: +241 kg = $ +1328 mil
+  Autos, bordes a 200x100x5: +141 kg = $ +774 mil
+  Autos, transversales a 150x100x3: +278 kg = $ +1528 mil
+  Autos, transversales a 150x50x4: +313 kg = $ +1724 mil
+  Autos, transversales a 150x50x3: +79 kg = $ +436 mil
+  Autos, pilares a 150x150x5: +107 kg = $ +590 mil
+
+====== 9. BORDE DE ARRIBA DE LOS MUROS (viento contra el muro, paneles parados del piso al techo)
+  y 9 150x50x3   viento 0.85: uso 147 %, L/65 | viento 0.6: uso 106 %, L/93 | suma 0 kg, $ 0 mil
+  y 9 150x100x3  viento 0.85: uso 64 %, L/306 | viento 0.6: uso 47 %, L/433 | suma 46 kg, $ 252 mil
+  y 9 150x100x4  viento 0.85: uso 44 %, L/394 | viento 0.6: uso 33 %, L/559 | suma 115 kg, $ 633 mil
+  y 0 150x50x3   viento 0.85: uso 99 %, L/104 | viento 0.6: uso 72 %, L/148 | suma 0 kg, $ 0 mil
+  y 0 150x100x3  viento 0.85: uso 44 %, L/487 | viento 0.6: uso 34 %, L/691 | suma 46 kg, $ 252 mil
+  y 0 150x100x4  viento 0.85: uso 30 %, L/629 | viento 0.6: uso 24 %, L/891 | suma 115 kg, $ 633 mil
+  Marco x 0 (200x100x4) recibiendo el muro del costado: uso 37 % de lado, L/435 (más 19 % del peso)
+
+====== 10. AUTOS CON PÓRTICOS: pilares empotrados abajo y soldados arriba a la viga
+  120x120x4 R=3: hacia el frente 6.5 mm, a lo largo 8.3 mm (tope 6.2 y 6.9)
+  120x120x4 R=2: hacia el frente 9.7 mm, a lo largo 12.4 mm (tope 6.2 y 6.9)
+  120x120x5 R=3: hacia el frente 5.6 mm, a lo largo 7.1 mm (tope 6.2 y 6.9)
+  120x120x5 R=2: hacia el frente 8.3 mm, a lo largo 10.6 mm (tope 6.2 y 6.9)
+  150x150x4 R=3: hacia el frente 3.8 mm, a lo largo 4.7 mm (tope 6.2 y 6.9)
+  150x150x4 R=2: hacia el frente 5.7 mm, a lo largo 7.1 mm (tope 6.2 y 6.9)
+  150x150x5 R=3: hacia el frente 3.3 mm, a lo largo 4.1 mm (tope 6.2 y 6.9)
+  150x150x5 R=2: hacia el frente 5.0 mm, a lo largo 6.1 mm (tope 6.2 y 6.9)
+  Dos vigas 200x100x4 en vez de dos transversales: +115 kg = $ 633 mil
+  zapata 1.0 × 1.0 × 1,0: 0,6 × peso 14.4 kN contra 12,8 a 13,7 de tirón
+  zapata 1.1 × 1.1 × 1,0: 0,6 × peso 17.4 kN contra 12,8 a 13,7 de tirón
+  zapata 1.2 × 1.2 × 1,0: 0,6 × peso 20.7 kN contra 12,8 a 13,7 de tirón
+  Dos pilares propios junto a la casa: 95 kg = $ 524 mil, más dos zapatas (≈ $ 340 mil a la tarifa de una de 60)
+
+====== 11. COMPROBACIÓN A MANO
+a) Viga de techo y 4,48: w = 0,96 × 1,225 + 0,088 = 1.264; M = wL²/8 = 2.66 kN·m (el marco espacial da 2,67). Capacidad: 0,93 × 51,4 cm³ × 250 / 1,67 = 7.16 (el programa, con pandeo lateral, 7.05)
+b) Pilar x 4,1 del frente: w = 0,85 × 4,0 = 3,4; M = 3,4 × 3,84²/8 = 6.27; capacidad 0,93 × 88,3 × 250 / 1,67 = 12.29 (programa 12.41)
+c) Maestra: P = 18,4 a 1,4 m de 5,3 → M = 18,4 × 1,4 × 3,9 / 5,3 = 19.0; más 1,56 × 1,4 × 3,9 / 2 = 4.3 → 23.2 (programa 23,2)
+d) Succión: 0,70 × 18,2 × 9,2 = 117 kN; peso 0,24 × 167,4 + 3.030 kg × 9,81 = 70; 0,6 × 70 = 42; faltan 75
+e) Viga de 7 m de los autos: 3,23 × 7²/8 = 19.8 contra 16,5; flecha 5wL⁴/384EI = 68 mm (con la carga exacta por tramos, 67)
+
+====== 12. COSTO DEL ARREGLO DE LOS AUTOS (contra los espesores supuestos) Y RIGIDEZ DEL PROGRAMA COMÚN
+  bordes a IPE 200                     +144 kg = $ 794 mil
+  transversales a 150x50x3             +79 kg = $ 436 mil
+  dos vigas 200x100x4 entre pilares    +115 kg = $ 633 mil
+  pilares a 150x150x4                  +50 kg = $ 277 mil
+  zapatas de 90 a 110: +1.6 m³ = $ 288 mil
+  total +389 kg, $ 2428 mil
+  150x50x3: I del expediente / I de cálculo = 1.11
+  200x100x4: I del expediente / I de cálculo = 1.10
+  100x100x4: I del expediente / I de cálculo = 1.11
+  IPE 240: I del expediente / I de cálculo = 1.00
+  Pilar del frente con acero de 317: 46 % en vez de 57 %

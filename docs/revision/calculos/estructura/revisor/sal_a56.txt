@@ -1,0 +1,12 @@
+A5
+  0,70 parejo (envolvente adoptada): levanta 117 kN; 0,6·techo 42; falta 75 kN
+  coeficientes de normas.md: franja extrema 1,8 m a 0,68 y resto 0,47: levanta 82 kN; 0,6·techo 42; falta 40 kN
+  colgado de los pies: zapatas 340 + vigas y radier 557 + muros 148 kN → 0,6 × 1045 = 627 kN: la casa no se vuela; el tema es la cadena de uniones
+A6 viga de arriba y=9, 150×50×3 de lado
+  cara de 150: b/t 51 > 40 → esbelta; Se 17.1 cm³, admisible 2.56 kN·m (sin rebaja 3.27)
+  viento 0.85: paño ciego M 3.60 → 147 %; con la ventana y jambas M 2.11 → 88 %
+     jamba de ventana: ancho 1,45 + 0,3 = 1,75 m × 0.85 → w 1.49 kN/m, M 2.83 kN·m; 100×50×3 aguanta 3.72 (76 %), flecha L/173; doble pie derecho 2×4: 28 MPa (madera corriente da 7 a 10 con viento)
+  viento 0.6: paño ciego M 2.54 → 105 %; con la ventana y jambas M 1.49 → 64 %
+     jamba de ventana: ancho 1,45 + 0,3 = 1,75 m × 0.6 → w 1.05 kN/m, M 2.00 kN·m; 100×50×3 aguanta 3.72 (54 %), flecha L/245; doble pie derecho 2×4: 20 MPa (madera corriente da 7 a 10 con viento)
+  plancha: 1,71 × 4,1/2 / 4,52 = 0.78 kN/m contra 2,1
+C1 jambas: 10 × 3,9 m de 100×50×3 = 278 kg, $1.5 M; antepecho y dintel de cada una de las 5 ventanas (2 × 2,1–2,9 m): 168 kg

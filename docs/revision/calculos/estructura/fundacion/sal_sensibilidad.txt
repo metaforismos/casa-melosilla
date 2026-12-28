@@ -1,0 +1,15 @@
+caso                                         Z3 (4,1; 9) tirón logia  Mu viga   uso sube mm
+base                                            1.70 kg        211%     39.3  142%     2.5  ['y=0 x≈15.1', 'y=0 x≈15.3', 'y=3.16 x≈10.3', 'y=3.16 x≈10.6', 'y=3.16 x≈10.8', 'y=3.16 x≈11.0', 'y=3.16 x≈12.2', 'y=3.16 x≈12.5', 'y=3.16 x≈12.7', 'y=3.16 x≈12.9']
+suelo E → C (0,252)                             1.70 kg        170%     35.1  126%     0.0  
+suelo 2 veces más blando                        1.66 kg        193%     41.7  150%     0.0  
+suelo 2 veces más firme                         1.74 kg        244%     36.4  131%     4.2  
+radier que pesa en la viga: 0,25 m              1.53 kg        241%     35.4  127%     4.3  
+radier que pesa en la viga: 1,0 m               1.91 kg        184%     43.9  158%     0.4  
+muros 15 % más livianos                         1.66 kg        214%     39.2  141%     2.9  
+muros 15 % más pesados                          1.75 kg        208%     39.5  142%     2.1  
+fuerza sísmica +15 %                            1.70 kg        242%     42.6  153%     5.5  
+fuerza sísmica −15 %                            1.70 kg        179%     36.0  130%     0.0  
+
+Z4: pie 12,7 = 5.0 kN, pie 13,55 = 3.3 kN; la resultante cae a -0.09 m del centro (borde del tercio medio: 0.27)
+Zapatas vecinas a 1,32 m entre ejes (x = 0, 4,1 y 10,8; y = 3,16 y 4,48): quedan 0,72 m de tierra entre dos hoyos de 1,2 m
+Cauce: un tubo de 60 cm al 1 % lleva 0.61 m³/s; con 40 mm/h y C = 0,4 [S], eso es una cuenca de 14 hectáreas

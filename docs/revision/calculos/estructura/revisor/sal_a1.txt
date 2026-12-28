@@ -1,0 +1,17 @@
+Peso sísmico mío: 161.9 kN en x 8.53, y 4.30; Q = 50.5 kN
+peso y>4,6: 63.3
+Como está, pies articulados                                    frente 153/227/301 mm | x: CM 32.00 peor 78.46 (8_9 301 mm) borde 46.46 y: CM 8.75 peor 23.32 (18_0 64 mm) borde 14.68 | cruz más usada c7 332 % (100 kN) | c6 54 % c7 332 %
+ídem, principal continua                                       frente 141/210/279 mm | x: CM 29.42 peor 72.62 (8_9 279 mm) borde 43.20 y: CM 8.75 peor 23.18 (18_0 64 mm) borde 14.68 | cruz más usada c7 332 % (100 kN) | c6 53 % c7 332 %
+ídem + segundo orden (D 1,0)                                   frente 183/271/359 mm | x: CM 37.88 peor 93.62 (8_9 360 mm) borde 55.74 y: CM 9.08 peor 23.99 (18_0 66 mm) borde 15.58 | cruz más usada c7 378 % (114 kN) | c6 49 % c7 378 %
+pies con resorte 500 kN·m/rad                                  frente 49/73/97 mm | x: CM 11.37 peor 25.29 (4.1_9 97 mm) borde 13.92 y: CM 3.61 peor 9.69 (18_0 27 mm) borde 6.11 | cruz más usada c7 174 % (52 kN) | c6 65 % c7 174 %
+pies con resorte 1000 kN·m/rad                                 frente 37/54/72 mm | x: CM 8.88 peor 18.82 (4.1_9 72 mm) borde 9.94 y: CM 3.03 peor 8.00 (18_0 22 mm) borde 4.99 | cruz más usada c7 156 % (47 kN) | c6 65 % c7 156 %
+pies con resorte 2000 kN·m/rad                                 frente 29/43/57 mm | x: CM 7.39 peor 14.94 (4.1_9 57 mm) borde 7.56 y: CM 2.68 peor 6.98 (18_0 19 mm) borde 4.32 | cruz más usada c7 145 % (44 kN) | c6 64 % c7 145 %
+pies con resorte 4000 kN·m/rad                                 frente 25/37/49 mm | x: CM 6.57 peor 12.80 (4.1_9 49 mm) borde 6.24 y: CM 2.48 peor 6.41 (18_0 18 mm) borde 3.95 | cruz más usada c7 139 % (42 kN) | c6 64 % c7 139 %
+pies con resorte 1e+08 kN·m/rad                                frente 20/30/40 mm | x: CM 5.68 peor 10.50 (4.1_9 40 mm) borde 4.82 y: CM 2.28 peor 5.80 (18_0 16 mm) borde 3.55 | cruz más usada c7 133 % (40 kN) | c6 63 % c7 133 %
+plancha G' 300 kN/m, pies articulados                          frente 26/35/43 mm | x: CM 6.48 peor 11.19 (18_9 43 mm) borde 4.74 y: CM 4.61 peor 15.72 (18_0 43 mm) borde 11.11 | cruz más usada c7 216 % (65 kN) | c6 102 % c7 216 %
+plancha G' 1300 kN/m, pies articulados                         frente 15/19/22 mm | x: CM 4.02 peor 5.72 (18_9 22 mm) borde 1.73 y: CM 2.76 peor 9.25 (18_0 26 mm) borde 6.49 | cruz más usada c7 173 % (52 kN) | c6 122 % c7 173 %
+plancha G' 5250 kN/m, pies articulados                         frente 11/13/15 mm | x: CM 3.13 peor 3.89 (18_9 15 mm) borde 0.79 y: CM 1.89 peor 5.93 (18_0 16 mm) borde 4.03 | cruz más usada c7 149 % (45 kN) | c6 133 % c7 149 %
+plancha G' 300 kN/m, pies 1000                                 frente 17/23/28 mm | x: CM 4.49 peor 7.31 (18_9 28 mm) borde 2.85 y: CM 2.30 peor 6.98 (18_0 19 mm) borde 4.69 | cruz más usada c7 157 % (47 kN) | c6 90 % c7 157 %
+plancha G' 1300 kN/m, pies 1000                                frente 11/14/16 mm | x: CM 3.11 peor 4.22 (18_9 16 mm) borde 1.14 y: CM 1.75 peor 5.40 (18_0 15 mm) borde 3.65 | cruz más usada c7 137 % (41 kN) | c6 107 % c7 137 %
+plancha G' 5250 kN/m, pies 1000                                frente 9/10/12 mm | x: CM 2.54 peor 3.05 (18_9 12 mm) borde 0.53 y: CM 1.39 peor 4.09 (18_0 11 mm) borde 2.70 | cruz más usada c7 123 % (37 kN) | c6 117 % c7 123 %
+1.4 s

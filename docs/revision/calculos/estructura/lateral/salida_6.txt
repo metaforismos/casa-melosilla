@@ -1,0 +1,15 @@
+Peso arriba: zinc 209, policarbonato 60, paneles 420 kg, acero 1214 kg → 18.7 kN (0.26 kN/m²)
+centro de masas x 24.9; centro de los cuatro pilares x 26.4
+Fuerza: columnas en voladizo R=2, C 0.468 → 8.7 kN; marco soldado R=3, C 0,312 → 5.8 kN; si se amarra a la casa le suma 5.8 kN al borde x = 18 (casa: 51,6)
+Como está dibujado
+120x120x4  120x160x4v   empotrada  suelto (volado 4,84 m)   T 0.37 s | x 11 mm (1.9 × límite) y 15 mm (2.5 ×) | M pilar 5.6 kN·m de 11.3 | larguero 34.8 kN·m de 16.9, cae -252 mm
+120x120x4  120x160x4v   empotrada  apoyado en la casa       T 0.37 s | x 11 mm (1.8 × límite) y 15 mm (2.4 ×) | M pilar 5.6 kN·m de 11.3 | larguero 10.1 kN·m de 16.9, cae -21 mm | carga sobre la casa 6.4 y 6.3 kN (D+Lr)
+120x120x4  120x160x4v   articulada apoyado en la casa       T 0.73 s | x 44 mm (7.3 × límite) y 58 mm (9.7 ×) | M pilar 9.4 kN·m de 11.3 | larguero 10.4 kN·m de 16.9, cae -23 mm | carga sobre la casa 6.3 y 6.1 kN (D+Lr)
+Pilares mayores, marco soldado arriba y pie empotrado
+150x150x6  120x160x4v   empotrada  apoyado en la casa       T 0.26 s | x 3 mm (0.6 × límite) y 5 mm (0.8 ×) | M pilar 4.3 kN·m de 26.1 | larguero 10.4 kN·m de 16.9, cae -16 mm | carga sobre la casa 6.8 y 6.7 kN (D+Lr)
+200x200x6  120x160x4v   empotrada  apoyado en la casa       T 0.19 s | x 2 mm (0.3 × límite) y 3 mm (0.4 ×) | M pilar 5.0 kN·m de 47.4 | larguero 10.6 kN·m de 16.9, cae -13 mm | carga sobre la casa 7.0 y 7.0 kN (D+Lr)
+150x150x6  120x200x5v   empotrada  apoyado en la casa       T 0.23 s | x 3 mm (0.4 × límite) y 4 mm (0.6 ×) | M pilar 3.9 kN·m de 26.1 | larguero 10.2 kN·m de 29.0, cae -9 mm | carga sobre la casa 6.5 y 6.4 kN (D+Lr)
+200x200x5  120x200x5v   empotrada  apoyado en la casa       T 0.18 s | x 2 mm (0.3 × límite) y 2 mm (0.4 ×) | M pilar 4.3 kN·m de 39.9 | larguero 10.4 kN·m de 29.0, cae -8 mm | carga sobre la casa 6.8 y 6.7 kN (D+Lr)
+kilos: de 120×120×4 a 150×150×6, +161 kg; a 200×200×6, +281 kg; largueros a 120×200×5, +172 kg
+A mano, pilar en voladizo de 3,0 m: k = 3EI/h³ = 87 kN/m; con 2.2 kN cada uno, 25 mm
+Viento: levantamiento 0,70 × 73 m² = 51 kN contra 0,6·19 + 0,6·4 zapatas de 19,4 kN = 58 kN

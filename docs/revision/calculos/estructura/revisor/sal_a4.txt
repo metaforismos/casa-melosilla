@@ -1,0 +1,18 @@
+Borde 120×160 en 7 m. D 1,04 kN/m; Lr 0,72×3,06 = 2,20 o rebajada por área (21 m²: ×0,83) 1,83
+  3 mm: Lr entera Fy250: cortada 187 %, continua 147 % | Lr entera Fy317: cortada 147 %, continua 116 % | Lr rebajada Fy250: cortada 166 %, continua 130 % | Lr rebajada Fy317: cortada 131 %, continua 103 % | flecha cortada L/78
+  4 mm: Lr entera Fy250: cortada 121 %, continua 95 % | Lr entera Fy317: cortada 98 %, continua 77 % | Lr rebajada Fy250: cortada 107 %, continua 84 % | Lr rebajada Fy317: cortada 87 %, continua 68 % | flecha cortada L/103
+  5 mm: Lr entera Fy250: cortada 98 %, continua 77 % | Lr entera Fy317: cortada 77 %, continua 61 % | Lr rebajada Fy250: cortada 87 %, continua 68 % | Lr rebajada Fy317: cortada 68 %, continua 54 % | flecha cortada L/126
+  6 mm: Lr entera Fy250: cortada 83 %, continua 65 % | Lr entera Fy317: cortada 65 %, continua 51 % | Lr rebajada Fy250: cortada 73 %, continua 58 % | Lr rebajada Fy317: cortada 58 %, continua 45 % | flecha cortada L/148
+
+Pórticos de autos, F = 0,312·W (R 3), W = 19,6 kN; dos pórticos por dirección; excentricidad 1,5 m + accidental 1,2 m sobre 7 m de separación en y
+  120×4: pie fijo: y 10.7 x 9.1 mm (sin soldar arriba 33) | zapata 0,9: y 18.3 x 14.9 mm (sin soldar arriba 65) | zapata 1,1: y 14.6 x 12.0 mm (sin soldar arriba 47) | tope 5,5 a 6,9
+  120×6: pie fijo: y 8.1 x 6.7 mm (sin soldar arriba 23) | zapata 0,9: y 15.6 x 12.4 mm (sin soldar arriba 55) | zapata 1,1: y 12.1 x 9.7 mm (sin soldar arriba 37) | tope 5,5 a 6,9
+  150×4: pie fijo: y 6.4 x 5.2 mm (sin soldar arriba 16) | zapata 0,9: y 13.8 x 10.6 mm (sin soldar arriba 49) | zapata 1,1: y 10.5 x 8.2 mm (sin soldar arriba 31) | tope 5,5 a 6,9
+  150×5: pie fijo: y 5.5 x 4.4 mm (sin soldar arriba 13) | zapata 0,9: y 12.9 x 9.7 mm (sin soldar arriba 46) | zapata 1,1: y 9.7 x 7.4 mm (sin soldar arriba 28) | tope 5,5 a 6,9
+  150×6: pie fijo: y 4.9 x 3.9 mm (sin soldar arriba 11) | zapata 0,9: y 12.3 x 9.1 mm (sin soldar arriba 44) | zapata 1,1: y 9.2 x 6.9 mm (sin soldar arriba 26) | tope 5,5 a 6,9
+  200×5: pie fijo: y 3.0 x 2.4 mm (sin soldar arriba 5) | zapata 0,9: y 10.3 x 7.2 mm (sin soldar arriba 38) | zapata 1,1: y 7.7 x 5.5 mm (sin soldar arriba 20) | tope 5,5 a 6,9
+con R = 2 (mástil) todo × 1,5; suelo C × 0,81. kθ zapata 0,9: 771 kN·m/rad; pilar 150×4: 3EI/h = 1458
+
+Zapata del medio, succión 0,70 kN/m²: ancho 3,04 m
+  cortada: recoge 18.0 m², tira 10.4 kN neto contra 0,6×19,4 = 11,7 (solo hormigón) → 89 %; con 0,6 kN/m²: 74 %
+  continua: recoge 23.1 m², tira 13.4 kN neto contra 0,6×19,4 = 11,7 (solo hormigón) → 115 %; con 0,6 kN/m²: 95 %

@@ -1,0 +1,39 @@
+CAPACIDAD viga 25 x 40, 2 fierros por cara
+  4 Ø12, recubrimiento 5     φMn  27.8 kN·m; mínimo por norma 280 mm², hay 226; φVc 48 + estribos 71 kN
+  4 Ø12, recubrimiento 7     φMn  26.1 kN·m; mínimo por norma 263 mm², hay 226; φVc 45 + estribos 67 kN
+  4 Ø16, recubrimiento 5     φMn  47.8 kN·m; mínimo por norma 278 mm², hay 402; φVc 48 + estribos 71 kN
+  6 Ø12 (3+3)                φMn  40.9 kN·m; mínimo por norma 280 mm², hay 339; φVc 48 + estribos 71 kN
+  30 x 60, 4 Ø16             φMn  78.7 kN·m; mínimo por norma 534 mm², hay 402; φVc 91 + estribos 113 kN
+
+MOMENTO ÚLTIMO (1,2 D + 1,6 Lr + 1,0 piso, y 1,2 D + 1,6 piso + 0,5 Lr); aguanta 27.8 kN·m
+  A. Suelo firme bajo todas las vigas                                Mu    9.2 en (12.8; 3.2) uso   33 %; Vu   14 kN; pasadas:  0.0 m []; baja 4 mm
+  B. Vigas sin apoyo, radier sostenido por su relleno                Mu   34.2 en (14.0; 3.2) uso  123 %; Vu   50 kN; pasadas:  3.1 m ['x=14.1', 'y=3.16']; baja 23 mm
+  C. Cerro 35 %: solo la franja del frente (y > 6,7) se asienta      Mu   23.2 en (1.8; 9.0) uso   84 %; Vu   29 kN; pasadas:  0.0 m []; baja 18 mm
+  D. Cerro 24 %: se asienta y > 6,0                                  Mu   30.4 en (4.1; 4.6) uso  109 %; Vu   39 kN; pasadas:  1.4 m ['x=14.1', 'x=4.1']; baja 20 mm
+  E. 1 m en 9 m: se asienta y > 3,6                                  Mu   70.7 en (14.1; 3.3) uso  254 %; Vu   79 kN; pasadas: 23.3 m ['x=0', 'x=10.8', 'x=14.1', 'x=4.1', 'x=8', 'y=3.16']; baja 30 mm
+  F. Se asienta todo el relleno: radier y piso colgados              Mu   70.6 en (14.1; 6.5) uso  254 %; Vu   89 kN; pasadas: 29.2 m ['x=0', 'x=10.8', 'x=14.1', 'x=18', 'x=4.1', 'x=8', 'y=0', 'y=3.16', 'y=4.48']; baja 41 mm
+  C con la viga y=4,48 cortada en x=10,8 (sin tabique encima)        Mu   23.2 en (1.8; 9.0) uso   84 %; Vu   29 kN; pasadas:  0.0 m []; baja 18 mm
+  E con la viga y=4,48 cortada en x=10,8                             Mu   67.9 en (14.1; 6.4) uso  244 %; Vu   66 kN; pasadas: 22.3 m ['x=0', 'x=10.8', 'x=14.1', 'x=4.1', 'x=8']; baja 30 mm
+
+Metros de viga sin muro ni tabique encima y con zapata lejos: y=4,48 de x=10,8 a 18: 7.2 m; x=14,1 de y=0 a 9: 9.0 m; y=3,16 de x=12,7 a 16,3: 3.6 m; total de vigas 132.3 m
+
+A MANO: viga del frente entre x=0 y 4,1 colgada con su muro, vigas y media pieza de radier:
+  w = 1,2(1,77+2,5)+(1,2·2,85+2,0)·2,0 = 16.0 kN/m; entre w·L²/12 = 22.4 y w·L²/8 = 33.5 kN·m
+
+ASENTAMIENTO por zapata: s = q·B·(1-ν²)·0,88·0,85/E (E = rigidez del suelo, MPa)
+  maicillo firme parejo                                    atrás  1.3 mm, frente   1.4 mm; diferencia   0.5 mm en 4,5 m = L/9566
+  medio parejo                                             atrás  3.4 mm, frente   3.8 mm; diferencia   1.3 mm en 4,5 m = L/3587
+  arcilla blanda pareja                                    atrás 10.1 mm, frente  11.3 mm; diferencia   3.8 mm en 4,5 m = L/1196
+  cerro firme atrás, blando al frente                      atrás  1.3 mm, frente  11.3 mm; diferencia  10.4 mm en 4,5 m = L/437
+  cerro firme atrás, tierra vegetal o relleno al frente    atrás  1.3 mm, frente  28.2 mm; diferencia  27.3 mm en 4,5 m = L/166
+  las vigas con ese suelo (parejo E = 15): Mu 10.9 kN·m en (1.57, 9.0), uso 39 %; frente baja 5.6 mm
+  las vigas con ese suelo (atrás 40, frente 5): Mu 28.8 kN·m en (4.1, 5.79), uso 104 %; frente baja 14.7 mm
+  las vigas con ese suelo (atrás 40, frente 2): Mu 56.5 kN·m en (4.1, 5.79), uso 204 %; frente baja 30.1 mm
+
+AMARRE: OGUC 5.7.12 pide el 10 % de la carga del apoyo más cargado: 8.2 kN; empuje de la cruz más cargada 23,5 kN (parejo). La viga aguanta a tracción 0,6·fy·4Ø12 = 114 kN (admisible). Uso 21 %
+Estribos: ACI para vigas de amarre pide s ≤ la mitad del lado menor = 12,5 cm; hay 15
+
+CRUZ 7 (logia): opciones con 0,9 D ± 1,4 E y 0,6 D ± E
+  como está                                            Mu en el refuerzo   0.0 (aguanta 27.8), en el resto  39.3 (aguanta 27.8); se levanta 2.5 mm; q 1.00
+  4 Ø16 en y=3,16 de x=9,2 a 18 (25 x 40)              Mu en el refuerzo  39.3 (aguanta 47.8), en el resto  31.2 (aguanta 27.8); se levanta 2.5 mm; q 1.00
+  viga 30 x 60 con 4 Ø16 de x=9,2 a 14,1               Mu en el refuerzo  54.3 (aguanta 78.7), en el resto  31.3 (aguanta 27.8); se levanta 2.7 mm; q 1.00

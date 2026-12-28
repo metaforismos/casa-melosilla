@@ -1,0 +1,391 @@
+{
+ "que": "Piezas nuevas de la solución lateral, para pasar a marco3d como `extra` (con los nudos nuevos agregados al expediente) y `sin`.",
+ "nudos_nuevos": {
+  "T_5.3_4.48": {
+   "x": 5.3,
+   "y": 4.48,
+   "z": 3.1976
+  },
+  "B_5.3_4.48": {
+   "x": 5.3,
+   "y": 4.48,
+   "z": -0.1
+  },
+  "T_1.35_4.48": {
+   "x": 1.35,
+   "y": 4.48,
+   "z": 3.1976
+  },
+  "B_1.35_4.48": {
+   "x": 1.35,
+   "y": 4.48,
+   "z": -0.1
+  },
+  "T_18_2.06": {
+   "x": 18,
+   "y": 2.06,
+   "z": 2.9072
+  },
+  "B_18_2.06": {
+   "x": 18,
+   "y": 2.06,
+   "z": -0.1
+  },
+  "T_15.35_0": {
+   "x": 15.35,
+   "y": 0,
+   "z": 2.66
+  }
+ },
+ "sin": [
+  "techo y4.48/2",
+  "techo y4.48/1",
+  "marco x18 y0-9/2",
+  "techo y0/7"
+ ],
+ "cambia_perfil": {
+  "cruz 1": "Ø20 (era Ø16)",
+  "cruz 2": "Ø20 (era Ø16)",
+  "cruz 3": "Ø20 (era Ø16)",
+  "cruz 4": "Ø20 (era Ø16)",
+  "cruz 5": "Ø20 (era Ø16)",
+  "cruz 6": "Ø20 (era Ø16)",
+  "cruz 7": "Ø20 (era Ø16)"
+ },
+ "cruz_6": "la diagonal que llegaba a D_15.35_0 llega a T_15.35_0",
+ "secciones_nuevas": {
+  "Ø20": {
+   "tipo": "tensor",
+   "A": 0.0003141592653589793,
+   "kgm": 2.4661502330679874,
+   "soloTraccion": true,
+   "Iy": 1e-12,
+   "Iz": 1e-12,
+   "J": 1e-12
+  },
+  "Ø25": {
+   "tipo": "tensor",
+   "A": 0.0004908738521234052,
+   "kgm": 3.853359739168731,
+   "soloTraccion": true,
+   "Iy": 1e-12,
+   "Iz": 1e-12,
+   "J": 1e-12
+  }
+ },
+ "extra": [
+  {
+   "id": "techo y4.48/2a",
+   "pieza": "techo y4.48",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_4.1_4.48",
+   "j": "T_5.3_4.48",
+   "libera": "i"
+  },
+  {
+   "id": "techo y4.48/2b",
+   "pieza": "techo y4.48",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_5.3_4.48",
+   "j": "T_8_4.48",
+   "libera": "j"
+  },
+  {
+   "id": "poste 5.3_4.48",
+   "pieza": "poste 5.3_4.48",
+   "tipo": "pilar",
+   "perfil": "75x75x4",
+   "i": "B_5.3_4.48",
+   "j": "T_5.3_4.48"
+  },
+  {
+   "id": "techo y4.48/1a",
+   "pieza": "techo y4.48",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_0_4.48",
+   "j": "T_1.35_4.48",
+   "libera": "i"
+  },
+  {
+   "id": "techo y4.48/1b",
+   "pieza": "techo y4.48",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_1.35_4.48",
+   "j": "T_4.1_4.48",
+   "libera": "j"
+  },
+  {
+   "id": "poste 1.35_4.48",
+   "pieza": "poste 1.35_4.48",
+   "tipo": "pilar",
+   "perfil": "75x75x4",
+   "i": "B_1.35_4.48",
+   "j": "T_1.35_4.48"
+  },
+  {
+   "id": "marco x18 y0-9/2a",
+   "pieza": "marco x18 y0-9",
+   "tipo": "marco",
+   "perfil": "200x100x4",
+   "i": "T_18_1.05",
+   "j": "T_18_2.06"
+  },
+  {
+   "id": "marco x18 y0-9/2b",
+   "pieza": "marco x18 y0-9",
+   "tipo": "marco",
+   "perfil": "200x100x4",
+   "i": "T_18_2.06",
+   "j": "T_18_2.11"
+  },
+  {
+   "id": "poste 18_2.06",
+   "pieza": "poste 18_2.06",
+   "tipo": "pilar",
+   "perfil": "100x100x4",
+   "i": "B_18_2.06",
+   "j": "T_18_2.06"
+  },
+  {
+   "id": "techo F1 a",
+   "pieza": "techo F1",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_0_4.48",
+   "j": "T_4.1_9"
+  },
+  {
+   "id": "techo F1 b",
+   "pieza": "techo F1",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_0_9",
+   "j": "T_4.1_4.48"
+  },
+  {
+   "id": "techo F2 a",
+   "pieza": "techo F2",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_4.1_4.48",
+   "j": "T_8_9"
+  },
+  {
+   "id": "techo F2 b",
+   "pieza": "techo F2",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_4.1_9",
+   "j": "T_8_4.48"
+  },
+  {
+   "id": "techo F4 a",
+   "pieza": "techo F4",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_10.8_4.48",
+   "j": "T_14.1_9"
+  },
+  {
+   "id": "techo F4 b",
+   "pieza": "techo F4",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_10.8_9",
+   "j": "T_14.1_4.48"
+  },
+  {
+   "id": "techo F5 a",
+   "pieza": "techo F5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_14.1_4.48",
+   "j": "T_18_9"
+  },
+  {
+   "id": "techo F5 b",
+   "pieza": "techo F5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_14.1_9",
+   "j": "T_18_4.48"
+  },
+  {
+   "id": "techo A2 a",
+   "pieza": "techo A2",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_1.8_0",
+   "j": "T_4.1_3.16"
+  },
+  {
+   "id": "techo A2 b",
+   "pieza": "techo A2",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_1.8_3.16",
+   "j": "T_4.1_0"
+  },
+  {
+   "id": "techo A3 a",
+   "pieza": "techo A3",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_4.1_0",
+   "j": "T_6.3_3.16"
+  },
+  {
+   "id": "techo A3 b",
+   "pieza": "techo A3",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_4.1_3.16",
+   "j": "T_6.3_0"
+  },
+  {
+   "id": "techo A5 a",
+   "pieza": "techo A5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_9.2_0",
+   "j": "T_12.7_3.16"
+  },
+  {
+   "id": "techo A5 b",
+   "pieza": "techo A5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_9.2_3.16",
+   "j": "T_12.7_0"
+  },
+  {
+   "id": "techo P5 a",
+   "pieza": "techo P5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_14.1_3.16",
+   "j": "T_18_4.48"
+  },
+  {
+   "id": "techo P5 b",
+   "pieza": "techo P5",
+   "tipo": "cruz techo",
+   "perfil": "Ø16",
+   "i": "T_14.1_4.48",
+   "j": "T_18_3.16"
+  },
+  {
+   "id": "n8 a",
+   "pieza": "n8",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_5.3_4.48",
+   "j": "T_8_4.48"
+  },
+  {
+   "id": "n8 b",
+   "pieza": "n8",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_8_4.48",
+   "j": "T_5.3_4.48"
+  },
+  {
+   "id": "n9 a",
+   "pieza": "n9",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_1.35_4.48",
+   "j": "T_4.1_4.48"
+  },
+  {
+   "id": "n9 b",
+   "pieza": "n9",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_4.1_4.48",
+   "j": "T_1.35_4.48"
+  },
+  {
+   "id": "n10 a",
+   "pieza": "n10",
+   "tipo": "cruz",
+   "perfil": "Ø20",
+   "i": "B_9.2_0",
+   "j": "T_9.2_3.16"
+  },
+  {
+   "id": "n10 b",
+   "pieza": "n10",
+   "tipo": "cruz",
+   "perfil": "Ø20",
+   "i": "B_9.2_3.16",
+   "j": "T_9.2_0"
+  },
+  {
+   "id": "n11b a",
+   "pieza": "n11b",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_18_2.06",
+   "j": "T_18_3.16"
+  },
+  {
+   "id": "n11b b",
+   "pieza": "n11b",
+   "tipo": "cruz",
+   "perfil": "Ø25",
+   "i": "B_18_3.16",
+   "j": "T_18_2.06"
+  },
+  {
+   "id": "techo y0/7a",
+   "pieza": "techo y0",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_14.1_0",
+   "j": "T_15.35_0",
+   "libera": "i"
+  },
+  {
+   "id": "techo y0/7b",
+   "pieza": "techo y0",
+   "tipo": "techo",
+   "perfil": "150x50x3",
+   "i": "T_15.35_0",
+   "j": "T_18_0",
+   "libera": "j"
+  },
+  {
+   "id": "alargue 15.35",
+   "pieza": "alargue 15.35",
+   "tipo": "pilar",
+   "perfil": "100x100x4",
+   "i": "D_15.35_0",
+   "j": "T_15.35_0"
+  }
+ ],
+ "kg": {
+  "poste 5.3_4.48": 29.4,
+  "poste 1.35_4.48": 29.4,
+  "poste 18_2.06": 36.3,
+  "techo F1": 19.3,
+  "techo F2": 18.9,
+  "techo F4": 17.7,
+  "techo F5": 18.9,
+  "techo A2": 12.4,
+  "techo A3": 12.2,
+  "techo A5": 14.9,
+  "techo P5": 13.0,
+  "n8": 32.8,
+  "n9": 33.1,
+  "n10": 21.3,
+  "n11b": 25.2,
+  "alargue 15.35": 2.9,
+  "cruces 1–7 a Ø20": 59.3
+ }
+}

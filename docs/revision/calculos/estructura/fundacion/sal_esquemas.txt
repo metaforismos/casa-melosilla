@@ -1,0 +1,37 @@
+Calibración: zapata de 60 x 60 x 120 = $169 mil (encargo: 170); viga de 25 x 40 = $39 mil por metro (6.2 kg de fierro)
+
+HONDURA: a qué profundidad tiene que llegar la zapata del frente (y = 9), según lo gruesa que sea la tierra vegetal (tv)
+  pendiente 35 %: suelo natural en el frente -0.38, en y=4,48 +0.87, en y=3,16 +1.33, en el muro del fondo +2.43 m sobre el piso
+     alto de zapata que basta (0,20 dentro de suelo firme y 0,60 bajo el suelo): y=0: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.65 | y=3.16: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.65 | y=4.48: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.65 | y=5.94: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.84 | y=9: tv 0.3: 0.88, tv 0.4: 0.88, tv 0.7: 1.18, tv 1.1: 1.58
+  pendiente 24 %: suelo natural en el frente -0.39, en y=4,48 +0.47, en y=3,16 +0.79, en el muro del fondo +1.54 m sobre el piso
+     alto de zapata que basta (0,20 dentro de suelo firme y 0,60 bajo el suelo): y=0: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.65 | y=3.16: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.65 | y=4.48: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.73 | y=5.94: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.68, tv 1.1: 1.08 | y=9: tv 0.3: 0.89, tv 0.4: 0.89, tv 0.7: 1.19, tv 1.1: 1.59
+  pendiente 11 %: suelo natural en el frente -0.39, en y=4,48 +0.00, en y=3,16 +0.15, en el muro del fondo +0.50 m sobre el piso
+     alto de zapata que basta (0,20 dentro de suelo firme y 0,60 bajo el suelo): y=0: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 0.70 | y=3.16: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.65, tv 1.1: 1.05 | y=4.48: tv 0.3: 0.65, tv 0.4: 0.65, tv 0.7: 0.80, tv 1.1: 1.20 | y=5.94: tv 0.3: 0.66, tv 0.4: 0.66, tv 0.7: 0.96, tv 1.1: 1.36 | y=9: tv 0.3: 0.89, tv 0.4: 0.89, tv 0.7: 1.19, tv 1.1: 1.59
+  pendiente 35 %: con 40 cm de tierra vegetal, bajo el radier hay que rellenar desde y = 6.7 hasta el frente (26 % de la casa); espesor en el frente 0.48 m
+  pendiente 24 %: con 40 cm de tierra vegetal, bajo el radier hay que rellenar desde y = 6.0 hasta el frente (33 % de la casa); espesor en el frente 0.49 m
+  pendiente 11 %: con 40 cm de tierra vegetal, bajo el radier hay que rellenar desde y = 3.6 hasta el frente (60 % de la casa); espesor en el frente 0.49 m
+
+LADO DE LA ZAPATA CUADRADA (m) si las vigas no ayudan, con peso y sobrecarga de techo; sin contar el peso propio va N
+  frente                                         N = 45.7 kN: suelo 0.5 → 1.31 a 0.9 m, 2.25 a 1.6 m; suelo 1.2 → 0.69 a 0.9 m, 0.77 a 1.6 m; suelo 2.0 → 0.51 a 0.9 m, 0.54 a 1.6 m
+  esquinas del frente                            N = 28.6 kN: suelo 0.5 → 1.04 a 0.9 m, 1.78 a 1.6 m; suelo 1.2 → 0.55 a 0.9 m, 0.61 a 1.6 m; suelo 2.0 → 0.41 a 0.9 m, 0.43 a 1.6 m
+  eje del medio (y = 4,48 y 5,94) y (18; 3,16)   N = 41.5 kN: suelo 0.5 → 1.15 a 0.7 m, 1.48 a 1.2 m; suelo 1.2 → 0.64 a 0.7 m, 0.69 a 1.2 m; suelo 2.0 → 0.48 a 0.7 m, 0.50 a 1.2 m
+  Z2 (12,7; 3,16)                                N = 63.0 kN: suelo 0.5 → 1.41 a 0.7 m, 1.82 a 1.2 m; suelo 1.2 → 0.79 a 0.7 m, 0.85 a 1.2 m; suelo 2.0 → 0.59 a 0.7 m, 0.62 a 1.2 m
+  resto de atrás                                 N = 32.4 kN: suelo 0.5 → 1.01 a 0.7 m, 1.30 a 1.2 m; suelo 1.2 → 0.57 a 0.7 m, 0.61 a 1.2 m; suelo 2.0 → 0.43 a 0.7 m, 0.44 a 1.2 m
+
+ESQUEMAS (mismo radier en todos; los costos son de fundación, sin tierra ni radier, ± 30 %)
+  (a) propuesta: 27 zapatas y 132 m de viga                  hormigón  26.8 m³; q zapata 1.70, q viga 0.00, con sismo 1.75 kg/cm²; sube  2.5 mm; Mu sismo 39.3; costo $10.4 M
+  (a) idem, vigas apoyadas en suelo firme                    hormigón  26.8 m³; q zapata 0.42, q viga 0.42, con sismo 0.69 kg/cm²; sube  3.8 mm; Mu sismo 27.3; costo $10.4 M
+  (b) 70 cm atrás, 90 al frente; 80 x 80 las 4 del frente    hormigón  22.2 m³; q zapata 0.87, q viga 0.55, con sismo 0.87 kg/cm²; sube  4.0 mm; Mu sismo 28.1; costo $9.1 M
+  (b) la misma, sin que las vigas ayuden                     hormigón  22.7 m³; q zapata 1.15, q viga 0.00, con sismo 1.26 kg/cm²; sube  2.8 mm; Mu sismo 40.0; costo $9.2 M
+  (b) 70 cm atrás, 120 al frente (tierra vegetal de 70 cm)   hormigón  23.2 m³; q zapata 0.94, q viga 0.58, con sismo 0.95 kg/cm²; sube  4.0 mm; Mu sismo 28.1; costo $9.4 M
+  (c1) viga corrida de 40 x 60 sin zapatas                   hormigón  30.0 m³; q zapata 0.00, q viga 0.29, con sismo 0.45 kg/cm²; sube  0.4 mm; Mu sismo 40.7; costo $11.6 M
+  (c1) idem de 30 x 60                                       hormigón  22.5 m³; q zapata 0.00, q viga 0.34, con sismo 0.55 kg/cm²; sube  1.1 mm; Mu sismo 41.5; costo $9.9 M
+  (c2) losa de 15 cm con nervios de 30 x 50                  hormigón  16.7 m³; q zapata 0.00, q viga 0.49, con sismo 0.74 kg/cm²; sube  0.8 mm; Mu sismo 36.0; costo $10.1 M
+  Ahorro contra (a): (b) 70/90 $1.3 M; (b) 70/120 $1.0 M; (c1) 40 x 60 $-1.3 M; (c1) 30 x 60 $0.5 M; (c2) $0.3 M
+  En (a): zapatas $5.2 M, vigas $5.2 M. Quitar la viga y=4,48 entre 10,8 y 18: $0.28 M. Fierro de las zapatas: 755 kg, $1.5 M. Refuerzo de 13 m a 4 Ø16: $0.09 M
+  Agrandar las 4 del frente a 80 x 80 x 160: $0.56 M; a 80 x 80 x 90: $+0.00 M
+
+CON SUELO DE 0,5 kg/cm² (arcilla húmeda): zapatas sueltas de 1,2 a 1,3 m de lado o esquema corrido
+  (c1) 40 x 60                   q máx 0.29, media 0.27 kg/cm²; Mu 15.0
+  (c1) 50 x 60                   q máx 0.26, media 0.24 kg/cm²; Mu 14.9
+  (c2) nervios 30 x 50 + losa    q máx 0.10, media 0.09 kg/cm²; Mu 12.0

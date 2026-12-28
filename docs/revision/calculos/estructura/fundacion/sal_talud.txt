@@ -1,0 +1,55 @@
+Comprobación Taylor φ=15°: con c = 7.47 kPa debe dar F = 1,00 → 0.995
+Comprobación Taylor φ=20°: con c = 5.58 kPa debe dar F = 1,00 → 0.998
+Comprobación Taylor φ=25°: con c = 3.96 kPa debe dar F = 1,00 → 1.006
+Comprobación plano (Culmann) c=10, φ=30, H=5: 2.22; círculos 1.68 (el círculo debe dar igual o menos)
+
+GEOMETRÍA DEL CORTE A 45°, pie a 1 m del muro
+  49 % (marcas de 12 m)    cerro en el muro del fondo +3.57 m sobre el piso; alto del talud 8.25 m; termina 9.3 m detrás de la casa; distancia que pide el código de EE.UU. (H/2): 4.1 m
+  35 % (fotos)             cerro en el muro del fondo +2.43 m sobre el piso; alto del talud 4.52 m; termina 5.5 m detrás de la casa; distancia que pide el código de EE.UU. (H/2): 2.3 m
+  24 % (plano de venta)    cerro en el muro del fondo +1.54 m sobre el piso; alto del talud 2.54 m; termina 3.5 m detrás de la casa; distancia que pide el código de EE.UU. (H/2): 1.3 m
+  1 m en 9 m (láminas)     cerro en el muro del fondo +0.50 m sobre el piso; alto del talud 0.86 m; termina 1.9 m detrás de la casa; distancia que pide el código de EE.UU. (H/2): 0.4 m
+
+FACTOR DE SEGURIDAD del talud de 45° (pide 1,5 seco y mojado; 1,1 con sismo 0,15 g; 1,0 con 0,20 g)
+  suelo (c kPa, φ°)                                                     49 %                              35 %                              24 %                        1 m en 9 m
+                                             seco mojado s0,15 s0,20 moj+sis   seco mojado s0,15 s0,20 moj+sis   seco mojado s0,15 s0,20 moj+sis   seco mojado s0,15 s0,20 moj+sis
+  Coluvión o tierra suelta (3, 28)          0.87   0.49   0.59   0.54   0.36    1.04   0.63   0.73   0.67   0.48    1.29   0.83   0.93   0.87   0.65    2.22   1.57   1.68   1.56   1.26
+  Arcilla húmeda y blanda (8, 22)           0.95   0.62   0.67   0.61   0.47    1.27   0.87   0.93   0.86   0.68    1.76   1.26   1.31   1.22   0.99    3.81   2.88   2.87   2.58   2.26
+  Arcilla firme (15, 25)                    1.31   0.88   0.90   0.82   0.65    1.85   1.31   1.31   1.19   0.99    2.71   1.99   1.97   1.79   1.52    6.29   4.85   4.54   4.09   3.60
+  Maicillo limoso (promedio) (13, 28)       1.35   0.88   0.93   0.85   0.67    1.83   1.27   1.33   1.21   0.99    2.59   1.87   1.93   1.76   1.47    5.77   4.40   4.27   3.84   3.37
+  Maicillo arenoso, bajo (3, 32)            0.96   0.53   0.64   0.59   0.39    1.13   0.67   0.78   0.72   0.51    1.37   0.87   0.98   0.91   0.67    2.27   1.59   1.71   1.59   1.27
+  Maicillo arenoso (promedio) (13, 33)      1.51   0.97   1.06   0.97   0.75    2.00   1.36   1.46   1.35   1.07    2.77   1.97   2.06   1.91   1.56    5.92   4.49   4.49   4.04   3.54
+  Maicillo firme (22, 37)                   1.98   1.32   1.36   1.25   0.98    2.73   1.91   1.96   1.79   1.47    3.91   2.85   2.89   2.63   2.23    8.83   6.79   6.48   5.83   5.14
+
+COHESIÓN que tendría que tener el suelo (kPa) para que 45° cumpla, mojado 1,5 y con sismo 0,15 g 1,1
+  φ = 25°:  49 %: 39; 35 %: 16; 24 %: 8; 1 m en 9 m: 3
+  φ = 30°:  49 %: 33; 35 %: 14; 24 %: 7; 1 m en 9 m: 2
+  φ = 35°:  49 %: 26; 35 %: 12; 24 %: 6; 1 m en 9 m: 2
+
+SI SE CAE: masa crítica en el caso mojado con sismo, y hasta dónde llega
+  Coluvión o tierra suelta      35 % (fotos)             FS 0.48; se mueven 6.1 m³ por metro de casa; la punta avanza cerca de 3.8 m (la casa está a 1,0 m)
+  Coluvión o tierra suelta      24 % (plano de venta)    FS 0.65; se mueven 2.7 m³ por metro de casa; la punta avanza cerca de 2.6 m (la casa está a 1,0 m)
+  Arcilla húmeda y blanda       35 % (fotos)             FS 0.68; se mueven 16.1 m³ por metro de casa; la punta avanza cerca de 6.2 m (la casa está a 1,0 m)
+  Arcilla húmeda y blanda       24 % (plano de venta)    FS 0.99; se mueven 6.5 m³ por metro de casa; la punta avanza cerca de 4.0 m (la casa está a 1,0 m)
+  Maicillo limoso (promedio)    35 % (fotos)             FS 0.99; se mueven 26.2 m³ por metro de casa; la punta avanza cerca de 7.9 m (la casa está a 1,0 m)
+  Maicillo limoso (promedio)    24 % (plano de venta)    FS 1.47; se mueven 7.7 m³ por metro de casa; la punta avanza cerca de 4.3 m (la casa está a 1,0 m)
+  Maicillo arenoso (promedio)   35 % (fotos)             FS 1.07; se mueven 16.1 m³ por metro de casa; la punta avanza cerca de 6.2 m (la casa está a 1,0 m)
+  Maicillo arenoso (promedio)   24 % (plano de venta)    FS 1.56; se mueven 6.5 m³ por metro de casa; la punta avanza cerca de 4.0 m (la casa está a 1,0 m)
+
+ALTERNATIVAS con el cerro de 35 % y de 24 %
+  35 % 45° a 1 m (dibujado)       alto 4.5 m, llega a  5.5 m detrás; tierra detrás del muro  9.4 m³/m; FS mojado/sismo: suelta 0.63/0.73, arcilla 0.87/0.93, maicillo limoso 1.27/1.33, arenoso 1.36/1.46
+  35 % 1,25 horizontal : 1        alto 5.2 m, llega a  7.5 m detrás; tierra detrás del muro 12.3 m³/m; FS mojado/sismo: suelta 0.72/0.79, arcilla 0.91/0.93, maicillo limoso 1.31/1.30, arenoso 1.43/1.47
+  35 % 1,5 : 1 (34°)              alto 6.2 m, llega a 10.3 m detrás; tierra detrás del muro 16.4 m³/m; FS mojado/sismo: suelta 0.80/0.84, arcilla 0.94/0.91, maicillo limoso 1.33/1.27, arenoso 1.48/1.45
+  35 % 2 : 1 (27°)                alto 9.8 m, llega a 20.6 m detrás; tierra detrás del muro 31.5 m³/m; FS mojado/sismo: suelta 0.93/0.90, arcilla 0.94/0.87, maicillo limoso 1.30/1.19, arenoso 1.50/1.38
+  35 % 45° a 2,3 m                alto 5.2 m, llega a  7.5 m detrás; tierra detrás del muro 15.7 m³/m; FS mojado/sismo: suelta 0.59/0.69, arcilla 0.80/0.87, maicillo limoso 1.17/1.24, arenoso 1.26/1.36
+  35 % muro de 1,2 m y 1,5 : 1    alto 4.9 m, llega a  6.5 m detrás; tierra detrás del muro  7.5 m³/m; FS mojado/sismo: suelta 0.95/0.97, arcilla 1.16/1.10, maicillo limoso 1.65/1.55, arenoso 1.84/1.73
+  35 % muro de 1,5 m y 1,5 : 1    alto 4.5 m, llega a  5.5 m detrás; tierra detrás del muro  6.0 m³/m; FS mojado/sismo: suelta 1.01/1.03, arcilla 1.26/1.18, maicillo limoso 1.80/1.69, arenoso 1.99/1.87
+  35 % muro de 2,0 m y 1,5 : 1    alto 4.0 m, llega a  4.0 m detrás; tierra detrás del muro  4.1 m³/m; FS mojado/sismo: suelta 1.20/1.18, arcilla 1.54/1.44, maicillo limoso 2.23/2.08, arenoso 2.42/2.27
+  24 % 45° a 1 m (dibujado)       alto 2.5 m, llega a  3.5 m detrás; tierra detrás del muro  4.3 m³/m; FS mojado/sismo: suelta 0.83/0.93, arcilla 1.26/1.31, maicillo limoso 1.87/1.93, arenoso 1.97/2.06
+  24 % 1,25 horizontal : 1        alto 2.8 m, llega a  4.5 m detrás; tierra detrás del muro  5.2 m³/m; FS mojado/sismo: suelta 0.94/1.00, arcilla 1.33/1.33, maicillo limoso 1.96/1.92, arenoso 2.08/2.09
+  24 % 1,5 : 1 (34°)              alto 3.0 m, llega a  5.5 m detrás; tierra detrás del muro  6.2 m³/m; FS mojado/sismo: suelta 1.03/1.06, arcilla 1.37/1.33, maicillo limoso 2.01/1.89, arenoso 2.16/2.10
+  24 % 2 : 1 (27°)                alto 3.7 m, llega a  8.4 m detrás; tierra detrás del muro  9.0 m³/m; FS mojado/sismo: suelta 1.19/1.14, arcilla 1.43/1.29, maicillo limoso 2.05/1.82, arenoso 2.26/2.04
+  24 % 45° a 2,3 m                alto 3.0 m, llega a  5.3 m detrás; tierra detrás del muro  7.8 m³/m; FS mojado/sismo: suelta 0.77/0.87, arcilla 1.14/1.21, maicillo limoso 1.70/1.76, arenoso 1.79/1.89
+  24 % muro de 1,2 m y 1,5 : 1    alto 2.3 m, llega a  2.7 m detrás; tierra detrás del muro  2.4 m³/m; FS mojado/sismo: suelta 1.60/1.58, arcilla 2.45/2.17, maicillo limoso 3.62/3.20, arenoso 3.85/3.40
+  24 % muro de 1,5 m y 1,5 : 1    alto 2.2 m, llega a  2.0 m detrás; tierra detrás del muro  2.0 m³/m; FS mojado/sismo: suelta 2.14/1.99, arcilla 3.46/3.06, maicillo limoso 5.20/4.59, arenoso 5.41/4.77
+  24 % muro de 2,0 m y 1,5 : 1    el muro alcanza a sostener todo
+segundos 13.0

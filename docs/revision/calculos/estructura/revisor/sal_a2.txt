@@ -1,0 +1,26 @@
+n rods 60 peso 161.9
+Solución «lateral»                           CUMPLE  +396 kg $3.35 M | x: CM 1.10 peor 1.98 (0_6.74 7 mm) borde 0.88 y: CM 0.59 peor 1.48 (18_0 4 mm) borde 0.89 | cruz más usada c6 48 % (23 kN)
+{np.str_('F1'): (30, 9), np.str_('F2'): (26, 8), np.str_('F4'): (24, 7), np.str_('F5'): (19, 6), np.str_('A2'): (15, 5), np.str_('A3'): (14, 4), np.str_('A5'): (17, 5), np.str_('P5'): (11, 3), np.str_('c1'): (26, 12), np.str_('c2'): (28, 13), np.str_('c4'): (17, 8), np.str_('c5'): (32, 15), np.str_('c6'): (48, 23), np.str_('c7'): (38, 18), np.str_('n8'): (37, 27), np.str_('n9'): (37, 28), np.str_('n10'): (23, 11), np.str_('n11b'): (43, 32), np.str_('c3'): (23, 11)}
+--- sacar una
+sin F1                                       no      +377 kg $3.19 M | x: CM 1.26 peor 2.28 (4.1_7.87 8 mm) borde 1.03 y: CM 0.59 peor 1.52 (18_0 4 mm) borde 0.93 | cruz más usada c6 48 % (22 kN)
+sin F2                                       CUMPLE  +377 kg $3.19 M | x: CM 1.22 peor 2.20 (8_7.87 8 mm) borde 0.98 y: CM 0.60 peor 1.55 (18_0 4 mm) borde 0.95 | cruz más usada c6 48 % (22 kN)
+sin F4                                       no      +378 kg $3.19 M | x: CM 1.21 peor 2.22 (18_7.87 8 mm) borde 1.01 y: CM 0.78 peor 2.77 (14.1_0 8 mm) borde 1.99 | cruz más usada n11b 56 % (41 kN)
+sin F5                                       no      +377 kg $3.19 M | x: CM 1.20 peor 2.10 (18_7.87 8 mm) borde 0.90 y: CM 0.62 peor 1.76 (14.1_0 5 mm) borde 1.15 | cruz más usada c6 47 % (22 kN)
+sin A2                                       no      +384 kg $3.22 M | x: CM 1.10 peor 1.98 (0_6.74 7 mm) borde 0.88 y: CM 1.32 peor 19.88 (1.8_0 55 mm) borde 18.60 | cruz más usada c6 48 % (23 kN)
+sin A3                                       no      +384 kg $3.23 M | x: CM 1.10 peor 1.98 (0_6.74 7 mm) borde 0.88 y: CM 1.45 peor 19.56 (6.3_0 54 mm) borde 18.16 | cruz más usada c6 48 % (23 kN)
+sin A5                                       no      +381 kg $3.21 M | x: CM 1.10 peor 1.99 (0_6.74 7 mm) borde 0.88 y: CM 0.71 peor 3.02 (12.7_0 8 mm) borde 2.31 | cruz más usada c6 49 % (23 kN)
+sin P5                                       CUMPLE  +383 kg $3.22 M | x: CM 1.10 peor 2.05 (0_6.74 7 mm) borde 0.95 y: CM 0.59 peor 1.51 (18_0 4 mm) borde 0.91 | cruz más usada c6 49 % (23 kN)
+sin n8                                       no      +334 kg $2.78 M | x: CM 1.47 peor 2.51 (0_6.74 9 mm) borde 1.04 y: CM 0.59 peor 1.49 (18_0 4 mm) borde 0.90 | cruz más usada n9 62 % (46 kN)
+sin n9                                       no      +334 kg $2.78 M | x: CM 1.48 peor 2.53 (14.1_6.74 9 mm) borde 1.05 y: CM 0.59 peor 1.48 (18_0 4 mm) borde 0.89 | cruz más usada n8 63 % (46 kN)
+sin n10                                      no      +375 kg $3.18 M | x: CM 1.10 peor 1.99 (0_6.74 7 mm) borde 0.88 y: CM 1.18 peor 5.35 (9.2_0 15 mm) borde 4.20 | cruz más usada n11b 52 % (39 kN)
+sin n11b                                     no      +335 kg $2.79 M | x: CM 1.19 peor 2.19 (0_6.74 8 mm) borde 1.01 y: CM 1.17 peor 4.83 (18_0 13 mm) borde 3.67 | cruz más usada F4 48 % (14 kN)
+sin c2                                       CUMPLE  +388 kg $3.31 M | x: CM 1.10 peor 1.98 (0_6.74 7 mm) borde 0.88 y: CM 0.66 peor 1.48 (18_0 4 mm) borde 0.82 | cruz más usada c6 48 % (23 kN)
+sin c3                                       CUMPLE  +386 kg $3.29 M | x: CM 1.10 peor 1.98 (0_6.74 7 mm) borde 0.88 y: CM 0.64 peor 1.48 (18_0 4 mm) borde 0.84 | cruz más usada c6 48 % (23 kN)
+--- adelgazar
+las 7 en Ø16                                 CUMPLE  +337 kg $3.02 M | x: CM 1.21 peor 2.05 (0_6.74 7 mm) borde 0.84 y: CM 0.71 peor 1.63 (14.1_0 4 mm) borde 0.92 | cruz más usada c6 71 % (21 kN)
+las 7 en Ø16, menos c5 c6 c7 Ø20             CUMPLE  +360 kg $3.15 M | x: CM 1.13 peor 2.02 (0_6.74 7 mm) borde 0.90 y: CM 0.65 peor 1.50 (18_0 4 mm) borde 0.85 | cruz más usada c6 48 % (23 kN)
+las 7 en Ø16, c6 c7 Ø20                      CUMPLE  +350 kg $3.09 M | x: CM 1.13 peor 2.04 (0_6.74 7 mm) borde 0.91 y: CM 0.71 peor 1.61 (14.1_0 4 mm) borde 0.91 | cruz más usada c6 48 % (23 kN)
+techo Ø12                                    no      +340 kg $3.04 M | x: CM 1.20 peor 2.16 (18_7.87 8 mm) borde 0.96 y: CM 0.64 peor 1.67 (14.1_0 5 mm) borde 1.04 | cruz más usada F1 49 % (8 kN)
+n8 n9 Ø20                                    CUMPLE  +372 kg $3.22 M | x: CM 1.27 peor 2.23 (0_6.74 8 mm) borde 0.96 y: CM 0.59 peor 1.48 (18_0 4 mm) borde 0.89 | cruz más usada n9 54 % (26 kN)
+7 en Ø16, techo Ø12                          no      +281 kg $2.71 M | x: CM 1.31 peor 2.25 (18_7.87 8 mm) borde 0.94 y: CM 0.76 peor 1.85 (14.1_0 5 mm) borde 1.09 | cruz más usada c6 72 % (22 kN)
+0.1 s
