@@ -4,7 +4,7 @@ Búsqueda del 28-dic-2026 (pedido de Andrés: «varios proveedores y precios mas
 
 ## Resultado
 1. La obra baja de $220,0 M a **$218,7 M** ($244,9 M con imprevistos).
-2. Los precios nuevos ahorran $2,3 M. Se descuentan dos correcciones a la lista, que suben cerca de $1 M: las barras se cuentan cortando las piezas (un pilar de 3,04 m gasta una barra de 6 m) y el hormigón es HN30, que es el G25 del plano (el HN25 de antes equivale a un G20).
+2. Los precios nuevos ahorran $2,2 M. Se descuentan dos correcciones a la lista, que suben $0,8 M: las barras se cuentan cortando las piezas (un pilar de 3,04 m gasta una barra de 6 m) y el hormigón es HN30, que es el G25 del plano (el HN25 de antes equivale a un G20).
 3. Lo que más pesa no tiene precio publicado: **el montaje, $25,5 M**. Son $3.800 por kilo × 6.710 kg, del MINVU. No se baja sin tres cotizaciones.
 
 ## A quién comprarle
