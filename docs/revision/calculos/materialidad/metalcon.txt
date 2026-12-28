@@ -1,0 +1,19 @@
+Peso 146 kN. Sismo con R 2: 69 kN por lado; con acero y cruces (R 3), 46; con madera (R 5,5), 30
+Con el techo trabajando como una tapa rígida (placa atornillada y cruces en el living):
+  x  0.00: cuentan 2.75 m,  5.7 kN/m, placa por 1 cara, tornillo cada 75 mm | no cuentan 0.88, 0.92, 0.61, 0.72, 0.72, 0.37, 1.15 m
+  x  3.16: cuentan 3.88 m,  5.0 kN/m, placa por 1 cara, tornillo cada 100 mm | no cuentan 1.06, 0.38, 0.68 m
+  x  4.48: cuentan 7.16 m,  5.2 kN/m, placa por 1 cara, tornillo cada 100 mm
+  x  9.00: ningún pedazo cuenta (miden 0.62, 1.05, 1.05, 1.36, 1.20, 0.92 m y piden 1.90)
+  y  0.00: cuentan 5.90 m,  6.3 kN/m, placa por 1 cara, tornillo cada 75 mm | no cuentan 0.51, 0.33 m
+  y  4.10: cuentan 7.68 m,  4.2 kN/m, placa por 1 cara, tornillo cada 100 mm
+  y 10.80: cuentan 4.52 m,  6.0 kN/m, placa por 1 cara, tornillo cada 75 mm
+  y 12.70: ningún pedazo cuenta (miden 0.88, 1.24 m y piden 1.50)
+  y 18.00: cuentan 1.80 m,  9.6 kN/m, placa por 2 caras, tornillo cada 100 mm | no cuentan 1.36, 0.52 m
+Sin esa tapa, cada muro carga con lo suyo y el frente (y 9) no tiene con qué: le tocan 21 kN
+
+Vigas de techo, 110 kgf/m² (peso 37 + sobrecarga 73), tablas de las p. 40 y 41, límite L/300
+  C 150 × 1,0 cada 40 cm, dormitorios        4.36 m: aguanta 124 kgf/m² sí
+  C 150 × 0,85 cada 40 cm, dormitorios       4.36 m: aguanta 106 kgf/m² NO
+  C 200 × 1,6 cada 60 cm, dormitorios        4.36 m: aguanta 257 kgf/m² sí
+  C 150 × 0,85 cada 60 cm, lado del cerro    3.00 m: aguanta 201 kgf/m² sí
+Pie derecho del frente, 3,79 m, viento 74 kgf/m² (p. 33, a 70): 90 × 0,85 cada 40 cm llega a 3,86 m con h/200 y a 3,37 con h/300 → cada 30 cm, o perfil de 100 mm. Los demás, cada 40.

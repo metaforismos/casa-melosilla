@@ -20,8 +20,20 @@
 |---|---|---|---|
 | **Madera con placa** | −$2 a −7 M | La norma la nombra: R 5,5. Se calcula con un tercio menos de fuerza que el acero con cruces (R 3) | **Posible; se decide con las cotizaciones** |
 | Panel SIP como estructura | Parecido a la madera | Sin valor propio en la norma: R 2, más del doble de fuerza. El frente no alcanza con una cara | Solo como cierre o si el calculista lo acepta |
-| Acero liviano galvanizado | El entramado cuesta el doble que en madera (MINVU, por m²) | R 2 | No conviene |
+| **Vigas de fierro en el living y Metalcon en el resto** (Franklin, 28-dic) | −$3 a −6 M | La norma no lo nombra: R 2, 50 % más fuerza que el acero con cruces | **Posible, con tres condiciones** (abajo) |
 | Albañilería | $50.000 el m² de muro, sin aislación ni techo | Pesa cerca del triple y el sismo crece con el peso | No: más fundación sobre un suelo vegetal |
+
+## Vigas en el living y Metalcon en el resto (Franklin, 28-dic)
+Andrés: «Franklin dice que usará vigas en living comedor pero en el resto de la estructura metalcon». Se leyó como que el Metalcon sostiene el techo y las vigas son de fierro; falta que lo confirme. **Corrige lo que decía esta tabla** («el entramado cuesta el doble que en madera; no conviene»): con precios de tienda, los perfiles son $1,5 M y casi no pesan en el total.
+
+1. **Costo:** $52,6 M contra $58,6 M del acero y $51,7 M de la madera. Ahorra $6 M, o $3 M si el suelo pide las zapatas de hoy. Con el acero montado a $3.700 el kilo, $2 M; con la mano de obra del Metalcon 50 % más cara, $2 M.
+2. **Sismo:** la tabla 5.1 de la NCh433 no nombra el acero liviano y cae en R 2; si se mezclan sistemas, manda el menor (5.7.2). También sube lo que se le pide al fierro del living, y eso no está costeado.
+3. **El frente no se sostiene con Metalcon:** Cintac cuenta solo los pedazos cuyo alto no pasa de dos veces su ancho. Ahí piden 1,90 m y el más ancho mide 1,36.
+
+**Tres condiciones para que alcance:** el techo como una tapa rígida (placa OSB atornillada, con las cruces de la V58 en el living), placa OSB de 11,1 mm con anclajes de punta en los muros que cargan, y un calculista que fije el R y revise cuánto se mueve el frente.
+**Perfiles que dan:** pie derecho de 90 × 0,85 cada 40 cm (cada 30 en el frente, o de 100 mm); techo de los dormitorios, 150 × 1,0 cada 40 (el de 0,85 no pasa); lado del cerro, 150 × 0,85 cada 60.
+**A favor frente a la madera:** no lo atacan las termitas, no se tuerce y hay más maestros. **En contra:** el fierro deja pasar el frío, así que pide aislación continua por fuera (contada, 5 cm: engrosa el muro y hay que revisar el encuentro con las ventanas), y refuerzo donde se cuelgan muebles.
+Cuentas: `calculos/materialidad/metalcon.py` (resultado en `metalcon.txt`) y `metalcon.mjs`. Fuente: Manual de Diseño Metalcon, Cintac 2012 (hay que confirmar si existe una edición nueva).
 
 ## Qué se comprobó
 1. **Muros:** alcanzan en los dos sentidos, aun contando el peso entero de los muros, y sin ninguna cruz. El clavo va cada 75 mm en el frente, cada 100 en el muro del cerro y en el de la logia con la cocina, y cada 150 en los demás; contando el peso entero, también se aprieta en los costados y el pasillo.
