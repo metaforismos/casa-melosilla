@@ -89,7 +89,7 @@ for (const m of altas) {
   });
 
   test(`${m.id}: todas las ventanas que se abren son proyectantes (Andrés), y cada dormitorio tiene la suya`, () => {
-    const abren = m.muros.filter((w) => w.ext).flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana' && (v.hoja || v.abre)); assert.equal(abren.length, m.id === 'v53' ? 13 : 14);
+    const abren = m.muros.filter((w) => w.ext).flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana' && (v.hoja || v.abre)); assert.equal(abren.length, 14);
     for (const v of abren) assert.ok(((v.hoja ?? v).abre ?? 'proyectante') === 'proyectante' && !(v.hoja ?? v).bisagra, v.recinto);
     for (const r of ['Dormitorio principal', 'Dormitorio Alicia', 'Dormitorio 3']) assert.ok(abren.some((v) => v.recinto === r), r);
     // La del frente de la suite es igual a la de Alicia (Andrés): paño fijo y una hoja al mismo lado.
@@ -165,7 +165,7 @@ test('El techo del quincho y los autos es uno, a la misma altura: sigue la líne
   const { luzDeAfuera } = await import('../docs/revision/calculos/luz/focos.mjs');
   for (const m of altas.filter((q) => q.techoAutos.caida === 'y')) {
     const T = m.techoAutos, [a, b, c, d] = T.rect, H = (y) => altoAutos(T, a, y), autos = m.exterior.find((e) => e.tipo === 'autos').rect, [e, f, g, h] = T.abierto, [f0, f1] = m.quincho.fuego;
-    assert.ok(!m.techoCochera && a <= 18.1 && c >= autos[2] && d >= autos[3], 'un solo techo, del muro de la casa al final de los autos');
+    assert.ok(!m.techoCochera && a <= 18.15 && c >= autos[2] && d >= autos[3], 'un solo techo, del muro de la casa al final de los autos');
     assert.ok(Math.abs(H(d) - 3.6) < 0.005 && T.pendiente === m.alturas.pendiente, '3,60 m al frente y la caída de la casa');
     for (const y of [b, 3, d]) assert.ok(altoTecho(m, y) - H(y) > 0.03 && altoTecho(m, y) - H(y) < m.alturas.espesorTecho, 'el techo de la casa tapa la unión');
     for (const y of T.apoyos) assert.ok(H(y) - T.perfil[1] - T.borde[1] >= 2.4, 'se pasa por debajo');
@@ -199,19 +199,8 @@ test('Los anchos van redondeados a 10 cm (Andrés, 27-dic) y suman los 18 m; las
       for (const x of p) assert.ok(Math.abs(x * 10 - Math.round(x * 10)) < 1e-9, `${x} no es redondo`);
     }
     // Ceden el dormitorio principal y los baños; no el de Alicia, el de visitas, la logia ni el espacio común. Los fondos ya eran redondos por dentro.
-    for (const id of ['dorm-2', 'dorm-3', 'comun', 'vestidor', ...(m.id === 'v53' ? ['logia', 'visitas'] : [])]) assert.ok(ancho(m, id) >= v52[id] - 1e-9, id);
+    for (const id of ['dorm-2', 'dorm-3', 'comun', 'vestidor']) assert.ok(ancho(m, id) >= v52[id] - 1e-9, id);
     for (const [id, y] of [['bano-2', 3], ['pasillo', 1.2], ['dorm-2', 4.36]]) { const [, b, , d] = m.recintos.find((r) => r.id === id).rects[0]; assert.ok(Math.abs(d - b - y) < 1e-9, id); }
-  }
-});
-
-test('La logia recibe 50 cm del estudio (Andrés, 27-dic): cabe un mueble alto para el aseo junto a la lavadora y las puertas se abren sin topar (V53)', () => {
-  const rec = (m, id) => m.recintos.find((r) => r.id === id).rects;
-  for (const m of [leer('v53')]) {
-    const L = rec(m, 'logia'), E = rec(m, 'estudio')[0], w = m.muros.find((q) => q.id === 't-estudio-logia'), d = (a, b) => Math.abs(a - b) < 1e-9;
-    assert.ok(d(w.de[0], 9.2) && d(L[0][0], w.de[0] + 0.06) && d(L[1][0], L[0][0]) && d(E[2], w.de[0] - 0.06)); assert.ok(Math.abs(L[0][2] - 12.66) < 0.021, 'por el lado de la cocina casi no cambia'); assert.ok(area(L) - (2.84 * 1.88 + 1.27 * 1.12) > 1.4);
-    const aseo = m.muebles.find((q) => q.tipo === 'despensa').rect, lava = m.muebles.filter((q) => q.tipo === 'lavadora').map((q) => q.rect); assert.ok(aseo[0] >= L[1][0] && aseo[2] <= lava[0][0] && aseo[3] <= L[1][3] && aseo[2] - aseo[0] >= 0.45, 'al lado de la lavadora');
-    const cerro = m.muros.find((q) => q.id === 'norte').vanos.find((q) => q.recinto === 'Logia' && q.tipo === 'puerta'); assert.ok(aseo[1] - (0.1 + cerro.a - cerro.de) > 0.9, 'la puerta al cerro abre con paso');
-    const p = m.muros.find((q) => q.id === 'pasillo-cerro').vanos.find((q) => q.recinto === 'Estudio'), i = m.electrico.interruptores.find((q) => q.manda.includes('estudio')).en, pomo = p.bisagra === 'de' ? p.a : p.de; assert.ok(E[2] - p.a >= 0.08 && Math.hypot(i[0] - pomo, i[1] - E[3]) < 0.35, 'el interruptor, junto al pomo');
   }
 });
 

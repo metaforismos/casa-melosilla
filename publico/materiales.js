@@ -58,6 +58,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.bano) return BANO[de.bano];
   if (de.estanque) return ESTANQUE[de.estanque];
   if (de.botaguas) return 'botaguas';
+  if (de.fierro) return de.fierro;
   if (de.quincho) return QUINCHO[mat] ?? 'bloque-hormigon';
   if (de.piso) return PISO[de.piso];
   if (de.franja) return 'hormigon-g20';

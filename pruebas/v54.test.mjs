@@ -1,11 +1,11 @@
-// V54 (Andrés, 27-dic): el baño de visitas se entra por el pasillo y el WC queda detrás de una segunda puerta; su lugar pasa a la logia.
+// V54 (Andrés, 27-dic): el baño de visitas se entra por el pasillo y el WC queda detrás de una segunda puerta; su lugar pasa a la logia. La comparación con la V53 salió con ella (V58).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { area, tramo } from '../publico/geometria.js';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
-const m = leer('v54'), v53 = leer('v53'), rec = (n, id) => n.recintos.find((r) => r.id === id).rects, muro = (n, id) => n.muros.find((w) => w.id === id), vano = (id, r) => muro(m, id).vanos.find((v) => v.recinto === r);
+const m = leer('v54'), rec = (n, id) => n.recintos.find((r) => r.id === id).rects, muro = (n, id) => n.muros.find((w) => w.id === id), vano = (id, r) => muro(m, id).vanos.find((v) => v.recinto === r);
 const [L, W] = [rec(m, 'visitas')[0], rec(m, 'wc-visitas')[0]], dentro = ([a, b, c, d], tipo) => m.muebles.filter((q) => q.tipo === tipo && q.rect[0] >= a && q.rect[1] >= b && q.rect[2] <= c && q.rect[3] <= d).map((q) => q.rect);
 const lejos = ([a, b, c, d], [x, y]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)), topan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
 const calle = vano('pasillo-cerro', 'Baño de visitas'), wc = vano('t-wc-visitas', 'WC de visitas'), ventana = vano('norte', 'WC de visitas');
@@ -47,11 +47,4 @@ test('La logia es un rectángulo, un poco más grande que antes de recibir los 5
 
 test('El tablero queda donde parte el pasillo, lejos de las puertas y del agua', () => {
   const t = m.electrico.equipos.find((q) => q.tipo === 'tablero').rect; assert.ok(t[0] - calle.a >= 0.2 && Math.abs((t[0] + t[2]) / 2 - rec(m, 'pasillo')[0][2]) < 0.5); assert.ok(m.electrico.interruptores.filter((i) => Math.abs(i.en[1] - t[3]) < 0.01).every((i) => i.en[0] < t[0] - 0.1 || i.en[0] > t[2] + 0.1));
-});
-
-test('Lo demás es la V53', () => {
-  const ahi = ([x, y]) => x > 9.1 && x < 12.7 && y < 3.3, igual = (n) => { const x = structuredClone(n), e = x.electrico; for (const k of ['id', 'nombre', 'fecha', 'resumen', 'supuestos', 'miradas']) delete x[k];
-    x.muros = x.muros.filter((w) => !/visitas|^t-logia-hall$/.test(w.id)); for (const w of x.muros) w.vanos = w.vanos.filter((v) => !/visitas/.test(v.recinto) && !(w.id === 'norte' && v.recinto === 'Logia')); x.recintos = x.recintos.filter((r) => !/visitas|logia/.test(r.id)); x.muebles = x.muebles.filter((q) => !ahi(q.rect) || q.rect[2] > 12.7);
-    x.rotulos = x.rotulos.filter((r) => r.texto !== 'Visitas'); x.cotas = x.cotas.filter((c) => c.en !== -0.75); x.interior.lisos = x.interior.lisos.filter((r) => !/visitas/.test(r)); x.lluvia.canaletas[0].bajadas[1] = 0; for (const k of ['puntos', 'interruptores']) e[k] = e[k].filter((q) => !ahi(q.en)); e.luces = e.luces.filter((l) => !['visitas', 'logia', 'cerro'].includes(l.id)); e.equipos = e.equipos.filter((q) => q.tipo !== 'tablero'); return x; };
-  assert.deepEqual(igual(m), igual(v53));
 });

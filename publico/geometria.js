@@ -60,7 +60,7 @@ export function piezasAfuera(m) {
   }
   if (m.electrico?.afuera) { // luces de afuera (V47): bajo las vigas del techo o en el muro
     const { d, fondo } = m.electrico.afuera, t = m.techoAutos, disco = (x, y, z) => { const k = d / 2; l.push({ r0: [x - k, y - k, x + k, y + k], r1: [x - k, y - k, x + k, y + k], z0: z - fondo, z1: z, mat: 'loza', tipo: 'afuera', tubo: 'z', es: 'luz' }); };
-    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, altoAutos(t, x, y) - t.perfil[1]); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y', es: 'luz' }); } }
+    for (const q of m.electrico.luces.filter((x) => x.circuito === 19)) for (const [x, y] of q.focos) { if (!q.tipo) disco(x, y, bajoAutos(t, x, y)); else { const k = d / 2; l.push({ r0: [x - k, y - fondo, x + k, y], r1: [x - k, y - fondo, x + k, y], z0: q.alto - k, z1: q.alto + k, mat: 'loza', tipo: 'afuera', tubo: 'y', es: 'luz' }); } }
   }
   for (const q of m.muebles) {
     if (q.tipo === 'estufa' && q.ducto.muro) { // sube por dentro: afuera asoma solo la salida, corta
@@ -165,7 +165,7 @@ export const costanerasDe = ({ rect: [a, , , d], plancha, lamina, caida, abierto
 /** Techo de vidrio del patio, desde el borde de la casa: con pendiente positiva baja hacia el frente (V12); con negativa sube, como el techo (V13). */
 export const altoPatio = ({ rect, alto, pendiente }, y) => alto - pendiente * (y - rect[1]);
 /** Líneas de apoyo de un techo de vidrio: corren según su caída y se reparten parejas en el otro sentido. */
-export const perfiles = ({ rect: [a, b, c, d], modulos }, caida = 'y') => { const [p, q] = caida === 'y' ? [a, c] : [b, d]; return Array.from({ length: modulos + 1 }, (_, i) => p + ((q - p) * i) / modulos); };
+export const perfiles = ({ rect: [a, b, c, d], modulos, lineas }, caida = 'y') => { if (lineas) return lineas; const [p, q] = caida === 'y' ? [a, c] : [b, d]; return Array.from({ length: modulos + 1 }, (_, i) => p + ((q - p) * i) / modulos); };
 
 /**
  * Alto del terreno respecto del suelo de la casa. Plano hacia el frente; detrás sube como cerro.
@@ -273,6 +273,41 @@ export function aceroOculto(m, v) {
   }
   return true;
 }
+
+/** Hasta dónde sube un pilar `[x, y, perfil, 'techo'?]`: al marco o, con `'techo'` (V58), a la viga de techo misma. */
+export const altoPilar = (m, [, y, , hasta]) => { const { perfiles: P, costaneras: k, plancha } = m.estructura; return altoTecho(m, y) - (P[k.perfil].alto + plancha + (hasta ? 0 : P['200x100x4'].alto)); };
+/** Kilos por metro de la barra lisa de las cruces. La de 25 es la de una pulgada. */
+export const BARRA = { 16: 1.58, 19: 2.23, 25: 3.98 };
+/** Las cruces de fierro: de cada una su diámetro `d`, si va en el `techo` (V58) y sus dos barras de punta a punta. En `cruces`, el tercer dato es el diámetro: sin él, 16 mm. */
+export function tirantes(m) {
+  const e = m.estructura, z = (y) => altoPilar(m, [0, y]), bajoCubierta = (y) => altoPilar(m, [0, y, '', 'techo']) - 0.01;
+  return [...e.cruces.map(([[a, b], [c, d], mm = 16]) => ({ d: mm, techo: false, largo: Math.hypot(c - a, d - b, z((b + d) / 2)), barras: [[[a, b, 0], [c, d, z(d)]], [[a, b, z(b)], [c, d, 0]]] })),
+    ...(e.crucesTecho ?? []).map(([a, b, c, d]) => ({ d: 16, techo: true, largo: Math.hypot(c - a, d - b, bajoCubierta(d) - bajoCubierta(b)), barras: [[[a, b, bajoCubierta(b)], [c, d, bajoCubierta(d)]], [[a, d, bajoCubierta(d)], [c, b, bajoCubierta(b)]]] }))];
+}
+/** Los rectángulos que forman una viga: uno si es tubo; si es doble T, sus dos alas y el alma. */
+export function cuerpoViga({ rect: r, eje, perfil, baja, alto }) {
+  if (!perfil.startsWith('IPE')) return [{ r, baja, alto }];
+  const [a, b, c, d] = r, ala = 0.01, x = (a + c) / 2, y = (b + d) / 2, alma = eje === 'x' ? [a, y - 0.004, c, y + 0.004] : [x - 0.004, b, x + 0.004, d];
+  return [{ r, baja, alto: ala }, { r: alma, baja: baja + ala, alto: alto - 2 * ala }, { r, baja: baja + alto - ala, alto: ala }];
+}
+/**
+ * El fierro del techo de los autos, pieza por pieza (`techoAutos.acero`, V58), con la misma forma que `acero(m)`: `baja` se mide desde la cubierta de ese techo.
+ * Los pilares van aparte, con `z0` y `z1`, y los dos apoyos en la casa (`enLaCasa`) son una placa que sale del pilar de ella y pasa la separación.
+ */
+export function aceroAutos(m) {
+  const T = m.techoAutos, k = T?.acero; if (!k) return { vigas: [], pilares: [], apoyos: [] };
+  const P = m.estructura.perfiles, [a, b, c, d] = T.rect, v = 0.02, cae = Math.hypot(1, T.pendiente), [e, , f, h] = T.abierto, [ba] = T.borde, [y0] = T.apoyos;
+  const viga = (id, perfil, [x, y, x1, y1], baja) => { const eje = x1 - x > y1 - y ? 'x' : 'y'; return { id, perfil, eje, rect: [x, y, x1, y1], alto: P[perfil].alto, baja, largo: eje === 'x' ? x1 - x : (y1 - y) * cae }; };
+  const vigas = [viga('orilla', k.borde, [a, d - ba, c, d], v), viga('orilla', k.borde, [a, y0 - ba / 2, c, y0 + ba / 2], T.perfil[1]), viga('entre', k.transversal, [e, h, f, h + T.perfil[0]], v)];
+  for (const x of T.lineas) { const fuerte = T.fuertes.en.includes(x), q = (fuerte ? T.fuertes : T).perfil[0] / 2; vigas.push(viga(fuerte ? 'fuerte' : 'entre', fuerte ? k.fuerte : k.transversal, [x - q, x > e + 0.1 && x < f - 0.1 ? h : b, x + q, d - ba], v)); }
+  // Costaneras: bajo el policarbonato, donde lo pide su fabricante; bajo la plancha, `bajoPlancha`. En el frente las dos se apoyan en la viga de orilla.
+  const [p] = T.plancha, [primera] = T.bajoPlancha, q = P[k.costanera].ancho / 2;
+  for (const [x, y, x1] of [...costanerasDe(T).slice(0, -1).map((y) => [a, y, p]), [a, primera, e], [f, primera, p], ...T.bajoPlancha.map((y) => [p, y, c])]) vigas.push(viga('costanera', k.costanera, [x, y - q, x1, y + q], v));
+  return { vigas, pilares: T.pilares.map((r) => ({ perfil: k.pilar, rect: r, z0: -m.alturas.losa, z1: altoAutos(T, r[0], r[1]) - v })),
+    apoyos: T.enLaCasa.map(([x, y], i) => { const w = vigas[i ? 0 : 1], [, q, , s] = w.rect, z = altoAutos(T, a, q) - w.baja - w.alto; return { rect: [x + 0.05, q, a + 0.12, s], z0: z - 0.015, z1: z, en: [x, y] }; }) };
+}
+/** Alto de la cara de abajo de las vigas del techo de los autos en un punto: de ahí cuelgan las luces. */
+export const bajoAutos = (t, x, y) => altoAutos(t, x, y) - (t.fuertes?.en.some((q) => Math.abs(q - x) < 0.1) ? t.fuertes : t).perfil[1];
 
 /**
  * Guardapolvos (V53): `[{ rect, l, puerta? }]`, donde el piso de una pieza topa con un muro. Los baños no llevan: su cerámica baja hasta el piso.
@@ -591,7 +626,7 @@ export function proyectar(m, vista) {
    * De lado se ve el perfil inclinado; de frente, el vidrio entre su borde alto y su borde bajo.
    */
   const vidriado = (t, caida, H) => {
-    const { rect: [a, b, c, d], perfil: [pa, pg], borde: [ba, bg] } = t, [s0, s1, k0, k1] = caida === 'y' ? [b, d, a, c] : [a, c, b, d];
+    const { rect: [a, b, c, d], perfil: [pa, pg] } = t, [ba, alto] = t.borde, bg = alto + (t.acero ? 0.02 : 0), [s0, s1, k0, k1] = caida === 'y' ? [b, d, a, c] : [a, c, b, d]; // la viga va bajo la plancha
     const [p0, p1] = eje === caida ? [s0, s1] : [k0, k1];
     const cerca = Math.min(hondo(p0), hondo(p1)), fondo = Math.max(hondo(p0), hondo(p1)), corta = cerca < 0;
     if (fondo <= 0) return;
@@ -606,7 +641,7 @@ export function proyectar(m, vista) {
       return;
     }
     const cercano = corta ? pos : hacia > 0 ? s0 : s1, lejano = hacia > 0 ? s1 : s0, z = Math.min(H(cercano), H(lejano)), zl = Math.max(H(cercano), H(lejano));
-    const barra = (x) => [Math.max(k0, x - pa / 2), Math.min(k1, x + pa / 2)];
+    const barra = (x) => { const q = (t.fuertes?.en.includes(x) ? t.fuertes.perfil[0] : pa) / 2; return [Math.max(k0, x - q), Math.min(k1, x + q)]; };
     lejos.push({ clase: t.lamina ? 'vidrio-techo lamina' : 'vidrio-techo', hondo: h, pts: rectP(k0, lado ? lado[0] : k1, z, zl) });
     if (lado) lejos.push({ clase: 'cubierta', hondo: h, pts: rectP(lado[0], k1, z, zl) });
     for (const x of perfiles(t, caida)) lejos.push({ clase: 'perfil', hondo: h, pts: rectP(...barra(x), z, zl) });

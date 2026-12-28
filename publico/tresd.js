@@ -1,11 +1,11 @@
 // La misma casa en 3D. Ejes: X = x del plano, Y = altura, Z = y del plano.
 import * as THREE from 'three';
-import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, altoAutos, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasLivianas, puertasCloset, plataforma, altoEstanque } from './geometria.js';
+import { SIDING, guardapolvos, MARCO, tramo, conHuecos, porFuera, altoMuro, altoCielo, altoVano, altoTecho, altoCieloRaso, vigaOculta, aceroAutos, altoAutos, cuerpoViga, techosCostado, paneles, partesQuincho, piezasAfuera, piezasPiso, desnivel, vidriosDe, franjasDe, costanerasDe, altoPatio, perfiles, altoTerreno, techos, cajas, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, piezasLivianas, puertasCloset, plataforma, altoEstanque } from './geometria.js';
 import { lugar, cielo as pintarCielo, plantar, ESPECIES } from './bosque.js';
 import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
 import { loQueEs, loQueLleva, loSuyo } from './materiales.js';
-import { GRUPOS, piezasEstructura } from './estructura.js';
+import { GRUPOS, TUBO, piezasEstructura } from './estructura.js';
 import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, ruta, esRueda } from './paseo.js';
 
@@ -903,14 +903,14 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
       };
       if (!t.modulos) plano(a, b, c, d, 0, g, M.cubierta);
       else {
-        const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02;
+        const { perfil: [pa, pg], borde: [ba, bg] } = t, v = 0.02, fierro = !!t.acero; // con `acero` (V58) las vigas y los pilares salen de `aceroAutos`
         for (const p of vidriosDe(t)) if (t.lamina) { const x = acanalada(p, H, M.opal, enY); x.userData.pasa = 0.5; techo.add(x); } else plano(...p, 0, v, M.vidrio, false);
         for (const p of franjasDe(t)) techo.add(acanalada(p, H, M.onda, enY));
         if (enY) { // costaneras a lo largo, viga del frente, perfiles hacia el cerro y el marco del paño abierto
           const [e, , f, h] = t.abierto, fin = t.plancha[0];
-          for (const y of costanerasDe(t)) techo.add(caja(a, y - 0.02, H(y) - v - 0.05, fin, y + 0.02, H(y) - v - 0.003, M.marco));
-          plano(...t.plancha, 0, v, M.cubierta); techo.add(caja(a, d - ba, H(d) - bg, c, d, H(d - ba) - v, M.marco), caja(e, h, H(h) - pg, f, h + pa, H(h) - v, M.marco));
-          for (const x of perfiles(t, 'y')) plano(Math.max(a, x - pa / 2), x > e + 0.1 && x < f - 0.1 ? h : b, Math.min(c, x + pa / 2), d - ba, v, pg - v, M.marco);
+          if (!fierro) for (const y of costanerasDe(t)) techo.add(caja(a, y - 0.02, H(y) - v - 0.05, fin, y + 0.02, H(y) - v - 0.003, M.marco));
+          plano(...t.plancha, 0, v, M.cubierta); if (!fierro) techo.add(caja(a, d - ba, H(d) - bg, c, d, H(d - ba) - v, M.marco), caja(e, h, H(h) - pg, f, h + pa, H(h) - v, M.marco));
+          if (!fierro) for (const x of perfiles(t, 'y')) plano(Math.max(a, x - pa / 2), x > e + 0.1 && x < f - 0.1 ? h : b, Math.min(c, x + pa / 2), d - ba, v, pg - v, M.marco);
         } else {
           for (const x of costanerasDe(t)) techo.add(caja(x - 0.02, t.abierto && x > t.abierto[0] && x < t.abierto[2] ? t.abierto[3] : b, H(x) - v - 0.05, x + 0.02, d, H(x) - v - 0.003, M.marco));
           if (t.plancha) plano(...t.plancha, 0, v, M.zinc); // zinc sobre los autos (V47)
@@ -919,12 +919,18 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
           for (const y of perfiles(t, 'x')) plano(a, Math.max(b, y - pa / 2), c - ba, Math.min(d, y + pa / 2), v, pg - v, M.marco);
         }
       }
-      for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(enY ? i : h) - g, M.marco));
-      for (const x of t.apoyos ?? []) techo.add(enY ? caja(a, x - t.borde[0] / 2, H(x) - t.perfil[1] - t.borde[1], c, x + t.borde[0] / 2, H(x) - t.perfil[1], M.marco) : caja(x - t.borde[0] / 2, b, H(x) - t.perfil[1] - t.borde[1], x + t.borde[0] / 2, d, H(x) - t.perfil[1], M.marco));
+      if (t.acero) {
+        const { vigas, pilares: pies, apoyos } = aceroAutos(m), pon = (x, clave) => { x.userData.de = { fierro: clave }; techo.add(x); };
+        for (const q of vigas) for (const { r, baja, alto } of cuerpoViga(q)) pon(inclinada(r, (y) => H(y) - baja, alto, M.marco), TUBO[q.perfil]);
+        for (const { rect: [e, f, h, i], z0, z1, perfil } of pies) pon(caja(e, f, z0, h, i, z1, M.marco), TUBO[perfil]);
+        for (const { rect: [e, f, h, i], z0, z1 } of apoyos) pon(caja(e, f, z0, h, i, z1, M.marco), 'placas-acero');
+        const x = m.huella[1][0] + m.muros.find((w) => w.ext).esp / 2, forro = inclinada([x, b, a + 0.07, d], (y) => H(y) + 0.006, 0.004, M.cubierta); forro.userData.de = { fierro: 'hojalateria' }; techo.add(forro); // tapa la separación con la casa
+      } else for (const [e, f, h, i] of pilares) techo.add(caja(e, f, -losa, h, i, H(enY ? i : h) - g, M.marco));
+      if (!t.acero) for (const x of t.apoyos ?? []) techo.add(enY ? caja(a, x - t.borde[0] / 2, H(x) - t.perfil[1] - t.borde[1], c, x + t.borde[0] / 2, H(x) - t.perfil[1], M.marco) : caja(x - t.borde[0] / 2, b, H(x) - t.perfil[1] - t.borde[1], x + t.borde[0] / 2, d, H(x) - t.perfil[1], M.marco));
       if (t.placa) plano(...t.placa, -0.012, 0.012, M.cubierta); // paño de plancha por donde pasa el ducto
       for (const p of paneles(t)) plano(...p, -t.paneles.sobre - t.paneles.espesor, t.paneles.espesor, M.panel);
     }
-    for (const o of techo.children.slice(sinAfuera)) if (o.material === M.marco) o.userData.hueso = true; // el fierro del techo de afuera, para ver la estructura sola
+    for (const o of techo.children.slice(sinAfuera)) if (o.material === M.marco && !m.techoAutos.acero) o.userData.hueso = true; // el fierro del techo de afuera, para ver la estructura sola
     if (m.techoPatio) {
       const t = m.techoPatio, { rect: [a, b, c, d], perfil: [pa, pg], borde: [ba, bg], pilares } = t, H = (y) => altoPatio(t, y), v = 0.02;
       techo.add(inclinada(t.rect, H, v, M.vidrio, false), caja(a, d - ba, H(d) - bg, c, d, H(d) - v, M.marco));

@@ -1,8 +1,8 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, altoTecho } from '../../publico/geometria.js';
-import { aceroAfuera } from '../../publico/estructura.js';
+import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, aceroAutos, altoPilar, altoTecho, BARRA, tirantes } from '../../publico/geometria.js';
+import { APOYO, aceroAfuera, vigaFundacion } from '../../publico/estructura.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -48,13 +48,21 @@ const LADO = { N: 'cerro', S: 'frente', O: 'costado de la suite', E: 'terraza' }
 
 /** Metros y kilos del esqueleto de acero (V57), por perfil. */
 export function esqueleto(m) {
-  const e = m.estructura, P = e.perfiles, metros = {}, suma = (k, l) => (metros[k] = (metros[k] ?? 0) + l), sobre = P[e.costaneras.perfil].alto + e.plancha + P['200x100x4'].alto;
+  const e = m.estructura, P = e.perfiles, metros = {}, suma = (k, l) => (metros[k] = (metros[k] ?? 0) + l);
   for (const v of acero(m)) suma(v.perfil, v.largo);
-  for (const [, y, k] of e.pilares) suma(k, altoTecho(m, y) - sobre + 0.1); // de la viga de fundación al marco
-  const alto = (y) => altoTecho(m, y) - sobre, cruces = e.cruces.reduce((s, [[a, b], [c, d]]) => s + 2 * Math.hypot(c - a, d - b, alto((b + d) / 2)), 0);
-  const kg = Object.entries(metros).reduce((s, [k, l]) => s + l * P[k].kg, 0) + cruces * 1.58, pintar = Object.entries(metros).reduce((s, [k, l]) => s + l * (k.startsWith('IPE') ? 0.92 : 2 * (P[k].ancho + P[k].alto)), 0);
+  for (const q of e.pilares) suma(q[2], altoPilar(m, q) + 0.1); // de la viga de fundación al marco
+  const cruces = {}; for (const { d, largo } of tirantes(m)) cruces[d] = (cruces[d] ?? 0) + 2 * largo; // metros por diámetro
+  const kg = Object.entries(metros).reduce((s, [k, l]) => s + l * P[k].kg, 0) + Object.entries(cruces).reduce((s, [d, l]) => s + l * BARRA[d], 0), pintar = Object.entries(metros).reduce((s, [k, l]) => s + l * (k.startsWith('IPE') ? 0.92 : 2 * (P[k].ancho + P[k].alto)), 0);
   const c = e.cimiento, z = e.zapatas.en.map(([k]) => e.zapatas.tipos[k]);
   return { metros, cruces, placas: kg * 0.08, kg: kg * 1.08, pintar, vigas: c.tramos.reduce((s, [a, b, x, y]) => s + Math.hypot(x - a, y - b), 0), zapatas: z.length, m3: z.reduce((s, [a, b, h]) => s + a * b * h, 0), pisan: z.reduce((s, [a, b]) => s + a * b, 0) };
+}
+
+/** Metros por perfil y kilos del techo de los autos (`techoAutos.acero`, V58). */
+export function esqueletoAutos(m) {
+  const { vigas, pilares, apoyos } = aceroAutos(m), P = m.estructura.perfiles, metros = {};
+  for (const q of [...vigas, ...pilares]) metros[q.perfil] = (metros[q.perfil] ?? 0) + (q.largo ?? q.z1 - q.z0);
+  const fierro = Object.entries(metros).reduce((s, [k, l]) => s + l * P[k].kg, 0), placas = fierro * 0.08 + apoyos.length * APOYO;
+  return { metros, placas, kg: fierro + placas, union: m.estructura.vigasAutos.reduce((s, [a, b, x, y]) => s + Math.hypot(x - a, y - b), 0) };
 }
 
 /** La lista completa: partidas con sus renglones. `precio` es el id en precios/*.json; `de` dice de dónde sale la cantidad. */
@@ -123,7 +131,7 @@ export function lista(m) {
     const que = { '200x100x4': ['Marcos de 200 × 100 × 4 mm', 'Van sobre los muros, del cerro al frente, y sostienen las vigas de techo'], '150x50x3': ['Vigas de techo de 150 × 50 × 3 mm', `${m.estructura.costaneras.y.length} a lo largo de la casa`], '100x100x4': ['Pilares de 100 × 100 × 4 mm', 'En los muros de afuera'], '75x75x4': ['Pilares de 75 × 75 × 4 mm', 'En los tabiques, que miden 12 cm'], '150x100x5': ['Pilares de 150 × 100 × 5 mm', 'En el frente'], '100x50x3': ['Amarres de 100 × 50 × 3 mm', 'Unen los pilares a los lados del pasillo'], 'IPE 240': ['Viga principal y viga maestra, IPE 240', 'La principal cruza el living comedor del cerro al frente, en dos tramos; la maestra la recibe a la entrada de la cocina'] };
     abre('acero', 'casa', 'Estructura de acero', { incluye: `${Math.round(E.kg / 10) * 10} kilos: ${m.estructura.pilares.length} pilares y todas las vigas, escondidos en los muros y sobre los cielos. Falta la mano de obra de fabricar y montar.`, pie: 'Las medidas son las que propuso quien construye, llevadas a esta planta. Los pilares van en el plano del panel, con lana por fuera, para no engrosar los muros. Las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' });
     for (const [k, l] of Object.entries(E.metros).sort((a, b) => b[1] - a[1])) r(id[k], ...que[k], l, k === 'IPE 240' ? 0 : 8, PLANO);
-    r('cruz-16', 'Cruces de fierro de 16 mm', `${m.estructura.cruces.length} paños de muro sin ventanas, contra el sismo`, E.cruces, 8, CALC);
+    for (const [d, l] of Object.entries(E.cruces)) { const n = (techo) => tirantes(m).filter((q) => `${q.d}` === d && q.techo === techo).length, [w, t] = [n(false), n(true)]; r(`cruz-${d}`, `Cruces de fierro de ${d} mm`, `${w} paños de muro sin ventanas${t ? ` y ${t} sobre el cielo` : ''}, contra el sismo`, l, 8, CALC); }
     r('placas-acero', 'Placas y uniones', 'Bases de los pilares y uniones entre vigas', E.placas, 0, EST);
     r('anticorrosivo-acero', 'Anticorrosivo', 'Galones, dos manos', Math.ceil((E.pintar * 2) / 30), 0, CALC);
     mo('mo-acero', 'Fabricar y montar el esqueleto', 'Cortar, soldar, apernar y pintar', E.kg, CALC);
@@ -439,16 +447,22 @@ export function lista(m) {
   }
 
   const T = k.techoF, atras = T.caida === 'y', tm2 = area([T.rect]), placa = T.placa ? area([T.placa]) : 0, abierto = T.abierto ? area([T.abierto]) : 0, autos = T.plancha ? area([T.plancha]) : k.ext.autos, [tl, tf] = [T.rect[2] - T.rect[0], T.rect[3] - T.rect[1]];
-  const { extra } = aceroAfuera(T); // hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo
+  const { extra } = aceroAfuera(T), A = T.acero && esqueletoAutos(m); // hacia el cerro y a 3,60 m al frente (V53): pilares más largos y dos vigas de todo el largo
   abre('techo-autos', 'afuera', 'Techo de la terraza y los autos', { pie: atras ? `Un solo techo para el quincho y los autos, que cae ${Math.round(-T.pendiente * 100)} % hacia el cerro, igual que el de la casa: el fabricante del policarbonato pide al menos 10 %. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz. El fierro lo confirma el calculista.` : T.lamina ? 'Policarbonato acanalado solo sobre la terraza. El fabricante pide 10 % de caída y el techo tiene 5 %, porque con más no pasan los autos: por eso el traslape largo y el sello. Sobre los autos va zinc: ahí los paneles solares ya tapan la luz.' : 'Vidrio solo sobre la terraza. Sobre los autos va plancha: ahí los paneles solares ya tapan la luz.' });
-  r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
-  if (extra) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);
+  if (A) { // V58: pieza por pieza
+    const que = { 'IPE 200': ['ipe-200', 'Vigas de orilla, IPE 200', 'Una adelante y otra atrás, de todo el largo'], '150x50x3': ['tubo-150x50x3', 'Vigas de 150 × 50 × 3 mm', 'De una orilla a la otra, cada 1,11 m o menos'], '200x100x4': ['tubo-200x100x4', 'Vigas de 200 × 100 × 4 mm', 'Dos, soldadas a los pilares'], '150x150x4': ['tubo-150x150x4', 'Pilares de 150 × 150 × 4 mm', `${T.pilares.length}, uno en cada zapata`], '40x40x2': ['tubo-40x40x2', 'Costaneras de 40 × 40 × 2 mm', 'Bajo el policarbonato cada 65 cm o menos y bajo la plancha cada 1,20 m'] };
+    for (const [q, l] of Object.entries(A.metros)) r(que[q][0], que[q][1], que[q][2], l, q === 'IPE 200' ? 0 : 8, PLANO);
+    r('placas-acero', 'Placas y uniones', 'Bases de los pilares, uniones entre vigas y los dos apoyos en la casa, que lo sujetan y lo dejan correr solo hacia ella', A.placas, 0, EST);
+  } else r('acero-tubular', 'Acero para pilares y vigas', `${fmt(tm2)} m² de techo, cerca de 17 kg por m²`, tm2 * 17, 8, EST);
+  if (extra && !A) r('acero-tubular', 'Acero por subir el techo', 'Pilares más largos y una viga de todo el largo adelante y otra atrás', extra, 8, EST);
   if (atras) { // V56: no estaban en la lista
     const n = T.pilares.length, Z = m.estructura?.techoAutos, m3 = Z ? n * Z[0] * Z[1] * Z[2] : n * 0.6 * 0.6 * 0.8;
-    if (Z) { r('hormigon-g25', 'Zapatas de los pilares', `${n}, de 90 × 90 × 100 cm`, m3, SOBRA.hormigon, EST); r('fierro-10', 'Fierro estriado', 'Para las zapatas, unos 60 kilos por m³', m3 * 60, 7, EST); mo('mo-zapata', 'Hacer las zapatas de los pilares', '', n, EST); } else {
+    if (Z) { r('hormigon-g25', 'Zapatas de los pilares', `${n}, de 90 × 90 × 100 cm`, m3, SOBRA.hormigon, EST); r('fierro-10', 'Fierro estriado', 'Para las zapatas, unos 60 kilos por m³', m3 * 60, 7, EST); mo('mo-zapata', 'Hacer las zapatas de los pilares', '', n, EST);
+      if (A) { for (const [q, v] of vigaFundacion(A.union, m.estructura.cimiento)) r(q, { 'hormigon-g25': 'Vigas que unen las zapatas', 'fierro-10': 'Fierro estriado', moldaje: 'Terciado para moldaje', emplantillado: 'Emplantillado' }[q], { 'hormigon-g25': `${Math.round(A.union)} m de 25 × 40 cm: sin ellas las zapatas giran en un sismo`, 'fierro-10': 'Vigas con cuatro barras de 12 mm y estribos de 8 cada 15 cm', moldaje: 'Costados de las vigas, usado tres veces', emplantillado: 'Hormigón pobre de 5 cm bajo las vigas' }[q], v, { 'hormigon-g25': SOBRA.hormigon, 'fierro-10': 7, moldaje: 10, emplantillado: 0 }[q], EST); mo('mo-viga-fundacion', 'Hacer las vigas que unen las zapatas', '', A.union, EST); }
+    } else {
     r('hormigon-g20', 'Poyos de los pilares', `${n}, de 60 × 60 × 80 cm. Los define el calculista`, m3, SOBRA.hormigon, EST); r('fierro-10', 'Fierro estriado', 'Para los poyos, unos 60 kilos por m³', m3 * 60, 7, EST); mo('mo-poyo', 'Hacer los poyos de los pilares', '', n, EST); }
   }
-  r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
+  if (!A) r('costanera', 'Costaneras', 'Cerca de 5 kg por m²', tm2 * 5, 8, EST);
   r('anticorrosivo', 'Anticorrosivo negro', 'Galones, dos manos', 6, 0, EST);
   r('anticorrosivo-alt', 'Esmalte negro', 'Galones, dos manos encima', 3, 0, EST);
   const poli = T.lamina ? area(vidriosDe(T)) + area(franjasDe(T)) : 0;
@@ -469,7 +483,7 @@ export function lista(m) {
   r('canaleta', 'Canaleta', atras ? 'Hacia el cerro, a continuación de la de la casa. La del borde del fuego es aparte' : 'Al final del techo', atras ? tl : tf, 5, PLANO);
   if (atras) r('malla-canaleta', 'Malla contra hojas', 'Sobre la canaleta', tl, 5, PLANO);
   if (ll) r('bajada-110', atras ? 'Bajadas de 110 mm' : 'Bajada de 110 mm', atras ? 'Dos, por atrás, junto a los pilares' : 'En la esquina del frente', ll.canaletas[1].bajadas.length * (ll.canaletas[1].z[0] + m.alturas.losa), 5, PLANO);
-  mo('mo-acero', 'Fabricar y montar la estructura', '', tm2 * 22 + extra, EST);
+  mo('mo-acero', 'Fabricar y montar la estructura', '', A ? A.kg : tm2 * 22 + extra, EST);
   if (abierto) r('hojalateria', atras ? 'Forros y canaleta de metal del fuego' : 'Forro del paño abierto', atras ? 'El borde del paño abierto, la canaleta que ataja el agua antes del fuego y la unión con el techo de la casa' : 'Su borde, sobre el fuego del quincho', 2 * (T.abierto[2] - T.abierto[0] + T.abierto[3] - T.abierto[1]) + (atras ? T.abierto[2] - T.abierto[0] + tf : 0), 10, PLANO);
   mo('mo-plancha', 'Poner la plancha', T.lamina ? 'El zinc y el policarbonato' : '', autos + placa + poli, PLANO);
 

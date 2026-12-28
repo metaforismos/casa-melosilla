@@ -2,7 +2,7 @@
 // Uso: node docs/revision/calculos/luz/focos.mjs [v47]. Es una guía para decidir cuántos poner, no un estudio de iluminación.
 import { readFileSync } from 'node:fs';
 import { focosDe } from '../../../../publico/electrico.js';
-import { altoAutos, altoCielo, trozosDivisor } from '../../../../publico/geometria.js';
+import { altoCielo, bajoAutos, trozosDivisor } from '../../../../publico/geometria.js';
 
 const MANTENCION = 0.8, REBOTE = 0.55, PLANO = 0.75; // pérdida con los años, reflexión media (tabla y cielo blancos, piso y muebles) y alto de medida
 export function luzDePiezas(m, lumen = (l) => l.lumen ?? (l.ip ? m.electrico.sellado?.lumen : m.electrico.foco?.lumen) ?? 450) {
@@ -18,7 +18,7 @@ export function luzDePiezas(m, lumen = (l) => l.lumen ?? (l.ip ? m.electrico.sel
 }
 /** Lo mismo en el piso de afuera, solo luz directa, con la sombra de los autos (1,50 m de alto), del muro y del baño exterior. Devuelve los lux de un punto y el resumen de una franja sin contar lo que ocupan los autos. */
 export function luzDeAfuera(m) {
-  const t = m.techoAutos, e = m.electrico.afuera, lm = e.lumen * MANTENCION, z = (x, y) => altoAutos(t, x, y) - t.perfil[1] - e.fondo, autos = m.muebles.filter((q) => q.tipo === 'auto').map((q) => q.rect), cajas = [...autos.map((r) => [...r, 1.5]), ...trozosDivisor(m.divisor).map((q) => [...q.rect, q.z1]), ...[m.banoAfuera, m.bodega, m.closetSolar].filter(Boolean).map((q) => [...q.rect, q.alto])];
+  const t = m.techoAutos, e = m.electrico.afuera, lm = e.lumen * MANTENCION, z = (x, y) => bajoAutos(t, x, y) - e.fondo, autos = m.muebles.filter((q) => q.tipo === 'auto').map((q) => q.rect), cajas = [...autos.map((r) => [...r, 1.5]), ...trozosDivisor(m.divisor).map((q) => [...q.rect, q.z1]), ...[m.banoAfuera, m.bodega, m.closetSolar].filter(Boolean).map((q) => [...q.rect, q.alto])];
   const tapa = (p, q) => cajas.some(([a, b, c, d, h]) => { let t0 = 0, t1 = 1; for (const [o, f, lo, hi] of [[p[0], q[0], a, c], [p[1], q[1], b, d], [p[2], q[2], 0, h]]) { const k = f - o; if (Math.abs(k) < 1e-9) { if (o < lo || o > hi) return false; continue; } const u = (lo - o) / k, v = (hi - o) / k; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 - t0 > 1e-4; });
   const focos = (ids) => m.electrico.luces.filter((l) => ids.includes(l.id)).flatMap((l) => l.focos), lux = (ids, x, y, h = 0.02) => focos(ids).reduce((s, [a, b]) => { const k = z(a, b) - h, d2 = (x - a) ** 2 + (y - b) ** 2 + k * k; return s + (tapa([a, b, z(a, b)], [x, y, h]) ? 0 : ((lm / Math.PI) * k * k) / (d2 * d2)); }, 0);
   const franja = (ids, [a, b, c, d]) => { const p = []; for (let x = a + 0.05; x < c; x += 0.15) for (let y = b + 0.05; y < d; y += 0.15) if (!autos.some((q) => x > q[0] && x < q[2] && y > q[1] && y < q[3])) p.push(lux(ids, x, y)); const media = p.reduce((s, v) => s + v, 0) / p.length, minima = Math.min(...p); return { media, minima, parejo: minima / media }; };

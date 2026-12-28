@@ -5,7 +5,7 @@ import { leerModelo, lista, medidas, panos } from '../docs/materiales/cantidades
 import { cargarPrecios, presupuesto } from '../docs/materiales/armar.mjs';
 import { TABLA, tablas } from '../docs/materiales/tablas.mjs';
 
-const HOY = leerModelo(), m = leerModelo('v53'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
+const HOY = leerModelo(), m = leerModelo('v54'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
 
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);
@@ -16,7 +16,7 @@ test('Materiales: las cantidades cuadran con el plano', () => {
   assert.ok(panos(k).mayor.w * panos(k).mayor.z * 25 < 85, 'ningún paño pesa más de 85 kg');
   assert.equal(P.find((p) => p.id === 'ventanas').pedido.length, k.vent.length + 1, 'el pedido lleva todas las ventanas');
   cerca(r('pisos', m.interior?.piso === 'maderato' ? 'piso-maderato' : 'porcelanato-madera-alt').q + r('pisos', 'porcelanato-bano').q, k.util, 'piso');
-  assert.equal((r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior')?.q ?? 0) + (r('puertas', 'puerta-corredera-alt')?.q ?? 0) + (r('puertas', 'puerta-oculta')?.q ?? 0) + 2, k.puertas.length, 'puertas');
+  assert.equal((r('puertas', m.interior ? 'puerta-enchapada' : 'puerta-interior')?.q ?? 0) + (r('puertas', 'puerta-corredera-alt')?.q ?? 0) + (r('puertas', 'puerta-oculta')?.q ?? 0) + (r('puertas', 'puerta-interior')?.q ?? 0) + 2, k.puertas.length, 'puertas');
 });
 
 test('Materiales: siding en los muros y zinc solo en el techo', () => {
@@ -75,9 +75,9 @@ test('Materiales: por el lado que se ve, la tabla sigue sobre las puertas escond
 test('Materiales: los baños van enteros con cerámica y el living se calienta con la estufa', () => {
   const de = (id) => lista(m).flatMap((p) => p.renglones).find((x) => x.precio === id), vano = (re) => m.muros.flatMap((w) => w.vanos).filter((v) => re.test(v.recinto)).reduce((s, v) => s + (v.a - v.de) * (v.dintel - (v.ante ?? 0)), 0);
   // A mano: el contorno de cada baño por el alto del cielo, menos sus puertas y ventanas.
-  const bano = 2 * (2.165 + 3) * 2.55 - vano(/^Baño suite/), bano2 = 2 * (2.065 + 3) * 2.55 - vano(/^Baño 2/), visitas = 2 * (1.45 + 1) * 2.55 - vano(/^Baño de visitas/);
+  const bano = 2 * (2.165 + 3) * 2.55 - vano(/^Baño suite/), bano2 = 2 * (2.065 + 3) * 2.55 - vano(/^Baño 2/), visitas = 2 * (0.98 + 1.48 + 0.98 + 1.4) * 2.55 - vano(/^(Baño|WC) de visitas/) - 0.65 * 2.16; // el lavamanos y el WC (V54): la puerta entre los dos quita por ambos lados
   assert.ok(Math.abs(tablas(m).liso - (bano + bano2 + visitas)) < 0.4, `baños: ${tablas(m).liso} contra ${bano + bano2 + visitas}`);
   assert.ok(de('ceramica-muro').q > tablas(m).liso); assert.ok(de('estufa-pellet') && !de('split-18')); assert.equal(de('split-9').q, 3);
   const hoy = (id) => lista(HOY).flatMap((p) => p.renglones).find((x) => x.precio === id)?.q; assert.deepEqual([hoy('split-12'), hoy('split-9'), hoy('inst-split'), hoy('panel-calefactor')], [1, undefined, 1, 2], 'aire de 12.000 BTU solo en el dormitorio principal y panel eléctrico en los otros dos (Andrés, 27-dic)');
-  assert.equal(de('tirador-closet').q, 6 + 5 + 3 + 1, 'un tirador por puerta de clóset, y uno en el mueble del aseo');
+  assert.equal(de('tirador-closet').q, 6 + 5 + 3 + 2, 'un tirador por puerta de clóset, y dos en el mueble alto de la logia');
 });

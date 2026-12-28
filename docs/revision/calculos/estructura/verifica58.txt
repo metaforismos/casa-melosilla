@@ -1,0 +1,38 @@
+CASA
+  peso que se cuenta 168 kN
+  sismo en x: centro 1.19 ‰ (tope 2), peor punto 2.12 ‰ en T_0_6.74 (tope 3)
+  cruz más exigida 52 %: cruz 6 18_0
+  sismo en y: centro 0.74 ‰ (tope 2), peor punto 1.77 ‰ en T_15.35_0 (tope 3)
+  cruz más exigida 48 %: cruz 11 18_2.08
+TECHO DE LOS AUTOS, con las zapatas sueltas
+  pesa 22.6 kN; centro en x 24.8; lo frena la casa a lo largo del muro
+  NO CUMPLE  sismo en x: centro 16.3 mm (5.10 ‰, tope 2); peor pilar 5.33 ‰ (tope 3)
+    la punta junto a la casa se corre 19 mm; empuja a la casa 0.2 kN por apoyo
+  NO CUMPLE  sismo en y: centro 13.9 mm (4.35 ‰, tope 2); peor pilar 6.61 ‰ (tope 3)
+    la punta junto a la casa se corre 0 mm; empuja a la casa 1.2 kN por apoyo
+    lo más exigido, solo sismo: orilla 18 %, pilar 41 %, fuerte 26 %, entre 19 %
+  peso + sobrecarga: orilla 44 %, pilar 30 %, fuerte 1 %, entre 69 %; se mueve -10 mm; en la casa 4.0 y 4.3 kN; pie que menos carga 9.2 kN
+  viento que levanta: orilla 25 %, pilar 16 %, fuerte 1 %, entre 50 %; se mueve 7 mm; en la casa -2.5 y -2.9 kN; pie que menos carga -11.0 kN
+TECHO DE LOS AUTOS, con ellas pero suelto a lo largo del muro (así se corre la punta: por eso el apoyo lo frena)
+  pesa 22.6 kN; centro en x 24.8; suelto de lado
+  sismo en x: centro 4.6 mm (1.43 ‰, tope 2); peor pilar 1.56 ‰ (tope 3)
+    la punta junto a la casa se corre 6 mm
+  NO CUMPLE  sismo en y: centro 10.0 mm (3.11 ‰, tope 2); peor pilar 2.47 ‰ (tope 3)
+    la punta junto a la casa se corre 37 mm
+    lo más exigido, solo sismo: orilla 31 %, pilar 35 %, fuerte 21 %, entre 22 %
+  peso + sobrecarga: orilla 43 %, pilar 31 %, fuerte 1 %, entre 69 %; se mueve -10 mm; en la casa 4.0 y 4.4 kN; pie que menos carga 9.2 kN
+  viento que levanta: orilla 24 %, pilar 16 %, fuerte 1 %, entre 50 %; se mueve 7 mm; en la casa -2.5 y -3.0 kN; pie que menos carga -10.9 kN
+TECHO DE LOS AUTOS como quedó: vigas de fundación y apoyo que lo frena a lo largo del muro
+  pesa 22.6 kN; centro en x 24.8; lo frena la casa a lo largo del muro
+  sismo en x: centro 4.5 mm (1.41 ‰, tope 2); peor pilar 1.51 ‰ (tope 3)
+    la punta junto a la casa se corre 5 mm; empuja a la casa 0.1 kN por apoyo
+  sismo en y: centro 3.9 mm (1.23 ‰, tope 2); peor pilar 1.67 ‰ (tope 3)
+    la punta junto a la casa se corre 0 mm; empuja a la casa 0.9 kN por apoyo
+    lo más exigido, solo sismo: orilla 8 %, pilar 21 %, fuerte 11 %, entre 13 %
+  peso + sobrecarga: orilla 43 %, pilar 31 %, fuerte 1 %, entre 69 %; se mueve -10 mm; en la casa 4.1 y 4.4 kN; pie que menos carga 9.1 kN
+  viento que levanta: orilla 24 %, pilar 16 %, fuerte 1 %, entre 50 %; se mueve 7 mm; en la casa -2.5 y -3.0 kN; pie que menos carga -10.9 kN
+CASA con ese empuje (0.9 kN por apoyo)
+  sismo en x: centro 1.19 ‰, peor punto 2.12 ‰ en T_0_6.74; cruz 52 % cruz 6 18_0
+  sismo en y: centro 0.78 ‰, peor punto 1.87 ‰ en T_15.35_0; cruz 53 % cruz 11 18_2.08
+
+TODO CUMPLE
