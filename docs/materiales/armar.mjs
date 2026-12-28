@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { leerModelo, lista, medidas } from './cantidades.mjs';
+import { barras } from './cortes.mjs';
 
 const aqui = (f) => new URL(f, import.meta.url), IVA = 1.19, SALIDA = process.env.PRECIOS ? new URL(`file://${process.env.PRECIOS}/`) : aqui('../../local/materiales/');
 export const IMPREVISTOS = 12;
@@ -25,7 +26,7 @@ const conIva = (p) => Math.round(p.precio * (p.iva_incluido === false && !p.id.s
 
 /** Lo que cuesta un renglón con un producto dado: cuántos envases hay que comprar y el total. */
 function precia(r, x) {
-  const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
+  const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = r.piezas && rinde >= 5 ? barras(r.piezas, rinde) : entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
   return { neta, envases, entero, unidad: x.unidad, formato: x.formato, precioUn: conIva(x), total: Math.round(envases * conIva(x)), tipo: x.tipo, tienda: x.tienda, url: /^https:\/\//.test(x.url ?? '') ? x.url : '', nota: x.nota, producto: x.producto, corto: x.corto ?? x.producto, ...(x.flotante ? { flotante: true } : {}) };
 }
 

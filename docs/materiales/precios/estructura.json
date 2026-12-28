@@ -1,18 +1,18 @@
 [
  {
   "id": "hormigon-g25",
-  "producto": "Hormigón HN25-90%-20 cono 7-8, camión mixer",
+  "producto": "Hormigón HN30-90%-20 cono 7-8, camión mixer",
   "marca": "",
   "formato": "1 m3",
-  "precio": 123712,
+  "precio": 126693,
   "iva_incluido": false,
   "rinde": 1,
   "unidad": "m3",
   "tienda": "Global GTC",
-  "url": "https://globalgtc.cl/producto/hormigon/hormigon-hn25-hn20-90-25-c-7-8-camion-mixer-precio-m3-73-150/",
+  "url": "https://globalgtc.cl/producto/hormigon/hormigon-hn30-90-20-c-7-8-camion-mixer/",
   "tipo": "pagina",
-  "fecha": "2026-12-23",
-  "nota": "IVA no declarado: supuesto neto. Gran Santiago; V Región se cotiza aparte. Venta sugerida 6 m3. Sin bombeo."
+  "fecha": "2026-12-28",
+  "nota": "HN30 es la clase antigua (cubo) y equivale a G25; HN25, el que estaba, es solo G20. IVA no declarado: supuesto neto. Gran Santiago; V Región se cotiza aparte. Venta sugerida 6 m3. Sin bombeo."
  },
  {
   "id": "hormigon-g25-alt",
@@ -31,18 +31,18 @@
  },
  {
   "id": "hormigon-g20",
-  "producto": "Hormigón bombeable HB20-90%-20 C/10, camión mixer",
+  "producto": "Hormigón bombeable HB25-90%-20 C/10, camión mixer",
   "marca": "",
   "formato": "1 m3",
-  "precio": 122221,
+  "precio": 124706,
   "iva_incluido": false,
   "rinde": 1,
   "unidad": "m3",
   "tienda": "Global GTC",
-  "url": "https://globalgtc.cl/producto/hormigon/hormigon-hn25-hn20-90-25-c-7-8-camion-mixer-precio-m3-73-150/",
+  "url": "https://globalgtc.cl/producto/hormigon/hormigon-bombeable-hb25-90-20-c-10/",
   "tipo": "pagina",
-  "fecha": "2026-12-23",
-  "nota": "Leído en productos relacionados de la misma página. IVA no declarado: supuesto neto. Gran Santiago."
+  "fecha": "2026-12-28",
+  "nota": "HB25 es la clase antigua (cubo) y equivale a G20. IVA no declarado: supuesto neto. Gran Santiago."
  },
  {
   "id": "malla-acma",
@@ -61,18 +61,19 @@
  },
  {
   "id": "fierro-10",
-  "producto": "Fierro Estriado A-63 10mm x 6m",
-  "marca": "Aceros AZA",
+  "producto": "Fierro estriado A-63 10 mm × 6 m",
+  "marca": "",
   "formato": "barra 6 m (3,70 kg)",
-  "precio": 4490,
+  "precio": 4190,
   "iva_incluido": true,
   "rinde": 3.7,
   "unidad": "kg",
-  "tienda": "Prodalam",
-  "url": "https://www.prodalam.cl/fierro-estriado-a-63-10mm-x-6m/p",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/fierro-estriado-12mm-a-63barra/",
   "tipo": "pagina",
-  "fecha": "2026-12-23",
-  "nota": "Peso teórico 0,617 kg/m."
+  "fecha": "2026-12-28",
+  "nota": "Peso teórico 0,617 kg/m. Tenía 641 barras y se necesitan 566. Su link dice 12 mm y el título 10: confirmarlo. Prodalam solo despacha 31. Queda en Curacaví; envío por consultar",
+  "corto": "Fierro de 10 mm"
  },
  {
   "id": "alambre",
@@ -121,18 +122,19 @@
  },
  {
   "id": "eps-radier",
-  "producto": "EPS alta densidad 20 kg/m3, 50 mm",
-  "marca": "Aislapol (base)",
-  "formato": "m2 (estimado)",
-  "precio": 4930,
+  "producto": "Poliestireno expandido 20 kg/m³, 0,50 × 1 m × 50 mm, 12 planchas",
+  "marca": "",
+  "formato": "12 planchas, 6 m²",
+  "precio": 24990,
   "iva_incluido": true,
-  "rinde": 1,
+  "rinde": 6,
   "unidad": "m2",
-  "tienda": "Easy",
-  "url": "https://easy.cl/poliestireno-expandido-50-x-1000-x-2000-mm-blanco-aislapol-118461/p",
-  "tipo": "estimado",
-  "fecha": "2026-12-23",
-  "nota": "El doble de la plancha corriente, por la densidad que pide un radier"
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/poliestileno-expandido-plumavit-20-kilos-m3-eifs-0-50-x-1-mts-x-50-mm-12-unidades/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "El 28-dic tenía 16 packs y se necesitan 33. Queda en Curacaví; envío por consultar",
+  "corto": "Poliestireno de 20 kg/m³, 5 cm"
  },
  {
   "id": "moldaje",

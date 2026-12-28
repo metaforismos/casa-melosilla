@@ -1,0 +1,382 @@
+[
+ {
+  "id": "moldaje-aguaclima",
+  "opcion_de": [
+   "moldaje"
+  ],
+  "corto": "Moldaje de 18 mm, film en las dos caras",
+  "producto": "Terciado moldaje film fenólico 2 caras 18 mm 1,22 × 2,44 m",
+  "marca": "",
+  "formato": "1,22 × 2,44 m",
+  "precio": 27990,
+  "iva_incluido": true,
+  "rinde": 2.9768,
+  "unidad": "m2",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/terciado-moldaje-film-fenolico-18-mm-1-22-x2-44-mts-oferta/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "AguaClima queda en Curacaví, en la Ruta 68. Despacho a Casablanca por consultar"
+ },
+ {
+  "id": "polietileno-aguaclima",
+  "opcion_de": [
+   "polietileno"
+  ],
+  "corto": "Polietileno negro 0,2 mm",
+  "producto": "Polietileno negro 200 micras, ancho 4 m, por metro",
+  "marca": "",
+  "formato": "1 m de rollo, 4 m²",
+  "precio": 2390,
+  "iva_incluido": true,
+  "rinde": 4,
+  "unidad": "m2",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/polietileno-negro-200-micras-x-metro-rollo-ancho-4-mts/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "AguaClima queda en Curacaví, en la Ruta 68. Despacho a Casablanca por consultar"
+ },
+ {
+  "id": "espuma-aguaclima",
+  "opcion_de": [
+   "espuma-pu"
+  ],
+  "corto": "Espuma Würth 750 ml",
+  "producto": "Espuma expansiva Würth W-Max 750 ml",
+  "marca": "",
+  "formato": "tarro de 750 ml",
+  "precio": 4690,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/espuma-expansiva-wurth-w-max-750-ml/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "AguaClima queda en Curacaví, en la Ruta 68. Despacho a Casablanca por consultar"
+ },
+ {
+  "id": "tubo-150x50x3-caceres",
+  "opcion_de": [
+   "tubo-150x50x3"
+  ],
+  "corto": "Tubo 150 × 50 × 3, 6 m",
+  "producto": "Tubo 150 × 50 × 3, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 60960,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Cáceres Hermanos",
+  "url": "https://cacereshermanos.cl/producto/rectangular-150-x-50-x-3/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Santiago. Envío por consultar"
+ },
+ {
+  "id": "tubo-150x50x3-sodimac",
+  "opcion_de": [
+   "tubo-150x50x3"
+  ],
+  "corto": "Tubo 150 × 50 × 3, 6 m",
+  "producto": "Tubo 150 × 50 × 3, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 68390,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110293745",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": ""
+ },
+ {
+  "id": "tubo-200x100x4-prodalam",
+  "opcion_de": [
+   "tubo-200x100x4"
+  ],
+  "corto": "Tubo 200 × 100 × 4, 6 m",
+  "producto": "Tubo 200 × 100 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 151515,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Prodalam",
+  "url": "https://www.prodalam.cl/perfil-rectangular-200x100x4mm-x6m/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Precio desde 10 barras; suelta, $159.490"
+ },
+ {
+  "id": "tubo-100x100x4-proexi",
+  "opcion_de": [
+   "tubo-100x100x4"
+  ],
+  "corto": "Tubo cuadrado 100 × 100 × 4, 6 m",
+  "producto": "Tubo cuadrado 100 × 100 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 81520,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Proexi",
+  "url": "https://proexi.cl/producto/perfiles-cerrados/cuadrados/cuadrado-100-x-4-0-mm/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Colina. Su carro no suma IVA aparte. Envío a Casablanca por consultar"
+ },
+ {
+  "id": "tubo-100x100x4-aguaclima",
+  "opcion_de": [
+   "tubo-100x100x4"
+  ],
+  "corto": "Tubo cuadrado 100 × 100 × 4, 6 m",
+  "producto": "Tubo cuadrado 100 × 100 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 85990,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/perfil-cuadrado-100-x-100-x-4mm-x-6-mts/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Curacaví. Envío por consultar"
+ },
+ {
+  "id": "poste-viga-proexi",
+  "opcion_de": [
+   "poste-viga"
+  ],
+  "corto": "Tubo cuadrado 75 × 75 × 4, 6 m",
+  "producto": "Tubo cuadrado 75 × 75 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 59698,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Proexi",
+  "url": "https://proexi.cl/producto/perfiles-cerrados/cuadrados/cuadrado-75-x-4-0-mm/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Colina. Su carro no suma IVA aparte. Envío a Casablanca por consultar"
+ },
+ {
+  "id": "poste-viga-prodalam",
+  "opcion_de": [
+   "poste-viga"
+  ],
+  "corto": "Tubo cuadrado 75 × 75 × 4, 6 m",
+  "producto": "Tubo cuadrado 75 × 75 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 70575,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Prodalam",
+  "url": "https://www.prodalam.cl/perfil-cuadrado-75x75x4mm-6m/p",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Precio desde 10 barras; suelta, $74.290"
+ },
+ {
+  "id": "tubo-150x150x4-proexi",
+  "opcion_de": [
+   "tubo-150x150x4"
+  ],
+  "corto": "Tubo cuadrado 150 × 150 × 4, 6 m",
+  "producto": "Tubo cuadrado 150 × 150 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 128223,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Proexi",
+  "url": "https://proexi.cl/producto/perfiles-cerrados/cuadrados/cuadrado-150-x-4-0-mm/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Colina. Su carro no suma IVA aparte. Envío a Casablanca por consultar"
+ },
+ {
+  "id": "tubo-150x150x4-aguaclima",
+  "opcion_de": [
+   "tubo-150x150x4"
+  ],
+  "corto": "Tubo cuadrado 150 × 150 × 4, 6 m",
+  "producto": "Tubo cuadrado 150 × 150 × 4, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 131990,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/perfil-cuadrado-150-x-150-x-4mm-x-6-mts/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Curacaví. Envío por consultar"
+ },
+ {
+  "id": "tubo-40x40x2-sodimac",
+  "opcion_de": [
+   "tubo-40x40x2"
+  ],
+  "corto": "Tubo cuadrado 40 × 40 × 2, 6 m",
+  "producto": "Tubo cuadrado 40 × 40 × 2, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 14950,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/110306937/perfil-cuadrado-acero-40x40x2-mm-6-m",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": ""
+ },
+ {
+  "id": "tubo-40x40x2-aguaclima",
+  "opcion_de": [
+   "tubo-40x40x2"
+  ],
+  "corto": "Tubo cuadrado 40 × 40 × 2, 6 m",
+  "producto": "Tubo cuadrado 40 × 40 × 2, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 16990,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/perfil-cuadrado-40-x-40-x-2-mm-x-6-mts/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Curacaví. Envío por consultar"
+ },
+ {
+  "id": "ipe-200-6m",
+  "opcion_de": [
+   "ipe-200"
+  ],
+  "corto": "Viga IPE 200, 6 m",
+  "producto": "Viga IPE 200, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 160508,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Kupfer",
+  "url": "https://kupfer.cl/viga-laminada-ipe-200-x-6000mm-186287.html",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Hay que soldar dos por viga"
+ },
+ {
+  "id": "ipe-200-nch203",
+  "opcion_de": [
+   "ipe-200"
+  ],
+  "corto": "Viga IPE 200 NCh203, 12 m",
+  "producto": "Viga IPE 200 NCh203, 12 m",
+  "marca": "",
+  "formato": "barra de 12 m",
+  "precio": 343064,
+  "iva_incluido": true,
+  "rinde": 12,
+  "unidad": "m",
+  "tienda": "Kupfer",
+  "url": "https://kupfer.cl/viga-laminada-ipe-200-x-12000mm-nch203-160009.html",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "La que declara cumplir la norma chilena de acero"
+ },
+ {
+  "id": "cruz-16-caceres",
+  "opcion_de": [
+   "cruz-16"
+  ],
+  "corto": "Barra lisa de 16 mm, 6 m",
+  "producto": "Barra lisa de 16 mm, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 11720,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Cáceres Hermanos",
+  "url": "https://cacereshermanos.cl/producto/fe-redondo-16-m-m-5-8/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Santiago. Envío por consultar"
+ },
+ {
+  "id": "cruz-19-caceres",
+  "opcion_de": [
+   "cruz-19"
+  ],
+  "corto": "Barra lisa de 19 mm, 6 m",
+  "producto": "Barra lisa de 19 mm, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 16550,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Cáceres Hermanos",
+  "url": "https://cacereshermanos.cl/producto/fe-redondo-19-m-m-3-4/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Santiago. Envío por consultar"
+ },
+ {
+  "id": "cruz-25-caceres",
+  "opcion_de": [
+   "cruz-25"
+  ],
+  "corto": "Barra lisa de 25 mm, 6 m",
+  "producto": "Barra lisa de 25 mm, 6 m",
+  "marca": "",
+  "formato": "barra de 6 m",
+  "precio": 29310,
+  "iva_incluido": true,
+  "rinde": 6,
+  "unidad": "m",
+  "tienda": "Cáceres Hermanos",
+  "url": "https://cacereshermanos.cl/producto/fierro-redondo-liso-25-mm-x-6m/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Santiago. Envío por consultar"
+ },
+ {
+  "id": "malla-c188-aguaclima",
+  "opcion_de": [
+   "malla-c188"
+  ],
+  "corto": "Malla C-188, 2,6 × 5 m",
+  "producto": "Malla C-188, 2,6 × 5 m",
+  "marca": "",
+  "formato": "2,6 × 5,0 m",
+  "precio": 46990,
+  "iva_incluido": true,
+  "rinde": 13,
+  "unidad": "m2",
+  "tienda": "AguaClima",
+  "url": "https://www.aguaclima.cl/product/malla-acma-c-188-15-x-15cm-x-26-x-5-mts-x-6mm-espesor/",
+  "tipo": "pagina",
+  "fecha": "2026-12-28",
+  "nota": "Curacaví. Envío por consultar"
+ }
+]

@@ -1,6 +1,7 @@
 // V58 (Andrés, 28-dic: «si» a dibujar las cruces y el techo de los autos): lo que la revisión de la estructura encontró que faltaba para un sismo, dentro de la V57.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { aceroAutos, aceroOculto, altoAutos, altoPilar, altoTecho, bajoAutos, tirantes, tramo } from '../publico/geometria.js';
 import { corte, estructura, fachada, planta } from '../publico/dibujo.js';
@@ -73,4 +74,12 @@ test('Lo comprobado en el cálculo es lo dibujado, y nada se da por firmado', ()
   const x = leer('docs/revision/calculos/estructura/expediente-v58.json'), cruz = (t) => new Set(x.barras.filter((b) => b.tipo === t).map((b) => b.pieza)).size; assert.deepEqual([cruz('cruz'), cruz('cruz techo'), x.pilares.length, x.fundacion.zapatas.length], [11, 8, 31, 30]);
   assert.deepEqual(x.techoAutos.pilares.map((p) => [p.x, p.y]), T.pilares.map(([a, b, c, d]) => [+((a + c) / 2).toFixed(3), +((b + d) / 2).toFixed(3)])); assert.equal(x.techoAutos.vigas.length, autos.vigas.length); assert.match(readFileSync(new URL('../docs/revision/calculos/estructura/verifica58.txt', import.meta.url), 'utf8'), /TODO CUMPLE\s*$/);
   for (const r of [/^Techo del quincho/, /^Estructura de acero/, /^Cruces de fierro/]) assert.match(m.supuestos.find((t) => r.test(t)), /sin firma|calculista/); assert.match(estructura(m, 'acero').svg, /Falta la firma de un calculista/); assert.ok(piezasEstructura(m).every((p) => p.lleva.length));
+});
+
+test('Las barras se cuentan cortando las piezas: un pilar de más de 3 m gasta una barra de 6 entera', async () => {
+  const { barras, piezasAutos, piezasCasa } = await import('../docs/materiales/cortes.mjs');
+  assert.deepEqual([barras([3.04, 3.04], 6), barras([2.66, 2.66, 2.66], 6), barras([18.2], 6), barras([6.04], 6), barras([9, 9], 6), barras([3.74, 3.74, 3.74], 12)], [2, 2, 4, 1, 3, 1]);
+  for (const l of [piezasCasa(m), piezasAutos(m)]) for (const [k, p] of Object.entries(l)) for (const largo of [6, 12]) assert.ok(barras(p, largo) * largo >= p.reduce((a, b) => a + b, 0) - 0.05 * p.length, `${k}: alcanza con barras de ${largo}`);
+  assert.equal(barras(piezasCasa(m)['75x75x4'], 6), 11);
+  assert.match(execFileSync(process.execPath, ['docs/materiales/cortes.mjs', 'v58'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }), /75x75x4 .* 11 barras de 6 m/, 'la lista de corte se imprime');
 });
