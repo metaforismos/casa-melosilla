@@ -1,0 +1,52 @@
+
+madera (R 5,5), peso del informe: peso 146 kN, sismo 30 kN por lado
+  x: muro en  0.00 | lleno  4.92 m | pide  16.7 kN =  3.4 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 9 kN
+  x: muro en  3.16 | lleno  4.61 m | pide   8.1 kN =  1.8 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 5 kN
+  x: muro en  4.48 | lleno  7.16 m | pide  15.9 kN =  2.2 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 7 kN
+  x: muro en  9.00 | lleno  1.74 m | pide   9.1 kN =  5.3 kN/m | placa por 2 caras, clavo cada 150 mm | anclaje de punta hasta 14 kN
+  y: muro en  0.00 | lleno  5.90 m | pide  14.0 kN =  2.4 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 8 kN
+  y: muro en  4.10 | lleno  7.68 m | pide  13.4 kN =  1.7 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 6 kN
+  y: muro en 10.80 | lleno  4.52 m | pide   8.8 kN =  2.0 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 7 kN
+  y: muro en 12.70 | lleno  1.58 m | pide   5.5 kN =  3.5 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 9 kN
+  y: muro en 18.00 | lleno  2.89 m | pide   8.8 kN =  3.0 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 9 kN
+
+madera, contando los muros enteros: peso 234 kN, sismo 49 kN por lado
+  x: muro en  0.00 | lleno  4.92 m | pide  26.7 kN =  5.4 kN/m | placa por 1 cara, clavo cada 75 mm | anclaje de punta hasta 15 kN
+  x: muro en  3.16 | lleno  4.61 m | pide  13.0 kN =  2.8 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 9 kN
+  x: muro en  4.48 | lleno  7.16 m | pide  25.4 kN =  3.5 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 12 kN
+  x: muro en  9.00 | lleno  1.74 m | pide  15.2 kN =  8.8 kN/m | placa por 2 caras, clavo cada 100 mm | anclaje de punta hasta 24 kN
+  y: muro en  0.00 | lleno  5.90 m | pide  22.3 kN =  3.8 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 13 kN
+  y: muro en  4.10 | lleno  7.68 m | pide  21.5 kN =  2.8 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 10 kN
+  y: muro en 10.80 | lleno  4.52 m | pide  14.2 kN =  3.1 kN/m | placa por 1 cara, clavo cada 150 mm | anclaje de punta hasta 11 kN
+  y: muro en 12.70 | lleno  1.58 m | pide   8.5 kN =  5.4 kN/m | placa por 1 cara, clavo cada 75 mm | anclaje de punta hasta 13 kN
+  y: muro en 18.00 | lleno  2.89 m | pide  14.1 kN =  4.9 kN/m | placa por 1 cara, clavo cada 75 mm | anclaje de punta hasta 15 kN
+
+panel SIP sin clasificar (R 2), peso del informe: peso 146 kN, sismo 69 kN por lado
+  x: muro en  0.00 | lleno  4.92 m | pide  37.5 kN =  7.6 kN/m | placa por 1 cara: NO alcanza | anclaje de punta hasta 21 kN
+  x: muro en  3.16 | lleno  4.61 m | pide  18.3 kN =  4.0 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 12 kN
+  x: muro en  4.48 | lleno  7.16 m | pide  35.7 kN =  5.0 kN/m | placa por 1 cara, clavo cada 75 mm | anclaje de punta hasta 16 kN
+  x: muro en  9.00 | lleno  1.74 m | pide  20.6 kN = 11.9 kN/m | placa por 2 caras, clavo cada 75 mm | anclaje de punta hasta 32 kN
+  y: muro en  0.00 | lleno  5.90 m | pide  31.4 kN =  5.3 kN/m | placa por 1 cara, clavo cada 75 mm | anclaje de punta hasta 19 kN
+  y: muro en  4.10 | lleno  7.68 m | pide  30.2 kN =  3.9 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 14 kN
+  y: muro en 10.80 | lleno  4.52 m | pide  19.9 kN =  4.4 kN/m | placa por 1 cara, clavo cada 100 mm | anclaje de punta hasta 15 kN
+  y: muro en 12.70 | lleno  1.58 m | pide  12.3 kN =  7.8 kN/m | placa por 1 cara: NO alcanza | anclaje de punta hasta 19 kN
+  y: muro en 18.00 | lleno  2.89 m | pide  19.8 kN =  6.8 kN/m | placa por 1 cara: NO alcanza | anclaje de punta hasta 21 kN
+
+Movimiento del frente (y 9), techo blando, límite 0,002 h en el centro y 0,003 h en el borde
+  una cara, clavo cada 150 y anclaje corriente: de 10.32 a 11.68, 3.8 kN/m, se mueve 12.4 mm; límites 7.6 y 11.4
+  una cara, clavo cada 150 y anclaje corriente: de 13.78 a 14.98, 3.3 kN/m, se mueve 11.8 mm; límites 7.6 y 11.4
+  una cara, clavo cada 75 y anclaje firme: de 10.32 a 11.68, 3.8 kN/m, se mueve  7.4 mm; límites 7.6 y 11.4
+  una cara, clavo cada 75 y anclaje firme: de 13.78 a 14.98, 3.3 kN/m, se mueve  7.1 mm; límites 7.6 y 11.4
+  dos caras, clavo cada 75 y anclaje firme (lo dibujado): de 10.32 a 11.68, 3.8 kN/m, se mueve  6.0 mm; límites 7.6 y 11.4
+  dos caras, clavo cada 75 y anclaje firme (lo dibujado): de 13.78 a 14.98, 3.3 kN/m, se mueve  5.8 mm; límites 7.6 y 11.4
+  los pedazos de 1,05 m no cuentan: pasan de 3,5 veces su ancho (3.6)
+
+Vigas (peso 0,24 + madera 0,12; sobrecarga 0,72 kN/m²; tensión admisible con sobrecarga de techo: pino G1 9,4 MPa, laminada 12 MPa). Límite L/300
+  Viga del living                                5.12 m cada 1.20:   5.4 MPa =  45 % | baja 12.7 mm = L/403
+  Viga del dormitorio principal                  4.36 m cada 0.97:   3.1 MPa =  26 % | baja  5.4 mm = L/807
+  Viga de los dormitorios                        4.36 m cada 0.48:   5.3 MPa =  56 % | baja 12.5 mm = L/348
+  Viga del lado del cerro                        3.00 m cada 0.59:   5.5 MPa =  59 % | baja  8.3 mm = L/361
+  como estaba en la V56: 2×8" cada 1,22          4.40 m cada 1.22:  13.6 MPa = 145 % | baja 33.0 mm = L/133  NO
+  dintel de la ventana de la suite, dos 2×8"     2.90 m cada 2.20:   5.3 MPa =  57 % | baja  5.6 mm = L/516
+  viga de fierro del living W250×38,5, 7,2 m: 32 kN·m = 70 MPa de 150 | baja 14 mm = L/497
+  pie derecho del frente, 2×6" cada 40 cm, viento 0,74 kN/m²: 3.9 MPa de 12 | cede L/414

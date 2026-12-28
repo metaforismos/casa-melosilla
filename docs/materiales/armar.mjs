@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { ultima } from '../../herramientas/ficha.mjs';
 import { leerModelo, lista, medidas } from './cantidades.mjs';
 import { barras } from './cortes.mjs';
+import { listaMadera } from './madera.mjs';
 
 const aqui = (f) => new URL(f, import.meta.url), IVA = 1.19, SALIDA = process.env.PRECIOS ? new URL(`file://${process.env.PRECIOS}/`) : aqui('../../local/materiales/');
 export const IMPREVISTOS = 12;
@@ -26,19 +27,21 @@ const conIva = (p) => Math.round(p.precio * (p.iva_incluido === false && !p.id.s
 
 /** Lo que cuesta un renglón con un producto dado: cuántos envases hay que comprar y el total. */
 function precia(r, x) {
-  const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = r.piezas && rinde >= 5 ? barras(r.piezas, rinde) : entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
+  const neta = r.q * (1 + r.sobra / 100), rinde = x.rinde || 1, entero = !r.mo && (rinde !== 1 || x.unidad === 'un'), envases = r.piezas && (rinde >= 5 || r.corta) ? barras(r.piezas, rinde) : entero ? Math.ceil(neta / rinde - 1e-6) : neta / rinde;
   return { neta, envases, entero, unidad: x.unidad, formato: x.formato, precioUn: conIva(x), total: Math.round(envases * conIva(x)), tipo: x.tipo, tienda: x.tienda, url: /^https:\/\//.test(x.url ?? '') ? x.url : '', nota: x.nota, producto: x.producto, corto: x.corto ?? x.producto, ...(x.flotante ? { flotante: true } : {}) };
 }
 
+/** Un renglón de la lista con su precio y sus alternativas. */
+function conPrecio(r, precios, nombre) {
+  const clave = r.fijo ?? r.precio, x = precios.get(clave);
+  if (!x) throw new Error(`Falta el precio de «${clave}» (${nombre})`);
+  if (r.mo) return { ...r, ...precia(r, x) };
+  // Las alternativas son los precios que dicen `opcion_de`: se compran para la misma cantidad del plano.
+  const otras = [...precios.values()].filter((y) => y.opcion_de?.includes(clave));
+  return { ...r, clave, ...precia(r, x), ...(x.elegido ? { elegido: true } : {}), ...(otras.length ? { opciones: [x, ...otras].map((y) => ({ id: y.id, ...precia(r, y) })).sort((a, b) => a.total - b.total) } : {}), ...(r.pegado ? { sinPegar: precia({ ...r, q: r.q - r.pegado }, x) } : {}) };
+}
 export function presupuesto(m, precios = cargarPrecios()) {
-  const partidas = lista(m).map((p) => ({ ...p, renglones: p.renglones.map((r) => {
-    const clave = r.fijo ?? r.precio, x = precios.get(clave);
-    if (!x) throw new Error(`Falta el precio de «${clave}» (${p.nombre})`);
-    if (r.mo) return { ...r, ...precia(r, x) };
-    // Las alternativas son los precios que dicen `opcion_de`: se compran para la misma cantidad del plano.
-    const otras = [...precios.values()].filter((y) => y.opcion_de?.includes(clave));
-    return { ...r, clave, ...precia(r, x), ...(x.elegido ? { elegido: true } : {}), ...(otras.length ? { opciones: [x, ...otras].map((y) => ({ id: y.id, ...precia(r, y) })).sort((a, b) => a.total - b.total) } : {}), ...(r.pegado ? { sinPegar: precia({ ...r, q: r.q - r.pegado }, x) } : {}) };
-  }) }));
+  const partidas = lista(m).map((p) => ({ ...p, renglones: p.renglones.map((r) => conPrecio(r, precios, p.nombre)) }));
   for (const p of partidas) { p.materiales = p.renglones.filter((r) => !r.mo).reduce((s, r) => s + r.total, 0); p.obra = p.renglones.filter((r) => r.mo).reduce((s, r) => s + r.total, 0); }
   return partidas;
 }
@@ -48,19 +51,21 @@ export function presupuesto(m, precios = cargarPrecios()) {
  * Una misma cosa que va en dos partes (el zinc de la casa y el del garage) es una sola fila.
  */
 export function paraLaCasa(m, precios = cargarPrecios()) {
-  const filas = new Map(), partidas = [];
+  const filas = new Map(), partidas = [], opciones = (r) => (r.opciones ? r.opciones.map((o) => opcion(o, o.id)) : [opcion(r, r.clave)]);
   const opcion = (o, id) => ({ id, nombre: o.corto, tienda: o.tienda?.replace(/ \(precio colaborador\)/, '') ?? '', url: /intelligence\.eglo/.test(o.url) ? '' : o.url, un: o.precioUn, unidad: o.unidad, formato: o.entero ? o.formato ?? '' : '', cuantos: o.envases, entero: o.entero, total: o.total, ...(o.tipo === 'estimado' ? { estimado: true } : {}) });
   for (const p of presupuesto(m, precios)) {
     const suyas = [];
     for (const r of p.renglones) {
       if (r.mo) continue;
-      const ops = r.opciones ? r.opciones.map((o) => opcion(o, o.id)) : [opcion(r, r.clave)], ya = filas.get(r.clave);
+      const ops = opciones(r), ya = filas.get(r.clave);
       if (ya) { for (const o of ya.opciones) { const x = ops.find((q) => q.id === o.id); o.cuantos += x.cuantos; o.total += x.total; } ya.q += r.q; continue; }
       const f = { clave: r.clave, que: r.que, para: r.para, q: r.q, unidad: r.unidad, opciones: ops, ...(r.elegido ? { elegido: true } : {}) }; filas.set(r.clave, f); suyas.push(f);
     }
     if (suyas.length) partidas.push({ nombre: p.nombre, ...(p.incluye ? { incluye: p.incluye } : {}), filas: suyas });
   }
-  return { version: m.id, partidas };
+  // La misma casa con la estructura en madera, solo para comparar: va aparte y no entra en la lista ni en sus totales.
+  const q = listaMadera(m), madera = q && { filas: q.renglones.map((x) => { const r = conPrecio(x, precios, 'estructura de madera'); return { clave: r.clave, que: r.que, para: r.para, q: r.q, unidad: r.unidad, opciones: opciones(r), ...(r.elegido ? { elegido: true } : {}) }; }), cierra: q.cierra };
+  return { version: m.id, partidas, ...(madera ? { madera } : {}) };
 }
 /** Lo que ya se marcó como elegido en la página de la casa. */
 const elegidos = () => fetch('https://casa-melosilla.up.railway.app/api/elecciones', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : {}), () => ({}));

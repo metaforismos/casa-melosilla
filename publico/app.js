@@ -1,4 +1,5 @@
-import { GRUPOS, suParte } from './estructura.js';
+import { GRUPOS as GRUPOS_ACERO, suParte } from './estructura.js';
+import { GRUPOS_MADERA } from './madera.js';
 import { area, fmt, guias } from './geometria.js';
 import { planta, estructura, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
 import { circuitos, demanda } from './electrico.js';
@@ -12,7 +13,7 @@ const pedir = async (ruta, datos) => {
   return j;
 };
 
-const est = { m: null, plano: 'casa', capa: 'todo', circuito: null, piezas: [], vista: '3d', panel: false, prestado: false, fachada: 'F1', corte: null, herramienta: null, medida: [], elegidos: {}, cursor: null, punto: null, activa: null, notas: [], sello: null };
+const est = { m: null, plano: 'casa', armazon: 'acero', capa: 'todo', circuito: null, piezas: [], vista: '3d', panel: false, prestado: false, fachada: 'F1', corte: null, herramienta: null, medida: [], elegidos: {}, cursor: null, punto: null, activa: null, notas: [], sello: null };
 const svg = $('lienzo'), mini = $('mini');
 /* Teléfono, parado o acostado: el dibujo ocupa toda la pantalla y lo demás se abre en hojas. */
 const chico = matchMedia('(max-width: 900px), (max-height: 500px) and (pointer: coarse)');
@@ -181,7 +182,7 @@ function opciones() {
     if (m.interior) util.unshift(boton(chico.matches ? 'Luz' : 'Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)));
     if (hayMateriales()) util.unshift(boton(chico.matches ? 'Materiales' : 'Tocar materiales', escena.tocando, () => tocarMateriales(!escena.tocando)));
     if (m.estructura && hayMateriales()) util.push(boton('Estructura', escena.estructura, () => verEstructura(!escena.estructura)));
-    if (escena.estructura) util.splice(0, util.length - 1); // ahí no hay techo que sacar ni luz que cambiar, y tocar ya muestra el costo
+    if (escena.estructura) util.splice(0, util.length - 1, ...armazones()); // ahí no hay techo que sacar ni luz que cambiar, y tocar ya muestra el costo
     const adentro = ({ de: [x, y, z] }) => z < 3 && m.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d), l = escena.miradas;
     o.replaceChildren(crear('h2', '', 'Adentro'), ...l.filter(adentro).map(parada), crear('h2', '', 'Afuera'), ...l.filter((c) => !adentro(c)).map(parada)); $('utiles').replaceChildren(...util);
     $('luz').hidden = !m.interior || !luz.puesta; $('mapa').toggleAttribute('hidden', escena.estructura); ayuda();
@@ -192,15 +193,23 @@ function opciones() {
   }
   else if (est.vista === 'planta' && m.estructura) o.replaceChildren(...PLANOS.map((p) => boton(p.nombre, est.plano === p.id, () => { cerrarHoja(); est.plano = p.id; dibujar(true); })));
   else o.replaceChildren();
-  $('utiles').hidden = est.vista !== '3d';
+  if (est.vista === 'planta') $('utiles').replaceChildren(...(est.plano === 'casa' ? [] : armazones()));
+  $('utiles').hidden = est.vista !== '3d' && !(est.vista === 'planta' && $('utiles').firstChild);
   if (chico.matches) selector();
+}
+/* V58: la misma estructura en madera, para compararla con la de acero, que es la que se construye (Andrés, 28-dic). Lo elegido vale para el 3D y los planos. */
+const armazones = () => (est.m.estructuraMadera ? [['acero', 'Acero'], ['madera', 'Madera']].map(([id, t]) => boton(t, est.armazon === id, () => cambiarArmazon(id))) : []);
+function cambiarArmazon(id) {
+  if (est.armazon === id) return; est.armazon = id;
+  if (est.vista === 'planta') return dibujar();
+  escena.verEstructura(true, id); opciones(); if (abierta) verPiezas({ grupo: null }); // la ficha de una pieza que ya no está pasa al total
 }
 /* V57: en «Planta», lo que no se ve de la casa: sus fundaciones y su esqueleto. */
 const PLANOS = [{ id: 'casa', nombre: 'Casa' }, { id: 'fundacion', nombre: 'Fundaciones' }, { id: 'acero', nombre: 'Estructura' }];
 const CAPAS = [['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e interruptores'], ['respaldo', 'Si se corta la luz'], ['red', 'Internet y equipos']];
 /* En el teléfono una sola barra dice qué se ve: «‹ Comedor ›». El nombre abre la lista y las flechas pasan al vecino. */
 function selector() {
-  if (est.vista === '3d' && escena?.estructura) { $('recorrido').hidden = false; $('lugar').textContent = 'Estructura'; $('antes').hidden = $('despues').hidden = true; return; }
+  if (est.vista === '3d' && escena?.estructura) { $('recorrido').hidden = false; $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('antes').hidden = $('despues').hidden = true; return; }
   const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes, planta: m.estructura && PLANOS }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'planta' ? x.id === est.plano : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
   const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else if (est.vista === 'planta') est.plano = x.id; else est.corte = { ...x }; dibujar(true); } };
   $('recorrido').hidden = !l && est.vista !== 'electrico';
@@ -234,7 +243,7 @@ function recorrido() {
   if (chico.matches) return; // ahí manda `selector`
   for (const id of ['antes', 'despues']) { $(id).hidden = false; $(id).removeAttribute('aria-label'); } $('antes').textContent = 'Anterior';
   if (escena.estructura) {
-    $('lugar').textContent = 'Estructura'; $('recorrido').querySelector('p').textContent = `Lo que sostiene la casa, sin muros ni techo. En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
+    $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('recorrido').querySelector('p').textContent = `${est.armazon === 'madera' ? 'Una opción para comparar: el plan sigue siendo acero.' : 'Lo que sostiene la casa, sin muros ni techo.'} En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
     $('antes').style.visibility = 'hidden'; $('despues').textContent = 'Volver a la casa'; $('despues').title = ''; $('despues').onclick = () => verEstructura(false); return;
   }
   const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
@@ -339,12 +348,12 @@ async function dibujar(ajustar) {
   }
   if (esLista) { opciones(); return pintarLista(); }
   const f = m.fachadas.find((x) => x.id === est.fachada);
-  if (!m.estructura) est.plano = 'casa';
-  const d = est.vista === 'planta' ? (est.plano === 'casa' ? planta(m) : estructura(m, est.plano)) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
+  if (!m.estructura) est.plano = 'casa'; if (!m.estructuraMadera) est.armazon = 'acero';
+  const d = est.vista === 'planta' ? (est.plano === 'casa' ? planta(m) : estructura(m, est.plano, est.armazon)) : est.vista === 'terreno' ? terreno(m) : est.vista === 'electrico' ? electrico(m, est) : est.vista === 'agua' ? agua(m) : est.vista === 'fachada' ? fachada(m, f) : corte(m, est.corte);
   // Con el teléfono parado, el largo de la casa va a lo alto de la pantalla y los nombres siguen derechos.
   const parado = chico.matches && innerHeight > innerWidth, giraba = girado; girado = parado && ['planta', 'electrico', 'agua'].includes(est.vista);
   svg.innerHTML = `<g id="plano"${girado ? ' transform="rotate(90)"' : ''}>${chico.matches && d.leyenda ? d.svg.replace(d.leyenda, '') : d.svg}<g id="encima"></g></g>`; est.piezas = d.piezas ?? [];
-  svg.setAttribute('aria-label', est.vista === 'planta' ? { casa: 'Planta', fundacion: 'Fundaciones', acero: 'Estructura de acero' }[est.plano] : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
+  svg.setAttribute('aria-label', est.vista === 'planta' ? `${{ casa: 'Planta', fundacion: 'Fundaciones', acero: 'Estructura' }[est.plano]}${est.plano === 'casa' ? '' : ` de la casa en ${est.armazon}`}` : est.vista === 'terreno' ? 'Terreno' : est.vista === 'electrico' ? 'Plano eléctrico' : est.vista === 'agua' ? 'Agua y gas' : est.vista === 'fachada' ? `Fachada: ${f.nombre}` : 'Corte');
   const gira = ([x, y, w, h]) => (girado ? [-(y + h), x, h, w] : [x, y, w, h]), nueva = gira(chico.matches && d.leyenda ? [d.caja[0], d.caja[1], d.caja[2], est.vista === 'agua' ? 16.6 : 11.4] : d.caja), cambia = giraba !== girado || base.some((x, i) => x !== nueva[i]);
   base = nueva; cerca = chico.matches ? gira(deCerca(m, d.caja)) : null;
   encuadrar(ajustar || cambia ? cerca ?? base : caja); decirAjustar(); if (girado) acomodarNombres(m);
@@ -360,7 +369,8 @@ function deCerca(m, [x, y, w, h]) {
   const largo = Math.max(...m.cuerpos.map((c) => c.rect[2])), fondo = Math.max(...m.cuerpos.map((c) => c.rect[3]));
   if (est.vista === 'agua') return [-1.6, -4.4, largo + 3.4, fondo + 5.4];
   if (est.vista === 'terreno') { const ys = m.claro.borde.map((p) => p[1]), y0 = Math.min(Math.min(...ys) - 1.4, m.estanque ? m.estanque.en[1] - 2.4 : -6.5); return [-4, y0, 41, Math.max(...ys) + 1.2 - y0]; } // del corte del cerro (o del estanque, V56) a la entrada: desde la V50 el claro queda más al frente
-  if (['planta', 'electrico'].includes(est.vista)) return [-0.7, -1, largo + 1.2, fondo + 1.8];
+  const botones = est.vista === 'planta' && est.plano !== 'casa' && m.estructuraMadera ? 2.4 : 0; // «Acero» y «Madera» van sobre la esquina
+  if (['planta', 'electrico'].includes(est.vista)) return [-0.7 - botones, -1, largo + 1.2 + botones, fondo + 1.8];
   return [x, y, w, h];
 }
 /** Los nombres de un plano, en grupos: los de varias líneas van juntos. */
@@ -389,7 +399,7 @@ for (const b of $('vistas').querySelectorAll('[data-vista]')) b.onclick = () => 
 const VISTAS = ['3d', 'planta', 'terreno', 'electrico', 'agua', 'fachada', 'corte', 'materiales'];
 function ir(v) {
   if (est.herramienta) usar(est.herramienta);
-  const antes = est.vista; est.vista = v.tipo;
+  const antes = est.vista; est.vista = v.tipo; if (antes === '3d' && v.tipo !== '3d') avisar(null); // lo que se avisa en el 3D no vale en un plano
   if (v.tipo === 'fachada' && v.id) est.fachada = v.id;
   if (v.tipo === 'corte' && v.eje) est.corte = { eje: v.eje, pos: v.pos, hacia: v.hacia };
   const habia = quitarHoja();
@@ -411,12 +421,12 @@ for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => {
 
 /* ---------- Materiales ----------
    La lista sale de docs/materiales y lo elegido se guarda en el servidor: lo que se marca tocando el 3D aparece en la lista, y al revés. */
-let mats = null, fichas = new Map(), abierta = null, prueba = null;
+let mats = null, fichas = new Map(), deMadera = new Map(), abierta = null, prueba = null;
 const hayMateriales = () => !!mats && est.m?.id === mats.version;
 // La última usa `materiales.json`; una `vNNp`, si la hubiera, lleva la suya aparte.
 async function leerMateriales() {
   const id = est.m.id; if (mats?.version === id) return;
-  try { mats = await pedir(/p$/.test(id) ? `/materiales-${id}.json` : '/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { mats = null; /* sin lista, el 3D funciona igual */ }
+  try { mats = await pedir(/p$/.test(id) ? `/materiales-${id}.json` : '/materiales.json'); fichas = new Map(mats.partidas.flatMap((p) => p.filas).map((f) => [f.clave, f])); deMadera = new Map((mats.madera?.filas ?? []).map((f) => [f.clave, f])); est.elegidos = await pedir('/api/elecciones'); } catch { mats = null; /* sin lista, el 3D funciona igual */ }
 }
 async function leerElegidos() { est.elegidos = await pedir('/api/elecciones'); repintarMateriales(); }
 const pesos = (v) => `$${Math.round(v).toLocaleString('es-CL')}`, UNIDAD = { m2: 'm²', m3: 'm³', un: 'unidad', gl: 'global', kg: 'kilo', m: 'm', 'm lineal': 'm' }, cifra = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: v < 10 ? 1 : 0 }), cifra2 = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: 2 });
@@ -440,21 +450,27 @@ function mostrarFicha(que) { abierta = que; prueba = null; $('ficha').hidden = f
    Se toca una pieza y se ve cuánto cuesta ella; de ahí se pasa a su grupo y de su grupo al total. `que` es `{ pieza }` o `{ grupo }`, y `grupo: null` es toda la estructura. */
 function verEstructura(si) {
   if (si && luz.puesta) ponerLuz(false);
-  est.anduvo = false; quitarFicha(); $('gesto').hidden = $('centrar').hidden = true; escena.verEstructura(si); opciones(); avisar(null);
+  est.anduvo = false; quitarFicha(); $('gesto').hidden = $('centrar').hidden = true; escena.verEstructura(si, est.armazon); opciones(); avisar(null);
   if (si) { if (chico.matches) avisar('Toca una pieza para ver su costo'); else verPiezas({ grupo: null }); }
 }
-const parte = (clave, q) => { const f = fichas.get(clave); return suParte(f, hoyVa(f).o, q); }, valer = (l) => l.reduce((s, p) => s + p.lleva.reduce((a, [k, q]) => a + parte(k, q), 0), 0);
+const enMadera = () => est.armazon === 'madera' && est.vista === '3d' && !!escena?.estructura, filaDe = (clave, madera = enMadera()) => (madera ? deMadera : fichas).get(clave); // en madera, cada material con la cantidad de esa opción
+const parte = (clave, q, madera) => { const f = filaDe(clave, madera); return suParte(f, hoyVa(f).o, q); }, valer = (l, madera) => l.reduce((s, p) => s + p.lleva.reduce((a, [k, q]) => a + parte(k, q, madera), 0), 0);
 function verPiezas(que) { mostrarFicha({ hueso: que }); escena.marcarPiezas(que.pieza ? [que.pieza] : que.grupo ? escena.piezas.filter((p) => p.grupo === que.grupo) : []); }
+/** Lo que cuesta la estructura con lo que cambia junto con ella, en acero y en madera. Solo así se comparan: con acero los muros llevan panel, y con madera, el techo. */
+const comparar = () => Object.fromEntries(Object.entries(mats.madera.cierra).map(([k, l]) => [k, l.reduce((s, [c, q]) => s + parte(c, q, k === 'madera'), valer(escena.piezasDe(k), k === 'madera'))]));
 function pintarHueso({ pieza, grupo }) {
-  const l = escena.piezas, g = GRUPOS.find((x) => x.id === (pieza?.grupo ?? grupo)), del = (id) => l.filter((p) => p.grupo === id), arriba = (t, v, que) => renglones('Es parte de', [[t, v, () => verPiezas(que)]]);
+  const madera = enMadera(), GRUPOS = madera ? GRUPOS_MADERA : GRUPOS_ACERO, l = escena.piezas, g = GRUPOS.find((x) => x.id === (pieza?.grupo ?? grupo)), del = (id) => l.filter((p) => p.grupo === id), arriba = (t, v, que) => renglones('Es parte de', [[t, v, () => verPiezas(que)]]);
   if (!g) {
     const r = renglones('Lleva', GRUPOS.map((x) => [x.nombre, valer(del(x.id)), () => verPiezas({ grupo: x.id })]));
     r.querySelectorAll('button > span').forEach((s, i) => { const c = crear('i', 'color'); c.style.background = GRUPOS[i].color; s.prepend(c); s.className = 'con-color'; });
-    return [crear('h2', '', 'Toda la estructura'), crear('p', 'precio', pesos(valer(l))), crear('p', 'cuanto', 'Solo materiales: falta la mano de obra. Las medidas las confirma el calculista.'), r];
+    if (!mats.madera) return [crear('h2', '', 'Toda la estructura'), crear('p', 'precio', pesos(valer(l))), crear('p', 'cuanto', 'Solo materiales: falta la mano de obra. Las medidas las confirma el calculista.'), r];
+    const v = comparar(), c = renglones('Acero o madera', [['acero', 'Con acero'], ['madera', 'Con madera']].map(([id, t]) => [t, v[id], () => cambiarArmazon(id)])); c.querySelectorAll('button')[madera ? 1 : 0].setAttribute('aria-current', 'true');
+    c.append(crear('p', 'cuanto', 'Suma los paneles, la aislación y la plancha que cambian con la estructura. Falta la mano de obra: ahí está la mayor diferencia.'));
+    return [crear('h2', '', madera ? 'Toda la estructura, en madera' : 'Toda la estructura'), crear('p', 'precio', pesos(valer(l))), crear('p', 'cuanto', madera ? 'Es una opción para comparar, sin cálculo firmado. Solo materiales.' : 'Solo materiales: falta la mano de obra. Las medidas las confirma el calculista.'), c, r];
   }
   const lleva = new Map(); for (const p of pieza ? [pieza] : del(g.id)) for (const [k, q] of p.lleva) lleva.set(k, (lleva.get(k) ?? 0) + q);
-  const trae = renglones('Lleva', [...lleva].map(([k, q]) => { const { o } = hoyVa(fichas.get(k)), u = o.unidad === 'un' ? (/galón/.test(o.formato) ? 'galones' : 'unidades') : { kg: 'kilos' }[o.unidad] ?? UNIDAD[o.unidad] ?? o.unidad; return [`${fichas.get(k).que}, ${(q < 100 ? cifra2 : cifra)(q)} ${u}`, parte(k, q), () => verFicha(k)]; })), n = del(g.id).length;
-  if (pieza) return [crear('h2', '', pieza.nombre), crear('p', 'producto', pieza.medida), crear('p', 'precio', pesos(valer([pieza]))), crear('p', 'cuanto', g.dice), trae, ...(n > 1 ? [arriba(g.id === 'afuera' ? g.nombre : `${g.nombre}: ${n}`, valer(del(g.id)), { grupo: g.id })] : [arriba('Toda la estructura', valer(l), { grupo: null })])];
+  const trae = renglones('Lleva', [...lleva].map(([k, q]) => { const { o } = hoyVa(filaDe(k)), u = o.unidad === 'un' ? (/galón/.test(o.formato) ? 'galones' : 'unidades') : { kg: 'kilos' }[o.unidad] ?? UNIDAD[o.unidad] ?? o.unidad; return [`${filaDe(k).que}, ${(q < 100 ? cifra2 : cifra)(q)} ${u}`, parte(k, q), () => verFicha(k)]; })), n = del(g.id).length;
+  if (pieza) return [crear('h2', '', pieza.nombre), crear('p', 'producto', pieza.medida), crear('p', 'precio', pesos(valer([pieza]))), crear('p', 'cuanto', g.dice), trae, ...(g.id === 'placa' ? l.filter((p) => p.grupo === 'muro' && p.muro === pieza.muro).map((p) => renglones('Va clavada a', [[p.nombre, valer([p]), () => verPiezas({ pieza: p })]])) : []), ...(n > 1 ? [arriba(g.id === 'afuera' ? g.nombre : `${g.nombre}: ${n}`, valer(del(g.id)), { grupo: g.id })] : [arriba('Toda la estructura', valer(l), { grupo: null })])];
   return [crear('h2', '', g.nombre), crear('p', 'precio', pesos(valer(del(g.id)))), crear('p', 'cuanto', `${n > 1 && g.id !== 'afuera' ? `Son ${n}. ` : ''}${g.dice}`), trae, arriba('Toda la estructura', valer(l), { grupo: null })];
 }
 function quitarFicha() { if (!abierta) return; abierta = null; $('ficha').hidden = true; escena?.desmarcar(); if (hoja() === 'ficha') cerrarHoja(); }
@@ -466,7 +482,7 @@ function pintarFichaMaterial() {
     return c.replaceChildren(no, crear('h2', '', p.nombre), crear('p', 'precio', pesos(sumar(p.filas))), crear('p', 'cuanto', p.incluye), renglones('Lleva', p.filas.map((f) => [f.que, hoyVa(f).o.total, () => verFicha(f.clave)])));
   }
   if (!abierta.clave) return c.replaceChildren(no, crear('h2', '', abierta.nombre), crear('p', '', 'No está en la lista de materiales.'));
-  const f = fichas.get(abierta.clave), { o: hoy, elegido } = hoyVa(f), o = f.opciones.find((x) => x.id === prueba) ?? hoy, es = elegido && o === hoy;
+  const f = filaDe(abierta.clave), { o: hoy, elegido } = hoyVa(f), o = f.opciones.find((x) => x.id === prueba) ?? hoy, es = elegido && o === hoy;
   const donde = crear('p', 'tienda'); if (o.url) { const a = crear('a', '', `Ver en ${o.tienda || 'la tienda'}`); a.href = o.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; donde.append(a); } else donde.append(o.tienda || 'Sin proveedor todavía');
   if (o.estimado) donde.append(crear('small', '', 'Precio estimado, sin cotizar'));
   // Lo que se cuenta por pieza muestra el precio de esa pieza, y el total de la casa aparte (Andrés: «todas las ventanas que toco me da el mismo precio»).
@@ -474,6 +490,7 @@ function pintarFichaMaterial() {
   const partes = [no, crear('h2', '', (q && s.nombre) || f.que), crear('p', 'producto', q && s.medida ? `${s.medida}. ${o.nombre}` : o.nombre), crear('p', 'precio', pesos(vale(o))), crear('p', 'cuanto', !q ? cuanto(f, o) : o.unidad === 'un' ? '' : o.entero ? `${cifra(q)} ${UNIDAD[o.unidad] ?? o.unidad}, con sus recortes` : `${cifra2(q)} ${UNIDAD[o.unidad] ?? o.unidad} a ${pesos(o.un)}`), donde];
   if (sol) partes.splice(5, 0, crear('p', 'cuanto', `Da al frente: con control solar, ${pesos((hoyVa(sol).o.total / sol.q) * s.frente)} más`));
   if (q) partes.push(crear('p', 'casa', `${n > 1 ? `En la casa van ${n} y suman` : 'En toda la casa suma'} ${pesos(o.total)}.${f.opciones.length > 1 ? ' Lo que elijas vale para toda la casa.' : ''}`));
+  if (enMadera()) { partes.push(renglones('Es parte de', [['Toda la estructura, en madera', valer(escena.piezas), () => verPiezas({ grupo: null })]])); return c.replaceChildren(...partes); } // no es de la lista de la casa: aquí no se elige
   const todo = mats.partidas.find((x) => x.incluye && x.filas.includes(f)), de = todo ? { titulo: 'Es parte de', partida: todo.nombre } : abierta.lleva;
   if (de) partes.push(renglones(de.titulo, de.partida ? [[de.partida, sumar(mats.partidas.find((x) => x.nombre === de.partida).filas), () => verPartida(de.partida)]] : de.claves.map((x) => [fichas.get(x).que, null, () => verFicha(x)])));
   if (f.opciones.length > 1) {
