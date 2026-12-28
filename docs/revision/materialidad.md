@@ -4,6 +4,10 @@
 
 **Dibujada** el mismo día, a pedido de Andrés («Dibujala pero no reemplaces la versión, sino que sea una opción disponible en la vista de estructura»): V58 → 3D → «Estructura» → «Madera», y en «Planta» → «Fundaciones» y «Estructura». La V58 y su lista siguen en acero.
 
+**Decidido el mismo día** (Andrés: «Dibujala como la opción definitiva»): **fierro en el living comedor y Metalcon en el resto**, dibujado en la V59. Ya dibujada baja $5,3 M ($5,9 M con imprevistos) contra la V58, no los $3 a 6 M a ojo de más abajo. Dos cosas cambiaron al dibujarla: el techo de los dormitorios va con vigas de 150 × 0,85 cada 30 cm, y el frente se resuelve con el techo como tapa rígida, que lleva la fuerza a los muros del pasillo. Cuenta: `calculos/estructura/verifica59.py`.
+
+**Ojo con la V58:** `verifica58.py` usó un tope fijo de 3 ‰. La NCh433 (5.9.3) pide que ningún punto se mueva más de 1 ‰ sobre el centro; con esa regla, la V58 a lo ancho y con el techo de los autos empujando se pasa cerca de 5 % (1,87 contra 1,78 ‰). La V59 está revisada con la regla completa.
+
 ## Respuesta
 1. **Sí se puede: muros de madera con placa estructural (OSB clavado), con fierro solo donde hace falta.** La planta, las ventanas y las alturas no cambian.
 2. **Ahorra cerca de $7 M ($7,6 M con imprevistos), no los $8 a 15 M que se dijeron antes de dibujarla.** Si el suelo obliga a poner las zapatas de hoy, quedan $2 M.

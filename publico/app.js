@@ -1,4 +1,4 @@
-import { GRUPOS as GRUPOS_ACERO, suParte } from './estructura.js';
+import { gruposDe as gruposDeEstructura, suParte } from './estructura.js';
 import { GRUPOS_MADERA } from './madera.js';
 import { area, fmt, guias } from './geometria.js';
 import { planta, estructura, terreno, fachada, corte, electrico, agua, guia } from './dibujo.js';
@@ -243,7 +243,7 @@ function recorrido() {
   if (chico.matches) return; // ahí manda `selector`
   for (const id of ['antes', 'despues']) { $(id).hidden = false; $(id).removeAttribute('aria-label'); } $('antes').textContent = 'Anterior';
   if (escena.estructura) {
-    $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('recorrido').querySelector('p').textContent = `${est.armazon === 'madera' ? 'Una opción para comparar: el plan sigue siendo acero.' : 'Lo que sostiene la casa, sin muros ni techo.'} En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
+    $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('recorrido').querySelector('p').textContent = `${est.armazon === 'madera' ? 'Una opción para comparar: el plan sigue siendo acero.' : 'Lo que sostiene la casa, sin sus revestimientos.'} En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
     $('antes').style.visibility = 'hidden'; $('despues').textContent = 'Volver a la casa'; $('despues').title = ''; $('despues').onclick = () => verEstructura(false); return;
   }
   const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
@@ -459,7 +459,7 @@ function verPiezas(que) { mostrarFicha({ hueso: que }); escena.marcarPiezas(que.
 /** Lo que cuesta la estructura con lo que cambia junto con ella, en acero y en madera. Solo así se comparan: con acero los muros llevan panel, y con madera, el techo. */
 const comparar = () => Object.fromEntries(Object.entries(mats.madera.cierra).map(([k, l]) => [k, l.reduce((s, [c, q]) => s + parte(c, q, k === 'madera'), valer(escena.piezasDe(k), k === 'madera'))]));
 function pintarHueso({ pieza, grupo }) {
-  const madera = enMadera(), GRUPOS = madera ? GRUPOS_MADERA : GRUPOS_ACERO, l = escena.piezas, g = GRUPOS.find((x) => x.id === (pieza?.grupo ?? grupo)), del = (id) => l.filter((p) => p.grupo === id), arriba = (t, v, que) => renglones('Es parte de', [[t, v, () => verPiezas(que)]]);
+  const madera = enMadera(), GRUPOS = madera ? GRUPOS_MADERA : gruposDeEstructura(est.m), l = escena.piezas, g = GRUPOS.find((x) => x.id === (pieza?.grupo ?? grupo)), del = (id) => l.filter((p) => p.grupo === id), arriba = (t, v, que) => renglones('Es parte de', [[t, v, () => verPiezas(que)]]);
   if (!g) {
     const r = renglones('Lleva', GRUPOS.map((x) => [x.nombre, valer(del(x.id)), () => verPiezas({ grupo: x.id })]));
     r.querySelectorAll('button > span').forEach((s, i) => { const c = crear('i', 'color'); c.style.background = GRUPOS[i].color; s.prepend(c); s.className = 'con-color'; });
@@ -470,7 +470,7 @@ function pintarHueso({ pieza, grupo }) {
   }
   const lleva = new Map(); for (const p of pieza ? [pieza] : del(g.id)) for (const [k, q] of p.lleva) lleva.set(k, (lleva.get(k) ?? 0) + q);
   const trae = renglones('Lleva', [...lleva].map(([k, q]) => { const { o } = hoyVa(filaDe(k)), u = o.unidad === 'un' ? (/galón/.test(o.formato) ? 'galones' : 'unidades') : { kg: 'kilos' }[o.unidad] ?? UNIDAD[o.unidad] ?? o.unidad; return [`${filaDe(k).que}, ${(q < 100 ? cifra2 : cifra)(q)} ${u}`, parte(k, q), () => verFicha(k)]; })), n = del(g.id).length;
-  if (pieza) return [crear('h2', '', pieza.nombre), crear('p', 'producto', pieza.medida), crear('p', 'precio', pesos(valer([pieza]))), crear('p', 'cuanto', g.dice), trae, ...(g.id === 'placa' ? l.filter((p) => p.grupo === 'muro' && p.muro === pieza.muro).map((p) => renglones('Va clavada a', [[p.nombre, valer([p]), () => verPiezas({ pieza: p })]])) : []), ...(n > 1 ? [arriba(g.id === 'afuera' ? g.nombre : `${g.nombre}: ${n}`, valer(del(g.id)), { grupo: g.id })] : [arriba('Toda la estructura', valer(l), { grupo: null })])];
+  if (pieza) return [crear('h2', '', pieza.nombre), crear('p', 'producto', pieza.medida), crear('p', 'precio', pesos(valer([pieza]))), crear('p', 'cuanto', g.dice), trae, ...(g.id === 'placa' || g.id === 'tablero' ? l.filter((p) => ['muro', 'metalcon'].includes(p.grupo) && p.muro === pieza.muro).map((p) => renglones(g.id === 'placa' ? 'Va clavada a' : 'Va atornillada a', [[p.nombre, valer([p]), () => verPiezas({ pieza: p })]])) : []), ...(n > 1 ? [arriba(g.id === 'afuera' ? g.nombre : `${g.nombre}: ${n}`, valer(del(g.id)), { grupo: g.id })] : [arriba('Toda la estructura', valer(l), { grupo: null })])];
   return [crear('h2', '', g.nombre), crear('p', 'precio', pesos(valer(del(g.id)))), crear('p', 'cuanto', `${n > 1 && g.id !== 'afuera' ? `Son ${n}. ` : ''}${g.dice}`), trae, arriba('Toda la estructura', valer(l), { grupo: null })];
 }
 function quitarFicha() { if (!abierta) return; abierta = null; $('ficha').hidden = true; escena?.desmarcar(); if (hoja() === 'ficha') cerrarHoja(); }

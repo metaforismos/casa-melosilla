@@ -8,8 +8,9 @@ import { suParte } from '../publico/estructura.js';
 import { estructura } from '../publico/dibujo.js';
 import { lista } from '../docs/materiales/cantidades.mjs';
 import { listaMadera } from '../docs/materiales/madera.mjs';
+import { paraLaCasa } from '../docs/materiales/armar.mjs';
 
-const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url))), m = leer('modelo/v58.json'), q = m.estructuraMadera, piezas = piezasMadera(m), del = (g) => piezas.filter((p) => p.grupo === g), muros = murosMadera(m), mats = leer('publico/materiales.json');
+const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url))), m = leer('modelo/v58.json'), q = m.estructuraMadera, piezas = piezasMadera(m), del = (g) => piezas.filter((p) => p.grupo === g), muros = murosMadera(m), mats = paraLaCasa(m); // la lista de la V58: la de la página es la de la última, que ya no trae la opción (V59)
 const fila = (k) => mats.madera.filas.find((f) => f.clave === k), opcion = (k) => fila(k).opciones.find((o) => o.id === k) ?? fila(k).opciones[0], suma = (l) => { const s = {}; for (const [k, n] of l) s[k] = (s[k] ?? 0) + n; return s; };
 const huellas = (p) => [...(p.cajas ?? []).map((c) => ({ ...c })), ...(p.vigas ?? []).map(({ r, baja, alto }) => ({ r, z0: altoTecho(m, r[3]) - baja - alto, z1: altoTecho(m, r[1]) - baja, viga: true }))];
 
@@ -17,7 +18,7 @@ test('Están todas las piezas y las versiones anteriores no traen la opción', (
   for (const g of GRUPOS_MADERA) assert.ok(del(g.id).length, g.nombre); assert.equal(piezas.length, GRUPOS_MADERA.reduce((s, g) => s + del(g.id).length, 0));
   for (const p of piezas) assert.ok(p.nombre && p.medida && p.lleva.length && (p.cajas || p.vigas || p.placas || p.barras || p.fuera), p.nombre);
   assert.equal(del('muro').length, muros.length); assert.equal(del('ancla').length, 2 * muros.reduce((s, w) => s + llenos(m, w).length, 0));
-  for (const v of ['v54', 'v55', 'v56', 'v57']) assert.deepEqual(piezasMadera(leer(`modelo/${v}.json`)), [], v);
+  for (const v of ['v55', 'v56', 'v57', 'v59']) assert.deepEqual(piezasMadera(leer(`modelo/${v}.json`)), [], v);
 });
 
 test('Ningún palo, anclaje ni dintel tapa una puerta o una ventana, y todos caben en el grueso de su muro', () => {

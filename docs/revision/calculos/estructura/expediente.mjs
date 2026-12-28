@@ -15,7 +15,7 @@ const seccion = (k) => {
   return { tipo: 'tubo', A: b * h - (b - 2 * t) * (h - 2 * t), Iy: I(b, h), Iz: I(h, b), J: (4 * Am ** 2 * t) / (2 * (b - t + h - t)), Wy: I(b, h) / (h / 2), Wz: I(h, b) / (b / 2), Zy: Z(b, h), Zz: Z(h, b), h, b, t };
 };
 const secciones = Object.fromEntries(Object.keys(P).map((k) => [k, { ...seccion(k), kgm: P[k].kg }]));
-for (const d of new Set([16, ...e.cruces.map((q) => q[2] ?? 16)])) secciones[`Ø${d}`] = { tipo: 'tensor', A: (Math.PI * (d / 1000) ** 2) / 4, kgm: d === 16 ? 1.58 : n3((Math.PI * (d / 1000) ** 2) / 4 * 7850), soloTraccion: true };
+for (const d of new Set([16, ...e.cruces.map((q) => q[2] ?? 16), ...(e.crucesTecho ?? []).map((q) => q[4] ?? 16)])) secciones[`Ø${d}`] = { tipo: 'tensor', A: (Math.PI * (d / 1000) ** 2) / 4, kgm: d === 16 ? 1.58 : n3((Math.PI * (d / 1000) ** 2) / 4 * 7850), soloTraccion: true };
 
 const nudos = {}, barras = [], pto = (x, y) => `${n3(x)}_${n3(y)}`, zT = (y) => altoTecho(m, y) - 0.29, zD = (y) => altoTecho(m, y) - 0.53; // eje de los marcos y del dintel
 const nudo = (id, x, y, z) => { nudos[id] ??= { x: n3(x), y: n3(y), z: n3(z) }; return id; }, T = (x, y) => nudo(`T_${pto(x, y)}`, x, y, zT(y)), D = (x, y) => nudo(`D_${pto(x, y)}`, x, y, zD(y));
@@ -32,7 +32,7 @@ for (const y of cs) parte('techo', `techo y${y}`, e.costaneras.perfil, unicos([.
 for (const [x, y, , hasta] of e.pilares) if (hasta) for (const b of barras) if (b.tipo === 'techo') { const p = `T_${pto(x, y)}`, corte = b.i === p ? 'j' : b.j === p ? 'i' : null; if (corte) b.libera = corte; }
 const pilares = e.pilares.map(([x, y, perfil, hasta]) => { const base = nudo(`B_${pto(x, y)}`, x, y, FUND), alto = nudos[`T_${pto(x, y)}`] ? T(x, y) : D(x, y); barras.push({ id: `pilar ${pto(x, y)}`, pieza: `pilar ${pto(x, y)}`, tipo: 'pilar', perfil, i: base, ...(hasta && nudos[`D_${pto(x, y)}`] ? { j: D(x, y) } : { j: alto }), anchoEn: 'x' }); if (hasta && nudos[`D_${pto(x, y)}`]) barras.push({ id: `alargue ${pto(x, y)}`, pieza: `pilar ${pto(x, y)}`, tipo: 'pilar', perfil, i: D(x, y), j: alto, anchoEn: 'x' }); return { x, y, perfil, base, alto, largo: n3(nudos[alto].z - FUND), zapata: e.zapatas.en.filter(([k, zx, zy]) => zy === y && Math.abs(zx - x) <= e.zapatas.tipos[k][0] / 2 + 1e-6).map(([k, zx, zy]) => `${k} ${zx},${zy}`)[0] ?? null }; });
 e.cruces.forEach(([[a, b], [c, d], mm = 16], i) => { const t = (x, y) => (nudos[`T_${pto(x, y)}`] ? T(x, y) : D(x, y)); for (const [p, q, r, s] of [[a, b, c, d], [c, d, a, b]]) barras.push({ id: `cruz ${i + 1} ${pto(p, q)}`, pieza: `cruz ${i + 1}`, tipo: 'cruz', perfil: `Ø${mm}`, i: nudo(`B_${pto(p, q)}`, p, q, FUND), j: t(r, s) }); });
-(e.crucesTecho ?? []).forEach(([a, b, c, d], i) => { for (const [p, q, r, s] of [[a, b, c, d], [a, d, c, b]]) barras.push({ id: `cruz techo ${i + 1} ${pto(p, q)}`, pieza: `cruz techo ${i + 1}`, tipo: 'cruz techo', perfil: 'Ø16', i: T(p, q), j: T(r, s) }); });
+(e.crucesTecho ?? []).forEach(([a, b, c, d, mm = 16], i) => { for (const [p, q, r, s] of [[a, b, c, d], [a, d, c, b]]) barras.push({ id: `cruz techo ${i + 1} ${pto(p, q)}`, pieza: `cruz techo ${i + 1}`, tipo: 'cruz techo', perfil: `Ø${mm}`, i: T(p, q), j: T(r, s) }); });
 
 // Muros: largo, alto, vanos y lo que pesan. Los pesos por m² salen de las capas de la lista con densidades corrientes: ± 15 %.
 const PESOS = {

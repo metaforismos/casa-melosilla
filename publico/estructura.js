@@ -1,6 +1,7 @@
 // La estructura pieza por pieza (V57): qué forma tiene cada una en el 3D y qué materiales lleva. Sin pantalla: lo usan el 3D, la ficha y las pruebas.
 // Las cantidades son las mismas de docs/materiales/cantidades.mjs: `pruebas/estructura3d.test.mjs` revisa que las piezas sumen lo de la lista.
 
+import { GRUPOS_METALCON, piezasMetalcon } from './metalcon.js';
 import { BARRA, acero, aceroAutos, altoAutos, altoPilar, altoTecho, altoTerreno, area, bajoViga, cuerpoViga, fmt, fondoCasa, largoCasa, techosCostado, tirantes } from './geometria.js';
 
 /** Alto del radier: bajo él parten las vigas de fundación, y bajo ellas, las zapatas. */
@@ -19,6 +20,9 @@ export const GRUPOS = [
   { id: 'cruz', color: '#c4761b', nombre: 'Cruces contra el sismo', dice: 'Evitan que la casa se ladee. Van escondidas: en muros sin ventanas y sobre el cielo.' },
   { id: 'afuera', color: '#6a4a7c', nombre: 'Techo de la terraza y los autos', dice: 'Pilares, vigas y zapatas propias, separados de la casa.' },
 ];
+
+/** Los grupos de una versión: desde la V59, el fierro va solo en el living y el resto es Metalcon. */
+export const gruposDe = (m) => (m.estructura?.metalcon ? GRUPOS_METALCON : GRUPOS);
 
 /** Kilos de cada apoyo del techo de los autos en un pilar de la casa: placa, refuerzo y pernos. Supuesto. */
 export const APOYO = 4;
@@ -65,6 +69,8 @@ export function piezasEstructura(m) {
   for (const { d, techo, largo, barras } of tirantes(m)) tubos.push({ grupo: 'cruz', nombre: techo ? 'Cruz del techo' : 'Cruz de fierro', medida: `Dos barras de ${d} mm, de ${fmt(largo)} m cada una`, forma: { barras }, clave: `cruz-${d}`, largo: 2 * largo, kg: 2 * largo * BARRA[d], pinta: 0, mas: [] });
   const pinta = tubos.reduce((s, t) => s + t.pinta, 0), galones = Math.ceil((pinta * 2) / 30) / pinta;
   for (const t of tubos) pon(t.grupo, t.nombre, t.medida, t.forma, [[t.clave, t.largo], ['placas-acero', t.kg * 0.08], ...(t.pinta ? [['anticorrosivo-acero', t.pinta * galones]] : []), ...t.mas]);
+
+  if (e.metalcon) { for (const p of l) if (['pilar', 'principal', 'marco', 'techo'].includes(p.grupo)) p.grupo = 'fierro'; l.push(...piezasMetalcon(m)); }
 
   const [T] = techosCostado(m), [a, b, h] = e.techoAutos, suelo = -m.alturas.losa;
   for (const [x0, y0, x1, y1] of T.pilares) { const x = (x0 + x1) / 2, y = (y0 + y1) / 2; pon('afuera', 'Zapata Z5', `${cm(a)} × ${cm(b)} cm y ${fmt(h)} m de alto`, { cajas: [{ r: [x - a / 2, y - b / 2, x + a / 2, y + b / 2], z0: suelo - h, z1: suelo }] }, [['hormigon-g25', a * b * h], ['fierro-10', a * b * h * 60]]); }

@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, aceroAutos, altoPilar, altoTecho, BARRA, tirantes } from '../../publico/geometria.js';
 import { APOYO, aceroAfuera, vigaFundacion } from '../../publico/estructura.js';
+import { cimientoCorrido } from '../../publico/madera.js';
+import { piezasMetalcon } from '../../publico/metalcon.js';
 import { circuitos, focosDe } from '../../publico/electrico.js';
 import { excavacion } from '../../publico/dibujo.js';
 import { ultima } from '../../herramientas/ficha.mjs';
@@ -27,6 +29,7 @@ export function medidas(m) {
   return {
     planta: (L + e) * (F + e), contorno: 2 * (L + F), techo: (L + e) * (F + e) * Math.hypot(1, m.alturas.pendiente), largoFuera: L + e, fondoFuera: F + e, alto: (m.alturas.techoAlto * 2 - m.alturas.pendiente * F) / 2,
     muros: neto(ext), murosLana: neto(ext.filter((w) => w.ext !== 'S')), tabiques: neto(tab), tabLargo: tab.reduce((s, w) => s + largo(w), 0),
+    cargan: neto(tab.filter((w) => m.estructura?.metalcon?.muros[w.id])),
     rec, util, inclinado: inclinado * Math.hypot(1, m.alturas.pendiente), plano: util - inclinado, zocalo: m.recintos.reduce((s, r) => s + orilla(r), 0) - puertas.reduce((s, p) => s + (p.a - p.de) * (p.ext ? 1 : 2), 0),
     vent, puertas, hojas, m2, altoV, vidrio: vent.reduce((s, v) => s + m2(v), 0), abre: hojas.reduce((s, h) => s + m2(h), 0), bordeVanos: [...vent, ...puertas.filter((p) => p.ext)].reduce((s, v) => s + 2 * (v.a - v.de + altoV(v)), 0),
     vigas, vigasM3: m.vigas ? vigas * m.vigas.ancho * m.vigas.alto : 0, vigasN: m.vigas?.tramos.length ?? 0, focos: m.cieloRaso.focos.length, mueble, frente, techoF: techosCostado(m)[0], ext: Object.fromEntries(m.exterior.map((x) => [x.tipo, area([x.rect])])),
@@ -85,21 +88,23 @@ export function lista(m) {
   const alza = m.terreno?.piso ?? 0, falta = (y) => (alza ? Math.max(0, -altoTerreno(m, y)) : 0), bajo = (y0, y1) => { let q = 0; for (let y = y0 + 0.05; y < y1; y += 0.1) q += falta(y) * 0.1; return q; }, tz = m.exterior.find((x) => x.tipo === 'terraza').rect;
   const caraSobre = alza ? k.largoFuera * alza + 2 * bajo(0, fondoCasa(m) + 0.1) : 0, llenaCasa = k.largoFuera * bajo(0, fondoCasa(m) + 0.1), llenaTerraza = (tz[2] - tz[0]) * bajo(tz[1], tz[3]), postes = vigaApoyo(m) ? 0.3 : 0; // m³ de las dos bases bajo los postes de la viga de fierro
   const E = m.estructura && esqueleto(m);
+  const Q = m.estructura?.metalcon; // V59: fierro en el living y Metalcon en el resto, con cimiento corrido bajo sus muros
   if (E) { // V57: zapatas y vigas de fundación en vez de cimiento corrido
-    const c = m.estructura.cimiento, viga = c.ancho * c.alto;
-    abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la casa (${Math.round(k.planta)} m²): ${E.zapatas} zapatas, ${Math.round(E.vigas)} m de vigas y el radier. Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'Las medidas son las que propuso quien construye. El número y la hondura de las zapatas los define el estudio de suelo: si el suelo firme está cerca, esta partida baja.' });
+    const c = m.estructura.cimiento, viga = c.ancho * c.alto, corrido = {}; if (Q) for (const [, , , lleva] of cimientoCorrido(m, Q.cimiento)) for (const [c, q] of lleva) corrido[c] = (corrido[c] ?? 0) + q;
+    const mas = (c) => corrido[c] ?? 0, pernos = Q ? piezasMetalcon(m).flatMap((p) => p.lleva).reduce((s, [c, q]) => s + (c === 'anclaje' ? q : 0), 0) : Math.ceil(cimiento / 0.8) + 8, metrosQ = Q ? Q.cimiento.tramos.reduce((s, [a, b, x, y]) => s + Math.hypot(x - a, y - b), 0) : 0;
+    abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la casa (${Math.round(k.planta)} m²): ${E.zapatas} zapatas, ${Math.round(E.vigas)} m de vigas${Q ? `, ${Math.round(metrosQ)} m de cimiento corrido` : ''} y el radier. Falta la mano de obra del hormigón y emparejar el terreno.`, pie: Q ? 'Las zapatas van solo en el living; el resto lleva un cimiento corrido bajo cada muro que carga. El número, el tamaño y la hondura los define el estudio de suelo: si el suelo firme está hondo, esta partida sube.' : 'Las medidas son las que propuso quien construye. El número y la hondura de las zapatas los define el estudio de suelo: si el suelo firme está cerca, esta partida baja.' });
     r('relleno-estabilizado', 'Relleno estabilizado', 'Bajo la casa, compactado por capas: 20 cm en lugar de la tierra del bosque y lo que falta hacia el frente, donde el suelo queda más bajo. Lo confirma el estudio de suelo', k.planta * RELLENO + llenaCasa, 0, EST);
-    r('emplantillado', 'Emplantillado', 'Hormigón pobre de 5 cm bajo zapatas y vigas', (E.pisan + E.vigas * c.ancho) * 0.05, 0, CALC);
-    r('hormigon-g25', 'Hormigón G25', `Zapatas, ${fmt(E.m3)} m³; vigas de 25 × 40 cm, ${fmt(E.vigas * viga)} m³; radier de 10 cm, ${fmt(k.planta * 0.1)} m³`, E.m3 + E.vigas * viga + k.planta * 0.1, SOBRA.hormigon, CALC);
-    r('fierro-10', 'Fierro estriado', 'Vigas con cuatro barras de 12 mm y estribos de 8 cada 15 cm; unos 24 kilos por zapata', E.vigas * (4 * 0.888 + (1.2 * 0.395) / 0.15) + E.zapatas * 24, 7, EST);
-    r('alambre', 'Alambre negro', 'Amarras', 15, 0, EST);
+    r('emplantillado', 'Emplantillado', `Hormigón pobre de 5 cm bajo zapatas${Q ? ', cimientos' : ''} y vigas`, (E.pisan + E.vigas * c.ancho) * 0.05 + mas('emplantillado'), 0, CALC);
+    r('hormigon-g25', 'Hormigón G25', `Zapatas, ${fmt(E.m3)} m³; vigas de 25 × 40 cm, ${fmt(E.vigas * viga)} m³;${Q ? ` cimiento corrido, ${fmt(mas('hormigon-g25'))} m³;` : ''} radier de 10 cm, ${fmt(k.planta * 0.1)} m³`, E.m3 + E.vigas * viga + k.planta * 0.1 + mas('hormigon-g25'), SOBRA.hormigon, CALC);
+    r('fierro-10', 'Fierro estriado', `Vigas con cuatro barras de 12 mm y estribos de 8 cada 15 cm; unos 24 kilos por zapata${Q ? ' y de 3,5 a 5 por metro de cimiento' : ''}`, E.vigas * (4 * 0.888 + (1.2 * 0.395) / 0.15) + E.zapatas * 24 + mas('fierro-10'), 7, EST);
+    r('alambre', 'Alambre negro', 'Amarras', 15 + mas('alambre'), 0, EST);
     r('malla-c188', 'Malla electrosoldada', 'Radier', k.planta, 10, CALC);
     r('ripio-10', 'Cama de ripio de 10 cm', 'Bajo el radier, puesta y compactada', k.planta, 0, CALC);
     r('eps-radier', 'Poliestireno de alta densidad, 5 cm', 'Aislación bajo el radier y en su borde: solo se puede poner ahora', k.planta + k.contorno * 0.3, 5, CALC);
     r('polietileno', 'Polietileno 0,2 mm', 'Barrera contra la humedad del suelo', k.planta, 15, CALC);
-    r('moldaje', 'Terciado para moldaje', 'Costados de las vigas, usado tres veces', (E.vigas * c.alto * 2) / 3, 10, EST);
-    r('anclaje', 'Pernos de anclaje', 'Cuatro por pilar, y uno cada 80 cm para los muros', Math.ceil(cimiento / 0.8) + 8 + m.estructura.pilares.length * 4, 5, CALC);
-    mo('mo-radier', 'Hacer las vigas y el radier', 'Excavar, enfierrar, moldaje y hormigonar', k.planta, PLANO);
+    r('moldaje', 'Terciado para moldaje', `Costados de las vigas${Q ? ' y del muro que va sobre el cimiento' : ''}, usado tres veces`, (E.vigas * c.alto * 2) / 3 + mas('moldaje'), 10, EST);
+    r('anclaje', 'Pernos de anclaje', 'Cuatro por pilar, y uno cada 80 cm para los muros', pernos + m.estructura.pilares.length * 4, 5, CALC);
+    mo('mo-radier', Q ? 'Hacer los cimientos, las vigas y el radier' : 'Hacer las vigas y el radier', 'Excavar, enfierrar, moldaje y hormigonar', k.planta, PLANO);
     mo('mo-zapata', 'Hacer las zapatas', 'Excavar hasta suelo firme, enfierrar y hormigonar', E.zapatas, PLANO);
   } else {
   abre('fundacion', 'casa', 'Fundación y radier', { incluye: `Bajo la casa (${Math.round(k.planta)} m²) y la terraza (${Math.round(k.ext.terraza)} m²). Falta la mano de obra del hormigón y emparejar el terreno.`, pie: 'El dibujo muestra una losa de 15 cm. Aquí va radier de 10 cm sobre cimiento, que cuesta menos. Lo confirma el calculista con el estudio de suelo.' });
@@ -118,21 +123,35 @@ export function lista(m) {
   mo('mo-radier', 'Hacer la fundación y el radier', 'Excavar, enfierrar, moldaje y hormigonar', k.planta, PLANO);
   }
 
+  if (Q) {
+    const piezas = piezasMetalcon(m), suma = (c, g) => piezas.filter((p) => !g || p.grupo === g).flatMap((p) => p.lleva).reduce((s, [k, q]) => s + (k === c ? q : 0), 0), palos = {}; for (const [c, l] of piezas.flatMap((p) => p.palos ?? [])) (palos[c] ??= []).push(l);
+    const placa = piezas.filter((p) => p.grupo === 'tablero'), m2 = placa.reduce((s, p) => s + p.m2, 0), vigas = piezas.filter((p) => /^Viga/.test(p.nombre)).length, corta = (c, que, para) => r(c, que, para, suma(c), 0, CALC, { piezas: palos[c], corta: true });
+    abre('metalcon', 'casa', 'Muros y techo de Metalcon', { incluye: `Todos los muros de afuera, ${Object.keys(Q.muros).length} de adentro y el techo de los dormitorios, los baños y el pasillo, con su tablero contra el sismo. Falta la mano de obra.`, pie: 'Los perfiles se cuentan cortados de barras de 6 m. Pedirlos estructurales, con su certificado: el perfil para tabique se parece, es más delgado y no sirve. Las medidas y los tornillos los confirma el calculista.' });
+    corta('c-90x085', 'Perfil C de 90 × 0,85 mm', `Pies de los muros de afuera, cada ${100 * Q.pies.cada} cm y cada ${100 * Q.pies.frente} al frente`); corta('u-92x085', 'Canal U de 92 × 0,85 mm', 'Arriba y abajo de los muros de afuera, y en los dinteles');
+    corta('c-60x085', 'Perfil C de 60 × 0,85 mm', 'Pies de los muros de adentro que cargan'); corta('u-62x085', 'Canal U de 62 × 0,85 mm', 'Arriba y abajo de los muros de adentro que cargan');
+    corta('c-150x085', 'Perfil C de 150 × 0,85 mm', `Las ${vigas} vigas de techo fuera del living`); corta('u-153x085', 'Canal U de 153 × 0,85 mm', 'Cierra las puntas de las vigas de techo'); corta('c-150x100', 'Perfil C de 150 × 1 mm', 'Dinteles de puertas, ventanas y pasos');
+    r('osb-11', 'Placa OSB de 11,1 mm', `Atornillada a los muros, ${Math.round(m2 - placa.at(-1).m2)} m², y sobre las vigas de techo, ${Math.round(placa.at(-1).m2)} m². Evita que la casa se ladee`, m2, 12, PLANO);
+    r('tornillo-lenteja', 'Tornillos cabeza de lenteja', 'Unen los perfiles entre sí', suma('tornillo-lenteja'), 10, EST); r('tornillo-osb', 'Tornillos para la placa', 'Uno cada 15 cm en los bordes, y cada 10 en el muro del pasillo', suma('tornillo-osb'), 10, CALC);
+    r('ancla-muro', 'Anclaje de punta de muro', 'Dos por cada pedazo lleno de muro que resiste el sismo', suma('ancla-muro'), 0, PLANO); r('pino-solera', 'Pino impregnado de 2 × 4"', 'Borde de ventanas y puertas, donde se fijan el rodón y los marcos', k.bordeVanos, 8, CALC);
+    mo('mo-metalcon', 'Armar los muros de Metalcon', 'Los de adentro, con su lana y su yeso-cartón', k.muros + k.cargan, PLANO); mo('mo-osb', 'Poner la placa', 'Muros y techo', m2, PLANO); mo('mo-ancla', 'Poner los anclajes', 'Con su perno al cimiento', suma('ancla-muro'), PLANO); mo('montaje-vigas', 'Montar las vigas de techo', 'Las de Metalcon', 1, EST, { fijo: 'vigas' });
+  }
+  const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2, paneles = k.muros + (E ? 0 : k.techo);
+  if (!Q) {
   abre('sip', 'casa', 'Paneles SIP', { pie: 'Comprar con plan de corte: sin él se bota cerca de 40 % en vez de 15 %. Pedir el certificado de resistencia al fuego.' });
   r('sip-114', 'Panel SIP de 114 mm', 'Muros exteriores', k.muros, 15, PLANO);
-  const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2, paneles = k.muros + (E ? 0 : k.techo);
   if (!E) r('sip-162-alt', 'Panel SIP de 160 mm', 'Techo de la casa, con madera protegida contra la humedad', k.techo, 8, PLANO);
   r('espuma-pu', 'Espuma de poliuretano', 'Sello de las uniones, un tarro cada 10 m²', paneles / 10, 0, EST);
   if (!E) r('tornillo-sip', 'Tornillos largos para panel', 'Techo a las vigas, 3,5 por m²', k.techo * 3.5, 5, EST);
   else r('pino-solera', 'Pino impregnado de 2 × 4"', 'Soleras, bordes de vanos y postes en la unión de los paneles', cimiento * 2 + k.bordeVanos + uniones, 8, CALC);
   mo('mo-sip', 'Montar los paneles', E ? 'Muros' : 'Muros y techo', paneles, PLANO);
+  }
 
   if (E) {
     const id = { '200x100x4': 'tubo-200x100x4', '150x50x3': 'tubo-150x50x3', '100x100x4': 'tubo-100x100x4', '75x75x4': 'poste-viga', '150x100x5': 'tubo-150x100x5', '100x50x3': 'tubo-100x50x3', 'IPE 240': 'ipe-240' };
-    const que = { '200x100x4': ['Marcos de 200 × 100 × 4 mm', 'Van sobre los muros, del cerro al frente, y sostienen las vigas de techo'], '150x50x3': ['Vigas de techo de 150 × 50 × 3 mm', `${m.estructura.costaneras.y.length} a lo largo de la casa`], '100x100x4': ['Pilares de 100 × 100 × 4 mm', 'En los muros de afuera'], '75x75x4': ['Pilares de 75 × 75 × 4 mm', 'En los tabiques, que miden 12 cm'], '150x100x5': ['Pilares de 150 × 100 × 5 mm', 'En el frente'], '100x50x3': ['Amarres de 100 × 50 × 3 mm', 'Unen los pilares a los lados del pasillo'], 'IPE 240': ['Viga principal y viga maestra, IPE 240', 'La principal cruza el living comedor del cerro al frente, en dos tramos; la maestra la recibe a la entrada de la cocina'] };
-    abre('acero', 'casa', 'Estructura de acero', { incluye: `${Math.round(E.kg / 10) * 10} kilos: ${m.estructura.pilares.length} pilares y todas las vigas, escondidos en los muros y sobre los cielos. Falta la mano de obra de fabricar y montar.`, pie: 'Las medidas son las que propuso quien construye, llevadas a esta planta. Los pilares van en el plano del panel, con lana por fuera, para no engrosar los muros. Las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' });
+    const que = { '200x100x4': ['Marcos de 200 × 100 × 4 mm', 'Van sobre los muros, del cerro al frente, y sostienen las vigas de techo'], '150x50x3': ['Vigas de techo de 150 × 50 × 3 mm', Q ? 'Sobre el living comedor y la cocina' : `${m.estructura.costaneras.y.length} a lo largo de la casa`], '100x100x4': ['Pilares de 100 × 100 × 4 mm', 'En los muros de afuera'], '75x75x4': ['Pilares de 75 × 75 × 4 mm', 'En los tabiques, que miden 12 cm'], '150x100x5': ['Pilares de 150 × 100 × 5 mm', 'En el frente'], '100x50x3': ['Amarres de 100 × 50 × 3 mm', 'Unen los pilares a los lados del pasillo'], 'IPE 240': ['Viga principal y viga maestra, IPE 240', 'La principal cruza el living comedor del cerro al frente, en dos tramos; la maestra la recibe a la entrada de la cocina'] };
+    abre('acero', 'casa', Q ? 'Vigas y pilares de fierro' : 'Estructura de acero', { incluye: `${Math.round(E.kg / 10) * 10} kilos: ${m.estructura.pilares.length} pilares y ${Q ? 'las vigas del living comedor y la cocina' : 'todas las vigas'}, escondidos en los muros y sobre los cielos. Falta la mano de obra de fabricar y montar.`, pie: Q ? 'Solo en el living comedor y la cocina. Las medidas parten de lo que propuso quien construye y de una revisión propia: las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' : 'Las medidas son las que propuso quien construye, llevadas a esta planta. Los pilares van en el plano del panel, con lana por fuera, para no engrosar los muros. Las confirma el calculista, con las uniones y el sismo. Los pilares de los tabiques piden yeso cartón resistente al fuego.' });
     for (const [k, l] of Object.entries(E.metros).sort((a, b) => b[1] - a[1])) r(id[k], ...que[k], l, 0, PLANO, { piezas: piezasCasa(m)[k] });
-    for (const [d, l] of Object.entries(E.cruces)) { const n = (techo) => tirantes(m).filter((q) => `${q.d}` === d && q.techo === techo).length, [w, t] = [n(false), n(true)]; r(`cruz-${d}`, `Cruces de fierro de ${d} mm`, `${w} paños de muro sin ventanas${t ? ` y ${t} sobre el cielo` : ''}, contra el sismo`, l, 8, CALC); }
+    for (const [d, l] of Object.entries(E.cruces)) { const n = (techo) => tirantes(m).filter((q) => `${q.d}` === d && q.techo === techo).length, [w, t] = [n(false), n(true)]; r(`cruz-${d}`, `Cruces de fierro de ${d} mm`, `${w === 1 ? 'Un paño' : `${w} paños`} de muro sin ventanas${t ? ` y ${t} sobre el cielo` : ''}, contra el sismo`, l, 8, CALC); }
     r('placas-acero', 'Placas y uniones', 'Bases de los pilares y uniones entre vigas', E.placas, 0, EST);
     r('anticorrosivo-acero', 'Anticorrosivo', 'Galones, dos manos', Math.ceil((E.pintar * 2) / 30), 0, CALC);
     mo('mo-acero', 'Fabricar y montar el esqueleto', 'Cortar, soldar, apernar y pintar', E.kg, CALC);
@@ -155,12 +174,13 @@ export function lista(m) {
   }
 
   const tabla = m.revestimiento === 'pizarra', enZinc = tabla ? k.techo : k.muros + k.techo; // V53: siding de fibrocemento en los muros; el techo sigue en zinc
-  abre('piel', 'casa', tabla ? 'Siding pizarra y techo de zinc negro' : 'Revestimiento de zinc negro', { pie: `La lana va solo en el cerro y los dos costados, por fuego y ruido. Pedir acero prepintado negro: aguanta más el fuego que el zinc puro.${tabla ? ' Cada corte del siding se pinta: falta sumar un tarro chico de retoque.' : ''}` });
+  abre('piel', 'casa', tabla ? 'Siding pizarra y techo de zinc negro' : 'Revestimiento de zinc negro', { pie: `${Q ? 'La lana por fuera va en los cuatro lados: corta el frío que pasa por el acero de los muros.' : 'La lana va solo en el cerro y los dos costados, por fuego y ruido.'} Pedir acero prepintado negro: aguanta más el fuego que el zinc puro.${tabla ? ' Cada corte del siding se pinta: falta sumar un tarro chico de retoque.' : ''}` });
   r('membrana', 'Membrana que respira', 'Muros y techo', k.muros + k.techo, 12, PLANO);
-  r('lana-rigida-50', 'Lana mineral rígida, 5 cm', 'Por fuera del panel, en el cerro y los costados', k.murosLana, 5, PLANO);
+  r('lana-rigida-50', 'Lana mineral rígida, 5 cm', Q ? 'Por fuera de la placa, en todos los muros' : 'Por fuera del panel, en el cerro y los costados', Q ? k.muros : k.murosLana, 5, PLANO);
+  if (Q) r('lana-100', 'Lana de vidrio de 10 cm', 'Dentro de los muros de afuera, entre los pies', k.muros, 8, PLANO);
   r('pino-2x2', 'Listón de 2 × 2"', E ? 'Cámara de aire detrás del siding, cada 40 cm' : tabla ? 'Cámara de aire: cada 60 cm bajo el zinc y cada 40 detrás del siding' : 'Cámara de aire detrás del zinc, cada 60 cm', E ? k.muros * 2.75 : tabla ? k.techo * 1.9 + k.muros * 2.75 : (k.muros + k.techo) * 1.9, 8, CALC);
   if (E) {
-    r('zinc-techo', 'Plancha PV-4 negra de 0,5 mm', 'Techo, atornillada a las vigas de acero. Mide 9,3 m y la plancha 6: pedirla al largo bota menos', enZinc, 40, PLANO);
+    r('zinc-techo', 'Plancha PV-4 negra de 0,5 mm', Q ? 'Techo. Mide 9,3 m y la plancha 6: pedirla al largo bota menos' : 'Techo, atornillada a las vigas de acero. Mide 9,3 m y la plancha 6: pedirla al largo bota menos', enZinc, 40, PLANO);
     r('lana-120', 'Lana de vidrio de 12 cm', 'Techo. Corrida por debajo de las vigas, para que el acero no la corte', k.techo, 8, PLANO);
     r('polietileno', 'Polietileno 0,2 mm', 'Barrera de vapor bajo la lana del techo, para que no gotee', k.techo, 15, PLANO);
     mo('mo-lana-techo', 'Poner la lana y la barrera de vapor', 'Techo', k.techo, PLANO);
@@ -206,7 +226,7 @@ export function lista(m) {
       r('rodon-ventana', 'Rodón de madera de 20 mm', 'Por dentro y por fuera de cada paño fijo', 2 * g.contorno, 12, CALC);
       r('sello-ventana', 'Silicona neutra y calzos', 'Por las dos caras del vidrio fijo', 2 * g.contorno, 10, CALC);
       if (m.botaguas) { // Andrés, 27-dic
-        r('cinta-vanos', 'Cinta de butilo para los vanos', 'Alrededor de ventanas y puertas de afuera, antes de ponerlas: primero abajo, después los lados y al final arriba. Protege el borde de los paneles', k.bordeVanos, 15, CALC);
+        r('cinta-vanos', 'Cinta de butilo para los vanos', 'Alrededor de ventanas y puertas de afuera, antes de ponerlas: primero abajo, después los lados y al final arriba. Protege el borde del muro', k.bordeVanos, 15, CALC);
         r('botaguas', 'Botaguas y cortagoteras negros', `Lata doblada. Abajo, inclinada hacia afuera, sale ${Math.round(m.botaguas.sale * 100)} cm del muro y termina en un doblez; arriba, metida detrás de la membrana`, 2 * anchoVentanas, 10, PLANO);
         r('espuma-ventana', 'Espuma de baja expansión', 'Entre la ventana y el muro, un tarro cada 15 m. La común se infla y dobla el marco', k.bordeVanos / 15, 0, EST);
       }
@@ -257,14 +277,15 @@ export function lista(m) {
 
   const rh = (2.26 + 3 + 3 + 2.1 + 3 + (k.rec['wc-visitas'] ? 6.1 : visitas ? 4.7 : 0)) * m.alturas.cielo;
   abre('tabiques', 'casa', 'Tabiques, cielos y yeso-cartón', { pie: 'Yeso-cartón contra fuego (RF) en muros exteriores y cielos: sobre 140 m² la estructura debe resistir 30 minutos.' });
-  r('pino-2x3', 'Pino seco de 2 × 3"', 'Tabiques, un pie cada 40 cm', k.tabiques * 3.5, 8, CALC);
+  r('pino-2x3', 'Pino seco de 2 × 3"', Q ? 'Tabiques que no cargan, un pie cada 40 cm' : 'Tabiques, un pie cada 40 cm', (k.tabiques - k.cargan) * 3.5, 8, CALC);
   r('lana-50', 'Lana de vidrio o mineral, 5 cm', 'Dentro de los tabiques, por el ruido', k.tabiques, 5, PLANO);
-  r('yeso-st10', 'Yeso-cartón corriente', 'Las dos caras de los tabiques', k.tabiques * 2 - rh, SOBRA.plancha, PLANO);
+  const rf = Math.max(0, 2 * k.cargan - rh); // los muros de adentro que cargan van con yeso contra fuego, menos sus caras hacia los baños
+  r('yeso-st10', 'Yeso-cartón corriente', Q ? 'Las dos caras de los tabiques que no cargan' : 'Las dos caras de los tabiques', k.tabiques * 2 - rh - rf, SOBRA.plancha, PLANO);
   r('yeso-rh', 'Yeso-cartón para humedad', 'Caras hacia los baños', rh, SOBRA.plancha, CALC);
-  r('yeso-rf15', 'Yeso-cartón contra fuego, 15 mm', 'Muros exteriores por dentro y todos los cielos', k.muros + k.inclinado + k.plano, SOBRA.plancha, PLANO);
+  r('yeso-rf15', 'Yeso-cartón contra fuego, 15 mm', `Muros exteriores por dentro${Q ? ', muros de adentro que cargan' : ''} y todos los cielos`, k.muros + rf + k.inclinado + k.plano, SOBRA.plancha, PLANO);
   r('metalcon-cielo', 'Perfil para cielo', 'Cada 40 cm', (k.inclinado + k.plano) * 2.8, 8, CALC);
   r('cinta-pasta', 'Cinta y masilla', 'Todas las junturas', k.tabiques * 2 + k.muros + k.inclinado + k.plano, 0, PLANO);
-  mo('mo-tabique', 'Armar los tabiques', 'Con lana y yeso-cartón por las dos caras', k.tabiques, PLANO);
+  mo('mo-tabique', 'Armar los tabiques', 'Con lana y yeso-cartón por las dos caras', k.tabiques - k.cargan, PLANO);
   mo('mo-yeso-muro', 'Forrar muros y cielos', 'Muros exteriores por dentro y cielos', k.muros + k.inclinado + k.plano, PLANO);
 
   const ducha = k.mueble('ducha')[0].rect, tina = k.mueble('tina')[0].rect, meson = k.mueble('meson').slice(1).reduce((s, q) => s + k.frente(q), 0), dDucha = ducha[2] - ducha[0] + 2 * (ducha[3] - ducha[1]), dTina = tina[2] - tina[0] + 2 * (tina[3] - tina[1]), paredes = m.interior?.lisos ? tablas(m) : null, entero = m.interior?.banos === 'ceramica', ceramica = (entero ? paredes.liso : (dDucha + dTina) * 2.1) + meson * (m.interior?.salpicadero ?? 0.6) + 1.3, pisos = seco + humedo;
@@ -418,7 +439,7 @@ export function lista(m) {
     if (k.mueble('estufa')[0].ducto.muro) {
       r('kit-muro-pellet', 'Kit para salir por el muro', 'Ducto de 80 mm con registro, codo y gorro: sube por dentro', estufa, 0, PLANO);
       r('canon-pellet', 'Cañón extra de 1 m', 'Para que los gases salgan sobre las cabezas', estufa, 0, PLANO);
-      r('paso-muro', 'Paso aislado por el muro', 'Donde el ducto cruza el panel', estufa, 0, EST);
+      r('paso-muro', 'Paso aislado por el muro', 'Donde el ducto cruza el muro', estufa, 0, EST);
       r('toma-aire', 'Toma de aire con rejilla', 'La pide el manual: 80 cm² libres', estufa, 0, PLANO);
     } else {
       r('ducto-pellet', 'Ducto de 80 mm', 'Sube derecho por dentro y sale por el techo', estufa, 0, PLANO);

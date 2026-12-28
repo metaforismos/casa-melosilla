@@ -1,11 +1,12 @@
-// V54 (Andrés, 27-dic): el baño de visitas se entra por el pasillo y el WC queda detrás de una segunda puerta; su lugar pasa a la logia. La comparación con la V53 salió con ella (V58).
+// V54 (Andrés, 27-dic): el baño de visitas se entra por el pasillo y el WC queda detrás de una segunda puerta; su lugar pasa a la logia. La V54 salió en la V59: sus reglas se revisan en la última.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { area, tramo } from '../publico/geometria.js';
+import { ultima } from '../herramientas/ficha.mjs';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
-const m = leer('v54'), rec = (n, id) => n.recintos.find((r) => r.id === id).rects, muro = (n, id) => n.muros.find((w) => w.id === id), vano = (id, r) => muro(m, id).vanos.find((v) => v.recinto === r);
+const m = leer(ultima()), rec = (n, id) => n.recintos.find((r) => r.id === id).rects, muro = (n, id) => n.muros.find((w) => w.id === id), vano = (id, r) => muro(m, id).vanos.find((v) => v.recinto === r);
 const [L, W] = [rec(m, 'visitas')[0], rec(m, 'wc-visitas')[0]], dentro = ([a, b, c, d], tipo) => m.muebles.filter((q) => q.tipo === tipo && q.rect[0] >= a && q.rect[1] >= b && q.rect[2] <= c && q.rect[3] <= d).map((q) => q.rect);
 const lejos = ([a, b, c, d], [x, y]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)), topan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
 const calle = vano('pasillo-cerro', 'Baño de visitas'), wc = vano('t-wc-visitas', 'WC de visitas'), ventana = vano('norte', 'WC de visitas');

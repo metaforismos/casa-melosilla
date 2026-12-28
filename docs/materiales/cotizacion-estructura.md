@@ -1,5 +1,7 @@
 # Cotización de la estructura
 
+**La estructura cambió ese mismo día (V59: fierro en el living y techo de los autos, Metalcon en el resto).** La lista de corte de abajo ya es la de la V59: la casa pide la mitad del fierro (2.400 kg contra 4.770) y el techo de los autos, lo mismo. Los proveedores siguen sirviendo; los montos de «Resultado» y «A quién comprarle» son de la V58, y ya no se necesitan paneles SIP. Falta sumar a quien monte Metalcon (en la lista, $24.000 el m² estimado) y las cruces son de 16, 22 y 25 mm.
+
 Búsqueda del 28-dic-2026 (pedido de Andrés: «varios proveedores y precios mas convenientes»), para la V58. La hicieron tres agentes investigadores y se comprobó cada precio en la tienda. Todo con IVA. **No se compra nada sin los planos firmados por el calculista.**
 
 ## Resultado
@@ -29,14 +31,14 @@ Es lo que pide un proveedor para cotizar. Se vuelve a sacar con `node docs/mater
 
 | Perfil | Piezas (metros) | Barras de 6 m |
 |---|---|---|
-| 150 × 50 × 3 | 9 de 18,20 (soldadas) · 9 de 6,04 · 2 de 4,73 · 1 de 2,98 | 40 |
-| 200 × 100 × 4 | 2 de 9,00 (soldadas) · 2 de 6,04 · 3 de 4,52 · 5 de 3,16 · 1 de 1,80 | 13 |
-| 100 × 100 × 4 | 1 de 3,37 · 1 de 3,20 · 2 de 3,04 · 1 de 2,91 · 1 de 2,86 · 8 de 2,66 | 8 |
-| 75 × 75 × 4 | 2 de 3,40 · 3 de 3,20 · 6 de 3,04 | 11 |
-| 150 × 100 × 5 | 6 de 3,74 | 6 |
+| 150 × 50 × 3 | 6 de 7,30 (soldadas) · 3 de 5,40 · 9 de 6,04 · 2 de 4,73 · 1 de 2,98 | 23 |
+| 200 × 100 × 4 | 1 de 9,00 (soldada) · 2 de 6,04 · 1 de 4,52 · 1 de 3,16 · 1 de 1,80 | 6 |
+| 100 × 100 × 4 | 1 de 3,37 · 1 de 3,26 · 1 de 3,04 · 1 de 2,91 · 1 de 2,86 · 3 de 2,66 | 5 |
+| 75 × 75 × 4 | 1 de 3,20 · 2 de 3,04 | 3 |
+| 150 × 100 × 5 | 3 de 3,74 | 3 |
 | 150 × 150 × 4 | 2 de 3,71 · 2 de 3,01 | 4 |
 | 40 × 40 × 2 | 5 de 7,06 (soldadas) · 8 de 4,80 · 1 de 0,95 · 1 de 0,87 | 13 |
-| 100 × 50 × 3 | 2 de 1,32 | 1 |
+| 100 × 50 × 3 | 1 de 1,32 | 1 |
 | IPE 240 | 1 de 9,00 (soldada) · 1 de 5,30 | 3 |
 | IPE 200 | 2 de 11,86 | 2 de 12 m |
 | Barra lisa | cruces de 16, 19 y 25 mm | 24, 5 y 5 |

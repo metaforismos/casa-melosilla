@@ -17,9 +17,9 @@ export const GRUPOS_MADERA = [
   { id: 'afuera', color: '#6a4a7c', nombre: 'Techo de la terraza y los autos', dice: 'Igual que con acero: cubre 7 m sin apoyos y ahí la madera no conviene.' },
 ];
 
-/** Los muros que cargan: los de afuera y los de adentro que nombra el modelo. `d` es el ancho del pie derecho y `ini` y `fin` van de cara a cara, sin encimarse en las esquinas. */
-export function murosMadera(m) {
-  const q = m.estructuraMadera, dF = q.pies.afuera / 2, dA = q.pies.adentro / 2, cargan = m.muros.filter((w) => w.ext || q.muros[w.id]), fuera = { x: [0, m.cuerpos[0].rect[2]], y: [0, m.cuerpos[0].rect[3]] };
+/** Los muros que cargan, de madera o de Metalcon (V59): los de afuera y los de adentro que nombra el modelo. `d` es el ancho del pie derecho y `ini` y `fin` van de cara a cara, sin encimarse en las esquinas. */
+export function murosMadera(m, q = m.estructuraMadera) {
+  const dF = q.pies.afuera / 2, dA = q.pies.adentro / 2, cargan = m.muros.filter((w) => w.ext || q.muros[w.id]), fuera = { x: [0, m.cuerpos[0].rect[2]], y: [0, m.cuerpos[0].rect[3]] };
   return cargan.map((w) => {
     const t = tramo(w), [p, r] = t.h ? [w.de[0], w.a[0]] : [w.de[1], w.a[1]], eje = t.h ? 'x' : 'y', borde = (u, s) => {
       if (w.ext) return t.h ? u + s * dF : u - s * dF; // los del cerro y el frente pasan de largo; los costados van entre ellos
@@ -27,7 +27,7 @@ export function murosMadera(m) {
       const topa = cargan.find((o) => !o.ext && tramo(o).h !== t.h && Math.abs(tramo(o).fijo - u) < 1e-6 && [o.de, o.a].some((k) => k[t.h ? 1 : 0] === t.fijo)), sigue = cargan.some((o) => o !== w && !o.ext && tramo(o).h === t.h && tramo(o).fijo === t.fijo && [o.de, o.a].some((k) => k[t.h ? 0 : 1] === u));
       return t.h ? (topa && !sigue ? u + s * dA : u) : cargan.some((o) => !o.ext && tramo(o).h && Math.abs(tramo(o).fijo - u) < 1e-6 && Math.min(o.de[0], o.a[0]) <= t.fijo && Math.max(o.de[0], o.a[0]) >= t.fijo) ? u - s * dA : u;
     };
-    return { w, id: w.id, nombre: w.ext ? { N: 'Muro del cerro', S: 'Muro del frente', O: 'Muro del costado de la suite', E: 'Muro del costado de la terraza' }[w.ext] : q.muros[w.id], h: t.h, fijo: t.fijo, ini: borde(Math.min(p, r), -1), fin: borde(Math.max(p, r), 1), d: w.ext ? 2 * dF : 2 * dA, ext: !!w.ext, lado: { N: -1, O: -1 }[w.ext] ?? 1, caras: q.sinPlaca.includes(w.id) ? 0 : q.dobles.includes(w.id) ? 2 : 1 };
+    return { w, id: w.id, nombre: w.ext ? { N: 'Muro del cerro', S: 'Muro del frente', O: 'Muro del costado de la suite', E: 'Muro del costado de la terraza' }[w.ext] : q.muros[w.id], h: t.h, fijo: t.fijo, ini: borde(Math.min(p, r), -1), fin: borde(Math.max(p, r), 1), d: w.ext ? 2 * dF : 2 * dA, ext: !!w.ext, lado: { N: -1, O: -1 }[w.ext] ?? 1, caras: q.sinPlaca.includes(w.id) ? 0 : q.dobles?.includes(w.id) ? 2 : 1 };
   });
 }
 /** Los pedazos de un muro entre puertas y ventanas: `[desde, hasta]`. */
@@ -64,16 +64,22 @@ function entramado(m, q, postes) {
   return { cajas, vigas, palos };
 }
 
+/** La faja de hormigón bajo cada muro que carga, de orilla o de adentro: `[nombre, medida, forma, lleva]`. La usan la madera y el Metalcon. */
+export function cimientoCorrido(m, c) {
+  const cm = (v) => Math.round(v * 100);
+  return c.tramos.map(([a, b, x, y]) => {
+    const largo = Math.hypot(x - a, y - b), orilla = [0, m.cuerpos[0].rect[2]].includes(a) && a === x || [0, m.cuerpos[0].rect[3]].includes(b) && b === y, faja = (e) => (b === y ? [a - (orilla ? e / 2 : 0), b - e / 2, x + (orilla ? e / 2 : 0), y + e / 2] : [a - e / 2, b, a + e / 2, y]), [e, h] = c.sobre, z = -RADIER - h;
+    if (orilla) return ['Cimiento de orilla', `${cm(c.ancho)} × ${cm(c.alto)} cm, con un muro de ${cm(e)} × ${cm(h)} cm encima. ${fmt(largo)} m de largo`, { cajas: [{ r: faja(c.ancho), z0: z - c.alto, z1: z }, { r: faja(e), z0: z, z1: -RADIER }] }, [['hormigon-g25', largo * (c.ancho * c.alto + e * h)], ['fierro-10', largo * 5], ['moldaje', (largo * h * 2) / 3], ['emplantillado', largo * c.ancho * 0.05], ['alambre', largo * 0.05]]];
+    return ['Cimiento de adentro', `${cm(c.adentro[0])} × ${cm(c.adentro[1])} cm y ${fmt(largo)} m de largo`, { cajas: [{ r: faja(c.adentro[0]), z0: -RADIER - c.adentro[1], z1: -RADIER }] }, [['hormigon-g25', largo * c.adentro[0] * c.adentro[1]], ['fierro-10', largo * 3.5], ['emplantillado', largo * c.adentro[0] * 0.05], ['alambre', largo * 0.035]]];
+  });
+}
+
 /** Las piezas de madera, con la misma forma que `piezasEstructura(m)`, más `placas`: tableros `{ t, pts, huecos, a0, a1 }`, con los puntos en [largo, alto]. */
 export function piezasMadera(m) {
   const q = m.estructuraMadera; if (!q) return [];
   const l = [], cm = (v) => Math.round(v * 100), c = q.cimiento, muros = murosMadera(m), postes = postesMadera(m), baja = m.alturas.espesorTecho, P = m.estructura.perfiles;
   const pon = (grupo, nombre, medida, forma, lleva, mas = {}) => l.push({ grupo, nombre, medida, ...forma, ...mas, lleva: Object.entries(lleva.reduce((s, [k, n]) => ({ ...s, [k]: (s[k] ?? 0) + n }), {})) });
-  for (const [a, b, x, y] of c.tramos) {
-    const largo = Math.hypot(x - a, y - b), orilla = [0, m.cuerpos[0].rect[2]].includes(a) && a === x || [0, m.cuerpos[0].rect[3]].includes(b) && b === y, faja = (e) => (b === y ? [a - (orilla ? e / 2 : 0), b - e / 2, x + (orilla ? e / 2 : 0), y + e / 2] : [a - e / 2, b, a + e / 2, y]), [e, h] = c.sobre, z = -RADIER - h;
-    if (orilla) pon('cimiento', 'Cimiento de orilla', `${cm(c.ancho)} × ${cm(c.alto)} cm, con un muro de ${cm(e)} × ${cm(h)} cm encima. ${fmt(largo)} m de largo`, { cajas: [{ r: faja(c.ancho), z0: z - c.alto, z1: z }, { r: faja(e), z0: z, z1: -RADIER }] }, [['hormigon-g25', largo * (c.ancho * c.alto + e * h)], ['fierro-10', largo * 5], ['moldaje', (largo * h * 2) / 3], ['emplantillado', largo * c.ancho * 0.05], ['alambre', largo * 0.05]]);
-    else pon('cimiento', 'Cimiento de adentro', `${cm(c.adentro[0])} × ${cm(c.adentro[1])} cm y ${fmt(largo)} m de largo`, { cajas: [{ r: faja(c.adentro[0]), z0: -RADIER - c.adentro[1], z1: -RADIER }] }, [['hormigon-g25', largo * c.adentro[0] * c.adentro[1]], ['fierro-10', largo * 3.5], ['emplantillado', largo * c.adentro[0] * 0.05], ['alambre', largo * 0.035]]);
-  }
+  for (const [nombre, medida, forma, lleva] of cimientoCorrido(m, c)) pon('cimiento', nombre, medida, forma, lleva);
   const [bl, bh] = c.poste; for (const [x, y] of postes) pon('cimiento', 'Base de un poste', `${cm(bl)} × ${cm(bl)} cm y ${fmt(bh)} m de alto`, { cajas: [{ r: [x - bl / 2, y - bl / 2, x + bl / 2, y + bl / 2], z0: -RADIER - bh, z1: -RADIER }] }, [['hormigon-g25', bl * bl * bh], ['fierro-10', bl * bl * bh * 60]]);
   const deAcero = piezasEstructura(m); l.push(...deAcero.filter((p) => p.grupo === 'radier'));
 

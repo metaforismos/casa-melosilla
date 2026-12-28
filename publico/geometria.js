@@ -257,7 +257,7 @@ export function acero(m) {
   const e = m.estructura; if (!e) return [];
   const P = e.perfiles, sobre = P[e.costaneras.perfil].alto + e.plancha, orilla = m.muros.find((w) => w.ext).esp / 2;
   const pieza = (id, perfil, [a, b], [c, d], baja) => { const k = P[perfil].ancho / 2, x = Math.abs(d - b) < 1e-9; return { id, perfil, eje: x ? 'x' : 'y', rect: x ? [a, b - k, c, b + k] : [a - k, b, a + k, d], alto: P[perfil].alto, ancho: 2 * k, largo: Math.hypot(c - a, d - b), baja }; };
-  return [...e.vigas.map((v) => pieza(v.id, v.perfil, v.de, v.a, sobre + (v.id === 'dintel' ? P['IPE 240'].alto : 0))), ...e.costaneras.y.map((y) => pieza('techo', e.costaneras.perfil, [-orilla, y], [largoCasa(m) + orilla, y], e.plancha))];
+  return [...e.vigas.map((v) => pieza(v.id, v.perfil, v.de, v.a, sobre + (v.id === 'dintel' ? P['IPE 240'].alto : 0))), ...e.costaneras.y.map((y, i) => pieza('techo', e.costaneras.perfil, [e.costaneras.desde?.[i] ?? -orilla, y], [largoCasa(m) + orilla, y], e.plancha))]; // `desde` (V59): solo sobre el living
 }
 /** Las vigas de cualquier versión, de madera (hasta la V56) o de acero, con la misma forma. */
 export const vigasDe = (m) => (m.vigas ? m.vigas.tramos.map(([x, y0, y1]) => ({ id: 'madera', eje: 'y', rect: [x - m.vigas.ancho / 2, y0, x + m.vigas.ancho / 2, y1], alto: m.vigas.alto, ancho: m.vigas.ancho, largo: y1 - y0, baja: m.alturas.espesorTecho })) : acero(m));
@@ -277,12 +277,12 @@ export function aceroOculto(m, v) {
 /** Hasta dónde sube un pilar `[x, y, perfil, 'techo'?]`: al marco o, con `'techo'` (V58), a la viga de techo misma. */
 export const altoPilar = (m, [, y, , hasta]) => { const { perfiles: P, costaneras: k, plancha } = m.estructura; return altoTecho(m, y) - (P[k.perfil].alto + plancha + (hasta ? 0 : P['200x100x4'].alto)); };
 /** Kilos por metro de la barra lisa de las cruces. La de 25 es la de una pulgada. */
-export const BARRA = { 16: 1.58, 19: 2.23, 25: 3.98 };
-/** Las cruces de fierro: de cada una su diámetro `d`, si va en el `techo` (V58) y sus dos barras de punta a punta. En `cruces`, el tercer dato es el diámetro: sin él, 16 mm. */
+export const BARRA = { 16: 1.58, 19: 2.23, 22: 2.98, 25: 3.98 };
+/** Las cruces de fierro: de cada una su diámetro `d`, si va en el `techo` (V58) y sus dos barras de punta a punta. El último dato de cada una es el diámetro: sin él, 16 mm. */
 export function tirantes(m) {
   const e = m.estructura, z = (y) => altoPilar(m, [0, y]), bajoCubierta = (y) => altoPilar(m, [0, y, '', 'techo']) - 0.01;
   return [...e.cruces.map(([[a, b], [c, d], mm = 16]) => ({ d: mm, techo: false, largo: Math.hypot(c - a, d - b, z((b + d) / 2)), barras: [[[a, b, 0], [c, d, z(d)]], [[a, b, z(b)], [c, d, 0]]] })),
-    ...(e.crucesTecho ?? []).map(([a, b, c, d]) => ({ d: 16, techo: true, largo: Math.hypot(c - a, d - b, bajoCubierta(d) - bajoCubierta(b)), barras: [[[a, b, bajoCubierta(b)], [c, d, bajoCubierta(d)]], [[a, d, bajoCubierta(d)], [c, b, bajoCubierta(b)]]] }))];
+    ...(e.crucesTecho ?? []).map(([a, b, c, d, mm = 16]) => ({ d: mm, techo: true, largo: Math.hypot(c - a, d - b, bajoCubierta(d) - bajoCubierta(b)), barras: [[[a, b, bajoCubierta(b)], [c, d, bajoCubierta(d)]], [[a, d, bajoCubierta(d)], [c, b, bajoCubierta(b)]]] }))];
 }
 /** Los rectángulos que forman una viga: uno si es tubo; si es doble T, sus dos alas y el alma. */
 export function cuerpoViga({ rect: r, eje, perfil, baja, alto }) {

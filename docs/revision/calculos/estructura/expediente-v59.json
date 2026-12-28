@@ -1,0 +1,498 @@
+{
+ "que": "Casa de un piso, 18 × 9 m entre ejes, V59. HIPÓTESIS: perfiles y zapatas propuestos por quien construye y llevados a esta planta. Las cruces nuevas y el techo de los autos son de una revisión propia, sin firma.",
+ "unidades": "m, kN, kN/m², MPa",
+ "ejes": "x a lo largo (0 = suite, 18 = terraza); y del cerro (0) al frente (9); z desde el piso terminado",
+ "geometria": {
+  "largo": 18,
+  "fondo": 9,
+  "alturaTecho": { "cerro": 2.95, "frente": 4.03
+  },
+  "pendienteTecho": 0.12,
+  "planta": 162,
+  "pisoSobreElSuelo": 0.4
+ },
+ "materiales": {
+  "acero": { "E": 200000, "G": 77000, "rho": 78.5, "Fy": null, "nota": "Calidad no declarada en ninguna lámina"
+  },
+  "hormigon": "G25 (f’c 25 MPa cúbico; 20 cilíndrico)",
+  "fierro": "estriado A630-420H, fy 420",
+  "malla": "C-188 en el radier"
+ },
+ "secciones": {
+  "100x100x4": { "tipo": "tubo", "A": 0.0015360000000000026, "Iy": 0.0000023633920000000033, "Iz": 0.0000023633920000000033, "J": 0.0000035389440000000005, "Wy": 0.000047267840000000065, "Wz": 0.000047267840000000065, "Zy": 0.00005532800000000008, "Zz": 0.00005532800000000008, "h": 0.1, "b": 0.1, "t": 0.004, "kgm": 12.06
+  },
+  "75x75x4": { "tipo": "tubo", "A": 0.001135999999999999, "Iy": 9.574586666666655e-7, "Iz": 9.574586666666655e-7, "J": 0.0000014316439999999997, "Wy": 0.00002553223111111108, "Wz": 0.00002553223111111108, "Zy": 0.000030277999999999984, "Zz": 0.000030277999999999984, "h": 0.075, "b": 0.075, "t": 0.004, "kgm": 8.92
+  },
+  "150x100x5": { "tipo": "tubo", "A": 0.0023999999999999994, "Iy": 0.0000039950000000000016, "Iz": 0.000007545000000000001, "J": 0.000007906276041666666, "Wy": 0.00007990000000000003, "Wz": 0.0001006, "Zy": 0.00009150000000000006, "Zz": 0.00012149999999999997, "h": 0.1, "b": 0.15, "t": 0.005, "kgm": 18.84
+  },
+  "200x100x4": { "tipo": "tubo", "A": 0.0023360000000000047, "Iy": 0.000012402858666666686, "Iz": 0.000004207658666666673, "J": 0.000009699776876712327, "Wy": 0.00012402858666666686, "Wz": 0.00008415317333333345, "Zy": 0.00015212800000000018, "Zz": 0.00009372800000000017, "h": 0.2, "b": 0.1, "t": 0.004, "kgm": 18.34
+  },
+  "150x50x3": { "tipo": "tubo", "A": 0.0011639999999999992, "Iy": 0.000003113892, "Iz": 5.402920000000002e-7, "J": 0.0000014763179690721647, "Wy": 0.00004151856, "Wz": 0.000021611680000000007, "Zy": 0.00005315399999999997, "Zz": 0.00002405400000000001, "h": 0.15, "b": 0.05, "t": 0.003, "kgm": 9.14
+  },
+  "100x50x3": { "tipo": "tubo", "A": 0.0008640000000000002, "Iy": 0.0000011211920000000012, "Iz": 3.743920000000001e-7, "J": 8.660200416666668e-7, "Wy": 0.000022423840000000023, "Wz": 0.000014975680000000003, "Zy": 0.00002780400000000002, "Zz": 0.000017004000000000002, "h": 0.1, "b": 0.05, "t": 0.003, "kgm": 6.78
+  },
+  "IPE 240": { "tipo": "IPE", "A": 0.00391, "Iy": 0.00003892, "Iz": 0.00000284, "J": 1.29e-7, "Wy": 0.000324, "Wz": 0.0000473, "Zy": 0.000367, "Zz": 0.0000739, "h": 0.24, "b": 0.12, "tw": 0.0062, "tf": 0.0098, "Iw": 3.74e-8, "kgm": 30.7
+  },
+  "IPE 200": { "tipo": "IPE", "A": 0.00285, "Iy": 0.00001943, "Iz": 0.00000142, "J": 6.98e-8, "Wy": 0.000194, "Wz": 0.0000285, "Zy": 0.000221, "Zz": 0.0000446, "h": 0.2, "b": 0.1, "tw": 0.0056, "tf": 0.0085, "Iw": 1.3e-8, "kgm": 22.4
+  },
+  "150x150x4": { "tipo": "tubo", "A": 0.0023360000000000013, "Iy": 0.000008305258666666663, "Iz": 0.000008305258666666663, "J": 0.000012448543999999998, "Wy": 0.00011073678222222218, "Wz": 0.00011073678222222218, "Zy": 0.00012792800000000013, "Zz": 0.00012792800000000013, "h": 0.15, "b": 0.15, "t": 0.004, "kgm": 18.34
+  },
+  "40x40x2": { "tipo": "tubo", "A": 0.0003039999999999998, "Iy": 7.33653333333333e-8, "Iz": 7.33653333333333e-8, "J": 1.09744e-7, "Wy": 0.000003668266666666665, "Wz": 0.000003668266666666665, "Zy": 0.000004335999999999999, "Zz": 0.000004335999999999999, "h": 0.04, "b": 0.04, "t": 0.002, "kgm": 2.39
+  },
+  "Ø16": { "tipo": "tensor", "A": 0.00020106192982974675, "kgm": 1.58, "soloTraccion": true
+  },
+  "Ø22": { "tipo": "tensor", "A": 0.00038013271108436493, "kgm": 2.984, "soloTraccion": true
+  },
+  "Ø25": { "tipo": "tensor", "A": 0.0004908738521234052, "kgm": 3.853, "soloTraccion": true
+  }
+ },
+ "nudos": {
+  "T_18_0": { "x": 18, "y": 0, "z": 2.66
+  },
+  "T_18_1.05": { "x": 18, "y": 1.05, "z": 2.786
+  },
+  "T_18_2.08": { "x": 18, "y": 2.08, "z": 2.91
+  },
+  "T_18_2.11": { "x": 18, "y": 2.11, "z": 2.913
+  },
+  "T_18_3.16": { "x": 18, "y": 3.16, "z": 3.039
+  },
+  "T_18_4.48": { "x": 18, "y": 4.48, "z": 3.198
+  },
+  "T_18_5": { "x": 18, "y": 5, "z": 3.26
+  },
+  "T_18_5.61": { "x": 18, "y": 5.61, "z": 3.333
+  },
+  "T_18_5.94": { "x": 18, "y": 5.94, "z": 3.373
+  },
+  "T_18_6.74": { "x": 18, "y": 6.74, "z": 3.469
+  },
+  "T_18_7.87": { "x": 18, "y": 7.87, "z": 3.604
+  },
+  "T_18_9": { "x": 18, "y": 9, "z": 3.74
+  },
+  "T_12.7_0": { "x": 12.7, "y": 0, "z": 2.66
+  },
+  "T_12.7_1.05": { "x": 12.7, "y": 1.05, "z": 2.786
+  },
+  "T_12.7_2.11": { "x": 12.7, "y": 2.11, "z": 2.913
+  },
+  "T_12.7_3.16": { "x": 12.7, "y": 3.16, "z": 3.039
+  },
+  "T_10.8_4.48": { "x": 10.8, "y": 4.48, "z": 3.198
+  },
+  "T_10.8_5.61": { "x": 10.8, "y": 5.61, "z": 3.333
+  },
+  "T_10.8_6.74": { "x": 10.8, "y": 6.74, "z": 3.469
+  },
+  "T_10.8_7.87": { "x": 10.8, "y": 7.87, "z": 3.604
+  },
+  "T_10.8_9": { "x": 10.8, "y": 9, "z": 3.74
+  },
+  "T_14.1_0": { "x": 14.1, "y": 0, "z": 2.66
+  },
+  "T_14.1_1.05": { "x": 14.1, "y": 1.05, "z": 2.786
+  },
+  "T_14.1_2.11": { "x": 14.1, "y": 2.11, "z": 2.913
+  },
+  "T_14.1_3.16": { "x": 14.1, "y": 3.16, "z": 3.039
+  },
+  "T_14.1_4.48": { "x": 14.1, "y": 4.48, "z": 3.198
+  },
+  "T_14.1_5.61": { "x": 14.1, "y": 5.61, "z": 3.333
+  },
+  "T_14.1_6.74": { "x": 14.1, "y": 6.74, "z": 3.469
+  },
+  "T_14.1_7.87": { "x": 14.1, "y": 7.87, "z": 3.604
+  },
+  "T_14.1_9": { "x": 14.1, "y": 9, "z": 3.74
+  },
+  "T_10.8_3.16": { "x": 10.8, "y": 3.16, "z": 3.039
+  },
+  "D_13.55_0": { "x": 13.55, "y": 0, "z": 2.42
+  },
+  "D_14.1_0": { "x": 14.1, "y": 0, "z": 2.42
+  },
+  "D_15.35_0": { "x": 15.35, "y": 0, "z": 2.42
+  },
+  "T_15.35_0": { "x": 15.35, "y": 0, "z": 2.66
+  },
+  "B_12.7_0": { "x": 12.7, "y": 0, "z": -0.1
+  },
+  "B_13.55_0": { "x": 13.55, "y": 0, "z": -0.1
+  },
+  "B_15.35_0": { "x": 15.35, "y": 0, "z": -0.1
+  },
+  "B_18_0": { "x": 18, "y": 0, "z": -0.1
+  },
+  "B_10.8_3.16": { "x": 10.8, "y": 3.16, "z": -0.1
+  },
+  "B_12.7_3.16": { "x": 12.7, "y": 3.16, "z": -0.1
+  },
+  "B_18_3.16": { "x": 18, "y": 3.16, "z": -0.1
+  },
+  "B_10.8_4.48": { "x": 10.8, "y": 4.48, "z": -0.1
+  },
+  "B_18_5": { "x": 18, "y": 5, "z": -0.1
+  },
+  "B_18_5.94": { "x": 18, "y": 5.94, "z": -0.1
+  },
+  "B_10.8_9": { "x": 10.8, "y": 9, "z": -0.1
+  },
+  "B_14.1_9": { "x": 14.1, "y": 9, "z": -0.1
+  },
+  "B_18_9": { "x": 18, "y": 9, "z": -0.1
+  },
+  "B_18_2.08": { "x": 18, "y": 2.08, "z": -0.1
+  }
+ },
+ "barras": [
+  { "id": "marco x18 y0-9/1", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_0", "j": "T_18_1.05"
+  },
+  { "id": "marco x18 y0-9/2", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_1.05", "j": "T_18_2.08"
+  },
+  { "id": "marco x18 y0-9/3", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_2.08", "j": "T_18_2.11"
+  },
+  { "id": "marco x18 y0-9/4", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_2.11", "j": "T_18_3.16"
+  },
+  { "id": "marco x18 y0-9/5", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_3.16", "j": "T_18_4.48"
+  },
+  { "id": "marco x18 y0-9/6", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_4.48", "j": "T_18_5"
+  },
+  { "id": "marco x18 y0-9/7", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_5", "j": "T_18_5.61"
+  },
+  { "id": "marco x18 y0-9/8", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_5.61", "j": "T_18_5.94"
+  },
+  { "id": "marco x18 y0-9/9", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_5.94", "j": "T_18_6.74"
+  },
+  { "id": "marco x18 y0-9/10", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_6.74", "j": "T_18_7.87"
+  },
+  { "id": "marco x18 y0-9/11", "pieza": "marco x18 y0-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_18_7.87", "j": "T_18_9"
+  },
+  { "id": "marco x12.7 y0-3.16/1", "pieza": "marco x12.7 y0-3.16", "tipo": "marco", "perfil": "200x100x4", "i": "T_12.7_0", "j": "T_12.7_1.05"
+  },
+  { "id": "marco x12.7 y0-3.16/2", "pieza": "marco x12.7 y0-3.16", "tipo": "marco", "perfil": "200x100x4", "i": "T_12.7_1.05", "j": "T_12.7_2.11"
+  },
+  { "id": "marco x12.7 y0-3.16/3", "pieza": "marco x12.7 y0-3.16", "tipo": "marco", "perfil": "200x100x4", "i": "T_12.7_2.11", "j": "T_12.7_3.16"
+  },
+  { "id": "marco x10.8 y4.48-9/1", "pieza": "marco x10.8 y4.48-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_10.8_4.48", "j": "T_10.8_5.61"
+  },
+  { "id": "marco x10.8 y4.48-9/2", "pieza": "marco x10.8 y4.48-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_10.8_5.61", "j": "T_10.8_6.74"
+  },
+  { "id": "marco x10.8 y4.48-9/3", "pieza": "marco x10.8 y4.48-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_10.8_6.74", "j": "T_10.8_7.87"
+  },
+  { "id": "marco x10.8 y4.48-9/4", "pieza": "marco x10.8 y4.48-9", "tipo": "marco", "perfil": "200x100x4", "i": "T_10.8_7.87", "j": "T_10.8_9"
+  },
+  { "id": "principal x14.1 y0-9/1", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_0", "j": "T_14.1_1.05"
+  },
+  { "id": "principal x14.1 y0-9/2", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_1.05", "j": "T_14.1_2.11"
+  },
+  { "id": "principal x14.1 y0-9/3", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_2.11", "j": "T_14.1_3.16"
+  },
+  { "id": "principal x14.1 y0-9/4", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_3.16", "j": "T_14.1_4.48"
+  },
+  { "id": "principal x14.1 y0-9/5", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_4.48", "j": "T_14.1_5.61"
+  },
+  { "id": "principal x14.1 y0-9/6", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_5.61", "j": "T_14.1_6.74"
+  },
+  { "id": "principal x14.1 y0-9/7", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_6.74", "j": "T_14.1_7.87"
+  },
+  { "id": "principal x14.1 y0-9/8", "pieza": "principal x14.1 y0-9", "tipo": "principal", "perfil": "IPE 240", "i": "T_14.1_7.87", "j": "T_14.1_9"
+  },
+  { "id": "amarre x10.8 y3.16-4.48/1", "pieza": "amarre x10.8 y3.16-4.48", "tipo": "amarre", "perfil": "100x50x3", "i": "T_10.8_3.16", "j": "T_10.8_4.48"
+  },
+  { "id": "maestra y3.16/1", "pieza": "maestra y3.16", "tipo": "maestra", "perfil": "IPE 240", "i": "T_12.7_3.16", "j": "T_14.1_3.16"
+  },
+  { "id": "maestra y3.16/2", "pieza": "maestra y3.16", "tipo": "maestra", "perfil": "IPE 240", "i": "T_14.1_3.16", "j": "T_18_3.16"
+  },
+  { "id": "dintel y0/1", "pieza": "dintel y0", "tipo": "dintel", "perfil": "200x100x4", "i": "D_13.55_0", "j": "D_14.1_0"
+  },
+  { "id": "dintel y0/2", "pieza": "dintel y0", "tipo": "dintel", "perfil": "200x100x4", "i": "D_14.1_0", "j": "D_15.35_0"
+  },
+  { "id": "apoyo principal x14.1", "pieza": "apoyo", "tipo": "enlace", "perfil": "200x100x4", "i": "D_14.1_0", "j": "T_14.1_0"
+  },
+  { "id": "techo y0/1", "pieza": "techo y0", "tipo": "techo", "perfil": "150x50x3", "i": "T_12.7_0", "j": "T_14.1_0"
+  },
+  { "id": "techo y0/2", "pieza": "techo y0", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_0", "j": "T_15.35_0", "libera": "i"
+  },
+  { "id": "techo y0/3", "pieza": "techo y0", "tipo": "techo", "perfil": "150x50x3", "i": "T_15.35_0", "j": "T_18_0", "libera": "j"
+  },
+  { "id": "techo y1.05/1", "pieza": "techo y1.05", "tipo": "techo", "perfil": "150x50x3", "i": "T_12.7_1.05", "j": "T_14.1_1.05"
+  },
+  { "id": "techo y1.05/2", "pieza": "techo y1.05", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_1.05", "j": "T_18_1.05"
+  },
+  { "id": "techo y2.11/1", "pieza": "techo y2.11", "tipo": "techo", "perfil": "150x50x3", "i": "T_12.7_2.11", "j": "T_14.1_2.11"
+  },
+  { "id": "techo y2.11/2", "pieza": "techo y2.11", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_2.11", "j": "T_18_2.11"
+  },
+  { "id": "techo y3.16/1", "pieza": "techo y3.16", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_3.16", "j": "T_12.7_3.16"
+  },
+  { "id": "techo y3.16/2", "pieza": "techo y3.16", "tipo": "techo", "perfil": "150x50x3", "i": "T_12.7_3.16", "j": "T_14.1_3.16"
+  },
+  { "id": "techo y3.16/3", "pieza": "techo y3.16", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_3.16", "j": "T_18_3.16"
+  },
+  { "id": "techo y4.48/1", "pieza": "techo y4.48", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_4.48", "j": "T_14.1_4.48"
+  },
+  { "id": "techo y4.48/2", "pieza": "techo y4.48", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_4.48", "j": "T_18_4.48"
+  },
+  { "id": "techo y5.61/1", "pieza": "techo y5.61", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_5.61", "j": "T_14.1_5.61"
+  },
+  { "id": "techo y5.61/2", "pieza": "techo y5.61", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_5.61", "j": "T_18_5.61"
+  },
+  { "id": "techo y6.74/1", "pieza": "techo y6.74", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_6.74", "j": "T_14.1_6.74"
+  },
+  { "id": "techo y6.74/2", "pieza": "techo y6.74", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_6.74", "j": "T_18_6.74"
+  },
+  { "id": "techo y7.87/1", "pieza": "techo y7.87", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_7.87", "j": "T_14.1_7.87"
+  },
+  { "id": "techo y7.87/2", "pieza": "techo y7.87", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_7.87", "j": "T_18_7.87"
+  },
+  { "id": "techo y9/1", "pieza": "techo y9", "tipo": "techo", "perfil": "150x50x3", "i": "T_10.8_9", "j": "T_14.1_9"
+  },
+  { "id": "techo y9/2", "pieza": "techo y9", "tipo": "techo", "perfil": "150x50x3", "i": "T_14.1_9", "j": "T_18_9"
+  },
+  { "id": "pilar 12.7_0", "pieza": "pilar 12.7_0", "tipo": "pilar", "perfil": "100x100x4", "i": "B_12.7_0", "j": "T_12.7_0", "anchoEn": "x"
+  },
+  { "id": "pilar 13.55_0", "pieza": "pilar 13.55_0", "tipo": "pilar", "perfil": "100x100x4", "i": "B_13.55_0", "j": "D_13.55_0", "anchoEn": "x"
+  },
+  { "id": "pilar 15.35_0", "pieza": "pilar 15.35_0", "tipo": "pilar", "perfil": "100x100x4", "i": "B_15.35_0", "j": "D_15.35_0", "anchoEn": "x"
+  },
+  { "id": "alargue 15.35_0", "pieza": "pilar 15.35_0", "tipo": "pilar", "perfil": "100x100x4", "i": "D_15.35_0", "j": "T_15.35_0", "anchoEn": "x"
+  },
+  { "id": "pilar 18_0", "pieza": "pilar 18_0", "tipo": "pilar", "perfil": "100x100x4", "i": "B_18_0", "j": "T_18_0", "anchoEn": "x"
+  },
+  { "id": "pilar 10.8_3.16", "pieza": "pilar 10.8_3.16", "tipo": "pilar", "perfil": "75x75x4", "i": "B_10.8_3.16", "j": "T_10.8_3.16", "anchoEn": "x"
+  },
+  { "id": "pilar 12.7_3.16", "pieza": "pilar 12.7_3.16", "tipo": "pilar", "perfil": "75x75x4", "i": "B_12.7_3.16", "j": "T_12.7_3.16", "anchoEn": "x"
+  },
+  { "id": "pilar 18_3.16", "pieza": "pilar 18_3.16", "tipo": "pilar", "perfil": "100x100x4", "i": "B_18_3.16", "j": "T_18_3.16", "anchoEn": "x"
+  },
+  { "id": "pilar 10.8_4.48", "pieza": "pilar 10.8_4.48", "tipo": "pilar", "perfil": "75x75x4", "i": "B_10.8_4.48", "j": "T_10.8_4.48", "anchoEn": "x"
+  },
+  { "id": "pilar 18_5", "pieza": "pilar 18_5", "tipo": "pilar", "perfil": "100x100x4", "i": "B_18_5", "j": "T_18_5", "anchoEn": "x"
+  },
+  { "id": "pilar 18_5.94", "pieza": "pilar 18_5.94", "tipo": "pilar", "perfil": "100x100x4", "i": "B_18_5.94", "j": "T_18_5.94", "anchoEn": "x"
+  },
+  { "id": "pilar 10.8_9", "pieza": "pilar 10.8_9", "tipo": "pilar", "perfil": "150x100x5", "i": "B_10.8_9", "j": "T_10.8_9", "anchoEn": "x"
+  },
+  { "id": "pilar 14.1_9", "pieza": "pilar 14.1_9", "tipo": "pilar", "perfil": "150x100x5", "i": "B_14.1_9", "j": "T_14.1_9", "anchoEn": "x"
+  },
+  { "id": "pilar 18_9", "pieza": "pilar 18_9", "tipo": "pilar", "perfil": "150x100x5", "i": "B_18_9", "j": "T_18_9", "anchoEn": "x"
+  },
+  { "id": "pilar 18_2.08", "pieza": "pilar 18_2.08", "tipo": "pilar", "perfil": "100x100x4", "i": "B_18_2.08", "j": "T_18_2.08", "anchoEn": "x"
+  },
+  { "id": "cruz 1 10.8_4.48", "pieza": "cruz 1", "tipo": "cruz", "perfil": "Ø16", "i": "B_10.8_4.48", "j": "T_10.8_9"
+  },
+  { "id": "cruz 1 10.8_9", "pieza": "cruz 1", "tipo": "cruz", "perfil": "Ø16", "i": "B_10.8_9", "j": "T_10.8_4.48"
+  },
+  { "id": "cruz 2 15.35_0", "pieza": "cruz 2", "tipo": "cruz", "perfil": "Ø22", "i": "B_15.35_0", "j": "T_18_0"
+  },
+  { "id": "cruz 2 18_0", "pieza": "cruz 2", "tipo": "cruz", "perfil": "Ø22", "i": "B_18_0", "j": "T_15.35_0"
+  },
+  { "id": "cruz 3 10.8_3.16", "pieza": "cruz 3", "tipo": "cruz", "perfil": "Ø25", "i": "B_10.8_3.16", "j": "T_12.7_3.16"
+  },
+  { "id": "cruz 3 12.7_3.16", "pieza": "cruz 3", "tipo": "cruz", "perfil": "Ø25", "i": "B_12.7_3.16", "j": "T_10.8_3.16"
+  },
+  { "id": "cruz 4 18_2.08", "pieza": "cruz 4", "tipo": "cruz", "perfil": "Ø25", "i": "B_18_2.08", "j": "T_18_3.16"
+  },
+  { "id": "cruz 4 18_3.16", "pieza": "cruz 4", "tipo": "cruz", "perfil": "Ø25", "i": "B_18_3.16", "j": "T_18_2.08"
+  },
+  { "id": "cruz 5 18_5", "pieza": "cruz 5", "tipo": "cruz", "perfil": "Ø25", "i": "B_18_5", "j": "T_18_5.94"
+  },
+  { "id": "cruz 5 18_5.94", "pieza": "cruz 5", "tipo": "cruz", "perfil": "Ø25", "i": "B_18_5.94", "j": "T_18_5"
+  },
+  { "id": "cruz techo 1 12.7_0", "pieza": "cruz techo 1", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_12.7_0", "j": "T_14.1_3.16"
+  },
+  { "id": "cruz techo 1 12.7_3.16", "pieza": "cruz techo 1", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_12.7_3.16", "j": "T_14.1_0"
+  },
+  { "id": "cruz techo 2 14.1_0", "pieza": "cruz techo 2", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_0", "j": "T_18_3.16"
+  },
+  { "id": "cruz techo 2 14.1_3.16", "pieza": "cruz techo 2", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_3.16", "j": "T_18_0"
+  },
+  { "id": "cruz techo 3 10.8_3.16", "pieza": "cruz techo 3", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_3.16", "j": "T_14.1_4.48"
+  },
+  { "id": "cruz techo 3 10.8_4.48", "pieza": "cruz techo 3", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_4.48", "j": "T_14.1_3.16"
+  },
+  { "id": "cruz techo 4 14.1_3.16", "pieza": "cruz techo 4", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_3.16", "j": "T_18_4.48"
+  },
+  { "id": "cruz techo 4 14.1_4.48", "pieza": "cruz techo 4", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_4.48", "j": "T_18_3.16"
+  },
+  { "id": "cruz techo 5 10.8_4.48", "pieza": "cruz techo 5", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_4.48", "j": "T_14.1_6.74"
+  },
+  { "id": "cruz techo 5 10.8_6.74", "pieza": "cruz techo 5", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_6.74", "j": "T_14.1_4.48"
+  },
+  { "id": "cruz techo 6 14.1_4.48", "pieza": "cruz techo 6", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_4.48", "j": "T_18_6.74"
+  },
+  { "id": "cruz techo 6 14.1_6.74", "pieza": "cruz techo 6", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_6.74", "j": "T_18_4.48"
+  },
+  { "id": "cruz techo 7 10.8_6.74", "pieza": "cruz techo 7", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_6.74", "j": "T_14.1_9"
+  },
+  { "id": "cruz techo 7 10.8_9", "pieza": "cruz techo 7", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_10.8_9", "j": "T_14.1_6.74"
+  },
+  { "id": "cruz techo 8 14.1_6.74", "pieza": "cruz techo 8", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_6.74", "j": "T_18_9"
+  },
+  { "id": "cruz techo 8 14.1_9", "pieza": "cruz techo 8", "tipo": "cruz techo", "perfil": "Ø22", "i": "T_14.1_9", "j": "T_18_6.74"
+  }
+ ],
+ "pilares": [
+  { "x": 12.7, "y": 0, "perfil": "100x100x4", "base": "B_12.7_0", "alto": "T_12.7_0", "largo": 2.76, "zapata": "Z4 13.125,0"
+  },
+  { "x": 13.55, "y": 0, "perfil": "100x100x4", "base": "B_13.55_0", "alto": "D_13.55_0", "largo": 2.52, "zapata": "Z4 13.125,0"
+  },
+  { "x": 15.35, "y": 0, "perfil": "100x100x4", "base": "B_15.35_0", "alto": "T_15.35_0", "largo": 2.76, "zapata": "Z1 15.35,0"
+  },
+  { "x": 18, "y": 0, "perfil": "100x100x4", "base": "B_18_0", "alto": "T_18_0", "largo": 2.76, "zapata": "Z1 18,0"
+  },
+  { "x": 10.8, "y": 3.16, "perfil": "75x75x4", "base": "B_10.8_3.16", "alto": "T_10.8_3.16", "largo": 3.139, "zapata": "Z1 10.8,3.16"
+  },
+  { "x": 12.7, "y": 3.16, "perfil": "75x75x4", "base": "B_12.7_3.16", "alto": "T_12.7_3.16", "largo": 3.139, "zapata": "Z2 12.7,3.16"
+  },
+  { "x": 18, "y": 3.16, "perfil": "100x100x4", "base": "B_18_3.16", "alto": "T_18_3.16", "largo": 3.139, "zapata": "Z1 18,3.16"
+  },
+  { "x": 10.8, "y": 4.48, "perfil": "75x75x4", "base": "B_10.8_4.48", "alto": "T_10.8_4.48", "largo": 3.298, "zapata": "Z1 10.8,4.48"
+  },
+  { "x": 18, "y": 5, "perfil": "100x100x4", "base": "B_18_5", "alto": "T_18_5", "largo": 3.36, "zapata": "Z1 18,5"
+  },
+  { "x": 18, "y": 5.94, "perfil": "100x100x4", "base": "B_18_5.94", "alto": "T_18_5.94", "largo": 3.473, "zapata": "Z1 18,5.94"
+  },
+  { "x": 10.8, "y": 9, "perfil": "150x100x5", "base": "B_10.8_9", "alto": "T_10.8_9", "largo": 3.84, "zapata": "Z3 10.8,9"
+  },
+  { "x": 14.1, "y": 9, "perfil": "150x100x5", "base": "B_14.1_9", "alto": "T_14.1_9", "largo": 3.84, "zapata": "Z3 14.1,9"
+  },
+  { "x": 18, "y": 9, "perfil": "150x100x5", "base": "B_18_9", "alto": "T_18_9", "largo": 3.84, "zapata": "Z3 18,9"
+  },
+  { "x": 18, "y": 2.08, "perfil": "100x100x4", "base": "B_18_2.08", "alto": "T_18_2.08", "largo": 3.01, "zapata": "Z1 18,2.08"
+  }
+ ],
+ "uniones": {
+  "declaradas": [ "Viga de techo con marco: placa y 2 pernos", "Principal con maestra: placa apernada al alma, por los dos lados (las dos van a la misma altura: la principal se corta ahí)", "Marco con pilar: placa de cabeza soldada y 4 pernos", "Pilar con fundación: placa y 4 pernos Ø16", "Cruces Ø16 con tensor"
+  ],
+  "faltan": [ "cruz en el frente (y = 9): no cabe ninguna", "placas base, soldaduras y rigidizadores sin detalle"
+  ]
+ },
+ "modelo": "Ejes en el centro de los marcos (0,29 m bajo la cubierta). La viga de techo va 17 cm más arriba en la realidad. El dintel, 0,53 m bajo la cubierta.",
+ "fundacion": {
+  "zapatas": [ { "tipo": "Z1", "x": 15.35, "y": 0, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "15.35_0" ] }, { "tipo": "Z1", "x": 18, "y": 0, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "18_0" ] }, { "tipo": "Z1", "x": 10.8, "y": 3.16, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "10.8_3.16" ] }, { "tipo": "Z2", "x": 12.7, "y": 3.16, "a": 0.8, "b": 0.8, "alto": 1.2, "pilares": [ "12.7_3.16" ] }, { "tipo": "Z1", "x": 18, "y": 3.16, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "18_3.16" ] }, { "tipo": "Z1", "x": 10.8, "y": 4.48, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "10.8_4.48" ] }, { "tipo": "Z1", "x": 18, "y": 5.94, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "18_5.94" ] }, { "tipo": "Z3", "x": 10.8, "y": 9, "a": 0.6, "b": 0.6, "alto": 1.6, "pilares": [ "10.8_9" ] }, { "tipo": "Z3", "x": 14.1, "y": 9, "a": 0.6, "b": 0.6, "alto": 1.6, "pilares": [ "14.1_9" ] }, { "tipo": "Z3", "x": 18, "y": 9, "a": 0.6, "b": 0.6, "alto": 1.6, "pilares": [ "18_9" ] }, { "tipo": "Z4", "x": 13.125, "y": 0, "a": 1.6, "b": 0.6, "alto": 1.2, "pilares": [ "12.7_0", "13.55_0" ] }, { "tipo": "Z1", "x": 18, "y": 2.08, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "18_2.08" ] }, { "tipo": "Z1", "x": 18, "y": 5, "a": 0.6, "b": 0.6, "alto": 1.2, "pilares": [ "18_5" ] }
+  ],
+  "armadura": "canasto Ø12: 8 verticales y parrilla 5+5 (6+6 en las de 80); estribos Ø8 cada 20",
+  "vigas": { "ancho": 0.25, "alto": 0.4, "armadura": "4 Ø12 y estribos Ø8 cada 15", "cara_superior": "z −0,10 (bajo el radier)", "tramos": [ [ 12.7, 0, 18, 0 ], [ 10.8, 3.16, 18, 3.16 ], [ 10.8, 4.48, 18, 4.48 ], [ 10.8, 9, 18, 9 ], [ 10.8, 3.16, 10.8, 9 ], [ 12.7, 0, 12.7, 3.16 ], [ 14.1, 0, 14.1, 9 ], [ 18, 0, 18, 9 ] ]
+  },
+  "radier": { "espesor": 0.1, "malla": "C-188", "debajo": "nylon, plumavit 5 cm, arena, estabilizado y relleno compactado"
+  },
+  "sobrecimiento": "el piso va 40 cm sobre el suelo del claro"
+ },
+ "terreno": {
+  "estudio": null,
+  "dato": "NO hay calicata, estudio de suelo ni topografía. Tierra vegetal arriba.",
+  "pendiente": 0.35,
+  "pendienteOtrasFuentes": { "planoDeVenta": 0.24, "laminas": "1 m en 9 m"
+  },
+  "sueloNaturalSobreElPiso": [ { "y": -1, "sobrePiso": 2.785 }, { "y": 0, "sobrePiso": 2.435 }, { "y": 3, "sobrePiso": 1.385 }, { "y": 6, "sobrePiso": 0.335 }, { "y": 9, "sobrePiso": -0.379 }, { "y": 9.6, "sobrePiso": -0.4 }
+  ],
+  "corte": "plano hasta 1 m detrás del muro del cerro; de ahí, talud a 45°. Sin muro de contención definido",
+  "frente": "relleno compactado bajo el lado del frente si el suelo queda más bajo",
+  "cauceVecino": "un cauce que se rellena pasa por el frente, hacia los autos"
+ },
+ "pesos": {
+  "techoSinAcero": { "kNm2": 0.24, "sale": "plancha PV-4 0,5 mm 4,9 kg/m²; membrana y nylon 0,4; lana de vidrio 12 cm 1,7; perfiles del cielo 3; yeso-cartón RF 15 mm 12,5; focos y cables 2"
+  },
+  "muroExterior": { "kNm2": 0.52, "sale": "siding de fibrocemento con traslapo 11 kg/m²; listones 1,5; lana 2; panel SIP de 114 mm 17; yeso-cartón RF 15 mm 12,5; tabla de pino 9"
+  },
+  "vidrio": { "kNm2": 0.27, "sale": "termopanel 5+5 mm y marco"
+  },
+  "tabique": { "kNm2": 0.42, "sale": "pie derecho 2×3, lana, yeso-cartón y tabla por las dos caras"
+  },
+  "ceramica": { "kNm2": 0.2, "sale": "cerámica con pegamento, por cara, en los baños"
+  }
+ },
+ "muros": [
+  { "id": "norte", "exterior": true, "sigue": "x", "de": [ 0, 0 ], "a": [ 18, 0 ], "espesor": 0.2, "altoEnDe": 2.9, "altoEnA": 2.9, "areaBruta": 52.2, "areaVanos": 11, "pesoTotal": 24.394, "panosCiegos": [ [ 0, 0.88 ], [ 1.58, 2.5 ], [ 3.7, 4.31 ], [ 6.11, 6.83 ], [ 8.73, 9.45 ], [ 10.05, 10.42 ], [ 11.32, 11.5 ], [ 12.5, 13.65 ], [ 15.25, 18 ] ], "vanos": [ { "tipo": "ventana", "de": 2.5, "a": 3.7, "z0": 1.5, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 0.88, "a": 1.58, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 4.31, "a": 6.11, "z0": 1.3, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 6.83, "a": 8.73, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 9.45, "a": 10.05, "z0": 1.3, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "puerta", "de": 10.42, "a": 11.32, "z0": 0, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 11.5, "a": 12.5, "z0": 1.1, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 13.65, "a": 15.25, "z0": 1.4, "z1": 2.2, "z1enA": 2.2 } ]
+  },
+  { "id": "autos", "exterior": true, "sigue": "y", "de": [ 18, 0 ], "a": [ 18, 9 ], "espesor": 0.2, "altoEnDe": 2.9, "altoEnA": 3.98, "areaBruta": 30.96, "areaVanos": 8.206, "pesoTotal": 14.048, "panosCiegos": [ [ 0, 0.3 ], [ 2, 3.8 ], [ 4.92, 6.28 ], [ 8.48, 9 ] ], "vanos": [ { "tipo": "ventana", "de": 0.3, "a": 2, "z0": 1.4, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "puerta", "de": 3.8, "a": 4.92, "z0": 0, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 6.28, "a": 8.48, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 6.28, "a": 8.48, "z0": 2.6, "z1": 3.06, "z1enA": 3.324 } ]
+  },
+  { "id": "frente", "exterior": true, "sigue": "x", "de": [ 0, 9 ], "a": [ 18, 9 ], "espesor": 0.2, "altoEnDe": 3.98, "altoEnA": 3.98, "areaBruta": 71.64, "areaVanos": 21.774, "pesoTotal": 31.809, "panosCiegos": [ [ 0, 0.62 ], [ 3.52, 4.57 ], [ 7.47, 8.52 ], [ 10.32, 11.68 ], [ 13.78, 14.98 ], [ 17.08, 18 ] ], "vanos": [ { "tipo": "ventana", "de": 0.62, "a": 3.52, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 0.62, "a": 3.52, "z0": 2.6, "z1": 3.34, "z1enA": 3.34 }, { "tipo": "ventana", "de": 4.57, "a": 7.47, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 8.52, "a": 10.32, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 11.68, "a": 13.78, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 14.98, "a": 17.08, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 11.68, "a": 13.78, "z0": 2.6, "z1": 3.34, "z1enA": 3.34 }, { "tipo": "ventana", "de": 14.98, "a": 17.08, "z0": 2.6, "z1": 3.34, "z1enA": 3.34 } ]
+  },
+  { "id": "costado", "exterior": true, "sigue": "y", "de": [ 0, 0 ], "a": [ 0, 9 ], "espesor": 0.2, "altoEnDe": 2.9, "altoEnA": 3.98, "areaBruta": 30.96, "areaVanos": 2.906, "pesoTotal": 15.373, "panosCiegos": [ [ 0, 3.4 ], [ 4.26, 4.77 ], [ 5.47, 7.97 ], [ 8.67, 9 ] ], "vanos": [ { "tipo": "ventana", "de": 3.4, "a": 4.26, "z0": 1.1, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 4.77, "a": 5.47, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 }, { "tipo": "ventana", "de": 7.97, "a": 8.67, "z0": 0.8, "z1": 2.2, "z1enA": 2.2 } ]
+  },
+  { "id": "t-bano-suite", "exterior": false, "sigue": "x", "de": [ 1.8, 3.16 ], "a": [ 4.1, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 5.865, "areaVanos": 1.987, "pesoTotal": 1.629, "panosCiegos": [ [ 1.8, 1.95 ], [ 2.87, 4.1 ] ], "vanos": [ { "tipo": "puerta", "de": 1.95, "a": 2.87, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-bano-vestidor", "exterior": false, "sigue": "y", "de": [ 1.8, 0 ], "a": [ 1.8, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 8.058, "areaVanos": 0, "pesoTotal": 3.384, "panosCiegos": [ [ 0, 3.16 ] ], "vanos": []
+  },
+  { "id": "t-banos", "exterior": false, "sigue": "y", "de": [ 4.1, 0 ], "a": [ 4.1, 3.16 ], "espesor": 0.15, "altoEnDe": 2.9, "altoEnA": 3.279, "areaBruta": 9.763, "areaVanos": 0, "pesoTotal": 4.101, "panosCiegos": [ [ 0, 3.16 ] ], "vanos": []
+  },
+  { "id": "t-suite", "exterior": false, "sigue": "y", "de": [ 4.1, 3.16 ], "a": [ 4.1, 4.48 ], "espesor": 0.12, "altoEnDe": 3.279, "altoEnA": 3.438, "areaBruta": 4.433, "areaVanos": 2.246, "pesoTotal": 0.918, "panosCiegos": [ [ 3.16, 3.3 ], [ 4.34, 4.48 ] ], "vanos": [ { "tipo": "puerta", "de": 3.3, "a": 4.34, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-suite-d2", "exterior": false, "sigue": "y", "de": [ 4.1, 4.48 ], "a": [ 4.1, 9 ], "espesor": 0.12, "altoEnDe": 3.438, "altoEnA": 3.98, "areaBruta": 16.764, "areaVanos": 0, "pesoTotal": 7.041, "panosCiegos": [ [ 4.48, 9 ] ], "vanos": []
+  },
+  { "id": "t-paso-dorm", "exterior": false, "sigue": "x", "de": [ 1.3, 4.48 ], "a": [ 4.1, 4.48 ], "espesor": 0.12, "altoEnDe": 3.438, "altoEnA": 3.438, "areaBruta": 9.625, "areaVanos": 0, "pesoTotal": 4.043, "panosCiegos": [ [ 1.3, 4.1 ] ], "vanos": []
+  },
+  { "id": "sobre-suite", "exterior": false, "sigue": "x", "de": [ 0, 4.48 ], "a": [ 1.3, 4.48 ], "espesor": 0.12, "altoEnDe": 0.888, "altoEnA": 0.888, "areaBruta": 1.154, "areaVanos": 0, "pesoTotal": 0.485, "panosCiegos": [ [ 0, 1.3 ] ], "vanos": []
+  },
+  { "id": "pasillo-cerro", "exterior": false, "sigue": "x", "de": [ 4.1, 3.16 ], "a": [ 10.8, 3.16 ], "espesor": 0.12, "altoEnDe": 3.279, "altoEnA": 3.279, "areaBruta": 21.971, "areaVanos": 5.616, "pesoTotal": 6.869, "panosCiegos": [ [ 4.1, 5.16 ], [ 6.16, 8.14 ], [ 9.04, 9.42 ], [ 10.12, 10.8 ] ], "vanos": [ { "tipo": "puerta", "de": 5.16, "a": 6.16, "z0": 0, "z1": 2.16, "z1enA": 2.16 }, { "tipo": "puerta", "de": 8.14, "a": 9.04, "z0": 0, "z1": 2.16, "z1enA": 2.16 }, { "tipo": "puerta", "de": 9.42, "a": 10.12, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-logia-hall", "exterior": false, "sigue": "x", "de": [ 10.8, 3.16 ], "a": [ 12.7, 3.16 ], "espesor": 0.12, "altoEnDe": 3.279, "altoEnA": 3.279, "areaBruta": 6.23, "areaVanos": 0, "pesoTotal": 2.617, "panosCiegos": [ [ 10.8, 12.7 ] ], "vanos": []
+  },
+  { "id": "pasillo-frente", "exterior": false, "sigue": "x", "de": [ 4.1, 4.48 ], "a": [ 10.8, 4.48 ], "espesor": 0.12, "altoEnDe": 3.438, "altoEnA": 3.438, "areaBruta": 23.032, "areaVanos": 4.234, "pesoTotal": 7.895, "panosCiegos": [ [ 4.1, 4.26 ], [ 5.24, 9.6 ], [ 10.58, 10.8 ] ], "vanos": [ { "tipo": "puerta", "de": 4.26, "a": 5.24, "z0": 0, "z1": 2.16, "z1enA": 2.16 }, { "tipo": "puerta", "de": 9.6, "a": 10.58, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-bano-estudio", "exterior": false, "sigue": "y", "de": [ 6.3, 0 ], "a": [ 6.3, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 8.058, "areaVanos": 0, "pesoTotal": 3.384, "panosCiegos": [ [ 0, 3.16 ] ], "vanos": []
+  },
+  { "id": "t-estudio-logia", "exterior": false, "sigue": "y", "de": [ 9.2, 0 ], "a": [ 9.2, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 8.058, "areaVanos": 0, "pesoTotal": 3.384, "panosCiegos": [ [ 0, 3.16 ] ], "vanos": []
+  },
+  { "id": "t-visitas", "exterior": false, "sigue": "y", "de": [ 10.3, 0 ], "a": [ 10.3, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 8.058, "areaVanos": 0, "pesoTotal": 3.384, "panosCiegos": [ [ 0, 3.16 ] ], "vanos": []
+  },
+  { "id": "t-wc-visitas", "exterior": false, "sigue": "x", "de": [ 9.2, 1.56 ], "a": [ 10.3, 1.56 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 2.805, "areaVanos": 1.404, "pesoTotal": 0.588, "panosCiegos": [ [ 9.2, 9.46 ], [ 10.11, 10.3 ] ], "vanos": [ { "tipo": "puerta", "de": 9.46, "a": 10.11, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-logia-cocina", "exterior": false, "sigue": "y", "de": [ 12.7, 0 ], "a": [ 12.7, 3.16 ], "espesor": 0.12, "altoEnDe": 2.9, "altoEnA": 3.279, "areaBruta": 9.763, "areaVanos": 2.246, "pesoTotal": 3.157, "panosCiegos": [ [ 0, 0.88 ], [ 1.92, 3.16 ] ], "vanos": [ { "tipo": "puerta", "de": 0.88, "a": 1.92, "z0": 0, "z1": 2.16, "z1enA": 2.16 } ]
+  },
+  { "id": "t-d2-d3", "exterior": false, "sigue": "y", "de": [ 8, 4.48 ], "a": [ 8, 9 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 11.526, "areaVanos": 0, "pesoTotal": 4.841, "panosCiegos": [ [ 4.48, 9 ] ], "vanos": []
+  },
+  { "id": "t-d3-living", "exterior": false, "sigue": "y", "de": [ 10.8, 4.48 ], "a": [ 10.8, 9 ], "espesor": 0.12, "altoEnDe": 3.438, "altoEnA": 3.98, "areaBruta": 16.764, "areaVanos": 0, "pesoTotal": 7.041, "panosCiegos": [ [ 4.48, 9 ] ], "vanos": []
+  },
+  { "id": "sobre-pasillo", "exterior": false, "sigue": "y", "de": [ 10.8, 3.16 ], "a": [ 10.8, 4.48 ], "espesor": 0.12, "altoEnDe": 0.729, "altoEnA": 0.888, "areaBruta": 1.067, "areaVanos": 0, "pesoTotal": 0.448, "panosCiegos": [ [ 3.16, 4.48 ] ], "vanos": []
+  },
+  { "id": "closet-alicia", "exterior": false, "sigue": "y", "de": [ 5.36, 4.48 ], "a": [ 5.36, 5.2 ], "espesor": 0.08, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 1.836, "areaVanos": 0, "pesoTotal": 0.771, "panosCiegos": [ [ 4.48, 5.2 ] ], "vanos": []
+  },
+  { "id": "closet-d3", "exterior": false, "sigue": "y", "de": [ 9.48, 4.48 ], "a": [ 9.48, 5.2 ], "espesor": 0.08, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 1.836, "areaVanos": 0, "pesoTotal": 0.771, "panosCiegos": [ [ 4.48, 5.2 ] ], "vanos": []
+  },
+  { "id": "closet-vestidor", "exterior": false, "sigue": "x", "de": [ 0, 3.16 ], "a": [ 0.74, 3.16 ], "espesor": 0.12, "altoEnDe": 2.55, "altoEnA": 2.55, "areaBruta": 1.887, "areaVanos": 0, "pesoTotal": 0.793, "panosCiegos": [ [ 0, 0.74 ] ], "vanos": []
+  },
+  { "id": "recibidor", "exterior": false, "sigue": "x", "de": [ 16.3, 3.02 ], "a": [ 18, 3.02 ], "espesor": 0.12, "altoEnDe": 2.1, "altoEnA": 2.1, "areaBruta": 3.57, "areaVanos": 0, "pesoTotal": 1.499, "panosCiegos": [ [ 16.3, 18 ] ], "vanos": []
+  }
+ ],
+ "sobrecargas": {
+  "piso": "vivienda: 2,0 kN/m²",
+  "techo": "ver normas.md"
+ },
+ "techoAutos": {
+  "que": "Cuerpo aparte, a 4 cm de la casa: policarbonato, zinc y 15 paneles solares de 28 kg. Apoyado en dos pilares de la casa con agujero alargado: sujeta en vertical y a lo largo del muro (y), y desliza hacia la casa (x)",
+  "rect": [ 18.14, -0.1, 30, 6
+  ],
+  "alturaCubierta": { "cerro": 2.868, "frente": 3.6
+  },
+  "pendiente": 0.12,
+  "pilares": [ { "x": 22.94, "y": 0.045, "perfil": "150x150x4", "z0": -0.15, "z1": 2.856 }, { "x": 22.94, "y": 5.925, "perfil": "150x150x4", "z0": -0.15, "z1": 3.562 }, { "x": 29.925, "y": 0.045, "perfil": "150x150x4", "z0": -0.15, "z1": 2.856 }, { "x": 29.925, "y": 5.925, "perfil": "150x150x4", "z0": -0.15, "z1": 3.562 }
+  ],
+  "vigas": [ { "id": "orilla", "perfil": "IPE 200", "eje": "x", "en": 5.95, "de": 18.14, "a": 30, "bajo": 0.02, "alto": 0.2 }, { "id": "orilla", "perfil": "IPE 200", "eje": "x", "en": 0.045, "de": 18.14, "a": 30, "bajo": 0.17, "alto": 0.2 }, { "id": "entre", "perfil": "150x50x3", "eje": "x", "en": 1.225, "de": 19.092, "a": 22.067, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 18.165, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 19.092, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 20.083, "de": 1.2, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 21.075, "de": 1.2, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 22.067, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "fuerte", "perfil": "200x100x4", "eje": "y", "en": 22.94, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.2 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 24.05, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 25.029, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 26.008, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 26.988, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 27.967, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "entre", "perfil": "150x50x3", "eje": "y", "en": 28.946, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.15 }, { "id": "fuerte", "perfil": "200x100x4", "eje": "y", "en": 29.925, "de": -0.1, "a": 5.9, "bajo": 0.02, "alto": 0.2 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 1.2, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 1.8, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 2.4, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 3, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 3.6, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 4.2, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 4.8, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 5.4, "de": 18.14, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": -0.07, "de": 18.14, "a": 19.092, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": -0.07, "de": 22.067, "a": 22.94, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": -0.07, "de": 22.94, "a": 30, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 1.12, "de": 22.94, "a": 30, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 2.32, "de": 22.94, "a": 30, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 3.52, "de": 22.94, "a": 30, "bajo": 0.02, "alto": 0.04 }, { "id": "costanera", "perfil": "40x40x2", "eje": "x", "en": 4.72, "de": 22.94, "a": 30, "bajo": 0.02, "alto": 0.04 }
+  ],
+  "uniones": "vigas de orilla y vigas de 200 × 100 × 4 soldadas a los pilares; las de 150 × 50 × 3, apernadas",
+  "apoyosEnLaCasa": [ [ 18, 0 ], [ 18, 5.94 ]
+  ],
+  "paneles": { "desde": [ 24.45, 0.135 ], "filas": 3, "columnas": 5, "medida": [ 1.72, 1.13 ], "junta": 0.02, "sobre": 0.08, "espesor": 0.035
+  },
+  "zapatas": { "medida": [ 0.9, 0.9, 1 ], "bajo": "cada pilar"
+  },
+  "vigasDeFundacion": { "ancho": 0.25, "alto": 0.4, "armadura": "4 Ø12 y estribos Ø8 cada 15", "tramos": [ [ 23.39, 0.045, 29.475, 0.045 ], [ 23.39, 5.925, 29.475, 5.925 ], [ 22.94, 0.495, 22.94, 5.475 ], [ 29.925, 0.495, 29.925, 5.475 ] ]
+  }
+ },
+ "aceroTotalKg": 2407,
+ "aceroConPlacas": "8 % de placas incluido",
+ "metrosPorPerfil": {
+  "200x100x4": 18.48,
+  "IPE 240": 14.3,
+  "100x50x3": 1.32,
+  "150x50x3": 60,
+  "100x100x4": 23.422,
+  "75x75x4": 9.276,
+  "150x100x5": 11.22
+ }
+}

@@ -84,10 +84,12 @@ export function loQueLleva(m, clave, { p, de = {}, techo = false }) {
   if (de.afuera === 'gabinete-calefont') return { titulo: 'Adentro va', claves: ['calefont'] };
   if (!p || de.mueble || de.vano || de.afuera || de.quincho || de.lucarna || !/^(zinc-negro|zinc-techo|siding-pizarra|tabla-interior|ceramica-muro|pintura-cielo)$/.test(clave)) return null;
   const w = m.muros.filter((q) => { const t = tramo(q), [l, f] = t.h ? p : [p[1], p[0]]; return Math.abs(f - t.fijo) < q.esp / 2 + 0.06 && l > t.ini - q.esp && l < t.fin + q.esp; }).sort((a, b) => !!b.ext - !!a.ext)[0];
-  if (techo) return enLaCasa(m, p) ? { titulo: 'El techo lleva, de afuera hacia adentro', claves: m.estructura ? ['zinc-techo', 'membrana', 'tubo-150x50x3', 'lana-120', 'polietileno', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] : ['zinc-negro', 'pino-2x2', 'membrana', 'sip-162-alt', 'viga-laminada-m3', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] } : null;
+  const Q = m.estructura?.metalcon; // V59: fuera del living, muros y techo de Metalcon
+  if (techo) return enLaCasa(m, p) ? { titulo: 'El techo lleva, de afuera hacia adentro', claves: m.estructura ? ['zinc-techo', 'membrana', ...(Q && p[0] < Q.vivo[p[1] < 3.16 ? 1 : 0] ? ['osb-11', 'c-150x085'] : ['tubo-150x50x3']), 'lana-120', 'polietileno', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] : ['zinc-negro', 'pino-2x2', 'membrana', 'sip-162-alt', 'viga-laminada-m3', 'metalcon-cielo', 'yeso-rf15', 'pintura-cielo'] } : null;
   if (!w) return null;
   const cara = clave === 'ceramica-muro' ? clave : 'tabla-interior';
-  if (w.ext) return { titulo: 'Este muro lleva, de afuera hacia adentro', claves: [SUELTO[m.revestimiento === 'pizarra' && clave !== 'zinc-negro' ? 'pizarra' : 'zinc'], 'pino-2x2', ...(w.ext === 'S' ? [] : ['lana-rigida-50']), 'membrana', 'sip-114', 'yeso-rf15', cara] };
+  if (w.ext) return { titulo: 'Este muro lleva, de afuera hacia adentro', claves: [SUELTO[m.revestimiento === 'pizarra' && clave !== 'zinc-negro' ? 'pizarra' : 'zinc'], 'pino-2x2', ...(w.ext === 'S' && !Q ? [] : ['lana-rigida-50']), 'membrana', ...(Q ? ['osb-11', 'c-90x085', 'lana-100'] : ['sip-114']), 'yeso-rf15', cara] };
+  if (Q?.muros[w.id]) return { titulo: 'Este muro carga el techo. Lleva', claves: [cara, cara === 'ceramica-muro' ? 'yeso-rh' : 'yeso-rf15', ...(Q.sinPlaca.includes(w.id) ? [] : ['osb-11']), 'c-60x085', 'lana-50'] };
   return { titulo: 'Este tabique lleva', claves: [cara, cara === 'ceramica-muro' ? 'yeso-rh' : 'yeso-st10', 'pino-2x3', 'lana-50'] };
 }
 
