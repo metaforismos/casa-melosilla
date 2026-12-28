@@ -57,6 +57,25 @@
   "nota": "El mismo del precio de partida: normal $469.990. Frío y calor. Sin instalación"
  },
  {
+  "id": "split12-electrolux-oferta",
+  "opcion_de": [
+   "split-12"
+  ],
+  "corto": "Electrolux inverter, en oferta",
+  "producto": "Aire Acondicionado Split Inverter 12000 BTU",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 319990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/127278456/aire-acondicionado-split-inverter-12000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "El mismo del precio de partida: normal $549.990. Sin instalación"
+ },
+ {
   "id": "diferencial-lexo",
   "opcion_de": [
    "diferencial-40"

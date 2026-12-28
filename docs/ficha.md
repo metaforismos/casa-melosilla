@@ -94,7 +94,7 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 
 ## Circuitos eléctricos
 
-Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. 44 enchufes, 4 conexiones fijas y 19 interruptores. Con las reglas del RIC 03 la casa pide 18,0 kW; lo que va con batería, 2,9 kW.
+Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la SEC. 44 enchufes, 4 conexiones fijas y 19 interruptores. Con las reglas del RIC 03 la casa pide 18,3 kW; lo que va con batería, 2,9 kW.
 
 | N° | Circuito | Automático | Cable | Diferencial | Carga | Con batería |
 |---|---|---|---|---|---|---|
@@ -115,7 +115,7 @@ Anteproyecto: lo revisa, calcula y declara (TE1) un instalador autorizado por la
 | 15 | Lavadora | 16 A | 2,5 mm² | 8 | 2,1 kW | – |
 | 16 | Secadora y mesón de la logia | 16 A | 2,5 mm² | 8 | 2,6 kW | – |
 | 17 | Calefont | 16 A | 2,5 mm² | 3 | 0,1 kW | Sí |
-| 18 | Aire acondicionado de los dormitorios | 16 A | 2,5 mm² | 5 | 2,7 kW | – |
+| 18 | Aire acondicionado de los dormitorios | 16 A | 2,5 mm² | 5 | 3,0 kW | – |
 | 19 | Afuera: luces y enchufes | 16 A | 2,5 mm² | 9 | 1,2 kW | – |
 
 ## Lo que está supuesto

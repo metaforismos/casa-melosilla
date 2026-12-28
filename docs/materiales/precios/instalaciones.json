@@ -432,6 +432,21 @@
   "nota": "Precio normal; internet $299.990."
  },
  {
+  "id": "split-12",
+  "producto": "Aire Acondicionado Split Inverter 12000 BTU",
+  "marca": "Electrolux",
+  "formato": "1 un",
+  "precio": 549990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/127278456/aire-acondicionado-split-inverter-12000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "Precio normal; internet $319.990."
+ },
+ {
   "id": "inst-split",
   "producto": "Instalación Aire Acondicionado Split",
   "marca": "Servicios Hogar Sodimac",

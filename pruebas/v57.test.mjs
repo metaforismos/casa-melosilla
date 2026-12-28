@@ -11,7 +11,10 @@ const m = leer('v57'), v56 = leer('v56'), e = m.estructura, P = e.perfiles, viga
 const muros = m.muros.map((w) => ({ w, t: tramo(w) })), junta = (a, b) => Math.abs(a - b) < 1e-6;
 
 test('El diseño es la V56 entera: cambia solo lo que va por dentro', () => {
-  const casa = ({ id, nombre, fecha, resumen, supuestos, vigas: v, estructura: s, ...n }) => n; assert.deepEqual(casa(m), casa(v56)); assert.equal(m.vigas, undefined);
+  const casa = ({ id, nombre, fecha, resumen, supuestos, vigas: v, estructura: s, ...n }) => n;
+  // Lo único distinto, aprobado por Andrés el 27-dic: el aire del dormitorio principal pasa de 9.000 a 12.000 BTU, en el mismo lugar.
+  const antes = structuredClone(v56), aire = antes.electrico.puntos.find((p) => p.tipo === 'split' && /principal/.test(p.para)); Object.assign(aire, { para: `${aire.para}, de 12.000 BTU`, btu: 12000, w: 1200 });
+  assert.deepEqual(casa(m), casa(antes)); assert.equal(m.vigas, undefined);
   assert.equal(planta(m).svg, planta(v56).svg, 'la planta, igual'); for (const f of m.fachadas) assert.equal(fachada(m, f).svg, fachada(v56, f).svg, `fachada ${f.id}`);
   for (const c of m.cortes) assert.ok(!/NaN|undefined/.test(corte(m, c).svg)); for (const k of ['fundacion', 'acero']) assert.ok(!/NaN|undefined/.test(estructura(m, k).svg));
 });

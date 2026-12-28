@@ -1,12 +1,12 @@
 # Calefacción de la suite (27-dic-2026)
 
-Franklin, por WhatsApp: la pieza tiene 40 m² y pide un aire de 24.000 BTU, dos baterías solo para eso (8 horas) y cerca de $4 millones; «igual puede ser más eficiente ese que el pellet». Va a dejar enchufes para aire en la pieza de Alicia y en la de visitas. Andrés: el pellet es solo para el living; en la suite cree que irá una estufa eléctrica, o un aire en el futuro. **Nada de esto está decidido ni cambió el plano.**
+Franklin, por WhatsApp: la pieza tiene 40 m² y pide un aire de 24.000 BTU, dos baterías solo para eso (8 horas) y cerca de $4 millones; «igual puede ser más eficiente ese que el pellet». Va a dejar enchufes para aire en la pieza de Alicia y en la de visitas. Andrés: el pellet es solo para el living; en la suite cree que irá una estufa eléctrica, o un aire en el futuro. **Decidido (Andrés, 27-dic: «Sí, déjalo»): el aire de la suite es de 12.000 BTU**, ya en el plano y en la lista de la V57, en el mismo lugar. Suma $80.000.
 
 Cálculo de Claude con las medidas de la V57 y el clima de Casablanca de 2021 a 2025 menos 1 °C (`calculos/energia/suite_v57.py`). Margen de ±30 %.
 
 ## Conclusión
 1. **Un aire de 12.000 BTU, no de 24.000.** La suite mide 34 m² (dormitorio 17, paso 5, vestidor 5, baño 6,5). Con -3 °C afuera y 20 adentro pierde 1,9 kW (6.500 BTU/h); con el doble de aire colado, 2,4 kW (8.000).
-2. **Sin baterías ni paneles extra.** Con red, la noche la pone la red. En 8 horas gasta cerca de 1,2 kWh en julio y 3 en la peor noche; con 20 °C toda la noche, 2 y 4. Un equipo de 24.000 a fondo las 8 horas gastaría unos 19 kWh: puede ser de ahí que salen las dos baterías (no lo dijo).
+2. **Sin baterías solo para el aire.** Con red, la noche la pone la red; cuántas convienen para tener autonomía está en `inversor-y-baterias.md`, «Seis baterías». En 8 horas gasta cerca de 1,2 kWh en julio y 3 en la peor noche; con 20 °C toda la noche, 2 y 4. Un equipo de 24.000 a fondo las 8 horas gastaría unos 19 kWh: puede ser de ahí que salen las dos baterías (no lo dijo).
 3. **Aire antes que estufa eléctrica.** La estufa gasta el triple por el mismo calor.
 4. **El plano ya trae un aire en el dormitorio principal** (circuito 18, igual que Alicia y el 3). Franklin nombró solo los otros dos: que deje listo también este.
 
@@ -20,7 +20,7 @@ Cálculo de Claude con las medidas de la V57 y el clima de Casablanca de 2021 a 
 1. Calentando solo el dormitorio: $87 mil el aire y $261 mil la estufa eléctrica.
 2. 20 °C de 7 a 23 h y 18 de noche, todo el año. Luz a $276/kWh; pellet a $4.990 el saco. El aire rinde 3,0 en promedio (supuesto) y 2,6 en la peor noche.
 3. **¿Más eficiente que el pellet?** Gasta menos energía, pero en plata empatan: $79 a $92 por kWh de calor el aire y $78 el pellet. En la pieza gana el aire porque no pide ducto ni sacos.
-4. El empalme monofásico llega a 13 kW y la casa pide 17,9: una estufa eléctrica lo aprieta más.
+4. El empalme monofásico llega a 13 kW y la casa pide 18,3: una estufa eléctrica lo aprieta más.
 5. En un corte el aire no funciona, porque el circuito 18 va sin respaldo.
 
 ## Precios (27-dic-2026)

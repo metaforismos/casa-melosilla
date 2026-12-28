@@ -31,8 +31,8 @@ Lo que propuso Franklin (siete puntos) con las respuestas de Andrés del mismo d
 
 ## Luz monofásica
 1. Inversor: **10 kW monofásico** (Growatt SPH 10000TL-HU, $1.960.191; Franklin, 27-dic) y 10 paneles. Las baterías, por elegir. En monofásico el sistema debe ser menor a 10 kW, contando los paneles si suman menos que el inversor. Detalle en `revision/inversor-y-baterias.md`.
-2. **La casa pide 17,9 kW con las reglas de la SEC y el empalme monofásico más grande da 13 kW** (63 A; RIC 01, tabla de empalmes monofásicos). El de 40 A da 8.
-3. Lo que más baja: encimera a gas, 15,4 kW; y sin bomba de agua, 14,3. Falta cerca de 1 kW, que sale del aire acondicionado o de no usar secadora y horno a la vez. Lo resuelve el instalador que firme.
+2. **La casa pide 18,3 kW con las reglas de la SEC y el empalme monofásico más grande da 13 kW** (63 A; RIC 01, tabla de empalmes monofásicos). El de 40 A da 8.
+3. Lo que más baja: encimera a gas, 15,7 kW; y sin bomba de agua, 14,6. Faltan cerca de 1,6 kW, que sale del aire acondicionado o de no usar secadora y horno a la vez. Lo resuelve el instalador que firme.
 4. Preguntarle a Franklin de cuántos amperes sería. Sobre 10 kW cambia la tarifa.
 
 ## Estanque en el cerro

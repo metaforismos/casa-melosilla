@@ -417,7 +417,9 @@ export function lista(m) {
     }
     mo('inst-estufa', 'Instalar la estufa', '', estufa, PLANO);
   } else r('split-18', 'Split de 18.000 BTU', 'Living, comedor y cocina', 1, 0, EST);
-  r('split-9', 'Split de 9.000 BTU', 'Un equipo por dormitorio', 3, 0, EST);
+  const equipos = m.electrico?.puntos.filter((p) => p.tipo === 'split') ?? [], doce = equipos.filter((p) => p.btu === 12000).length;
+  if (doce) r('split-12', 'Split de 12.000 BTU', 'Dormitorio principal, con su paso y el vestidor', doce, 0, CALC);
+  r('split-9', 'Split de 9.000 BTU', doce ? 'Dormitorio de Alicia y dormitorio 3' : 'Un equipo por dormitorio', 3 - doce, 0, EST);
   if (!m.gas) r('termo-bc', 'Agua caliente', 'Para toda la casa', 1, 0, EST);
   mo('inst-split', 'Instalar los splits', '', estufa ? 3 : 4, EST);
   if (m.gas) {

@@ -22,6 +22,28 @@ Franklin: «Es el de 10000 monofasico». Reemplaza en la lista y en el plano al 
 4. **Baterías, por definir.** Las de la lista (Pylontech Fidus) no están entre las que [aprueba Growatt](https://community.growatt.com/upload/file/Growatt_Approved_LV_Battery_List.pdf) (21-dic-2026). Sí están: todas las Growatt HOPE, Pylontech UF5000, UP5000, US5000 y Pelio-L, y Dyness series DL y Power. Las HOPE 5.0L-B1 son solo para interior, según su manual, y el clóset está afuera. La que calza con las dos cosas es la Dyness PowerBrick Plus de 16 kWh, IP65, $2.637.990 en [SolarBess](https://www.solarbess.cl/product/bateria-de-litio-314ah-16-076kwh-dyness-powerbrick-plus-ip65): confirmar que «serie Power» la incluye. Habría que dibujarla.
 5. Con 10 paneles (6,15 kW) o con 16 (9,84) sigue bajo los 10 kW que se permiten en monofásico.
 
+## Seis baterías (Franklin, 27-dic-2026)
+Franklin: «2 baterías para los consumos pasivos, una batería para aire ali 2 baterías para ustedes. Inversión inicial 6 baterías»; la red «la usamos de respaldo»; «la prioridad es eficiencia energetica y autonomia». Andrés respondió «bien» a la red de respaldo. **Las baterías siguen sin decidir.** Cálculo de Claude (`calculos/fotovoltaico/seis_baterias.py`), con los aires de los tres dormitorios y baterías de 5 kWh.
+
+1. **En invierno falta sol, no baterías.** En junio 10 paneles dan 11,5 kWh al día y la casa gasta 19. Con 10 paneles, seis baterías rinden igual que cuatro.
+2. **Lo que da autonomía son los 6 paneles que faltan:**
+
+| | Luz propia al año | Luz propia jun-ago | Lo básico sin sol ni red |
+|---|---|---|---|
+| 10 paneles y 2 de 5 (lista) | 78 % | 55 % | 34 h |
+| 10 paneles y 6 de 5 | 86 % | 63 % | 103 h |
+| **16 paneles y una de 16** | **92 %** | **79 %** | **54 h** |
+| 16 paneles y 6 de 5 | 97 % | 91 % | 103 h |
+
+3. **Plata:** cuatro baterías más cuestan $3,8 a $4,4 M y ahorran $85 mil al año con 10 paneles, $154 mil con 16. Los 6 paneles cuestan $2 M y ahorran $490 mil al año, si la distribuidora paga lo que sobra ($145 mil si no).
+4. **Los tres aires gastan 6 kWh al día en julio,** 1,7 de ellos entre las 22 y las 6. No hace falta una batería por pieza: todas alimentan un solo sistema.
+5. **Norma:** seis suman 30 kWh y sobre 20 la SEC pide un lugar cerrado solo para eso, con ventilación, luz de emergencia, extintor, alarma y evaluación de peligros (RGR 06/2024, 7.10). El clóset de la V56 está dibujado para dos.
+6. **Red de respaldo:** es como trabaja un inversor híbrido, sol primero, después batería y al final red. El empalme no se achica: en invierno tiene que poder con la casa.
+7. Para que el aire siga en un corte, el circuito 18 tiene que pasar al tablero de respaldo; hoy no está.
+8. **Preguntar a Franklin** por qué seis, si su cuenta suma cinco, y qué modelo: de 5 kWh se supuso aquí.
+
+Se guarda 30 % para cortes. Supuestos: hábitos de `dimension.py`, 20 °C de día y 18 de noche, calor promedio por hora (los días más fríos piden más), COP 3,0, tarifa de sep-2026.
+
 ## Recomendación
 1. **No comprar equipos todavía.** Pedirle a Franklin que consiga el precio por escrito, sin pagar.
 2. **El empalme decide el inversor:** 8 kW si llega monofásica, 10 kW si llega trifásica. 15 kW, en ningún caso.

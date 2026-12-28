@@ -1199,6 +1199,44 @@
   "nota": "En oferta por internet: $459.990."
  },
  {
+  "id": "split12-ecomaster",
+  "opcion_de": [
+   "split-12"
+  ],
+  "corto": "Midea EcoMaster",
+  "producto": "Midea EcoMaster",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 489990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/157937040/aire-acondicionado-split-inverter-ecomaster-12000-btu",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "En oferta por internet: $396.690."
+ },
+ {
+  "id": "split12-comfee",
+  "opcion_de": [
+   "split-12"
+  ],
+  "corto": "Midea Comfee",
+  "producto": "Midea Comfee",
+  "marca": "",
+  "formato": "1 unidad",
+  "precio": 599990,
+  "iva_incluido": true,
+  "rinde": 1,
+  "unidad": "un",
+  "tienda": "Sodimac",
+  "url": "https://www.sodimac.cl/sodimac-cl/articulo/152207489/aire-acondicionado-split-inverter-comfee-12000-btuh",
+  "tipo": "pagina",
+  "fecha": "2026-12-27",
+  "nota": "En oferta por internet: $349.990."
+ },
+ {
   "id": "split18-ecomaster",
   "opcion_de": [
    "split-18"
