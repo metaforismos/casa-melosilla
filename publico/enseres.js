@@ -250,6 +250,7 @@ export function taller({ M, malla, caja }) {
       if (q.bajo) { l.push(caja(0, F - 0.03, 0.06, L, F, 0.85, M.loza), caja(0.1, F, 0.77, L - 0.1, F + 0.02, 0.784, M.cromo)); return; }
       l.push(caja(0, 0, 0.03, L, F - 0.05, 1.75, M.loza), caja(0, F - 0.045, 0.06, L, F, 1.75, M.loza), caja(0.04, F, 0.7, 0.055, F + 0.03, 1.25, M.cromo));
     },
+    lavavajillas: (L, F, l) => { l.push(caja(0, F - 0.03, 0.1, L, F, 0.85, M.acero), caja(0.08, F, 0.77, L - 0.08, F + 0.02, 0.784, M.cromo)); }, // bajo el mesón
     refrigerador: (L, F, l) => { l.push(caja(0, 0, 0.03, L, F - 0.05, 1.8, M.marco), ...[[0, 0.06, L, 0.66], [0, 0.668, L / 2 - 0.003, 1.8], [L / 2 + 0.003, 0.668, L, 1.8]].map(([u0, z0, u1, z1]) => caja(u0, F - 0.047, z0, u1, F, z1, M.acero)), ...[L / 2 - 0.045, L / 2 + 0.031].map((u) => caja(u, F, 0.85, u + 0.014, F + 0.03, 1.45, M.marco)), caja(0.12, F, 0.6, L - 0.12, F + 0.03, 0.614, M.marco)); },
     calefont(L, F, l, { q, aLocal }) { // blanco, con su visor, y el tubo que sube y sale por el muro del cerro
       const [x, y] = q.ducto.en, k = 0.05, z = q.ducto.alto, [u, v] = aLocal([x, y, x, y]), fin = u + 0.25, largo = L / 2 - fin; // lo de afuera lo pone `piezasAfuera`
@@ -268,7 +269,8 @@ export function taller({ M, malla, caja }) {
       // En la esquina de una cocina en L no hay puertas: ahí tapa el otro mesón.
       const h = fuego && aLocal(fuego.rect), tapado = corrido(q, m).slice(1).map((x) => aLocal(x.rect)).filter(([, v0, , v1]) => v0 < F + 0.02 && v1 > F + 0.02), libre = tapado.reduce(([a, b], [e, , g]) => (e <= a + 0.02 ? [Math.max(a, g), b] : g >= b - 0.02 ? [a, Math.min(b, e)] : [a, b]), [0, L]);
       const pe = q.pellet && aLocal([q.pellet.de, q.rect[1], q.pellet.a, q.rect[3]]); // el pellet lleva sus propias puertas
-      const corta = h ? [[libre[0], h[0]], [h[2], libre[1]]] : pe ? [[libre[0], pe[0]], [pe[0], pe[2]], [pe[2], libre[1]]] : [libre];
+      const lv = m.muebles.filter((x) => x.tipo === 'lavavajillas' && dentro(x, q)).map((x) => aLocal(x.rect)); // ahí va su puerta, no la del mueble
+      const corta = (h ? [[libre[0], h[0]], [h[2], libre[1]]] : pe ? [[libre[0], pe[0]], [pe[0], pe[2]], [pe[2], libre[1]]] : [libre]).flatMap(([a, b]) => { const x = lv.find(([e, , g]) => e >= a && g <= b); return x ? [[a, x[0]], [x[2], b]] : [[a, b]]; });
       for (const [a, b] of corta) if (b - a > 0.1) frentes(l, a, b, F - 0.02, 0.1, 0.85, Math.max(1, Math.round((b - a) / 0.55)), 'filo');
       if (h) l.push(caja(h[0] + 0.1, F - 0.04, 0.12, h[2] - 0.1, F - 0.015, 0.7, M.oscuro), caja(h[0] + 0.1, F - 0.04, 0.705, h[2] - 0.1, F - 0.015, 0.845, M.acero), caja(h[0] + 0.16, F - 0.015, 0.63, h[2] - 0.16, F + 0.02, 0.645, M.cromo), caja(h[0], F - 0.04, 0.1, h[0] + 0.098, F - 0.02, 0.85, M.mueble), caja(h[2] - 0.098, F - 0.04, 0.1, h[2], F - 0.02, 0.85, M.mueble));
       l.push(alza(rect(0, 0, L, F, 0), 0.86, 0.9, M.piedra, hoyos(), 0.002));

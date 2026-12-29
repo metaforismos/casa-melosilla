@@ -407,6 +407,12 @@ test('Lavadora y secadora lado a lado con un mueble encima, y el congelador sigu
   assert.ok(c.bajo && c.rect[0] >= meson.rect[0] && c.rect[2] <= meson.rect[2] - 0.14, 'congelador bajo el mesón, con lugar para las cañerías');
 });
 
+test('El lavavajillas va en la cocina, bajo el mesón y al lado del lavaplatos, no en la logia (Andrés)', () => {
+  const l = hoy.muebles.filter((q) => q.tipo === 'lavavajillas'), [q] = l, pila = hoy.muebles.find((x) => x.tipo === 'lavaplatos').rect, isla = hoy.muebles.find((x) => x.tipo === 'isla').rect, en = hoy.electrico.puntos.find((p) => /^Lavavajillas/.test(p.para)).en;
+  assert.equal(l.length, 1); assert.ok(q.rect[0] > pieza('logia')[2] && q.rect[2] - q.rect[0] >= 0.6 - 1e-9, 'en la cocina, de 60 cm');
+  assert.ok(pila[0] - q.rect[2] >= 0 && pila[0] - q.rect[2] < 0.1, 'junto al lavaplatos'); assert.ok(en[0] > q.rect[0] && en[0] < q.rect[2], 'con su enchufe detrás'); assert.ok(isla[1] - q.rect[3] >= 1.1, 'espacio para abrirlo');
+});
+
 test('El vestidor tiene una ventana que se abre, libre del clóset y del muro', () => {
   const w = hoy.muros.find((q) => q.id === 'norte'), v = w.vanos.find((q) => q.recinto === 'Vestidor'), [a, b, c] = hoy.recintos.find((r) => r.id === 'vestidor').rects[0], closet = hoy.muebles.find((q) => q.tipo === 'closet' && q.rect[0] === a).rect;
   assert.equal(v.abre, 'proyectante'); assert.ok(v.de - closet[2] >= 0.1 && c - v.a >= 0.1, 'deja muro a los dos lados'); assert.ok(b < 0.2);

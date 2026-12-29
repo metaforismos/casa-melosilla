@@ -265,6 +265,7 @@
     { "tipo": "refrigerador", "rect": [17.14,2.06,17.86,2.86], "nombre": "Ref.", "espalda": "E" },
     { "tipo": "meson", "rect": [12.8,0.16,17.2,0.86] },
     { "tipo": "lavaplatos", "rect": [14.05,0.27,14.85,0.71], "sobre": true },
+    { "tipo": "lavavajillas", "rect": [13.42,0.16,14.02,0.855], "espalda": "N", "nombre": "LV", "rotulo": [13.76,0.63], "sobre": true },
     { "tipo": "encimera", "rect": [15.6,0.26,16.4,0.8], "sobre": true },
     { "tipo": "meson", "rect": [17.2,0.16,17.86,2.02] },
     { "tipo": "aereo", "rect": [12.8,0.1,13.53,0.45], "base": 1.4, "alto": 2.2, "espalda": "N", "sobre": true },

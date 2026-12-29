@@ -336,7 +336,7 @@ export function lista(m) {
   mo('mo-bano', 'Instalar los artefactos', 'Por baño', 2 + visitas, PLANO);
 
   const [mLogia, ...mCocina] = k.mueble('meson'), largo = mCocina.reduce((s, q) => s + k.frente(q), 0), isla = k.mueble('isla')[0].rect, bajos = largo + k.frente({ rect: isla });
-  abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavadora ni secadora.' });
+  abre('cocina', 'casa', 'Cocina y logia', { pie: 'No incluye refrigerador, congelador, lavavajillas, lavadora ni secadora.' });
   const enLogia = k.mueble('aereo').filter((q) => q.espalda === 'S'), aereo = k.mueble('aereo').find((q) => q.espalda !== 'S');
   r('muebles-cocina', 'Muebles de cocina', `Mesón${mCocina.length > 1 ? ' en L' : ''} de ${fmt(largo)} m e isla de ${fmt(k.frente({ rect: isla }))} m${aereo ? `, con un aéreo de ${fmt(k.frente(aereo))} m: el precio por metro ya incluye muebles de arriba` : ''}`, bajos, 0, PLANO);
   r('cubierta-cuarzo', 'Cubierta de la cocina', 'Mesón e isla', largo * 0.65 + area([isla]), 5, PLANO);

@@ -409,6 +409,7 @@ export function cajas(q) {
     case 'torre': return [caja(a, b, 0, c, d, 0.85, 'loza'), caja(a, b, 0.87, c, d, 1.72, 'loza')]; // secadora sobre lavadora
     case 'lavamanos': return [caja(a, b, 0.7, c, d, 0.85, 'loza')]; // chico, colgado del muro
     case 'congelador': return [caja(a, b, 0, c, d, q.bajo ? 0.85 : 1.75, 'loza')]; // `bajo`: cabe bajo un mesón
+    case 'lavavajillas': return [caja(a, b, 0, c, d, 0.85, 'loza')]; // bajo el mesón
     case 'tv': { const [z0, z1] = q.z ?? [0.95, 1.65]; return [caja(a, b, z0, c, d, z1, 'oscuro')]; }
     case 'estufa': { // a pellet: el ducto sube por detrás, delgado por dentro y con camisa sobre el techo; con `muro` (V44) sube por dentro hasta `alto` y ahí cruza el muro (`piezasAfuera` pone lo que asoma)
       if (q.ducto.muro) { const { en: [x, y], alto } = q.ducto, k = 0.04, tubo = q.ducto.color ?? 'oscuro'; return [caja(a, b, 0.02, c, d, q.alto, 'oscuro'), caja(x - k, d, 0.16, x + k, y - k, 0.24, tubo), caja(x - k, y - k, 0.12, x + k, y + k, alto + k, tubo), caja(x - k, y + k, alto - k, x + k, y + 0.14, alto + k, tubo)]; }
