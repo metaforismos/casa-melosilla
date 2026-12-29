@@ -16,7 +16,7 @@ const topan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1e-6 && Ma
 const bultos = (p) => [...(p.cajas ?? []), ...(p.vigas ?? []).map(({ r, baja, alto }) => ({ r, z0: altoTecho(m, r[3]) - baja - alto, z1: altoTecho(m, r[1]) - baja, baja, alto }))];
 
 test('El diseño es la V58 entera: cambia solo la estructura', () => {
-  const casa = ({ id, nombre, fecha, resumen, supuestos, estructura: s, estructuraMadera: q, ...n }) => n; assert.deepEqual(casa(m), casa(v58)); assert.ok(!m.estructuraMadera, 'ya se decidió: no va como una opción al lado de otras');
+  const casa = ({ id, nombre, fecha, resumen, supuestos, estructura: s, estructuraMadera: q, arboles, claro: { borde, ...claro }, ...n }) => ({ ...n, claro }); /* los árboles y la orilla del claro cambiaron en el terreno el 28-dic, no en el diseño */ assert.deepEqual(casa(m), casa(v58)); assert.ok(!m.estructuraMadera, 'ya se decidió: no va como una opción al lado de otras');
   for (const f of m.fachadas) assert.equal(fachada(m, f).svg, fachada(v58, f).svg, f.id); for (const c of m.cortes) assert.ok(!/NaN|undefined/.test(corte(m, c).svg)); assert.equal(planta(m).svg, planta(v58).svg);
   for (const k of ['fundacion', 'acero']) assert.ok(!/NaN|undefined/.test(estructura(m, k).svg)); assert.match(estructura(m, 'acero').svg, /Muros de Metalcon/); assert.match(estructura(m, 'fundacion').svg, /Cimiento de orilla/);
 });

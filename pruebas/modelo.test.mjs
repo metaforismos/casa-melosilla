@@ -221,6 +221,14 @@ test('El terreno: cada árbol lleva su número, qué pasa con él y cuánto pued
   assert.ok(seQueda(gris) && Math.hypot(gris.en[0], gris.en[1] - fondoCasa(hoy)) < 2, 'el árbol gris marca la esquina'); assert.equal(de('Árbol inclinado').destino, 'se saca');
 });
 
+test('El terreno: lo que se cortó el 28-dic queda como tocón, sin copa, y el claro llega hasta donde estaba el árbol delgado', () => {
+  const t = terreno(hoy).svg, cortados = hoy.arboles.filter((a) => a.cortado);
+  assert.deepEqual(cortados.map((a) => a.n), [1, 5, 8]);
+  for (const a of cortados) assert.ok(a.destino === 'se saca' && !seQueda(a) && dentroDe(hoy.claro.borde, ...a.en), a.nombre);
+  assert.equal(t.match(/class="tocon"/g).length, 2 * cortados.length); assert.equal(t.match(/class="copa/g).length, hoy.arboles.length - cortados.length);
+  assert.ok(t.includes('cortado el 28-dic'));
+});
+
 test('El terreno: se dibuja solo si está medido', () => {
   const t = terreno(hoy);
   for (const { nombre } of hoy.arboles) assert.ok(t.svg.includes(nombre), nombre);

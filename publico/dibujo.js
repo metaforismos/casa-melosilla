@@ -136,14 +136,16 @@ const piscinaPlanta = (q) => rect(...conBorde(q), 'ext-acceso') + rect(...q.rect
 
 /* ---------- El terreno ---------- */
 const camino = (m) => m.claro.huellas.map((l, i) => `<polyline class="huella-autos" style="stroke-width:${i ? n(m.claro.ancho * 0.5) : m.claro.ancho}" points="${l.map((p) => p.join()).join(' ')}"/>`).join('');
-const arbolPlanta = (a) => { const { en: [x, y], copa, tronco } = a, k = seQueda(a) ? '' : ' choca'; return `<circle class="copa${k}" cx="${n(x)}" cy="${n(y)}" r="${n(copa / 2)}"/><circle class="tronco${k}" cx="${n(x)}" cy="${n(y)}" r="${n(tronco / 2)}"/>`; };
+const arbolPlanta = (a) => { const { en: [x, y], copa, tronco } = a; if (a.cortado) { const g = 0.45; return linea(x - g, y - g, x + g, y + g, 'tocon') + linea(x - g, y + g, x + g, y - g, 'tocon'); } const k = seQueda(a) ? '' : ' choca'; return `<circle class="copa${k}" cx="${n(x)}" cy="${n(y)}" r="${n(copa / 2)}"/><circle class="tronco${k}" cx="${n(x)}" cy="${n(y)}" r="${n(tronco / 2)}"/>`; };
+/** Qué pasa con un árbol. `cortado` es el día en que se cortó: en el mapa queda una cruz en el lugar del tocón. */
+const quePasa = (a) => (a.cortado ? `cortado el ${a.cortado}` : a.destino ?? 'se queda');
 /** El nombre de un árbol en el mapa: con su número y, debajo, qué pasa con él si no se queda. */
-const rotuloArbol = (a) => texto(...a.rotulo, a.n ? `${a.n} · ${a.nombre}` : a.nombre, `t-m ${seQueda(a) ? 't-fuerte' : 't-marca'} halo`, 'dy=".6em"')
-  .replace('</text>', (a.destino ?? 'se queda') === 'se queda' ? '</text>' : `<tspan x="${n(a.rotulo[0])}" dy="1.15em">${esc(a.destino)}</tspan></text>`);
+const rotuloArbol = (a) => texto(...a.rotulo, a.n ? `${a.n} · ${a.nombre}` : a.nombre, `t-m ${a.cortado ? 't-suave' : seQueda(a) ? 't-fuerte' : 't-marca'} halo`, 'dy=".6em"')
+  .replace('</text>', (a.destino ?? 'se queda') === 'se queda' ? '</text>' : `<tspan x="${n(a.rotulo[0])}" dy="1.15em">${esc(quePasa(a))}</tspan></text>`);
 /** La lista de árboles del terreno, desde `(x, y)` hacia abajo: especie si se sabe, alto, qué pasa con cada uno y cuánto puede errar su lugar. */
 function listaArboles(m, x, y) {
   const fila = (t, c) => `<tspan x="${n(x)}" dy="1.5em"${c ? ` class="${c}"` : ''}>${esc(t)}</tspan>`;
-  const filas = m.arboles.map((a) => fila(`${a.n} · ${a.nombre}: ${[a.especie, `${Math.round(a.alto)} m de alto`, a.destino + (a.nota ? ` (${a.nota})` : ''), `±${String(a.margen).replace('.', ',')} m`].filter(Boolean).join(', ')}`, a.destino === 'se queda' ? '' : 't-marca'));
+  const filas = m.arboles.map((a) => fila(`${a.n} · ${a.nombre}: ${[a.especie, `${Math.round(a.alto)} m de alto`, quePasa(a) + (a.nota ? ` (${a.nota})` : ''), `±${String(a.margen).replace('.', ',')} m`].filter(Boolean).join(', ')}`, a.cortado ? 't-suave' : a.destino === 'se queda' ? '' : 't-marca'));
   return `<text x="${n(x)}" y="${n(y)}" class="lista-arboles">${fila('Árboles, ubicados con las fotos del lugar', 't-fuerte')}${filas.join('')}${fila('La especie se confirma en terreno, con la hoja y la corteza', 't-suave')}</text>`;
 }
 /** El pasto del frente, con sus metros cuadrados. */

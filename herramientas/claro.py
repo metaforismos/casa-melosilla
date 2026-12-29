@@ -1,4 +1,4 @@
-"""Plano del claro a escala, a partir de las fotos de Andrés (23-dic-2026) y las medidas que anotó sobre ellas.
+"""Plano del claro a escala, a partir de las fotos de Andrés (23 y 28-dic-2026) y las medidas que anotó sobre ellas.
 
 Las fotos no están en el repo (local/fotos): aquí van solo los puntos leídos en cada una, en píxeles. El ajuste busca a la vez
 dónde estaba parado y dónde está cada cosa, para que todo calce en todas las fotos y con lo medido.
@@ -11,9 +11,9 @@ from scipy.optimize import least_squares
 ARBOL = (15.7, 11.8)  # dónde queda el árbol en el plano de la casa: frente al living, como dijo Andrés (desde la V27, la casa en rectángulo)
 # foto: focal en px, centro, tipo (p plana, c panorámica), {punto: (px, py)}
 FOTOS = {
-    'ladera-medidas': (751, 1000, 750, 'p', dict(M=(45, 985), Y=(430, 975), B=(1010, 930), O=(985, 1070), R=(1660, 870), Dl=(685, 725), Dr=(1420, 685))),
-    'arbol-desde-el-frente': (751, 1000, 750, 'p', dict(M=(142, 730), Y=(353, 728), B=(689, 722), A=(950, 845), C=(1618, 802))),
-    'claro-y-ladera': (751, 1000, 750, 'p', dict(M=(9, 944), Y=(411, 933), B=(856, 889), A=(1990, 1078), C=(1915, 945))),
+    'ladera-medidas': (751, 1000, 750, 'p', dict(M=(45, 985), Y=(430, 975), B=(1010, 930), O=(985, 1070), R=(1660, 870), Dl=(685, 725), Dr=(1420, 685), H=(1490, 300), G=(195, 745))),
+    'arbol-desde-el-frente': (751, 1000, 750, 'p', dict(M=(142, 730), Y=(353, 728), B=(689, 722), A=(950, 845), C=(1618, 802), H=(1105, 200), G=(205, 585), W=(1408, 697))),
+    'claro-y-ladera': (751, 1000, 750, 'p', dict(M=(9, 944), Y=(411, 933), B=(856, 889), A=(1990, 1078), C=(1915, 945), H=(1230, 420), G=(105, 705), W=(1620, 797))),
     'arbol-mas-cerca': (563, 750, 562, 'p', dict(M=(148, 572), Y=(294, 567), B=(550, 561), A=(767, 667))),
     'ancho-11m': (751, 1000, 750, 'p', dict(A=(40, 985), L=(400, 870), F1=(575, 845), N1=(1205, 985))),
     'entre-arboles-7m': (1100, 1000, 750, 'p', dict(A=(195, 1105), L=(1890, 1215), Tw=(1370, 940), E=(960, 865))),
@@ -21,12 +21,17 @@ FOTOS = {
     'entrada-16m': (1500, 1000, 750, 'p', dict(L=(735, 835), A=(1265, 795), T=(900, 695), B=(1060, 665))),
     'panorama-claro': (400, 800, 215, 'c', dict(M=(513, 263), Y=(595, 275), B=(805, 270), A=(1405, 365), Tw=(1600, 290), L=(1850, 330))),
     'ladera-desde-la-huella': (751, 1000, 750, 'p', dict(A=(217, 872), M=(739, 730))),
+    # 28-dic, después de que el vendedor cortara: B son los tocones del arbusto grande
+    'corte-tarde-derecha': (751, 1000, 750, 'p', dict(B=(230, 962), H=(925, 400), S=(510, 830), W=(1358, 872))),
+    'corte-tarde-izquierda': (751, 1000, 750, 'p', dict(B=(814, 957), Y=(240, 1020), H=(1340, 400), S=(983, 850), G=(65, 843))),
+    'corte-mediodia': (751, 1000, 750, 'p', dict(B=(690, 878), Y=(95, 960), H=(1108, 420))),
 }
 CAMARAS = {  # lugar y rumbo aproximados, con O = pie del cerro, u a la derecha y v hacia el cerro
     'ladera-medidas': (.7, -4.9, 0), 'arbol-desde-el-frente': (7.2, -12.4, 0), 'claro-y-ladera': (-.9, -9.4, 15), 'arbol-mas-cerca': (6.8, -12, 0), 'ancho-11m': (2.6, 2.3, 205),
     'entre-arboles-7m': (2.7, -11.3, 74), 'huella-20m': (3.8, -10.8, 81), 'entrada-16m': (10.4, -18.4, -26), 'panorama-claro': (2.1, -7, -10), 'ladera-desde-la-huella': (15.9, -4, -56),
+    'corte-tarde-derecha': (4, -5, 20), 'corte-tarde-izquierda': (2, -5, -5), 'corte-mediodia': (3, -9, 5),
 }
-PUNTOS = dict(B=(0, 4.8, .4), M=(-10.3, 2.9, .1), Y=(-6, 2.8, .1), A=(6.8, -6, 0), R=(8.4, 4.7, 1), Dl=(-6.2, 9, 3), Dr=(7.4, 8, 3), C=(16.4, -1.4, 0), L=(6.2, -12.8, 0), Tw=(15, -11, 0), E=(25, -3.8, 0), F1=(3.7, -11.8, 0), N1=(-1, -2.2, 0), T=(2, -3.8, 0))
+PUNTOS = dict(B=(0, 4.8, .4), M=(-10.3, 2.9, .1), Y=(-6, 2.8, .1), A=(6.8, -6, 0), R=(8.4, 4.7, 1), Dl=(-6.2, 9, 3), Dr=(7.4, 8, 3), C=(16.4, -1.4, 0), L=(6.2, -12.8, 0), Tw=(15, -11, 0), E=(25, -3.8, 0), F1=(3.7, -11.8, 0), N1=(-1, -2.2, 0), T=(2, -3.8, 0), H=(10, 8, 9), S=(3, 8, 2), G=(-9, 6, 1), W=(14, 2, .5))
 # Por dónde va la orilla del bosque: el pie de la vegetación en el suelo plano, en píxeles de cada foto.
 ORILLA = {
     'panorama-claro': [(40, 265), (92, 363), (200, 378), (290, 345), (340, 315), (400, 303), (450, 263), (510, 268), (1674, 276), (1832, 368), (1930, 365), (1965, 340)],
@@ -35,7 +40,7 @@ ORILLA = {
     'entrada-16m': [(420, 1100), (590, 880), (735, 835), (1390, 985), (1830, 1240), (1000, 700)],
     'ladera-desde-la-huella': [(350, 790), (560, 790)],
 }
-NOMBRES = dict(O='pie del cerro', B='arbusto grande', M='árbol gris de varios troncos', Y='arbusto amarillo', A='árbol que se conserva', L='árbol inclinado de dos troncos', Tw='árbol torcido', C='donde quedó el auto', E='final de los 20 m', F1='bosque del frente', R='final de los 10 m')
+NOMBRES = dict(O='pie del cerro', B='arbusto grande', M='árbol gris de varios troncos', Y='arbusto amarillo', A='árbol que se conserva', L='árbol inclinado de dos troncos', Tw='árbol torcido', C='donde quedó el auto', E='final de los 20 m', F1='bosque del frente', R='final de los 10 m', H='copa del árbol alto', S='tronco blanco de la ladera', G='troncos inclinados junto al gris', W='árbol de dos troncos')
 MEDIDAS = [('O', 'M', 11, .4), ('O', 'R', 10, .4), ('O', 'B', 5, .4), ('O', 'Dl', 12, .5), ('O', 'Dr', 12, .5), ('N1', 'F1', 11, .5), ('A', 'L', 7, .4)]
 PLANO = dict(A=.4, L=.5, Tw=.6, F1=.4, N1=.3, T=.5, E=.7, C=.5, M=.5, Y=.5)  # cuánto puede salirse del suelo plano
 
@@ -63,7 +68,7 @@ def error(x):
          np.mean([cam(n)[3] for n in ('ladera-medidas', 'arbol-desde-el-frente', 'arbol-mas-cerca')]) / .02]])  # «hacia el cerro» es a donde miran esas tres
 
 x = np.concatenate([np.array(list(PUNTOS.values()), float).ravel(), np.array([(u, v, 1.5, np.radians(r), 0, 0) for u, v, r in (CAMARAS[n] for n in fotos)], float).ravel(), [np.log(400), 0]])
-s = least_squares(error, x, loss='soft_l1', max_nfev=100); X, C, fp, e = separar(s.x)
+s = least_squares(error, x, loss='soft_l1', x_scale='jac', max_nfev=100); X, C, fp, e = separar(s.x)
 # Margen de cada punto: cuánto se puede mover sin que el calce empeore de verdad.
 var = np.sqrt(np.diag(np.linalg.pinv(s.jac.T @ s.jac))[:3 * nP].reshape(-1, 3)) * np.sqrt(2 * s.cost / max(1, len(s.fun) - len(s.x)))
 dx, dy = ARBOL[0] - X[ix['A']][0], ARBOL[1] + X[ix['A']][1]
@@ -84,7 +89,8 @@ def rayo(foto, px, py):
 # Árboles que no entran al ajuste, porque no se les ve el pie en dos fotos: salen de cruzar el rumbo de su tronco en fotos tomadas de lados distintos.
 # El alto de la ladera se ve entero desde el claro, pero las dos fotos están casi en línea con él: la distancia la da la del frente, donde asoma sobre el árbol del living.
 RUMBOS = {
-    'árbol alto': [('ladera-medidas', 1490, 300), ('claro-y-ladera', 1230, 420), ('arbol-desde-el-frente', 1105, 200)],
+    'árbol alto': [('corte-tarde-derecha', 925, 400), ('corte-tarde-izquierda', 1340, 400), ('corte-mediodia', 1108, 420), ('ladera-medidas', 1490, 300), ('claro-y-ladera', 1230, 420), ('arbol-desde-el-frente', 1105, 200)],
+    'árbol de dos troncos': [('corte-tarde-derecha', 1358, 872), ('claro-y-ladera', 1620, 797), ('arbol-desde-el-frente', 1408, 697)],
     'árbol delgado': [('ladera-desde-la-huella', 1150, 700), ('arbol-desde-el-frente', 1215, 500)],
 }
 def cruzar(vistas):
