@@ -206,7 +206,7 @@ test('Los anchos van redondeados a 10 cm (Andrés, 27-dic) y suman los 18 m; las
 
 test('Baños contiguos (Andrés, 27-dic, plano 2): WC y lavamanos espalda con espalda en un muro de 15 cm, y el vestidor en la esquina del cerro con el mismo clóset', () => {
   const rec = (m, id) => m.recintos.find((r) => r.id === id).rects[0], en = (m, id, tipo) => { const [a, b, c, d] = rec(m, id), q = m.muebles.filter((x) => x.tipo === tipo && x.rect[0] >= a && x.rect[2] <= c && x.rect[1] >= b && x.rect[3] <= d); assert.equal(q.length, 1, `${tipo} en ${id}`); return q[0]; }, ancho = (r) => r[2] - r[0];
-  for (const m of altas) {
+  for (const m of altas.filter((q) => q.muros.some((w) => w.id === 't-bano-vestidor'))) { // hasta la V60; desde la V63 el baño va a lo ancho y el vestidor detrás (modelo.test.mjs)
     const s = rec(m, 'bano-suite'), b = rec(m, 'bano-2'), v = rec(m, 'vestidor'), w = m.muros.find((q) => q.id === 't-banos'), X = w.de[0];
     assert.equal(w.esp, 0.15); assert.ok(Math.abs(X - w.esp / 2 - s[2]) < 1e-9 && Math.abs(X + w.esp / 2 - b[0]) < 1e-9 && !w.vanos.length, 'un solo muro entre los dos baños');
     for (const t of ['wc', 'vanitorio']) { const p = en(m, 'bano-suite', t), q = en(m, 'bano-2', t); assert.ok(p.espalda === 'E' && q.espalda === 'O' && s[2] - p.rect[2] < 0.05 && q.rect[0] - b[0] < 0.05 && Math.min(p.rect[3], q.rect[3]) - Math.max(p.rect[1], q.rect[1]) > 0.3, `${t} espalda con espalda`); }

@@ -52,6 +52,7 @@ def flecha(v, H, b, ancho, s):  # mm que se corre arriba un pedazo de `b` × `H`
         vp, hp, bp = v * 68.52, H * 3.281, b * 3.281; return 25.4 * (8 * vp * hp**3 / (1.1e6 * 2 * MADERA[ancho] / 645.16 * bp) + vp * hp / (1000 * 2 * {150: 15, 100: 22, 75: 28}[s])) + H / b * 3 * min(1, v * H / Q['ancla'])
     w1, w2, w3 = s / 152.4, .838 / .85, (H / b / 2) ** .5
     return 2 * v * (1000 * H)**3 / (3 * 203000 * 2 * AREA[ancho] * 100 * 1000 * b) + w1 * w2 * v * 1000 * H / (1.05 * 13650) + w1**1.25 * w2 * w3 * (v / 1.91)**2 + H / b * 3 * min(1, v * H / 14.7)
+ys = {w['id']: w['de'][1] for w in MOD['muros']}; yb, yp = ys['t-bano-suite'], ys['t-paso-dorm']; SUITE = {yb: yp / 2, yp: (9.2 - yb) / 2} if yb < 3 else {}; TOPE = max([2.92, *SUITE.values()])  # V63: la suite se apoya en otras dos líneas
 PZ = []  # cada pedazo que resiste: hacia dónde trabaja, dónde está, de dónde a dónde, su alto, el ancho del pie y la separación de tornillos de su muro
 for w in MOD['muros']:
     if not (w.get('ext') or w['id'] in Q['muros']) or w['id'] in Q['sinPlaca'] or w['de'][0] == w['a'][0] == 18: continue
@@ -76,7 +77,7 @@ def reparte(vuelta):
 for vuelta in range(12): mov = reparte(vuelta)
 for (e, d) in sorted({(q['e'], q['d']) for q in PZ}):
     l = [q for q in PZ if (q['e'], q['d']) == (e, d)]; u = max(l, key=lambda q: q['F'] / (q['b'] - q['a']) / q['cap']); v = u['F'] / (u['b'] - u['a']); t = max(q['F'] / (q['b'] - q['a']) * q['H'] for q in l)
-    trib = {0: 1.68, 3.16: 2.24, 4.48: 2.92, 9: 2.36}.get(d, 0) if e == 'x' else 0  # m de techo que apoyan en ese muro
+    trib = {0: 1.68, 3.16: 2.24, 4.48: 2.92, 9: 2.36, **SUITE}.get(d, 0) if e == 'x' else 0  # m de techo que apoyan en ese muro
     T = max(q['F'] / (q['b'] - q['a']) * q['H'] - .6 * (.35 * q['H'] + .36 * trib) * (q['b'] - q['a']) / 2 for q in l); P = t + 1.1 * trib * .4  # lo que tira del anclaje, con 0,6 del peso propio a favor, y lo que aprieta la punta, con su techo cargado
     n = max(Q['puntas'].get(q['id'], 2) for q in l); pie = {.09: 966, .06: 452}[l[0]['ancho']] * 9.81e-3 * n * 4 / 3  # un pie de 9 cm y 3,8 m (Cintac) y uno de 6 cm y 3,4 m (AISI E3, con el mismo descuento)
     if S: pie = n * MADERA[l[0]['ancho']] * 2.5e-3  # panel: manda el aplastamiento de la solera bajo los postes (2,5 MPa, pino); las dos placas no los dejan pandearse (supuesto)
@@ -97,14 +98,14 @@ q_, MADM, FLE = 110, {'c-150x100': 169.6, 'c-150x085': 135.6}, {'c-150x100': 526
 def viga(L, clave, n=1): return min(8 * MADM[clave] / L**2, FLE[clave] * (2 / L)**3) * n
 for v in Q['vigas']:
     L = v['y'][1] - v['y'][0] - .1; w = q_ * v['cada'] / 100; dice(w <= viga(L, v['clave']), f'{v["nombre"].lower()}: {L:.2f} m, lleva {w:.0f} por metro de {viga(L, v["clave"]):.0f}')
-sobre = {0: 1.68, 9: 2.36, 3.16: 2.24, 4.48: 2.92}
+sobre = {0: 1.68, 9: 2.36, 3.16: 2.24, 4.48: 2.92, **SUITE}
 for w in MOD['muros']:
     if w['de'][1] == w['a'][1] and (w.get('ext') or w['id'] in Q['muros']) and w.get('vanos'):
         d = w['de'][1]; L = max(v['a'] - v['de'] for v in w['vanos'] if v['de'] < (XC if d < 3 else XV)) + .1; c = q_ * sobre[d]; n = 2 if w.get('ext') else 1; dice(c <= viga(L, 'c-150x100', n), f'dintel más largo en y = {d}, {"dos C" if n == 2 else "una C"} de 15 cm: {L:.2f} m, lleva {c:.0f} por metro de {viga(L, "c-150x100", n):.0f}')
         if d == 9 and S: P = c * L / 2 + c * .3; dice(P <= 2 * MADERA[.09] * 2.5 / 9.81, f'los dos postes de pino que lo reciben, sobre su solera: {P:.0f} de {2 * MADERA[.09] * 2.5 / 9.81:.0f}')
         elif d == 9: P = c * L / 2 + c * .3; dice(P <= 770 * 2, f'los dos pies que lo reciben, de 3,8 m y con viento: {P:.0f} de {770 * 2}')
 for (x0, y0), (x1, y1) in Q['dinteles']: L = x1 - x0; c = q_ * sobre[y0]; dice(c <= viga(L, 'c-150x100', 2), f'dintel sobre el paso en y = {y0}: {L:.2f} m, lleva {c:.0f} de {viga(L, "c-150x100", 2):.0f}')
-if S: dice(q_ * 2.92 <= 1530, f'panel de 92 mm del pasillo, por metro: {q_ * 2.92:.0f} de 1530 (15 kN/m, supuesto prudente: lo certifica el fabricante)')
+if S: dice(q_ * TOPE <= 1530, f'panel de 92 mm {"del vestidor" if SUITE else "del pasillo"}, por metro: {q_ * TOPE:.0f} de 1530 (15 kN/m, supuesto prudente: lo certifica el fabricante)')
 else: dice(q_ * 2.92 * .4 <= 452, f'pie de 6 cm del pasillo, cada 40 cm: {q_ * 2.92 * .4:.0f} de 452')
-dice(max(q_ * 2.92 + 130 + 24 * 102 * .15, q_ * 2.36 + 150 + 2400 * (.16 + .09)) / 1e4 / min(.3, .4) <= 1, f'suelo bajo el cimiento: {(q_ * 2.36 + 150 + 2400 * .25) / 4000:.2f} y {(q_ * 2.92 + 130 + 2400 * .15) / 3000:.2f} kgf/cm² (hasta 1)')
+dice(max(q_ * TOPE + 130 + 24 * 102 * .15, q_ * 2.36 + 150 + 2400 * (.16 + .09)) / 1e4 / min(.3, .4) <= 1, f'suelo bajo el cimiento: {(q_ * 2.36 + 150 + 2400 * .25) / 4000:.2f} y {(q_ * TOPE + 130 + 2400 * .15) / 3000:.2f} kgf/cm² (hasta 1)')
 print('\n' + ('TODO CUMPLE' if not mal else f'{len(mal)} NO CUMPLE:\n  ' + '\n  '.join(mal)))

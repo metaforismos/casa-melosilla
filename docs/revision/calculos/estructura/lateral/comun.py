@@ -90,7 +90,8 @@ def pesos(e, q_techo=0.24, ceramica=True, f_placas=1.08):
                 w = alto * P['tabique'] * L / n  # paños colgados del techo: van enteros
             l.append((('muro exterior' if m['exterior'] else 'tabiques'), x0 + s * (x1 - x0), y0 + s * (y1 - y0), w))
     if ceramica:  # baños de la suite, 2 y visitas: perímetro interior, 2,55 m de alto, sin descontar vanos; mitad de arriba
-        for x0, x1, y0, y1 in ((1.8, 4.1, 0, 3.16), (4.1, 6.3, 0, 3.16), (9.2, 10.3, 0, 3.16)):
+        suite = next(((w['de'][0], w['a'][0], 0, w['de'][1]) for w in e['muros'] if w['id'] == 't-bano-suite' and w['de'][1] < 3), (1.8, 4.1, 0, 3.16))  # V63: el baño de la suite ocupa todo el ancho
+        for x0, x1, y0, y1 in (suite, (4.1, 6.3, 0, 3.16), (9.2, 10.3, 0, 3.16)):
             for xa, ya, xb, yb in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
                 l.append(('cerámica', (xa + xb) / 2, (ya + yb) / 2, np.hypot(xb - xa, yb - ya) * 2.55 / 2 * P['ceramica']))
     return l

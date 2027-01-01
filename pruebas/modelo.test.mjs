@@ -112,8 +112,8 @@ test('La casa es un rectángulo, sin galería ni patio interior', () => {
 test('Pasillo de 1,20 m corrido hacia el cerro y habitaciones más profundas que lo del otro lado', () => {
   const [, b, , d] = pieza('pasillo'), cerro = ['estudio', 'bano-2', 'bano-suite'].map(pieza), camas = ['dorm-1', 'dorm-2', 'dorm-3'].map(pieza);
   cerca(d - b, 1.2, 'ancho del pasillo'); assert.ok((b + d) / 2 < 4.5 - 0.5, 'queda más cerca del cerro que del frente');
-  for (const r of cerro) { cerca(r[3] - r[1], 3, 'fondo hacia el cerro'); assert.ok(r[3] < b); }
-  for (const r of camas) assert.ok(r[3] - r[1] >= 4.3 && r[1] > d); assert.ok(area(camas) > 1.35 * area(cerro), 'habitaciones más grandes');
+  for (const r of cerro) { cerca(r[3] - r[1], r === cerro[2] ? 1.9 : 3, 'fondo hacia el cerro'); assert.ok(r[3] < b); } // V63: el baño de la suite va a lo ancho, con el vestidor detrás
+  for (const r of camas) assert.ok(r[3] - r[1] >= (r === camas[0] ? 3.75 : 4.3) && r[1] > d); assert.ok(area(camas) > 1.35 * area(cerro), 'habitaciones más grandes');
   // Desde la cocina hacia la suite: logia, estudio y baño.
   const orden = ['comun', 'logia', 'estudio', 'bano-2', 'bano-suite'].map(pieza); orden.slice(1).forEach((r, i) => assert.ok(r[2] < orden[i][0]));
   for (const q of hoy.muebles.filter((x) => !x.fuera)) assert.ok(!(q.rect[1] < d && q.rect[3] > b && q.rect[0] < 10.8 && q.rect[2] > 4.2), `${q.tipo} en el pasillo`);
@@ -125,7 +125,7 @@ test('Se entra derecho desde los autos y bajo techo, y la terraza tiene una vent
   const autos = hoy.muros.find((w) => w.id === 'autos').vanos, [ventana, ...otras] = autos.filter((v) => /^Comedor/.test(v.recinto) && !esAlta(v)), alta = autos.find(esAlta), entrada = autos.find((v) => v.tipo === 'puerta');
   assert.ok(!otras.length && ventana.hojas === 1 && !ventana.abre && alta.de === ventana.de && alta.a === ventana.a, 'una ventana fija a la terraza y el vidrio alto de su ancho');
   const [p, q] = hoy.muros.find((w) => w.id === 'costado').vanos.filter((v) => v.recinto === 'Dormitorio principal'), tv = hoy.muebles.find((x) => x.tipo === 'tv').rect, cama = hoy.muebles.find((x) => x.tipo === 'cama').rect;
-  cerca(q.de - p.a, 2.5, 'entre ventanas'); cerca((tv[1] + tv[3]) / 2, (p.de + q.a) / 2, 'TV al medio'); cerca((tv[1] + tv[3]) / 2, (cama[1] + cama[3]) / 2, 'TV frente a la cama');
+  cerca(q.de - p.a, 2.5, 'entre ventanas'); assert.ok(tv[1] - p.a >= 0.1 && q.de - tv[3] >= 0.1, 'TV entre las dos ventanas'); cerca((tv[1] + tv[3]) / 2, (cama[1] + cama[3]) / 2, 'TV frente a la cama');
   assert.equal(hoy.muebles.filter((x) => x.tipo === 'tina').length, 1);
   assert.ok(hoy.muebles.some((x) => x.tipo === 'ducha' && x.puerta), 'el otro baño, con puerta de vidrio');
   const logia = hoy.muros.find((w) => w.id === 'norte').vanos.filter((v) => v.recinto === 'Logia').map((v) => v.tipo);
@@ -271,7 +271,7 @@ test('Dormitorio principal: TV de 75 pulgadas centrada frente a la cama y 2,50 m
   const de = (t) => suyos('dorm-1').find((q) => q.tipo === t), tv = de('tv'), cama = de('cama'), [i, d] = hoy.muros.find((w) => w.id === 'costado').vanos.filter((v) => v.recinto === 'Dormitorio principal'), dorm = pieza('dorm-1'), medio = (tv.rect[1] + tv.rect[3]) / 2;
   assert.ok(d.de - i.a >= 2.5 - 1e-9, `${d.de - i.a} m entre ventanas`); cerca(i.a - i.de, d.a - d.de, 'iguales');
   assert.ok(Math.abs(Math.hypot(tv.rect[3] - tv.rect[1], tv.z[1] - tv.z[0]) / 0.0254 - 75) < 0.5, 'pulgadas');
-  cerca(medio, (cama.rect[1] + cama.rect[3]) / 2, 'centro de la TV y de la cama'); cerca(medio, (i.a + d.de) / 2, 'centro entre las ventanas'); cerca(medio, (dorm[1] + dorm[3]) / 2, 'centro del dormitorio');
+  cerca(medio, (cama.rect[1] + cama.rect[3]) / 2, 'centro de la TV y de la cama'); assert.ok(tv.rect[1] - i.a >= 0.1 && d.de - tv.rect[3] >= 0.1, 'entre las ventanas, sin tocarlas'); /* V63: el clóset del vestidor corre la cama 29 cm al frente; las ventanas no se mueven */ cerca(medio, (dorm[1] + dorm[3]) / 2, 'centro del dormitorio');
 });
 
 test('Dormitorio principal: cama de 200 × 200 con un velador de 50 × 40 a cada lado, y se pasa bien alrededor', () => {
@@ -279,7 +279,7 @@ test('Dormitorio principal: cama de 200 × 200 con un velador de 50 × 40 a cada
   cerca(cama[2] - cama[0] - 0.05, 2, 'largo del colchón, sin el respaldo'); cerca(cama[3] - cama[1], 2, 'ancho del colchón');
   for (const v of [v1, v2]) { cerca(v[3] - v[1], 0.5, 'ancho del velador'); cerca(v[2] - v[0], 0.4, 'fondo del velador'); cerca(v[2], c, 'contra el muro'); }
   cerca((cama[1] + cama[3]) / 2, (tv[1] + tv[3]) / 2, 'frente a la TV'); assert.ok(v1[3] <= cama[1] && v2[1] >= cama[3], 'uno a cada lado');
-  assert.ok(cama[1] - b >= 1.1 && d - cama[3] >= 1.1, 'paso a los lados'); assert.ok(v1[1] - b >= 0.6 && d - v2[3] >= 0.6, 'entre velador y muro'); assert.ok(cama[0] - tv[2] >= 1.75, 'a los pies');
+  assert.ok(cama[1] - b >= 0.85 && d - cama[3] >= 0.85, 'paso a los lados'); assert.ok(v1[1] - b >= 0.35 && d - v2[3] >= 0.35, 'entre velador y muro'); /* hasta la V60, 1,18 y 0,66 m: lo que ganó el vestidor */ assert.ok(cama[0] - tv[2] >= 1.75, 'a los pies');
 });
 
 test('Dormitorio de Alicia con lugar para jugar, y el 3 sigue funcionando', () => {
@@ -340,15 +340,15 @@ test('El comedor queda lejos del baño de visitas y la TV frente al sofá', () =
 
 test('Los clósets son parte de los muros, de piso a cielo', () => {
   const closets = hoy.muebles.filter((q) => q.tipo === 'closet'), muros = hoy.muros.map((w) => { const t = tramo(w), e = t.esp / 2; return t.h ? [t.ini - e, t.fijo - e, t.fin + e, t.fijo + e] : [t.fijo - e, t.ini - e, t.fijo + e, t.fin + e]; });
-  assert.equal(closets.length, 3);
+  assert.equal(closets.length, 5);
   for (const q of closets) {
-    const [a, b, c, d] = q.rect, [caja] = cajas(q), x = q.espalda === 'N'; assert.ok(q.obra); cerca(caja.z1, hoy.alturas.cielo, 'llega al cielo');
+    const [a, b, c, d] = q.rect, [caja] = cajas(q), x = q.espalda === 'N' || q.espalda === 'S', fondo = q.espalda === 'S' ? d : b; assert.ok(q.obra); cerca(caja.z1, hoy.alturas.cielo, 'llega al cielo');
     // Por atrás y por los dos costados toca un muro: no queda ningún lado a la vista.
     const toca = ([e, f, g, h]) => muros.some(([i, j, k, l]) => i <= e + 0.011 && k >= g - 0.011 && j <= f + 0.011 && l >= h - 0.011);
-    const lados = x ? [[a, b, c, b], [a, b, a, d], [c, b, c, d]] : [[a, b, a, d], [a, b, c, b], [a, d, c, d]]; lados.forEach((l, i) => assert.ok(toca(l), `clóset ${q.rect}: lado ${i} a la vista`));
+    const lados = x ? [[a, fondo, c, fondo], [a, b, a, d], [c, b, c, d]] : [[a, b, a, d], [a, b, c, b], [a, d, c, d]]; const entero = ([e, f, g, h]) => toca([e, f, g, h]) || (e === g && f < 4.48 && h > 4.48 && toca([e, f, g, 4.48]) && toca([e, 4.48, g, h])); /* el muro de la suite son dos, que se juntan en 4,48 */ lados.forEach((l, i) => assert.ok(entero(l), `clóset ${q.rect}: lado ${i} a la vista`));
   }
   // Los muros nuevos no tapan marcos de puertas ni muebles.
-  const nuevos = hoy.muros.filter((w) => /^closet-/.test(w.id)); assert.equal(nuevos.length, 3);
+  const nuevos = hoy.muros.filter((w) => /^closet-/.test(w.id)); assert.equal(nuevos.length, 5);
   for (const v of hoy.muros.find((w) => w.id === 'pasillo-frente').vanos) for (const w of nuevos.filter((n) => n.de[1] === 4.48)) assert.ok(w.de[0] - w.esp / 2 >= v.a + 0.07 || w.de[0] + w.esp / 2 <= v.de - 0.07, `${w.id} topa con el marco de ${v.recinto}`);
   for (const w of nuevos) { const r = muros[hoy.muros.indexOf(w)]; for (const q of hoy.muebles) assert.ok(!(Math.min(q.rect[2], r[2]) - Math.max(q.rect[0], r[0]) > 0.041 && Math.min(q.rect[3], r[3]) - Math.max(q.rect[1], r[1]) > 0.005), `${w.id} choca con ${q.tipo}`); }
 });
@@ -371,7 +371,7 @@ test('Los tres baños van con cerámica de piso a cielo por las cuatro paredes',
   }
   // La cerámica rodea las ventanas del cerro, no las tapa.
   for (const q of c) for (const v of hoy.muros.find((w) => w.id === 'norte').vanos.filter((k) => k.tipo === 'ventana')) assert.ok(q.y0 > 0.12 || q.x1 <= v.de + 1e-6 || q.x0 >= v.a - 1e-6 || q.z1 <= v.ante + 1e-6 || q.z0 >= v.dintel - 1e-6, `tapa la ventana de ${v.recinto}`);
-  for (const [tipo, lado] of [['tina', 'N'], ['ducha', 'N'], ['congelador', 'N']]) for (const q of hoy.muebles.filter((k) => k.tipo === tipo)) assert.equal(espaldaDe(q, hoy), lado, `${tipo}: la espalda contra su muro`);
+  for (const [tipo, lado] of [['tina', 'O'], ['ducha', 'N'], ['congelador', 'N']]) for (const q of hoy.muebles.filter((k) => k.tipo === tipo)) assert.equal(espaldaDe(q, hoy), lado, `${tipo}: la espalda contra su muro`);
 });
 
 test('Los paneles solares van sobre los autos y caben en el techo', () => {
@@ -382,11 +382,11 @@ test('Los paneles solares van sobre los autos y caben en el techo', () => {
 
 test('El baño de la suite queda con una ventana, un lavamanos y el espejo a su medida', () => {
   const suyas = hoy.muros.flatMap((w) => w.vanos).filter((v) => v.tipo === 'ventana' && /^Baño suite/.test(v.recinto)), [a, b, c, d] = hoy.recintos.find((r) => r.id === 'bano-suite').rects[0];
-  assert.equal(suyas.length, 1); assert.equal(suyas[0].abre, 'proyectante');
+  const sobre = hoy.muros.flatMap((w) => w.vanos).filter((v) => v.recinto === 'Baño suite, sobre la tina'); assert.deepEqual([suyas.length, sobre.length, suyas[0].abre, sobre[0].abre], [2, 1, 'proyectante', undefined], 'V63: una que se abre y la que era del vestidor, fija'); 
   const van = hoy.muebles.filter((q) => q.tipo === 'vanitorio' && q.rect[0] < c && q.rect[1] < d); assert.equal(van.length, 1);
   const { rect: r, espejo } = van[0], luz = hoy.electrico.luces.find((l) => l.id === 'espejo-suite'), tina = hoy.muebles.find((q) => q.tipo === 'tina').rect;
-  cerca(r[3] - r[1], 1.2, 'largo del vanitorio'); cerca((r[1] + r[3]) / 2, luz.focos[0][1], 'la luz va al centro'); assert.deepEqual(espejo, [1, 2]); assert.ok(luz.alto > espejo[1] && luz.alto < 2.2, 'la luz va sobre el espejo');
-  assert.ok(r[1] - tina[3] >= 0.4 && r[3] <= d - 0.05 && r[0] > a, 'cabe entre la tina y la puerta');
+  cerca(r[2] - r[0], 1.2, 'largo del vanitorio'); cerca((r[0] + r[2]) / 2, luz.focos[0][0], 'la luz va al centro'); assert.deepEqual(espejo, [1, 2]); assert.ok(luz.alto > espejo[1] && luz.alto < 2.2, 'la luz va sobre el espejo');
+  const puerta = vano('t-bano-suite', 'Baño suite'); assert.ok(r[0] - puerta.a >= 0.4 && puerta.de - tina[2] >= 0.2 && r[3] <= d && r[2] <= c, 'la puerta cabe entre la tina y el lavamanos');
 });
 
 test('La estufa va al centro del living comedor y todo el frente es simétrico', () => {
@@ -413,16 +413,24 @@ test('El lavavajillas va en la cocina, bajo el mesón y al lado del lavaplatos, 
   assert.ok(pila[0] - q.rect[2] >= 0 && pila[0] - q.rect[2] < 0.1, 'junto al lavaplatos'); assert.ok(en[0] > q.rect[0] && en[0] < q.rect[2], 'con su enchufe detrás'); assert.ok(isla[1] - q.rect[3] >= 1.1, 'espacio para abrirlo');
 });
 
-test('El vestidor tiene una ventana que se abre, libre del clóset y del muro', () => {
-  const w = hoy.muros.find((q) => q.id === 'norte'), v = w.vanos.find((q) => q.recinto === 'Vestidor'), [a, b, c] = hoy.recintos.find((r) => r.id === 'vestidor').rects[0], closet = hoy.muebles.find((q) => q.tipo === 'closet' && q.rect[0] === a).rect;
-  assert.equal(v.abre, 'proyectante'); assert.ok(v.de - closet[2] >= 0.1 && c - v.a >= 0.1, 'deja muro a los dos lados'); assert.ok(b < 0.2);
-  const tv = hoy.muros.find((q) => q.id === 'costado').vanos.find((q) => q.abre === 'proyectante' && q.recinto === 'Dormitorio principal');
-  cerca(v.a - v.de, tv.a - tv.de, 'mismo ancho que la del dormitorio'); assert.deepEqual([v.ante, v.dintel], [tv.ante, tv.dintel]);
+test('El vestidor tiene una ventana que se abre, libre de los clósets', () => {
+  const v = vano('costado', 'Vestidor'), closets = suyos('vestidor').filter((q) => q.tipo === 'closet'); assert.equal(v.abre, 'proyectante'); assert.equal(closets.length, 3);
+  for (const { rect: [a, b, , d] } of closets) assert.ok(a > 0.5 || d <= v.de - 0.1 || b >= v.a + 0.1, 'ningún clóset la tapa');
 });
 
-test('El clóset del vestidor trae repisas, colgadores y cajones, y con sus puertas abiertas se pasa', () => {
-  const q = hoy.muebles.find((x) => x.tipo === 'closet' && x.adentro), [a, b, c, d] = q.rect, [, , e] = hoy.recintos.find((r) => r.id === 'vestidor').rects[0]; assert.deepEqual(q.adentro, ['largo', 'cajones', 'doble']);
-  cerca((d - b) / q.adentro.length, 1); assert.ok(e - c - (d - b) / q.adentro.length / 2 >= 0.45, 'paso con una puerta abierta'); assert.ok(c - a >= 0.6, 'fondo para colgar');
+test('Los clósets del vestidor (V63) traen repisas, colgadores y cajones, suman 5,4 m o más y con las puertas abiertas se pasa', () => {
+  const l = suyos('vestidor').filter((q) => q.tipo === 'closet'), sur = l.find((q) => q.espalda === 'S'), norte = l.filter((q) => q.espalda === 'N'); assert.deepEqual(sur.adentro, ['largo', 'cajones', 'doble']);
+  assert.ok(l.reduce((s, q) => s + q.rect[2] - q.rect[0], 0) >= 5.4); for (const q of l) { cerca(q.rect[3] - q.rect[1], 0.6, 'fondo para colgar'); const modulo = (q.rect[2] - q.rect[0]) / q.adentro.length; assert.ok(modulo >= 0.85 && modulo <= 1.01, 'módulos'); }
+  for (const q of norte) assert.ok(sur.rect[1] - q.rect[3] - 2 * 0.5 >= 0.6, 'se pasa con una puerta abierta a cada lado');
+  assert.ok(sur.rect[0] - pieza('vestidor')[0] >= 1.1, 'el paso al dormitorio');
+});
+
+test('El techo de la suite se apoya en el muro del baño y en el panel detrás del clóset (V63), y el cálculo previo cumple', () => {
+  const Q = hoy.estructura.metalcon, y = (id) => hoy.muros.find((w) => w.id === id).de[1], [b, p] = [y('t-bano-suite'), y('t-paso-dorm')], lineas = new Set([-0.045, b, p, 9.045]);
+  assert.ok(p - suyos('vestidor').find((q) => q.espalda === 'S').rect[3] < 0.07, 'pegado al clóset');
+  const suite = Q.vigas.filter((v) => v.x.every((x) => x < 4.1)); assert.equal(suite.length, 3); for (const v of suite) assert.ok(v.y.every((q) => lineas.has(q)), v.nombre);
+  for (const u of [b, p]) assert.ok(Q.cimiento.tramos.some((t) => t[1] === u && t[3] === u), `cimiento en ${u}`);
+  const t = readFileSync(new URL(`../docs/revision/calculos/estructura/verifica${hoy.id.slice(1)}.txt`, import.meta.url), 'utf8'); assert.match(t, new RegExp(`muros en y = ${b}:`)); assert.match(t, new RegExp(`muros en y = ${p}:`)); assert.ok(t.trim().endsWith('TODO CUMPLE'));
 });
 
 test('Todas las puertas interiores van escondidas en la pared, con pomo, y al abrir no topan con nada', () => {

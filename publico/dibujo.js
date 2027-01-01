@@ -6,6 +6,8 @@ import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => +x.toFixed(4);
+/** Por dónde pasan los muros que cargan en la punta de la suite, para las cotas de los planos de estructura: desde la V63 van en otras líneas que los del pasillo. */
+const deLaSuite = (m) => { const y = (id) => m.muros.find((w) => w.id === id)?.de[1], b = y('t-bano-suite'); return b < 3 ? { x: [], y: [b, y('t-paso-dorm')] } : { x: [1.8], y: [3.16, 4.48] }; };
 const linea = (x0, y0, x1, y1, c = '') => `<line x1="${n(x0)}" y1="${n(y0)}" x2="${n(x1)}" y2="${n(y1)}"${c && ` class="${c}"`}/>`;
 const rect = (x0, y0, x1, y1, c) => `<rect x="${n(Math.min(x0, x1))}" y="${n(Math.min(y0, y1))}" width="${n(Math.abs(x1 - x0))}" height="${n(Math.abs(y1 - y0))}" class="${c}"/>`;
 const texto = (x, y, t, c = '', extra = '') => `<text x="${n(x)}" y="${n(y)}" class="${c}" ${extra}>${esc(t)}</text>`;
@@ -333,7 +335,7 @@ export function estructura(m, capa, material = 'acero') {
   const fondo = `<g class="tenue">${m.exterior.filter((q) => ['terraza', 'autos'].includes(q.tipo)).map((q) => rect(...q.rect, 'mueble')).join('')}${pisos(m)}${murosPlanta(m)}${alPiso(m).flatMap((w) => w.vanos.map((v) => vanoPlanta(w, v))).join('')}</g>`;
   const nombres = m.recintos.filter((r) => r.rotulo).map((r) => texto(...r.rotulo, r.nombre, 't-m t-suave halo', 'dy=".35em"')).join('');
   const pilares = e.pilares.map(([x, y, k]) => rect(x - P[k].ancho / 2, y - P[k].alto / 2, x + P[k].ancho / 2, y + P[k].alto / 2, 'acero-pilar')).join('');
-  const ejes = (y) => [...new Set(e.pilares.filter((p) => p[1] === y).map((p) => p[0]))].sort((a, b) => a - b), Q = e.metalcon, ejesDe = (y, l) => (Q ? [...new Set([...l, ...ejes(y)])].sort((a, b) => a - b) : ejes(y)), cotas = cota({ eje: 'x', en: -1.15, puntos: ejesDe(0, [0, 1.8, 4.1, 10.8]) }) + cota({ eje: 'x', en: F + 1.15, puntos: ejesDe(F, [0, 4.1, 8]) }) + cota({ eje: 'y', en: -1.25, puntos: [0, 3.16, 4.48, F] });
+  const ejes = (y) => [...new Set(e.pilares.filter((p) => p[1] === y).map((p) => p[0]))].sort((a, b) => a - b), Q = e.metalcon, ejesDe = (y, l) => (Q ? [...new Set([...l, ...ejes(y)])].sort((a, b) => a - b) : ejes(y)), cotas = cota({ eje: 'x', en: -1.15, puntos: ejesDe(0, [0, ...deLaSuite(m).x, 4.1, 10.8]) }) + cota({ eje: 'x', en: F + 1.15, puntos: ejesDe(F, [0, 4.1, 8]) }) + cota({ eje: 'y', en: -1.25, puntos: [0, ...deLaSuite(m).y, F] });
   const fila = (i, dibujo, t) => { const x = 0.2 + (i % 3) * 10.5, y = F + 2.45 + Math.floor(i / 3) * 0.8; return dibujo(x, y) + texto(x + 1.35, y, t, '', 'dy=".35em"'); }, caja = [-2.4, -2.1, 34.4, F + (Q ? 8.4 : 7.4)];
   const aviso = (l, y = 2.3, x = (largoCasa(m) + T.pilares.at(-1)[2]) / 2) => l.map((t, i) => texto(x, y + i * 0.62, t, `t-m ${i ? '' : 't-fuerte'}`, 'dy=".35em"')).join(''); // en el hueco de los autos: abajo lo taparían los botones
   const autosEnPlanta = () => { const a = aceroAutos(m), k = { orilla: 'acero-principal', fuerte: 'acero-marco', entre: 'acero-techo' }; return a.vigas.filter((v) => v.id !== 'costanera').map((v) => rect(...v.rect, k[v.id])).join('') + a.pilares.map((p) => rect(...p.rect, 'acero-pilar')).join(''); };
@@ -366,7 +368,7 @@ export function estructura(m, capa, material = 'acero') {
 /** La misma lámina con la estructura en madera (V58), para compararla. El techo de los autos, su fundación y los nombres son los de la de acero. */
 function deMadera(m, capa, { fondo, nombres, fila, caja, aviso, autosEnPlanta, F }) {
   const q = m.estructuraMadera, l = piezasMadera(m), muros = murosMadera(m), postes = postesMadera(m), T = m.techoAutos, e = m.estructura, c = q.cimiento, cm = (v) => Math.round(v * 100), L = largoCasa(m), del = (g) => l.filter((p) => p.grupo === g), mide = (g, s = () => true) => Math.round(del(g).filter(s).reduce((t, p) => t + p.lleva[0][1], 0));
-  const cotas = cota({ eje: 'x', en: -1.15, puntos: [0, 1.8, 4.1, 10.8, 12.7, L] }) + cota({ eje: 'x', en: F + 1.15, puntos: [0, 4.1, 10.8, L] }) + cota({ eje: 'y', en: -1.25, puntos: [0, 3.16, 4.48, F] }), enPlanta = (p, k) => [...(p.cajas ?? []), ...(p.vigas ?? [])].map(({ r }) => rect(...r, k)).join(''), poste = postes.map(([x, y, s]) => rect(x - s / 2, y - s / 2, x + s / 2, y + s / 2, 'acero-pilar')).join('');
+  const cotas = cota({ eje: 'x', en: -1.15, puntos: [0, ...deLaSuite(m).x, 4.1, 10.8, 12.7, L] }) + cota({ eje: 'x', en: F + 1.15, puntos: [0, 4.1, 10.8, L] }) + cota({ eje: 'y', en: -1.25, puntos: [0, ...deLaSuite(m).y, F] }), enPlanta = (p, k) => [...(p.cajas ?? []), ...(p.vigas ?? [])].map(({ r }) => rect(...r, k)).join(''), poste = postes.map(([x, y, s]) => rect(x - s / 2, y - s / 2, x + s / 2, y + s / 2, 'acero-pilar')).join('');
   const lamina = (dibujo, filas, texto) => ({ caja, svg: fondo + dibujo + cotas + filas.map(([dib, t], i) => fila(i, dib, t)).join('') + aviso(texto, 7) });
   if (capa === 'fundacion') {
     const largo = (s) => Math.round(c.tramos.filter(s).reduce((t, [a, b, x, y]) => t + Math.hypot(x - a, y - b), 0)), orilla = ([a, b, x, y]) => (a === x && [0, L].includes(a)) || (b === y && [0, F].includes(b)), techo = T.pilares.map(([a, b, x, y]) => [(a + x) / 2, (b + y) / 2]), [z, , hz] = e.techoAutos;
