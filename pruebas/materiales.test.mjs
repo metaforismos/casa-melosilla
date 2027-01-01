@@ -5,7 +5,7 @@ import { faldonPiel, leerModelo, lista, medidas, panos } from '../docs/materiale
 import { cargarPrecios, presupuesto } from '../docs/materiales/armar.mjs';
 import { TABLA, tablas } from '../docs/materiales/tablas.mjs';
 
-const HOY = leerModelo(), m = leerModelo('v57'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
+const HOY = leerModelo(), m = leerModelo('v58'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
 
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);

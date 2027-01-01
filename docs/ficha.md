@@ -1,6 +1,6 @@
-# Ficha de la casa, V61
+# Ficha de la casa, V62
 
-Sale del modelo `modelo/v61.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v62.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -241,3 +241,4 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 116. Pasos con el estar puesto: 1,55 m libres junto a la casa, de la puerta a las gradas; el paso techado de los autos a la puerta, igual que antes; 60 cm entre los asientos y la mesa de centro. El sofá queda a 30 cm del borde de la terraza, del lado por donde entran los autos
 117. Vista a la piscina desde el estar: sentado, con el ojo a 1,15 m. Desde el sofá se ve entera; la esquina de la casa tapa una parte desde los sillones. Del centro del sofá al centro de la piscina hay unos 11 m, y 7,6 m a la esquina más cercana: sirve para mirar, no para alcanzar a un niño que no nada
 118. El estar queda a cielo abierto: sol de la mañana y del mediodía, y sombra del techo de la terraza en la tarde (con el frente al oriente, que es supuesto). Los muebles tienen que ser de exterior; la sombra del mediodía, un quitasol, no está dibujada. De noche le llega solo la luz del borde del techo: hay un enchufe con tapa a 1,50 m, en el muro de la casa
+119. Comedor del quincho (V62; Andrés, 1-ene-2027: «nunca recibimos tanta gente y viviremos 3 personas allí»): mesa para seis, de 1,80 × 1,00 m, en vez de la de diez. Queda al centro del quincho, frente al fuego, con 1,50 m libres a cada lado. Entre sus sillas y el estar del frente queda el paso de los autos a la puerta: 1,50 m bajo techo y 1,90 m en total

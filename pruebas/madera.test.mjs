@@ -18,7 +18,7 @@ test('Están todas las piezas y las versiones anteriores no traen la opción', (
   for (const g of GRUPOS_MADERA) assert.ok(del(g.id).length, g.nombre); assert.equal(piezas.length, GRUPOS_MADERA.reduce((s, g) => s + del(g.id).length, 0));
   for (const p of piezas) assert.ok(p.nombre && p.medida && p.lleva.length && (p.cajas || p.vigas || p.placas || p.barras || p.fuera), p.nombre);
   assert.equal(del('muro').length, muros.length); assert.equal(del('ancla').length, 2 * muros.reduce((s, w) => s + llenos(m, w).length, 0));
-  for (const v of ['v57', 'v59', 'v60', 'v61']) assert.deepEqual(piezasMadera(leer(`modelo/${v}.json`)), [], v);
+  for (const v of ['v59', 'v60', 'v61', 'v62']) assert.deepEqual(piezasMadera(leer(`modelo/${v}.json`)), [], v);
 });
 
 test('Ningún palo, anclaje ni dintel tapa una puerta o una ventana, y todos caben en el grueso de su muro', () => {

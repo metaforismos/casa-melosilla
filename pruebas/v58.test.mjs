@@ -9,14 +9,10 @@ import { piezasEstructura } from '../publico/estructura.js';
 import { esqueletoAutos, lista } from '../docs/materiales/cantidades.mjs';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
-const m = leer('modelo/v58.json'), v57 = leer('modelo/v57.json'), e = m.estructura, P = e.perfiles, T = m.techoAutos, autos = aceroAutos(m);
+const m = leer('modelo/v58.json'), e = m.estructura, P = e.perfiles, T = m.techoAutos, autos = aceroAutos(m);
 const muros = m.muros.map((w) => ({ w, t: tramo(w) })), junta = (a, b) => Math.abs(a - b) < 1e-6, seTopan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1e-6 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 1e-6;
 
-test('El diseño es la V57 entera: cambian solo la estructura y el fierro del techo de los autos', () => {
-  const casa = ({ id, nombre, fecha, resumen, supuestos, estructura: s, estructuraMadera: q, techoAutos: t, ...n }) => n; assert.deepEqual(casa(m), casa(v57));
-  const igual = ({ rect: [, ...r], perfil, borde, lineas, fuertes, acero, enLaCasa, bajoPlancha, pilares, apoyos, plancha: [, ...p], ...n }) => ({ ...n, r, p }); assert.deepEqual(igual(T), igual(v57.techoAutos), 'mismo alto, caída, paño abierto y paneles');
-  const antes = v57.estructura; for (const k of ['pilares', 'cruces']) assert.deepEqual(e[k].slice(0, antes[k].length).map((q) => (k === 'pilares' ? q.slice(0, 3) : q.slice(0, 2))), antes[k], `${k}: los de la V57 siguen donde estaban`);
-  assert.deepEqual(e.zapatas.en.slice(0, 27), antes.zapatas.en); for (const k of ['vigas', 'costaneras', 'cimiento']) assert.deepEqual(e[k], antes[k]);
+test('Planta, fachadas, cortes y estructura se dibujan', () => { // la comparación con la V57 salió con ella (V62)
   for (const f of m.fachadas) assert.ok(!/NaN|undefined/.test(fachada(m, f).svg)); for (const c of m.cortes) assert.ok(!/NaN|undefined/.test(corte(m, c).svg)); for (const k of ['fundacion', 'acero']) assert.ok(!/NaN|undefined/.test(estructura(m, k).svg)); assert.ok(!/NaN|undefined/.test(planta(m).svg));
 });
 
