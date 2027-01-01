@@ -67,7 +67,7 @@ for (const m of altas) {
   });
 
   test(`${m.id}: a pie se mira desde la altura de una persona, y ninguna vista sale rota`, () => {
-    for (const q of paradas(m).filter((k) => k.de[2] < 3)) { const ojos = q.de[2] - nivel(m, q.de[0], q.de[1]); assert.ok(ojos > 1.35 && ojos < 1.9, `${q.id}: ojos a ${ojos.toFixed(2)} m`); }
+    for (const q of paradas(m).filter((k) => k.de[2] < 3)) { const ojos = q.de[2] - nivel(m, q.de[0], q.de[1]), [a, b] = q.sentado ? [1.05, 1.25] : [1.35, 1.9]; assert.ok(ojos > a && ojos < b, `${q.id}: ojos a ${ojos.toFixed(2)} m`); } // `sentado`: la vista desde un asiento (V61)
     for (const d of [planta(m), ...m.fachadas.map((f) => fachada(m, f)), ...m.cortes.map((c) => corte(m, c))]) assert.ok(!/NaN|undefined|Infinity/.test(d.svg));
     assert.ok(piezasAfuera(m).length > 10);
   });

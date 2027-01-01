@@ -5,11 +5,11 @@ import { faldonPiel, leerModelo, lista, medidas, panos } from '../docs/materiale
 import { cargarPrecios, presupuesto } from '../docs/materiales/armar.mjs';
 import { TABLA, tablas } from '../docs/materiales/tablas.mjs';
 
-const HOY = leerModelo(), m = leerModelo('v56'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
+const HOY = leerModelo(), m = leerModelo('v57'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
 
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);
-  cerca(r('sip', 'sip-114').q, k.muros, 'panel de muro'); cerca(r('piel', 'zinc-negro').q, k.techo, 'plancha');
+  cerca(r('sip', 'sip-114').q, k.muros, 'panel de muro'); cerca(r('piel', m.estructura ? 'zinc-techo' : 'zinc-negro').q, k.techo, 'plancha');
   // Sin marco van solo los paños fijos; las que se abren se compran enteras, con su marco (Andrés, V48).
   cerca(r('ventanas', 'termopanel-m2').q, k.vidrio - k.abre, 'termopanel'); cerca(panos(k).fijos.reduce((s, p) => s + p.w * p.z, 0) + k.abre, k.vidrio, 'paños fijos más las hojas');
   cerca(r('ventanas', 'ventana-proyectante').q, k.abre, 'ventanas que se abren'); assert.ok(!r('ventanas', 'bastidor-proyectante'));
@@ -77,7 +77,7 @@ test('Materiales: los baños van enteros con cerámica y el living se calienta c
   // A mano: el contorno de cada baño por el alto del cielo, menos sus puertas y ventanas.
   const bano = 2 * (2.165 + 3) * 2.55 - vano(/^Baño suite/), bano2 = 2 * (2.065 + 3) * 2.55 - vano(/^Baño 2/), visitas = 2 * (0.98 + 1.48 + 0.98 + 1.4) * 2.55 - vano(/^(Baño|WC) de visitas/) - 0.65 * 2.16; // el lavamanos y el WC (V54): la puerta entre los dos quita por ambos lados
   assert.ok(Math.abs(tablas(m).liso - (bano + bano2 + visitas)) < 0.4, `baños: ${tablas(m).liso} contra ${bano + bano2 + visitas}`);
-  assert.ok(de('ceramica-muro').q > tablas(m).liso); assert.ok(de('estufa-pellet') && !de('split-18')); assert.equal(de('split-9').q, 3);
+  assert.ok(de('ceramica-muro').q > tablas(m).liso); assert.ok(de('estufa-pellet') && !de('split-18'));
   const hoy = (id) => lista(HOY).flatMap((p) => p.renglones).find((x) => x.precio === id)?.q; assert.deepEqual([hoy('split-12'), hoy('split-9'), hoy('inst-split'), hoy('panel-calefactor')], [1, undefined, 1, 2], 'aire de 12.000 BTU solo en el dormitorio principal y panel eléctrico en los otros dos (Andrés, 27-dic)');
   assert.equal(de('tirador-closet').q, 6 + 5 + 3 + 2, 'un tirador por puerta de clóset, y dos en el mueble alto de la logia');
 });

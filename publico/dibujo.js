@@ -45,6 +45,7 @@ function mueblePlanta(q) {
   }
   if (q.tipo === 'alfombra') s = rect(a, b, c, d, 'mueble alfombra');
   if (q.tipo === 'divan') s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda];
+  if (q.tipo === 'sofa' && q.fuera) s += { N: linea(a, b + 0.2, c, b + 0.2, 'mueble'), S: linea(a, d - 0.2, c, d - 0.2, 'mueble'), O: linea(a + 0.2, b, a + 0.2, d, 'mueble'), E: linea(c - 0.2, b, c - 0.2, d, 'mueble') }[q.espalda]; // el respaldo dice hacia dónde mira (V61)
   if (q.tipo === 'piano') s += rect(...{ N: [a + 0.14, d - 0.22, c - 0.14, d - 0.05], S: [a + 0.14, b + 0.05, c - 0.14, b + 0.22], O: [c - 0.22, b + 0.14, c - 0.05, d - 0.14], E: [a + 0.05, b + 0.14, a + 0.22, d - 0.14] }[q.espalda], 'mueble mat-blanco'); // el teclado
   if (q.tipo === 'estufa' && q.ducto.muro) s += `<circle class="mueble mat-${q.ducto.color ?? 'oscuro'}" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".05"/>`;
   else if (q.tipo === 'estufa') s += `<circle class="mueble" cx="${n(q.ducto.en[0])}" cy="${n(q.ducto.en[1])}" r=".06"/>`;
@@ -207,7 +208,7 @@ export function planta(m) {
     ...(m.lucarnas ?? []).filter((q) => q.rotulo).flatMap((q) => [q.nombre, `${fmt(q.rect[2] - q.rect[0])} × ${fmt(q.rect[3] - q.rect[1])}`].map((t, i) => texto(q.rotulo[0], q.rotulo[1] + 0.42 * i, t, 't-m t-suave halo-no', 'dy=".35em"'))),
     ...m.rotulos.map((r) => texto(...r.en, r.texto, 't-m t-fuerte', 'dy=".35em"')),
     texto(largoCasa(m) / 2, -3.3, 'Ladera y bosque' + (alBosque ? baja : ''), 't-m t-suave'), texto(m.huella.length > 4 ? largoCasa(m) / 2 : 6, Math.max(fondoCasa(m) + (m.huella.length > 4 ? 0.95 : 2), ...m.exterior.filter((e) => e.tipo === 'jardin').map((e) => e.rect[3] + 1.5)), 'Frente y explanada' + (alBosque ? '' : baja), 't-m t-suave'),
-    ...techosCostado(m).map((t) => texto(t.rotulo ?? (t.rect[0] + t.rect[2]) / 2, 7.15, t.caida === 'y' ? `baja ${porciento(t.pendiente)} hacia el cerro` : `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
+    ...techosCostado(m).map((t) => texto(...(Array.isArray(t.rotulo) ? t.rotulo : [t.rotulo ?? (t.rect[0] + t.rect[2]) / 2, 7.15]), t.caida === 'y' ? `baja ${porciento(t.pendiente)} hacia el cerro` : `${t.pendiente > 0 ? 'baja' : 'sube'} ${porciento(t.pendiente)} a la derecha`, 't-m t-suave')),
     ...m.exterior.filter((e) => tp && e.tipo === 'patio').map((e) => texto(e.rotulo[0], e.rotulo[1] + 0.65, tp.pendiente > 0 ? `baja ${porciento(tp.pendiente)} hacia el frente` : 'sigue la pendiente del techo', 't-m t-suave')),
   ];
   // Lo que está por encima del corte de la planta va en línea de trazos.

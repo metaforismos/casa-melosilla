@@ -1,6 +1,6 @@
-# Ficha de la casa, V60
+# Ficha de la casa, V61
 
-Sale del modelo `modelo/v60.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v61.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -237,3 +237,7 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 112. Piscina (V60): 2 m más lejos de la casa, a 4,70 m del muro. Sigue siendo propuesta: falta lugar para bomba y filtro, desagüe y cubierta
 113. Zanja de coronación (V60): sobre la cresta del corte, 57 m. Pozo 1 a más de 5 m de la casa y fuera de la copa del árbol gris. Los dos lugares se fijan con la topografía y un ensayo de infiltración
 114. Pendiente del cerro: 35 % es una estimación sin topografía; lo leído va de 24 a 49 %. El relleno del cauce y la excavación no están validados por ningún profesional
+115. Estar de la terraza (V61; Andrés, 1-ene): sofá de 2,60 × 0,90 m, dos sillones de 0,75 × 0,85 m y mesa de centro de 0,90 × 0,60 m, en el frente de la terraza y pasado el techo. Las medidas de los muebles son propuesta. Ningún asiento da la espalda a la piscina ni queda entre otro asiento y el agua
+116. Pasos con el estar puesto: 1,55 m libres junto a la casa, de la puerta a las gradas; el paso techado de los autos a la puerta, igual que antes; 60 cm entre los asientos y la mesa de centro. El sofá queda a 30 cm del borde de la terraza, del lado por donde entran los autos
+117. Vista a la piscina desde el estar: sentado, con el ojo a 1,15 m. Desde el sofá se ve entera; la esquina de la casa tapa una parte desde los sillones. Del centro del sofá al centro de la piscina hay unos 11 m, y 7,6 m a la esquina más cercana: sirve para mirar, no para alcanzar a un niño que no nada
+118. El estar queda a cielo abierto: sol de la mañana y del mediodía, y sombra del techo de la terraza en la tarde (con el frente al oriente, que es supuesto). Los muebles tienen que ser de exterior; la sombra del mediodía, un quitasol, no está dibujada. De noche le llega solo la luz del borde del techo: hay un enchufe con tapa a 1,50 m, en el muro de la casa

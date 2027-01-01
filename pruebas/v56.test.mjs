@@ -1,4 +1,4 @@
-// V56 (Franklin y Andrés, 27-dic): clóset para el inversor y las baterías, bodega detrás de los autos y estanque de agua en el cerro.
+// V56 (Franklin y Andrés, 27-dic): clóset para el inversor y las baterías, bodega detrás de los autos y estanque de agua en el cerro. La V56 ya no se guarda: se prueba sobre la última.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,9 +10,10 @@ import { mover, solidos } from '../publico/paseo.js';
 import { paradas } from '../publico/tresd.js';
 import { loQueEs } from '../publico/materiales.js';
 import { paraLaCasa } from '../docs/materiales/armar.mjs';
+import { ultima } from '../herramientas/ficha.mjs';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
-const m = leer('v56'), auto = (n, k) => n.muebles.find((q) => q.nombre === k).rect, solar = m.electrico.equipos.find((q) => q.aparatos), C = m.closetSolar, B = m.bodega, E = m.estanque;
+const m = leer(ultima()), auto = (n, k) => n.muebles.find((q) => q.nombre === k).rect, solar = m.electrico.equipos.find((q) => q.aparatos), C = m.closetSolar, B = m.bodega, E = m.estanque;
 const lejos = ([a, b, c, d], [e, f, g, h]) => Math.hypot(Math.max(e - c, a - g, 0), Math.max(f - d, b - h, 0));
 const PUERTA = 1.1, ABRE = (65 * Math.PI) / 180; // supuestos de la V55: largo de una puerta delantera y cuánto abre
 const barre = ([a, b, c, d], lado) => { const bisagra = [lado < 0 ? a : c, b + (d - b) / 3], l = []; for (let g = 0; g <= ABRE + 1e-9; g += ABRE / 20) for (let r = 0; r <= PUERTA + 1e-9; r += PUERTA / 20) l.push([bisagra[0] + lado * r * Math.sin(g), bisagra[1] + r * Math.cos(g)]); return l; }, topa = (l, r) => l.some(([x, y]) => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
