@@ -1,7 +1,7 @@
 // La estructura pieza por pieza (V57): qué forma tiene cada una en el 3D y qué materiales lleva. Sin pantalla: lo usan el 3D, la ficha y las pruebas.
 // Las cantidades son las mismas de docs/materiales/cantidades.mjs: `pruebas/estructura3d.test.mjs` revisa que las piezas sumen lo de la lista.
 
-import { GRUPOS_METALCON, piezasMetalcon } from './metalcon.js';
+import { GRUPOS_METALCON, GRUPOS_SIP, piezasMetalcon } from './metalcon.js';
 import { BARRA, acero, aceroAutos, altoAutos, altoPilar, altoTecho, altoTerreno, area, bajoViga, cuerpoViga, fmt, fondoCasa, largoCasa, techosCostado, tirantes } from './geometria.js';
 
 /** Alto del radier: bajo él parten las vigas de fundación, y bajo ellas, las zapatas. */
@@ -22,7 +22,7 @@ export const GRUPOS = [
 ];
 
 /** Los grupos de una versión: desde la V59, el fierro va solo en el living y el resto es Metalcon. */
-export const gruposDe = (m) => (m.estructura?.metalcon ? GRUPOS_METALCON : GRUPOS);
+export const gruposDe = (m) => (m.estructura?.metalcon?.sip ? GRUPOS_SIP : m.estructura?.metalcon ? GRUPOS_METALCON : GRUPOS);
 
 /** Kilos de cada apoyo del techo de los autos en un pilar de la casa: placa, refuerzo y pernos. Supuesto. */
 export const APOYO = 4;

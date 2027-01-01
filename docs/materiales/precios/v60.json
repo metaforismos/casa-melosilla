@@ -1,0 +1,26 @@
+[
+ {
+  "marca": "Megapanel",
+  "iva_incluido": true,
+  "fecha": "2027-01-01",
+  "id": "sip-92",
+  "producto": "Panel SIP con LP País 92 mm",
+  "corto": "Panel SIP de 92 mm, 1,22 × 2,44 m",
+  "formato": "1,22 × 2,44 m",
+  "precio": 48337,
+  "rinde": 2.9768,
+  "unidad": "m2",
+  "tienda": "Megapanel",
+  "url": "https://megapanel.cl/producto/panel-sip-opp92/",
+  "tipo": "pagina",
+  "nota": "Núcleo de poliestireno de 70 mm entre dos OSB de 11,1 mm. Con yeso-cartón de 15 mm por lado da los 12 cm del muro. Sin flete."
+ },
+ {
+  "marca": "",
+  "iva_incluido": true,
+  "fecha": "2027-01-01",
+  "id": "pino-tabique",
+  "igual_a": "pino-2x3",
+  "corto": "Pino seco de 2 × 3\""
+ }
+]

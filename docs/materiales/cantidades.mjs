@@ -128,6 +128,17 @@ export function lista(m) {
   if (Q) {
     const piezas = piezasMetalcon(m), suma = (c, g) => piezas.filter((p) => !g || p.grupo === g).flatMap((p) => p.lleva).reduce((s, [k, q]) => s + (k === c ? q : 0), 0), palos = {}; for (const [c, l] of piezas.flatMap((p) => p.palos ?? [])) (palos[c] ??= []).push(l);
     const placa = piezas.filter((p) => p.grupo === 'tablero'), m2 = placa.reduce((s, p) => s + p.m2, 0), vigas = piezas.filter((p) => /^Viga/.test(p.nombre)).length, corta = (c, que, para) => r(c, que, para, suma(c), 0, CALC, { piezas: palos[c], corta: true });
+    if (Q.sip) { // V60: los muros son de panel SIP y el Metalcon queda en el techo y los dinteles
+      const muros = piezas.filter((p) => p.grupo === 'sip'), area = muros.reduce((s, p) => s + p.m2, 0);
+      abre('metalcon', 'casa', 'Muros de panel SIP y techo de Metalcon', { incluye: `Todos los muros de afuera y ${Object.keys(Q.muros).length} de adentro en panel SIP, ${Math.round(area)} m², y el techo de los dormitorios, los baños y el pasillo en Metalcon con su tablero. Falta la mano de obra.`, pie: 'Comprar los paneles con plan de corte: sin él se bota cerca de 40 % en vez de 15 %. Pedir al fabricante el certificado de resistencia al fuego y el ensayo de carga y de corte del panel: sin ellos el calculista no puede contarlo contra el sismo. Los perfiles del techo, estructurales y con certificado.' });
+      r('sip-114', 'Panel SIP de 114 mm', 'Muros de afuera', suma('sip-114'), 15, PLANO); r('sip-92', 'Panel SIP de 92 mm', `Los ${Object.keys(Q.muros).length} muros de adentro que cargan`, suma('sip-92'), 15, PLANO);
+      r('pino-solera', 'Pino impregnado de 2 × 4"', 'Soleras, postes en las uniones y las puntas, y borde de los vanos de los muros de afuera', suma('pino-solera'), 8, CALC); r('pino-2x3', 'Pino seco de 2 × 3"', 'Lo mismo en los muros de adentro que cargan', suma('pino-2x3'), 8, CALC);
+      r('clavo', 'Clavos', 'Las dos placas de cada panel a su madera, cada 15 cm', suma('clavo'), 10, CALC); r('espuma-pu', 'Espuma de poliuretano', 'Sello de las uniones, un tarro cada 10 m²', suma('espuma-pu'), 0, EST);
+      r('ancla-muro', 'Anclaje de punta de muro', 'Dos por cada pedazo lleno de muro que resiste el sismo', suma('ancla-muro'), 0, PLANO);
+      corta('c-150x085', 'Perfil C de 150 × 0,85 mm', `Las ${vigas} vigas de techo fuera del living`); corta('u-153x085', 'Canal U de 153 × 0,85 mm', 'Cierra las puntas de las vigas de techo'); corta('c-150x100', 'Perfil C de 150 × 1 mm', 'Dinteles de puertas, ventanas y pasos'); corta('u-92x085', 'Canal U de 92 × 0,85 mm', 'Arriba y abajo de los dinteles de afuera y de los pasos'); corta('u-62x085', 'Canal U de 62 × 0,85 mm', 'Arriba y abajo de los dinteles de adentro');
+      r('osb-11', 'Placa OSB de 11,1 mm', `Sobre las vigas de techo, ${Math.round(m2)} m². Amarra los muros entre sí`, m2, 12, PLANO); r('tornillo-lenteja', 'Tornillos cabeza de lenteja', 'Unen los perfiles entre sí', suma('tornillo-lenteja'), 10, EST); r('tornillo-osb', 'Tornillos para la placa', 'Uno cada 15 cm en los bordes', suma('tornillo-osb'), 10, CALC);
+      mo('mo-sip', 'Montar los paneles', 'Muros de afuera y de adentro que cargan, con sus dinteles', area, PLANO); mo('mo-osb', 'Poner la placa', 'Techo', m2, PLANO); mo('mo-ancla', 'Poner los anclajes', 'Con su perno al cimiento', suma('ancla-muro'), PLANO); mo('montaje-vigas', 'Montar las vigas de techo', 'Las de Metalcon', 1, EST, { fijo: 'vigas' });
+    } else {
     abre('metalcon', 'casa', 'Muros y techo de Metalcon', { incluye: `Todos los muros de afuera, ${Object.keys(Q.muros).length} de adentro y el techo de los dormitorios, los baños y el pasillo, con su tablero contra el sismo. Falta la mano de obra.`, pie: 'Los perfiles se cuentan cortados de barras de 6 m. Pedirlos estructurales, con su certificado: el perfil para tabique se parece, es más delgado y no sirve. Las medidas y los tornillos los confirma el calculista.' });
     corta('c-90x085', 'Perfil C de 90 × 0,85 mm', `Pies de los muros de afuera, cada ${100 * Q.pies.cada} cm y cada ${100 * Q.pies.frente} al frente`); corta('u-92x085', 'Canal U de 92 × 0,85 mm', 'Arriba y abajo de los muros de afuera, y en los dinteles');
     corta('c-60x085', 'Perfil C de 60 × 0,85 mm', 'Pies de los muros de adentro que cargan'); corta('u-62x085', 'Canal U de 62 × 0,85 mm', 'Arriba y abajo de los muros de adentro que cargan');
@@ -136,6 +147,7 @@ export function lista(m) {
     r('tornillo-lenteja', 'Tornillos cabeza de lenteja', 'Unen los perfiles entre sí', suma('tornillo-lenteja'), 10, EST); r('tornillo-osb', 'Tornillos para la placa', 'Uno cada 15 cm en los bordes, y cada 10 en el muro del pasillo', suma('tornillo-osb'), 10, CALC);
     r('ancla-muro', 'Anclaje de punta de muro', 'Dos por cada pedazo lleno de muro que resiste el sismo', suma('ancla-muro'), 0, PLANO); r('pino-solera', 'Pino impregnado de 2 × 4"', 'Borde de ventanas y puertas, donde se fijan el rodón y los marcos', k.bordeVanos, 8, CALC);
     mo('mo-metalcon', 'Armar los muros de Metalcon', 'Los de adentro, con su lana y su yeso-cartón', k.muros + k.cargan, PLANO); mo('mo-osb', 'Poner la placa', 'Muros y techo', m2, PLANO); mo('mo-ancla', 'Poner los anclajes', 'Con su perno al cimiento', suma('ancla-muro'), PLANO); mo('montaje-vigas', 'Montar las vigas de techo', 'Las de Metalcon', 1, EST, { fijo: 'vigas' });
+    }
   }
   const uniones = Math.ceil(cimiento / 1.22) * k.alto * 2, paneles = k.muros + (E ? 0 : k.techo);
   if (!Q) {
@@ -281,8 +293,8 @@ export function lista(m) {
 
   const rh = (2.26 + 3 + 3 + 2.1 + 3 + (k.rec['wc-visitas'] ? 6.1 : visitas ? 4.7 : 0)) * m.alturas.cielo;
   abre('tabiques', 'casa', 'Tabiques, cielos y yeso-cartón', { pie: 'Yeso-cartón contra fuego (RF) en muros exteriores y cielos: sobre 140 m² la estructura debe resistir 30 minutos.' });
-  r('pino-2x3', 'Pino seco de 2 × 3"', Q ? 'Tabiques que no cargan, un pie cada 40 cm' : 'Tabiques, un pie cada 40 cm', (k.tabiques - k.cargan) * 3.5, 8, CALC);
-  r('lana-50', 'Lana de vidrio o mineral, 5 cm', 'Dentro de los tabiques, por el ruido', k.tabiques, 5, PLANO);
+  r(Q?.sip ? 'pino-tabique' : 'pino-2x3', 'Pino seco de 2 × 3"', Q ? 'Tabiques que no cargan, un pie cada 40 cm' : 'Tabiques, un pie cada 40 cm', (k.tabiques - k.cargan) * 3.5, 8, CALC);
+  r('lana-50', 'Lana de vidrio o mineral, 5 cm', Q?.sip ? 'Dentro de los tabiques que no cargan, por el ruido' : 'Dentro de los tabiques, por el ruido', k.tabiques - (Q?.sip ? k.cargan : 0), 5, PLANO);
   const rf = Math.max(0, 2 * k.cargan - rh); // los muros de adentro que cargan van con yeso contra fuego, menos sus caras hacia los baños
   r('yeso-st10', 'Yeso-cartón corriente', Q ? 'Las dos caras de los tabiques que no cargan' : 'Las dos caras de los tabiques', k.tabiques * 2 - rh - rf, SOBRA.plancha, PLANO);
   r('yeso-rh', 'Yeso-cartón para humedad', 'Caras hacia los baños', rh, SOBRA.plancha, CALC);

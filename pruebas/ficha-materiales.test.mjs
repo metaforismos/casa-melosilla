@@ -64,7 +64,7 @@ test(id + ': el radier se muestra completo y cada muro, tabique y techo dice quÃ
     const h = w.de[1] === w.a[1], de = h ? w.de[0] : w.de[1], a = h ? w.a[0] : w.a[1], k = w.esp / 2, v = [...w.vanos, { de: a, a }][0], l = de + Math.max(0.05, (v.de - de) / 2);
     for (const s of w.ext ? [{ N: 1, O: 1, S: -1, E: -1 }[w.ext]] : [1, -1]) { // por dentro
       const x = loQueLleva(m, 'tabla-interior', { p: h ? [l, w.de[1] + s * k, 1] : [w.de[0] + s * k, l, 1] }); assert.ok(x, w.id); tiene(x.claves);
-      if (l > de + 0.3) assert.equal(x.claves.includes(m.estructura?.metalcon ? 'c-90x085' : 'sip-114'), !!w.ext, `${w.id}: solo los muros de afuera llevan panel o perfil de 9 cm`);
+      if (l > de + 0.3) assert.equal(x.claves.includes(m.estructura?.metalcon && !m.estructura.metalcon.sip ? 'c-90x085' : 'sip-114'), !!w.ext, `${w.id}: solo los muros de afuera llevan panel o perfil de 9 cm`);
     }
   }
   const techo = loQueLleva(m, 'pintura-cielo', { p: [5, 5, 2.5], techo: true }); tiene(techo.claves); assert.ok(techo.claves.includes(m.estructura ? 'lana-120' : 'sip-162-alt'));

@@ -6,7 +6,7 @@ import { luz as montarLuz, conLuzReal, ponerReparto } from './luz.js';
 import { sol as solEn, haciaElSol, claridad, sobreElCerro, tonoSol, enElPiso, adelante, piezas, copas } from './dia.js';
 import { loQueEs, loQueLleva, loSuyo } from './materiales.js';
 import { GRUPOS, TUBO, piezasEstructura } from './estructura.js';
-import { GRUPOS_METALCON } from './metalcon.js';
+import { GRUPOS_METALCON, GRUPOS_SIP } from './metalcon.js';
 import { GRUPOS_MADERA, piezasMadera } from './madera.js';
 import { taller, ceramicas, lisos, plafones, luzDe } from './enseres.js';
 import { OJOS, solidos, puertas, mover, librar, nivel, bajoTecho, destino, bajada, mirarAbierto, ruta, esRueda } from './paseo.js';
@@ -737,7 +737,7 @@ export function montar(el, { alCaminar, alMirar, alPintar, alLuz = () => {}, alT
 
   /* ---------- La estructura sola (V57) ----------
      Lo que sostiene la casa, sin muros, techo ni bosque, con el suelo transparente. Se arma la primera vez que se pide. */
-  const HUESO = Object.fromEntries([...GRUPOS, ...GRUPOS_MADERA, ...GRUPOS_METALCON].map(({ id, color, claro }) => [id, mate(color, id === 'radier' || claro ? { transparent: true, opacity: claro ?? 0.62, depthWrite: false } : { roughness: 0.75 })])), CIELO = escena.background;
+  const HUESO = Object.fromEntries([...GRUPOS, ...GRUPOS_MADERA, ...GRUPOS_METALCON, ...GRUPOS_SIP.filter((g) => g.id === 'sip')].map(({ id, color, claro }) => [id, mate(color, id === 'radier' || claro ? { transparent: true, opacity: claro ?? 0.62, depthWrite: false } : { roughness: 0.75 })])), CIELO = escena.background;
   const TIERRA = mate('#a98f63', { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), MARCADA = mate('#ffc21a', { roughness: 0.6 }), MARCADA_CLARA = mate('#ffc21a', { transparent: true, opacity: 0.6, depthWrite: false });
   /** Los cien palos de un muro en una sola malla: así el 3D sigue liviano. */
   function unir(l, mat, sombra) {

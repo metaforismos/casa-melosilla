@@ -14,14 +14,16 @@ const m = leer('v60'), v59 = leer('v59'), v = vistaDe(m), ext = m.muros.filter((
 const enHilada = (z) => Math.abs((z - m.piel.desde) / v - Math.round((z - m.piel.desde) / v)) * v < 0.0015;
 
 test('La planta, la estructura, el techo y las instalaciones son los de la V59', () => {
-  for (const k of ['huella', 'cuerpos', 'recintos', 'alturas', 'lucarnas', 'estructura', 'electrico', 'gas', 'quincho', 'interior', 'cieloRaso', 'claro', 'arboles', 'pasto', 'estanque', 'closetSolar']) assert.deepEqual(m[k], v59[k], k);
+  for (const k of ['huella', 'cuerpos', 'recintos', 'alturas', 'lucarnas', 'electrico', 'gas', 'quincho', 'interior', 'cieloRaso', 'claro', 'arboles', 'pasto', 'estanque', 'closetSolar']) assert.deepEqual(m[k], v59[k], k);
   // Afuera cambian los muebles de la terraza (estar y mesa para seis: `v60-estar` y `v60-quincho`) y el lugar de dos rótulos; adentro, nada.
   const adentro = (n) => n.muebles.filter((q) => !q.fuera); assert.deepEqual(adentro(m), adentro(v59)); assert.deepEqual(m.exterior.map(({ rotulo, ...e }) => e), v59.exterior.map(({ rotulo, ...e }) => e)); assert.deepEqual({ ...m.techoAutos, rotulo: 0 }, { ...v59.techoAutos, rotulo: 0 });
   // De los muros cambia solo el alto de dos tabiques y el de los vidrios altos, que se achican.
   const sinAlto = (w) => ({ ...w, alto: undefined, vanos: w.vanos.map((o) => (o.ante > 2.5 ? { ...o, ante: 0, dintel: 0 } : o)) });
   assert.deepEqual(m.muros.map(sinAlto), v59.muros.map(sinAlto));
   for (const w of ext) w.vanos.forEach((o, i) => { const a = muro(v59, w.id).vanos[i]; assert.ok(o.de === a.de && o.a === a.a && (o.ante ?? 0) >= (a.ante ?? 0) && o.dintel <= a.dintel, `${o.recinto}: ningún vano crece`); });
-  const firmes = (n) => murosMetalcon(n).map((q) => resisten(n, q)); assert.deepEqual(firmes(m), firmes(v59), 'los pedazos de muro que resisten el sismo son los mismos');
+  // De la estructura cambia solo de qué son los muros (panel SIP, `v60-sip.test.mjs`) y su clavado: pilares, vigas, cruces, cimientos y muros que cargan son los mismos.
+  const { sip, tornillo, ...Q } = m.estructura.metalcon, { tornillo: t59, ...Q59 } = v59.estructura.metalcon; assert.deepEqual({ ...m.estructura, metalcon: Q }, { ...v59.estructura, metalcon: Q59 });
+  const firmes = (n) => murosMetalcon(n).map((q) => resisten(n, q).length); assert.deepEqual(firmes(m), firmes(v59), 'los pedazos de muro que resisten el sismo son los mismos');
   assert.ok(m.supuestos.some((s) => /Vidrios altos del frente \(V60\)/.test(s) && /calculista/.test(s)));
 });
 

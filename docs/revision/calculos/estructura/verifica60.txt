@@ -5,26 +5,26 @@ LIVING COMEDOR Y COCINA, con su fierro
   sismo en y: centro 1.25 ‰ (tope 2), peor punto 2.06 ‰ en T_18_0 (tope 2.25)
   cruz más exigida 76 % (cruz 1 10.8_4.48); pilar más exigido 26 % (pilar 18_3.16)
 
-RESTO, con Metalcon
+RESTO, con panel SIP
   peso que se cuenta 102 kN, centro en x 5.39 y 4.15; sismo 48 kN por lado
-  muros en y = 0: 4 pedazos, 3.24 m; el peor lleva 1.9 kN/m de 2.1, con tornillo cada 150 mm; tira del anclaje 5.7 kN de 14.7 y aprieta la punta 6.9 de 25.3 (2 pies juntos)
-      no se levanta con su cimiento: 3.0 veces (mínimo 1,5), el pedazo de 0.92 m
-  muros en y = 3.16: 2 pedazos, 3.04 m; el peor lleva 2.8 kN/m de 4.1, con tornillo cada 150 mm; tira del anclaje 7.7 kN de 14.7 y aprieta la punta 9.8 de 11.8 (2 pies juntos)
-      no se levanta con su cimiento: 1.8 veces (mínimo 1,5), el pedazo de 1.98 m
-  muros en y = 4.48: 2 pedazos, 7.16 m; el peor lleva 4.9 kN/m de 5.3, con tornillo cada 100 mm; tira del anclaje 13.2 kN de 14.7 y aprieta la punta 17.4 de 17.7 (3 pies juntos)
-      no se levanta con su cimiento: 1.5 veces (mínimo 1,5), el pedazo de 4.36 m
-  muros en y = 9: 2 pedazos, 2.10 m; el peor lleva 1.6 kN/m de 2.2, con tornillo cada 150 mm; tira del anclaje 5.4 kN de 14.7 y aprieta la punta 7.1 de 25.3 (2 pies juntos)
+  muros en y = 0: 4 pedazos, 3.24 m; el peor lleva 2.0 kN/m de 3.5, con clavo cada 150 mm; tira del anclaje 6.4 kN de 14.7 y aprieta la punta 7.6 de 18.4 (2 postes juntos)
+      no se levanta con su cimiento: 2.7 veces (mínimo 1,5), el pedazo de 0.92 m
+  muros en y = 3.16: 2 pedazos, 3.04 m; el peor lleva 3.1 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 8.6 kN de 14.7 y aprieta la punta 10.7 de 13.3 (2 postes juntos)
+      no se levanta con su cimiento: 1.6 veces (mínimo 1,5), el pedazo de 1.98 m
+  muros en y = 4.48: 2 pedazos, 7.16 m; el peor lleva 4.7 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 12.6 kN de 14.7 y aprieta la punta 16.7 de 20.0 (3 postes juntos)
+      no se levanta con su cimiento: 1.6 veces (mínimo 1,5), el pedazo de 4.36 m
+  muros en y = 9: 2 pedazos, 2.10 m; el peor lleva 1.6 kN/m de 3.6, con clavo cada 150 mm; tira del anclaje 5.4 kN de 14.7 y aprieta la punta 7.2 de 18.4 (2 postes juntos)
       no se levanta con su cimiento: 3.3 veces (mínimo 1,5), el pedazo de 1.05 m
-  muros en x = 0: 2 pedazos, 5.90 m; el peor lleva 2.9 kN/m de 4.1, con tornillo cada 150 mm; tira del anclaje 7.5 kN de 14.7 y aprieta la punta 8.5 de 25.3 (2 pies juntos)
-      no se levanta con su cimiento: 3.3 veces (mínimo 1,5), el pedazo de 3.40 m
-  muros en x = 4.1: 2 pedazos, 7.68 m; el peor lleva 2.4 kN/m de 4.1, con tornillo cada 150 mm; tira del anclaje 6.6 kN de 14.7 y aprieta la punta 8.3 de 25.3 (2 pies juntos)
+  muros en x = 0: 2 pedazos, 5.90 m; el peor lleva 3.1 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 8.0 kN de 14.7 y aprieta la punta 9.1 de 18.4 (2 postes juntos)
+      no se levanta con su cimiento: 3.1 veces (mínimo 1,5), el pedazo de 3.40 m
+  muros en x = 4.1: 2 pedazos, 7.68 m; el peor lleva 2.5 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 6.4 kN de 14.7 y aprieta la punta 7.7 de 18.4 (2 postes juntos)
       no se levanta con su cimiento: 2.5 veces (mínimo 1,5), el pedazo de 3.16 m
-  muros en x = 8: 1 pedazos, 4.52 m; el peor lleva 2.6 kN/m de 4.1, con tornillo cada 150 mm; tira del anclaje 7.5 kN de 14.7 y aprieta la punta 9.2 de 11.8 (2 pies juntos)
-      no se levanta con su cimiento: 2.5 veces (mínimo 1,5), el pedazo de 4.52 m
-  muros en x = 10.8: 1 pedazos, 4.52 m; el peor lleva 2.9 kN/m de 4.1, con tornillo cada 150 mm; tira del anclaje 8.7 kN de 14.7 y aprieta la punta 10.4 de 11.8 (2 pies juntos)
+  muros en x = 8: 1 pedazos, 4.52 m; el peor lleva 2.5 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 7.3 kN de 14.7 y aprieta la punta 9.0 de 13.3 (2 postes juntos)
+      no se levanta con su cimiento: 2.6 veces (mínimo 1,5), el pedazo de 4.52 m
+  muros en x = 10.8: 1 pedazos, 4.52 m; el peor lleva 3.0 kN/m de 6.6, con clavo cada 150 mm; tira del anclaje 8.9 kN de 14.7 y aprieta la punta 10.6 de 13.3 (2 postes juntos)
       no se levanta con su cimiento: 2.2 veces (mínimo 1,5), el pedazo de 4.52 m
-  sismo en x: centro 1.68 ‰ (tope 2), peor punto 2.13 ‰ en la orilla y 0 (tope 2.68)
-  sismo en y: centro 0.87 ‰ (tope 2), peor punto 1.20 ‰ en la orilla x 10.8 (tope 1.87)
+  sismo en x: centro 1.67 ‰ (tope 2), peor punto 2.08 ‰ en la orilla y 0 (tope 2.67)
+  sismo en y: centro 0.86 ‰ (tope 2), peor punto 1.21 ‰ en la orilla x 10.8 (tope 1.86)
   placa del techo: a lo más 2.0 kN/m de 3,0, sin cadenetas
 
 CARGA DEL TECHO, en kgf
@@ -33,13 +33,13 @@ CARGA DEL TECHO, en kgf
   viga del lado del cerro: 3.10 m, lleva 66 por metro de 113
   dintel más largo en y = 0, dos C de 15 cm: 2.00 m, lleva 185 por metro de 678
   dintel más largo en y = 9, dos C de 15 cm: 3.00 m, lleva 260 por metro de 302
-  los dos pies que lo reciben, de 3,8 m y con viento: 467 de 1540
+  los dos postes de pino que lo reciben, sobre su solera: 467 de 1881
   dintel más largo en y = 3.16, una C de 15 cm: 1.02 m, lleva 246 por metro de 1304
   dintel más largo en y = 3.16, una C de 15 cm: 1.10 m, lleva 246 por metro de 1121
   dintel más largo en y = 4.48, una C de 15 cm: 1.08 m, lleva 321 por metro de 1163
   dintel sobre el paso en y = 3.16: 1.80 m, lleva 246 de 838
   dintel sobre el paso en y = 4.48: 1.30 m, lleva 321 de 1606
-  pie de 6 cm del pasillo, cada 40 cm: 128 de 452
+  panel de 92 mm del pasillo, por metro: 321 de 1530 (15 kN/m, supuesto prudente: lo certifica el fabricante)
   suelo bajo el cimiento: 0.25 y 0.27 kgf/cm² (hasta 1)
 
 TODO CUMPLE
