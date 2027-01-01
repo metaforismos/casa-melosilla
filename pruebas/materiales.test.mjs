@@ -1,11 +1,11 @@
 // La lista de materiales tiene que salir del plano y tener un precio con fuente en cada renglón.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leerModelo, lista, medidas, panos } from '../docs/materiales/cantidades.mjs';
+import { faldonPiel, leerModelo, lista, medidas, panos } from '../docs/materiales/cantidades.mjs';
 import { cargarPrecios, presupuesto } from '../docs/materiales/armar.mjs';
 import { TABLA, tablas } from '../docs/materiales/tablas.mjs';
 
-const HOY = leerModelo(), m = leerModelo('v55'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
+const HOY = leerModelo(), m = leerModelo('v56'), k = medidas(m), P = lista(m), r = (partida, precio) => P.find((p) => p.id === partida).renglones.find((x) => x.precio === precio);
 
 test('Materiales: las cantidades cuadran con el plano', () => {
   const cerca = (a, b, t) => assert.ok(Math.abs(a - b) < 0.01, `${t}: ${a} ≠ ${b}`);
@@ -21,7 +21,7 @@ test('Materiales: las cantidades cuadran con el plano', () => {
 
 test('Materiales: siding en los muros y zinc solo en el techo', () => {
   const n = medidas(HOY), piel = presupuesto(HOY).find((p) => p.id === 'piel'), de = (id) => piel.renglones.find((x) => x.precio === id);
-  assert.ok(Math.abs(de('siding-pizarra').q - n.muros) < 0.01 && Math.abs(de(HOY.estructura ? 'zinc-techo' : 'zinc-negro').q - n.techo) < 0.01); assert.equal(de('siding-pizarra').envases, 2, 'dos pallets'); assert.ok(de('siding-pizarra').elegido, 'lo eligió Andrés');
+  assert.ok(Math.abs(de('siding-pizarra').q - n.muros - faldonPiel(HOY, n)) < 0.01 && Math.abs(de(HOY.estructura ? 'zinc-techo' : 'zinc-negro').q - n.techo) < 0.01); assert.equal(de('siding-pizarra').envases, 2, 'dos pallets'); assert.ok(de('siding-pizarra').elegido, 'lo eligió Andrés');
   assert.ok(2 * 70 > n.muros, 'también alcanzan con los 70 m² que dice Sodimac'); assert.ok(Math.abs(de('mo-siding').q + de('mo-zinc').q - n.muros - n.techo) < 0.01, 'la mano de obra cubre todo una vez');
 });
 

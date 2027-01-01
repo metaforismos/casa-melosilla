@@ -40,6 +40,8 @@ export const AFUERA = { gabinete: 'gabinete-gas', caneria: 'cobre-gas', canaleta
 /** El baño exterior (V53), la bodega y el clóset solar (V56), por cara. */
 const LIVIANOS = new Set(['t-bano-afuera', 't-bodega', 't-closet-solar']), ESTANQUE = { tanque: 'estanque-agua', radier: 'hormigon-g20', planza: 'planza-32' };
 const BANO = { closet: 'fibrocemento-8', firme: 'hormigon-g20', saco: { nombre: 'Sacos de pellet de 15 kg' }, tarima: { nombre: 'Tarima' }, muro: 'fibrocemento-8', forro: 'fibrocemento-8', tapa: 'fibrocemento-8', madera: 'pino-muro-cara', celosia: 'celosia-aluminio', piso: 'pavimento-terraza' };
+/** La piel con sus encuentros (V60): arranque, forros de vano, esquineros, cortagotera y la entrada. */
+const PIEL = { siding: 'siding-pizarra', esquinero: 'hojalateria', corona: 'hojalateria', forro: 'hojalateria', 'forro-madera': 'pino-muro-cara', entrada: 'pino-muro-cara', banca: { nombre: 'Banca de la entrada' } };
 const PISO = { cimiento: { partida: 'Fundación y radier' }, grada: 'hormigon-g20' };
 const LUCARNA = { vidrio: 'vidrio-lucarna', blanco: 'base-lucarna', marco: 'forro-lucarna' }, PISCINA = { vaso: 'piscina-revestimiento', agua: { partida: 'Piscina' }, terraza: 'borde-piscina' };
 const QUINCHO = { oscuro: 'parrilla', acero: 'parrilla' };
@@ -55,6 +57,7 @@ export function loQueEs(m, { mat = '', p, de = {}, techo = false, hoja = false }
   if (de.mueble) return deMueble(m, de.mueble, mat, p);
   if (de.vano) return deVano(de.muro, de.vano, mat, hoja);
   if (de.afuera) return AFUERA[de.afuera];
+  if (de.piel) return PIEL[de.piel];
   if (de.bano) return BANO[de.bano];
   if (de.estanque) return ESTANQUE[de.estanque];
   if (de.botaguas) return 'botaguas';

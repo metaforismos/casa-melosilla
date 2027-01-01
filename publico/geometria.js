@@ -511,6 +511,7 @@ export function proyectar(m, vista) {
         vanos: w.vanos.map((v) => ({ ...v, pts: P([[v.de, v.ante ?? 0], [v.a, v.ante ?? 0], [v.a, altoVano(v, v.a)], [v.de, v.dintel]]) })),
       };
       (enPlano ? cortado : lejos).push(pieza);
+      if (afuera && !enPlano) for (const [l, z0, z1] of juntasPiel(m, w)) lejos.push({ clase: 'junta-piel', hondo: pieza.hondo - 0.001, linea: P([[l, z0], [l, z1]]) }); // uniones del siding (V60)
     } else {
       const cruza = pos > t.ini && pos < t.fin;
       if (cruza) {
@@ -556,7 +557,7 @@ export function proyectar(m, vista) {
     if (cerca < 0) cortado.push({ clase: 'losa-cortada', pts: P([[l0, z(l0) - losa + 0.02], [l1, z(l1) - losa + 0.02], [l1, z(l1)], [l0, z(l0)]]) });
     else if (e.tipo === 'terraza' && enAlto) lejos.push({ clase: 'zocalo', hondo: cerca, pts: rectP(l0, l1, -losa, -0.02) });
   }
-  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasLivianas(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
+  for (const { r0, r1, z0, z1, mat, tipo = 'quincho' } of [...(m.quincho ? partesQuincho(m.quincho) : []), ...piezasAfuera(m), ...piezasPiel(m), ...piezasLivianas(m), ...piezasPiso(m).filter((q) => enAlto || q.z0 > -0.03)]) {
     const [i, j, k, l] = eje === 'x' ? [0, 2, 1, 3] : [1, 3, 0, 2], cerca = Math.min(hondo(r0[i]), hondo(r0[j])), fondo = Math.max(hondo(r0[i]), hondo(r0[j]));
     if (fondo <= 0) continue;
     const pieza = { clase: 'mueble', mat, tipo, hondo: Math.max(cerca, 0), pts: P([[r0[k], z0], [r0[l], z0], [r1[l], z1], [r1[k], z1]]) };
@@ -800,3 +801,92 @@ export function guias(m, [x, y], cerca = 0.4) {
   for (const { rect: [a, b, c, d] } of [...m.muebles, m.quincho, m.piscina, ...(m.divisor ? trozosDivisor(m.divisor).slice(0, 1) : []), m.banoAfuera, m.gas?.gabinete, m.gas?.calefont].filter(Boolean)) if (junto(a, b, c, d)) { xs.push(a, c); ys.push(b, d); }
   return { xs, ys };
 }
+
+/* ---------- La piel con sus encuentros (V60) ----------
+   `piel` fija el reparto del siding para que las hiladas calcen con antepechos y dinteles: `hiladas` tablas entre `desde` y `hasta`, y el arranque `bajo` hiladas más abajo, tapando el canto de la losa.
+   `forro` es la lata (o madera) que viste el fondo de cada vano, del vidrio hacia afuera; con `sale`, además un marco que asoma del muro. */
+/** Alto a la vista de cada tabla en esta versión. */
+export const vistaDe = (m) => (m.piel ? (m.piel.hasta - m.piel.desde) / m.piel.hiladas : SIDING);
+/** Donde parte la primera hilada, bajo el piso terminado. */
+export const arranquePiel = (m) => (m.piel ? m.piel.desde - (Math.round(m.piel.desde / vistaDe(m)) + (m.piel.bajo ?? 1)) * vistaDe(m) : 0);
+const caraDe = (w) => { const t = tramo(w), q = w.ext === 'N' || w.ext === 'O' ? -1 : 1; return { t, q, cara: t.fijo + (q * t.esp) / 2 }; };
+/** Rectángulo en planta de algo pegado a un muro: de `l0` a `l1` a lo largo y de `a` a `b` medido desde el eje del muro hacia afuera. */
+const enMuro = (w, l0, l1, a, b) => { const { t, q } = caraDe(w), [u, v] = [t.fijo + q * a, t.fijo + q * b].sort((x, y) => x - y); return t.h ? [l0, u, l1, v] : [u, l0, v, l1]; };
+/** Uniones verticales del siding de un muro: `[l, z0, z1]`. Tabla de 3,66 m cortada a `largo` (múltiplo de los listones), trabada a tercios; ninguna unión a menos de `libre` del borde de un vano. */
+export function juntasPiel(m, w) {
+  if (!m.piel || !w.ext) return [];
+  const { largo = 3.6, traba = 3, libre = 0.4 } = m.piel, v = vistaDe(m), z00 = arranquePiel(m), { t } = caraDe(w), l = [];
+  const cumbre = Math.max(altoMuro(m, w, t.h ? t.fijo : t.ini), altoMuro(m, w, t.h ? t.fijo : t.fin));
+  for (let i = 0, z = z00; z < cumbre - 0.01; i++, z += v) {
+    const medio = z + v / 2, corta = w.vanos.filter((o) => o.tipo !== 'paso' && medio > (o.ante ?? 0) && medio < Math.max(o.dintel, altoVano(o, o.a)));
+    const liston = largo / Math.round(largo / 0.4), puestas = [];
+    for (let u0 = t.ini + ((i % traba) * largo) / traba; u0 < t.fin - 0.3; u0 += largo) {
+      let u = u0; if (u < t.ini + 0.3) continue;
+      // Cerca de un vano la unión se corre al listón que sigue hacia afuera; dentro del vano no hace falta, porque ahí la tabla ya se corta.
+      const o = corta.find((q) => u > q.de - libre && u < q.a + libre);
+      if (o) { if (u >= o.de && u <= o.a) continue; const k = (x) => (x - t.ini) / liston; u = u < o.de ? t.ini + Math.floor(k(o.de - libre) + 1e-9) * liston : t.ini + Math.ceil(k(o.a + libre) - 1e-9) * liston; }
+      if (u < t.ini + 0.3 || u > t.fin - 0.3 || corta.some((q) => u > q.de - libre + 1e-9 && u < q.a + libre - 1e-9) || puestas.some((x) => Math.abs(x - u) < 1e-6)) continue;
+      const tope = altoMuro(m, w, t.h ? t.fijo : u); if (z >= tope - 0.01) continue;
+      puestas.push(u); l.push([u, z, Math.min(z + v, tope)]);
+    }
+    // Si entre dos cortes (unión, vano o esquina) queda un tramo más largo que la tabla, se parte en el último listón que alcanza.
+    const bordes = [t.ini, t.fin, ...puestas, ...corta.flatMap((q) => [q.de, q.a])].sort((x, y) => x - y);
+    const hay = (u) => altoMuro(m, w, t.h ? t.fijo : u) > z + 0.01; // en un muro de costado, las hiladas de arriba existen solo donde el muro es más alto
+    for (let k = 1; k < bordes.length; k++) {
+      let a = bordes[k - 1], b = bordes[k]; if (corta.some((q) => (a + b) / 2 > q.de && (a + b) / 2 < q.a)) continue;
+      while (!hay(a) && a < b) a += 0.05; while (!hay(b) && b > a) b -= 0.05;
+      while (b - a > 3.66) { const u = t.ini + Math.floor((a + largo - t.ini) / liston + 1e-9) * liston; if (u <= a + 0.3 || !hay(u)) break; l.push([u, z, Math.min(z + v, altoMuro(m, w, t.h ? t.fijo : u))]); a = u; }
+    }
+  }
+  return l;
+}
+/** Tablas de siding de un muro, cortando en uniones y vanos: `{ tablas, piezas, metros }`. Una pieza es un tramo corrido de una hilada. */
+export function despiece(m, w) {
+  const v = vistaDe(m), { t } = caraDe(w), juntas = juntasPiel(m, w), piezas = [];
+  for (let z = arranquePiel(m); ; z += v) {
+    const medio = z + v / 2, tope = (u) => altoMuro(m, w, t.h ? t.fijo : u); if (medio > Math.max(tope(t.ini), tope(t.fin))) break;
+    const cortes = [t.ini, t.fin, ...juntas.filter((j) => Math.abs(j[1] - z) < 1e-6).map((j) => j[0])], huecos = w.vanos.filter((o) => o.tipo !== 'paso' && medio > (o.ante ?? 0) && medio < Math.max(o.dintel, altoVano(o, o.a))).map((o) => [o.de, o.a]);
+    for (const [a, b] of huecos) cortes.push(a, b);
+    cortes.sort((a, b) => a - b);
+    for (let i = 1; i < cortes.length; i++) { let [a, b] = [cortes[i - 1], cortes[i]]; const c = (a + b) / 2; if (b - a < 0.02 || huecos.some(([p, q]) => c > p && c < q)) continue; while (medio > tope(a) && a < b) a += 0.05; while (medio > tope(b) && b > a) b -= 0.05; if (b - a >= 0.05) piezas.push([a, b, z]); } // en los costados, la hilada llega hasta donde el muro tiene ese alto
+  }
+  // Cuántas tablas de 3,66 m: cada pieza sale de la primera tabla empezada donde quepa, y los despuntes de menos de 30 cm se botan.
+  const metros = piezas.reduce((s, [a, b]) => s + b - a, 0), restos = []; let tablas = 0;
+  for (const largo of piezas.map(([a, b]) => b - a).sort((a, b) => b - a)) { const i = restos.findIndex((r) => r >= largo - 1e-9); if (i >= 0) restos[i] -= largo; else { tablas++; restos.push(3.66 - largo); } }
+  return { piezas, metros, tablas, despunte: restos.reduce((s, r) => s + r, 0) };
+}
+/** Lo que se ve de la piel además de las tablas: arranque bajo el piso, forros de vano, esquineros, cortagotera de arriba y el paño de madera de la entrada. Va a fachadas, cortes y 3D. */
+export function piezasPiel(m) {
+  const l = [], pieza = (r, z0, z1, mat, es) => l.push({ r0: r, r1: r, z0, z1, mat, tipo: 'afuera', es });
+  const ext = m.muros.filter((w) => w.ext);
+  if (m.piel) {
+    const z00 = arranquePiel(m), { esquinero: e = 0, corona } = m.piel, g = 0.004;
+    for (const w of ext) {
+      const { t } = caraDe(w), d = t.esp / 2;
+      if (z00 < 0) pieza(enMuro(w, t.ini, t.fin, d - 0.03, d + (w.id === m.entrada?.muro ? 0 : 0.002)), z00, 0, m.revestimiento, 'siding');
+      if (e) for (const u of [t.ini, t.fin]) pieza(enMuro(w, Math.min(u, u + (u === t.ini ? e : -e)), Math.max(u, u + (u === t.ini ? e : -e)), d, d + g), z00, altoMuro(m, w, t.h ? t.fijo : u), 'marco', 'esquinero');
+      if (corona && t.h) pieza(enMuro(w, t.ini, t.fin, d, d + corona.sale), altoMuro(m, w, t.fijo) - corona.baja, altoMuro(m, w, t.fijo), 'marco', 'corona');
+    }
+  }
+  if (m.forro) {
+    const { material = 'lata', grueso = 0.004, sale = 0, cara = 0.04, desde = 0.036 } = m.forro, mat = material === 'madera' ? 'canto' : 'marco', es = material === 'madera' ? 'forro-madera' : 'forro';
+    for (const w of ext) for (const v of w.vanos.filter((o) => o.tipo === 'ventana' && (!m.forro.muros || m.forro.muros.includes(w.id)))) {
+      const d = caraDe(w).t.esp / 2, z0 = v.ante ?? 0, recto = !v.dintelA, z1 = recto ? v.dintel : Math.min(v.dintel, v.dintelA), alfeizar = m.botaguas ? d - 0.05 : d;
+      pieza(enMuro(w, v.de, v.de + grueso, desde, d + sale), z0, z1, mat, es); pieza(enMuro(w, v.a - grueso, v.a, desde, d + sale), z0, z1, mat, es);
+      if (recto) pieza(enMuro(w, v.de, v.a, desde, d + sale), z1 - grueso, z1, mat, es);
+      pieza(enMuro(w, v.de, v.a, desde, alfeizar), z0, z0 + grueso, mat, es);
+      if (sale && recto) { // marco que asoma: cuatro lados por fuera del vano
+        pieza(enMuro(w, v.de - cara, v.de, d, d + sale), z0 - cara, z1 + cara, mat, es); pieza(enMuro(w, v.a, v.a + cara, d, d + sale), z0 - cara, z1 + cara, mat, es);
+        pieza(enMuro(w, v.de, v.a, d, d + sale), z1, z1 + cara, mat, es); pieza(enMuro(w, v.de, v.a, d, d + sale), z0 - cara, z0 - 0.03, mat, es);
+      }
+    }
+  }
+  if (m.entrada) { // la puerta se reconoce por un paño de madera a su lado, del piso al dintel, con una banca
+    const w = m.muros.find((q) => q.id === m.entrada.muro), d = caraDe(w).t.esp / 2, { pano: [a, b, alto], grueso = 0.02, banca } = m.entrada;
+    pieza(enMuro(w, a, b, d, d + grueso), 0, alto, 'divisor', 'entrada');
+    if (banca) { const [p, q, fondo, z, canto] = banca; pieza(enMuro(w, p, q, d + grueso, d + grueso + fondo), z - canto, z, 'canto', 'banca'); for (const u of [p + 0.08, q - 0.12]) pieza(enMuro(w, u, u + 0.04, d + grueso + 0.04, d + grueso + fondo - 0.04), 0, z - canto, 'marco', 'banca'); }
+  }
+  return l;
+}
+/** Las uniones del siding como ranuras para el 3D: cajas de 3 mm apenas salidas del muro. */
+export const ranurasPiel = (m) => m.muros.filter((w) => w.ext).flatMap((w) => { const d = w.esp / 2; return juntasPiel(m, w).map(([l, z0, z1]) => { const r = enMuro(w, l - 0.0015, l + 0.0015, d, d + 0.0012); return { r0: r, r1: r, z0: z0 + 0.002, z1 }; }); });

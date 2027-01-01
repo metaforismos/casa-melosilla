@@ -1,7 +1,7 @@
 // Lista de materiales de la casa: cada cantidad sale del modelo o dice de dónde se estimó.
 // Uso: node docs/materiales/cantidades.mjs [v30]   muestra la lista. La página la arma armar.mjs.
 import { readFileSync } from 'node:fs';
-import { SIDING, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, aceroAutos, altoPilar, altoTecho, BARRA, tirantes } from '../../publico/geometria.js';
+import { SIDING, vistaDe, arranquePiel, despiece, puertasCloset, piezasBano, guardapolvos, altoAutos, altoMuro, altoTerreno, area, areaPasto, costanerasDe, desnivel, esAlta, fmt, fondoCasa, franjasDe, largoCasa, plantasDe, techosCostado, tramo, vidriosDe, vigaApoyo, acero, aceroAutos, altoPilar, altoTecho, BARRA, tirantes } from '../../publico/geometria.js';
 import { APOYO, aceroAfuera, vigaFundacion } from '../../publico/estructura.js';
 import { cimientoCorrido } from '../../publico/madera.js';
 import { piezasMetalcon } from '../../publico/metalcon.js';
@@ -69,6 +69,8 @@ export function esqueletoAutos(m) {
   return { metros, placas, kg: fierro + placas, union: m.estructura.vigasAutos.reduce((s, [a, b, x, y]) => s + Math.hypot(x - a, y - b), 0) };
 }
 
+/** Siding bajo el nivel del piso (V60): el arranque tapa el canto de la losa en todo el contorno. */
+export const faldonPiel = (m, k) => (m.piel ? -arranquePiel(m) * 2 * (k.largoFuera + k.fondoFuera) : 0);
 /** La lista completa: partidas con sus renglones. `precio` es el id en precios/*.json; `de` dice de dónde sale la cantidad. */
 export function lista(m) {
   const k = medidas(m), PLANO = 'plano', CALC = 'calculo', EST = 'estimado', P = [];
@@ -186,9 +188,10 @@ export function lista(m) {
     mo('mo-lana-techo', 'Poner la lana y la barrera de vapor', 'Techo', k.techo, PLANO);
   } else r('zinc-negro', 'Plancha prepintada negra', `${tabla ? 'Techo' : 'Muros y techo. El techo'}${tabla ? ', que' : ''} mide 9,3 m y la plancha 6: pedirla al largo bota menos`, enZinc, 40, PLANO);
   if (tabla) {
-    const tablas = k.muros / (3.66 * SIDING);
-    r('siding-pizarra', 'Siding de fibrocemento pizarra', 'Muros por fuera. Cada pallet cubre unos 87 m²', k.muros, 10, PLANO);
-    r('tornillo-siding', 'Tornillos para fibrocemento', 'Uno por tabla en cada listón', k.muros / (SIDING * 0.4), 10, CALC);
+    // V60: con `piel` las tablas salen del despiece (uniones y cortes dibujados) y se suma el faldón que tapa el canto de la losa.
+    const faldon = faldonPiel(m, k), corte = m.piel ? m.muros.filter((w) => w.ext).map((w) => despiece(m, w)) : null, tablas = corte ? corte.reduce((s, d) => s + d.tablas, 0) : k.muros / (3.66 * SIDING);
+    r('siding-pizarra', 'Siding de fibrocemento pizarra', corte ? `Muros por fuera, con ${Math.round(-arranquePiel(m) * 100)} cm bajo el piso para tapar el canto de la losa. El despiece da ${tablas} tablas de 3,66 m, cortadas a ${fmt(m.piel.largo)} m; cada pallet trae 150` : 'Muros por fuera. Cada pallet cubre unos 87 m²', k.muros + faldon, 10, PLANO);
+    r('tornillo-siding', 'Tornillos para fibrocemento', 'Uno por tabla en cada listón', (k.muros + faldon) / (vistaDe(m) * 0.4), 10, CALC);
     r('sello-siding', 'Sello de uniones', 'Entre tabla y tabla, y contra ventanas y esquinas. Un tubo cada 8 m', (tablas * 0.19 + k.bordeVanos + 4 * k.alto) / 8, 10, CALC);
   }
   r('hojalateria', 'Forros, esquineros y remates negros', m.botaguas ? 'Bordes del techo, esquinas y los costados de las ventanas' : 'Bordes del techo, esquinas y contorno de ventanas', 2 * (k.largoFuera + k.fondoFuera) + 4 * k.alto + k.bordeVanos - (m.botaguas ? 2 * anchoVentanas : 0), 10, CALC);
@@ -260,6 +263,7 @@ export function lista(m) {
   const ocultas = k.puertas.filter((p) => p.oculta), giran = k.puertas.filter((p) => !p.ext && !p.oculta && p.tipo !== 'corredera'), blancas = giran.filter((p) => p.blanca), conChapa = giran.filter((p) => !p.blanca), corren = k.puertas.filter((p) => p.tipo === 'corredera');
   abre('puertas', 'casa', 'Puertas', { pedido: k.puertas.map((p) => `${p.id} · ${p.recinto}: ${fmt(p.a - p.de)} × ${fmt(p.dintel)} m de vano, ${p.tipo === 'corredera' ? 'corredera' : 'gira'}${p.ext ? ', exterior' : ''}${p.oculta ? ', escondida: sin marco, a ras del muro y con su misma tabla' : ''}`) });
   r('puerta-entrada', 'Puerta de entrada', '1,12 × 2,20 m, a la terraza', 1, 0, PLANO);
+  if (m.entrada) r('pino-muro-cara', 'Paño de madera junto a la puerta', `${fmt(m.entrada.pano[1] - m.entrada.pano[0])} × ${fmt(m.entrada.pano[2])} m, bajo techo, igual al muro de la terraza. La banca no está en la lista: falta precio`, (m.entrada.pano[1] - m.entrada.pano[0]) * m.entrada.pano[2], 10, PLANO);
   r('puerta-logia-alt', 'Puerta de seguridad de la logia', 'Vano de 0,90 × 2,20 m: queda atrás, lejos de la entrada', 1, 0, PLANO);
   r('cerradura-ext', 'Cerraduras de seguridad', 'Puertas exteriores', 2, 0, PLANO);
   if (blancas.length) r('puerta-interior', 'Puerta interior blanca y lisa, con marco', blancas.map((p) => p.recinto).join(', '), blancas.length, 0, PLANO);

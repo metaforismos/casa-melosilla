@@ -118,6 +118,15 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 10. **El árbol alto (7) y el de dos troncos (9) se sacan** (Andrés, 29-dic: «7 se saca, 9, se saca»; el arbusto amarillo (6) también, confirmado el mismo día): el 7 cae en la terraza, contra el muro de la casa, y el 9, en la entrada de los autos.
 11. **El corte del cerro se resuelve con terrazas, y pueden esperar** (Andrés, 29-dic). Sin muro de contención: no volver a proponerlo ni a sumar su costo. La idea de Franklin son siete escalones de 30 cm con polines y plantas, sin precio todavía.
 
+## Brief de la V60 (31-dic)
+Andrés pidió un refinamiento de la V59 con ocho especialistas. Informe: `revision/v60/informe.md`.
+1. **Consolidado, no se toca:** un piso; 18 × 9 m; frente total de 30 m; un agua de 12 % hacia el cerro; 4,03 m al frente y 2,95 atrás; siding pizarra horizontal; zinc negro; perfilería oscura; tres dormitorios; suite con vestidor y baño; estudio con piano y guitarra; cocina, comedor y living integrados; logia; pasillo de 1,20 m; dos lucarnas de 60 × 90; terraza y quincho de 5 m; autos de 7 m; paneles solares; piscina de 7 × 3 m; sin escaleras obligatorias; el árbol junto a la suite se queda.
+2. Si un especialista cuestiona algo consolidado, se documenta como alternativa y la decisión sigue (están en el informe, sección 9).
+3. Nada de ventanas falsas, revestimientos de adorno ni elementos sin función. El emplazamiento no se dibuja como explanada perfecta. No se da por viable el relleno del cauce ni la excavación sin un profesional. No se inventan precios.
+4. **No declarar que una versión es superior a la anterior**: eso lo dice una evaluación independiente.
+5. Vistas de comparación fijas (14), con mañana, mediodía, atardecer y noche, maqueta blanca y sin muebles ni plantas: quedaron en la página, para cualquier versión.
+6. Lo que la V60 cambia es propuesta de Claude a partir de los ocho informes. **Falta que Andrés lo revise**; lo recomendado y no hecho está en la sección 8 del informe.
+
 ## La página
 1. Abre en la versión más nueva, y no hay versiones «de prueba»: cada cambio pedido sube el número (Andrés, 27-dic: «ya deberíamos estar trabajando sobre la v54 en el home de prod»; 25-dic: «Deja la última versión en la url home»), en el 3D, en «Llegada», con el botón «Siguiente» para que Carla la recorra. Logo junto al nombre. Sin clave.
 2. Carla no deja notas con su nombre, por ahora.
@@ -194,3 +203,4 @@ Lo que ya está decidido, para no volver a preguntarlo. Todo es del 22 y 23-dic-
 | V57 | El diseño de la V56 con la estructura de Franklin: 28 pilares de acero, 27 zapatas y techo sobre vigas de acero con lana, sin panel (Andrés, 27-dic). |
 | V58 | La V57 con lo que le faltaba para un sismo: ocho cruces sobre el cielo, cuatro más en muros ciegos, tres pilares escondidos con su zapata, y el techo de los autos con vigas y pilares más firmes, zapatas unidas y a 4 cm de la casa (Andrés, 28-dic). En la vista «Estructura» se puede ver la misma casa en madera, solo para comparar: no reemplaza a la de acero (Andrés, 28-dic). |
 | V59 | El diseño de la V58 con la estructura definitiva: fierro en living, comedor, cocina y techo de los autos; muros y techo de Metalcon con placa OSB en dormitorios, baños, estudio y logia; cimientos corridos ahí en vez de zapatas (Franklin y Andrés, 28-dic). |
+| V60 | La V59 con la fachada afinada (brief de Andrés, 31-dic, revisado por ocho especialistas): siding en nueve hiladas justas de 0,80 a 2,20 m, vidrios altos del frente sobre hilada (2,667–3,289 m), forro negro en cada vano, esquineros y cortagotera, paño de madera y banca en la entrada, todo a 2,20 m bajo el techo de afuera, piscina a 4,70 m de la casa, zanja del cerro sobre la cresta. Planta, estructura y techo no cambian. **Propuesta por revisar: Andrés no ha aprobado cada cambio.** |

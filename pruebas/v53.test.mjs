@@ -261,7 +261,7 @@ test('Ventanas contra el agua (Andrés, 27-dic): cinta en el vano, botaguas incl
 test('Muros en siding pizarra (Andrés, 27-dic): tabla horizontal en las fachadas, techo en zinc', () => {
   for (const m of altas) {
     assert.equal(m.revestimiento, 'pizarra'); const f = fachada(m, m.fachadas[0]).svg, zinc = { ...m, revestimiento: 'zinc' }, antes = fachada(zinc, m.fachadas[0]).svg;
-    assert.match(f, /<pattern id="tablas" width="1" height="0\.158"/); assert.match(f, /<path d="M0 0H1"/); assert.match(antes, /<pattern id="tablas" width="0\.18" height="1"/);
+    assert.match(f, m.piel ? /<pattern id="tablas" width="1" height="0\.1555\d*" y="-0\.8"/ : /<pattern id="tablas" width="1" height="0\.158"/); // V60: nueve hiladas de 0,80 a 2,20 m assert.match(f, /<path d="M0 0H1"/); assert.match(antes, /<pattern id="tablas" width="0\.18" height="1"/);
     assert.equal(loQueEs(m, { mat: 'pizarra', p: [5, 9, 1] }), 'siding-pizarra'); assert.equal(loQueEs(m, { mat: 'cubierta', p: [5, 5, 3], techo: true }), m.estructura ? 'zinc-techo' : 'zinc-negro');
     assert.equal(loQueLleva(m, 'siding-pizarra', { p: [5, 9, 1] }).claves[0], 'siding-pizarra'); assert.equal(loQueLleva(zinc, 'zinc-negro', { p: [5, 9, 1] }).claves[0], 'zinc-negro');
   }

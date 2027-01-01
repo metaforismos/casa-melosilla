@@ -1,6 +1,6 @@
-# Ficha de la casa, V59
+# Ficha de la casa, V60
 
-Sale del modelo `modelo/v59.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
+Sale del modelo `modelo/v60.json` con `node herramientas/ficha.mjs`: no editarla a mano. Metros y m².
 
 ## Medidas generales
 
@@ -25,19 +25,19 @@ Sale del modelo `modelo/v59.json` con `node herramientas/ficha.mjs`: no editarla
 | Baño suite | 2,17 × 3,00 | 6,50 | 0,84 | 13 % | 0,84 |
 | Vestidor | 1,64 × 3,12 | 5,12 | 0,98 | 19 % | 0,98 |
 | Paso de la suite | en L | 4,87 | 0,95 | 19 % | 0,00 |
-| Dormitorio principal | 3,94 × 4,36 | 17,18 | 8,17 | 48 % | 2,94 |
+| Dormitorio principal | 3,94 × 4,36 | 17,18 | 7,82 | 46 % | 2,94 |
 | Dormitorio Alicia | 3,78 × 4,36 | 16,48 | 4,06 | 25 % | 0,98 |
 | Dormitorio 3 | 2,68 × 4,36 | 11,68 | 2,52 | 22 % | 0,98 |
 | Baño 2 | 2,07 × 3,00 | 6,20 | 1,62 | 26 % | 0,54 |
 | Estudio | 2,78 × 3,00 | 8,34 | 2,66 | 32 % | 0,84 |
-| Hall, cocina, comedor y living | en L | 56,02 | 16,01 | 29 % | 2,16 |
+| Hall, cocina, comedor y living | en L | 56,02 | 15,37 | 27 % | 2,16 |
 | Logia | 2,28 × 3,00 | 6,84 | 1,10 | 16 % | 0,55 |
 | Baño de visitas | 0,98 × 1,48 | 1,45 | – | – | – |
 | WC de visitas | 0,98 × 1,40 | 1,37 | 0,54 | 39 % | 0,54 |
 
 ## Ventanas
 
-21 ventanas, 39,44 m² de vidrio. Se abren 14 hojas, 11,35 m². Numeradas por lado, del cerro en adelante.
+21 ventanas, 38,46 m² de vidrio. Se abren 14 hojas, 11,35 m². Numeradas por lado, del cerro en adelante.
 
 | N° | Dónde | Lado | Ancho × alto | Desde el piso | Cómo es | m² |
 |---|---|---|---|---|---|---|
@@ -50,15 +50,15 @@ Sale del modelo `modelo/v59.json` con `node herramientas/ficha.mjs`: no editarla
 | V7 | Cocina | Cerro | 1,60 × 0,80 | 1,40 | Fija, con hoja proyectante de 0,60 × 0,80 | 1,28 |
 | V8 | Cocina, al quincho | Terraza | 1,70 × 0,80 | 1,40 | Fija | 1,36 |
 | V9 | Comedor, a la terraza | Terraza | 2,20 × 1,40 | 0,80 | Fija | 3,08 |
-| V10 | Comedor, vidrio alto del costado | Terraza | 2,20 × 0,46 a 0,72 | 2,60 | Fija | 1,30 |
+| V10 | Comedor, vidrio alto del costado | Terraza | 2,20 × 0,39 a 0,66 | 2,67 | Fija | 1,16 |
 | V11 | Dormitorio principal | Frente | 2,90 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,70 × 1,40 | 4,06 |
-| V12 | Dormitorio principal, vidrio alto | Frente | 2,90 × 0,74 | 2,60 | Fija | 2,15 |
+| V12 | Dormitorio principal, vidrio alto | Frente | 2,90 × 0,62 | 2,67 | Fija | 1,80 |
 | V13 | Dormitorio Alicia | Frente | 2,90 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,70 × 1,40 | 4,06 |
 | V14 | Dormitorio 3 | Frente | 1,80 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,70 × 1,40 | 2,52 |
 | V15 | Living | Frente | 2,10 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,60 × 1,40 | 2,94 |
 | V16 | Comedor | Frente | 2,10 × 1,40 | 0,80 | Fija, con hoja proyectante de 0,60 × 1,40 | 2,94 |
-| V17 | Living, vidrio alto | Frente | 2,10 × 0,74 | 2,60 | Fija | 1,55 |
-| V18 | Comedor, vidrio alto | Frente | 2,10 × 0,74 | 2,60 | Fija | 1,55 |
+| V17 | Living, vidrio alto | Frente | 2,10 × 0,62 | 2,67 | Fija | 1,31 |
+| V18 | Comedor, vidrio alto | Frente | 2,10 × 0,62 | 2,67 | Fija | 1,31 |
 | V19 | Paso de la suite | Costado de la suite | 0,86 × 1,10 | 1,10 | Fija | 0,95 |
 | V20 | Dormitorio principal | Costado de la suite | 0,70 × 1,40 | 0,80 | Proyectante | 0,98 |
 | V21 | Dormitorio principal | Costado de la suite | 0,70 × 1,40 | 0,80 | Proyectante | 0,98 |
@@ -86,10 +86,10 @@ Medidas del dibujo, sin pérdidas ni traslapes. Sirven para pedir cotizaciones, 
 | Qué | Cantidad |
 |---|---|
 | Losa | 167,44 m² |
-| Muros exteriores | 54,00 m de largo · 175,50 m² con vanos · 131,61 m² sin ellos |
-| Tabiques | 59,22 m de largo · 173,29 m² con vanos · 155,56 m² sin ellos |
+| Muros exteriores | 54,00 m de largo · 175,50 m² con vanos · 132,60 m² sin ellos |
+| Tabiques | 59,22 m de largo · 177,78 m² con vanos · 160,04 m² sin ellos |
 | Techo de la casa | 168,64 m², sin aleros |
-| Vidrio | 39,44 m²: 28,09 fijo y 11,35 que se abre |
+| Vidrio | 38,46 m²: 27,11 fijo y 11,35 que se abre |
 | Focos embutidos | 27 |
 
 ## Circuitos eléctricos
@@ -230,3 +230,10 @@ Lo que Andrés no dio o falta comprobar, tal como está en el modelo.
 105. Piscina (Andrés): 7 × 3 m, al centro del living comedor y a ras del pasto. Lugar, medida y 1,50 m de hondo son propuesta. El árbol que tenía al frente se cortó el 28-dic; falta sacar el tocón. Falta su cierre o cubierta, pensando en niños
 106. Frente a la casa: una franja de grava de 1 m, que no prende, con una fila de plantas verdes de hoja carnosa, como agapantos (Andrés). Tapan el sobrecimiento y quedan bajo las ventanas. Medidas y especie son propuesta
 107. Guardapolvos en toda la casa (Andrés, 26-dic) menos los tres baños, donde la cerámica baja hasta el piso: 112 m. De pino blanco de 8 cm de alto y 13 mm de grueso, propuesta: igual que la pared, para que las puertas escondidas no se noten. En esas puertas sigue pegado a la hoja, por la cara que va a ras del muro. No va detrás de los clósets ni de los muebles de cocina y logia
+108. Siding (V60): 15,6 cm a la vista, para que nueve hiladas llenen justo de 0,80 a 2,20 m; con tabla de 19 cm quedan 3,4 cm de traslapo. Falta confirmar en la ficha de Volcan que ese traslapo sirve. Tablas cortadas a 3,60 m para unir sobre un listón, uniones trabadas a tercios y ninguna a menos de 40 cm de un vano. Los antepechos de 1,10 a 1,50 m del cerro y los costados no calzan con hilada: ahí la tabla se rebaja
+109. Vidrios altos del frente (V60): bajan de 2,60–3,34 a 2,667–3,289 m para caer en hilada: 12 cm menos de alto. El calculista confirma el dintel
+110. Forro de vanos (V60): lata negra de 0,4 mm por los cuatro lados, del vidrio al plomo del siding (10 cm de fondo). Es la misma partida de forros que ya estaba en la lista; el detalle lo confirma el hojalatero
+111. Entrada (V60): paño de pino de 1,36 × 2,20 m entre la puerta y la ventana del comedor, con una banca de 1,16 m. Medidas de propuesta
+112. Piscina (V60): 2 m más lejos de la casa, a 4,70 m del muro. Sigue siendo propuesta: falta lugar para bomba y filtro, desagüe y cubierta
+113. Zanja de coronación (V60): sobre la cresta del corte, 57 m. Pozo 1 a más de 5 m de la casa y fuera de la copa del árbol gris. Los dos lugares se fijan con la topografía y un ensayo de infiltración
+114. Pendiente del cerro: 35 % es una estimación sin topografía; lo leído va de 24 a 49 %. El relleno del cauce y la excavación no están validados por ningún profesional

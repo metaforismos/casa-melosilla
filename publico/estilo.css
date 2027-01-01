@@ -152,10 +152,10 @@ svg * { vector-effect: non-scaling-stroke; }
 .obra { fill: #fff; fill-opacity: .72; stroke: var(--tinta); stroke-width: 1px; } .obra.casa { fill-opacity: .82; stroke-width: 2.2px; }
 .copa { fill: #87a56f; fill-opacity: .5; stroke: #5f7d4a; stroke-width: 1px; } .tronco { fill: #6b4f3a; } .copa.choca { fill: none; stroke: var(--marca); stroke-width: 1.4px; stroke-dasharray: 5 4; } .lista-arboles { font-size: min(calc(var(--letra, .3px) * .8), .38px); } .tronco.choca { fill: var(--marca); } .tocon { stroke: var(--suave); stroke-width: 2px; }
 .medida-terreno line { stroke: var(--vidrio-linea); stroke-width: 1.3px; } .medida-terreno text { fill: #0f5a6b; font-weight: 620; }
-.cerro { fill: #e6d9c6; } .cerro-hoy { fill: none; stroke: #8a6a44; stroke-width: 1.4px; stroke-dasharray: 6 4; }
+.cerro { fill: #e6d9c6; } .cerro-hoy { fill: none; stroke: #8a6a44; stroke-width: 1.4px; stroke-dasharray: 6 4; } .cerro-margen { fill: none; stroke: #b79a76; stroke-width: .8px; stroke-dasharray: 2 4; }
 
 /* Agua y gas */
-.mat-marco { fill: #55625f; }
+.mat-marco { fill: #55625f; } .mat-pizarra { fill: url(#tablas); stroke: none; } .mat-divisor { fill: url(#tablas-divisor); } .junta-piel { stroke: #17181b; stroke-width: .8px; }
 .balon { fill: #e9e4d6; stroke: var(--tinta); stroke-width: 1px; } .cae-techo { fill: #a9d3dc; fill-opacity: .16; stroke: none; } .cae { stroke: #6fb0c0; stroke-width: 1.4px; } .punta { stroke: none !important; } .cae.punta { fill: #6fb0c0; }
 .agua-canal { fill: #177589; stroke: #177589; stroke-width: 1.6px; } .agua-tubo { fill: none; stroke: #177589; stroke-width: 2px; } .agua-tubo.punta { fill: #177589; } .bajada { fill: #fff; stroke: #177589; stroke-width: 2px; } .pozo { fill: #a9d3dc; stroke: #177589; stroke-width: 1.4px; stroke-dasharray: 4 3; }
 .agua-dren { fill: none; stroke: #a9d3dc; stroke-width: 8px; } .agua-tapado { stroke: #cfcdc4; stroke-width: 8px; } .agua-corona { fill: none; stroke: #8a6a44; stroke-width: 1.8px; stroke-dasharray: 7 4; } .agua-corona.punta { fill: #8a6a44; }
@@ -212,7 +212,7 @@ svg * { vector-effect: non-scaling-stroke; }
   #recorrido { gap: 6px; min-height: 0; padding: 4px 8px; } #recorrido :is(#lugar, #antes, #despues):hover { background: none; } #recorrido p, #recorrido #centrar, #mapa, #circuitos, #barra :is(.sep, #menos, #mas), #luz .supone { display: none; }
   #recorrido :is(#antes, #despues) { flex: none; width: 56px; min-height: 48px; padding: 0; background: none; color: var(--texto); font-size: 28px; line-height: 1; font-weight: 400; }
   #recorrido #antes { order: -1; margin: 0; } #recorrido #lugar { flex: 1; min-width: 0; min-height: 48px; margin: 0; padding: 0 16px; font-size: 17px; font-weight: 620; }
-  #utiles { right: auto; left: 10px; top: calc(10px + env(safe-area-inset-top)); } #utiles { gap: 6px; } #utiles button { min-height: 44px; padding: 0 9px; font-size: 15px; }
+  #utiles { right: auto; left: 10px; top: calc(10px + env(safe-area-inset-top)); } #utiles { gap: 6px; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; } #utiles button { min-height: 44px; padding: 0 9px; font-size: 15px; flex: none; white-space: nowrap; }
   #lienzo { height: calc(100% - 66px); } #lienzo:not(.media) .menor { display: none; }
   #barra { left: 10px; bottom: 10px; } #barra button { min-height: 46px; } #aviso { left: 10px; bottom: 66px; } #dibujo:has(#tresd:not([hidden])) #aviso { bottom: 14px; } #punto { left: 10px; bottom: 66px; max-width: calc(100% - 20px); } #gesto { bottom: 14px; }
   #guia { flex-basis: 20dvh; padding: 6px 12px; }

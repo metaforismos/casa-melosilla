@@ -181,10 +181,11 @@ function opciones() {
     const parada = (c) => boton(c.nombre, c.id === escena.mirada, () => { cerrarHoja(); pararEn(c.id); }), util = [boton('Sin techo', !escena.techo, () => { escena.ponerTecho(!escena.techo); opciones(); })];
     if (m.interior) util.unshift(boton(chico.matches ? 'Luz' : 'Luz del día', luz.puesta, () => ponerLuz(!luz.puesta)));
     if (hayMateriales()) util.unshift(boton(chico.matches ? 'Materiales' : 'Tocar materiales', escena.tocando, () => tocarMateriales(!escena.tocando)));
+    util.push(boton(NOMBRE_MODO[escena.modo], escena.modo !== 'todo', () => { escena.ponerModo(MODOS[(MODOS.indexOf(escena.modo) + 1) % MODOS.length]); opciones(); })); // V60: con todo → solo la casa → maqueta blanca
     if (m.estructura && hayMateriales()) util.push(boton('Estructura', escena.estructura, () => verEstructura(!escena.estructura)));
     if (escena.estructura) util.splice(0, util.length - 1, ...armazones()); // ahí no hay techo que sacar ni luz que cambiar, y tocar ya muestra el costo
     const adentro = ({ de: [x, y, z] }) => z < 3 && m.cuerpos.some(({ rect: [a, b, c, d] }) => x > a && x < c && y > b && y < d), l = escena.miradas;
-    o.replaceChildren(crear('h2', '', 'Adentro'), ...l.filter(adentro).map(parada), crear('h2', '', 'Afuera'), ...l.filter((c) => !adentro(c)).map(parada)); $('utiles').replaceChildren(...util);
+    o.replaceChildren(crear('h2', '', 'Adentro'), ...l.filter((c) => !c.critica && adentro(c)).map(parada), crear('h2', '', 'Afuera'), ...l.filter((c) => !c.critica && !adentro(c)).map(parada), crear('h2', '', 'Para comparar versiones'), ...l.filter((c) => c.critica).map(parada)); $('utiles').replaceChildren(...util);
     $('luz').hidden = !m.interior || !luz.puesta; $('mapa').toggleAttribute('hidden', escena.estructura); ayuda();
     recorrido();
   } else if (est.vista === 'electrico') {
@@ -210,7 +211,7 @@ const CAPAS = [['todo', 'Todo'], ['enchufes', 'Enchufes'], ['luces', 'Luces e in
 /* En el teléfono una sola barra dice qué se ve: «‹ Comedor ›». El nombre abre la lista y las flechas pasan al vecino. */
 function selector() {
   if (est.vista === '3d' && escena?.estructura) { $('recorrido').hidden = false; $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('antes').hidden = $('despues').hidden = true; return; }
-  const m = est.m, c = est.corte, l = { '3d': escena?.miradas, fachada: m.fachadas, corte: m.cortes, planta: m.estructura && PLANOS }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'planta' ? x.id === est.plano : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
+  const m = est.m, c = est.corte, l = { '3d': escena && tramo(), fachada: m.fachadas, corte: m.cortes, planta: m.estructura && PLANOS }[est.vista], i = l?.findIndex((x) => (est.vista === '3d' ? x.id === escena.mirada : est.vista === 'planta' ? x.id === est.plano : est.vista === 'fachada' ? x.id === est.fachada : x.eje === c.eje && x.hacia === c.hacia && Math.abs(x.pos - c.pos) < 0.005));
   const va = (x) => { if (est.vista === '3d') pararEn(x.id); else { if (est.vista === 'fachada') est.fachada = x.id; else if (est.vista === 'planta') est.plano = x.id; else est.corte = { ...x }; dibujar(true); } };
   $('recorrido').hidden = !l && est.vista !== 'electrico';
   $('lugar').textContent = est.vista === 'electrico' ? (est.circuito ? `Circuito ${est.circuito}` : CAPAS.find(([id]) => id === est.capa)[1]) : l?.[i]?.nombre ?? 'Otro corte';
@@ -238,6 +239,8 @@ addEventListener('popstate', () => {
   const v = location.hash.slice(1) || '3d'; if (quitarHoja() === 'nota') usar(null); quitarFicha();
   if (v !== est.vista && VISTAS.includes(v)) { if (est.herramienta) usar(null); est.vista = v; dibujar(true); }
 });
+/** Las paradas del recorrido, o las vistas para comparar si se está en una de ellas: «Siguiente» no pasa de un grupo al otro. */
+const tramo = () => { const l = escena.miradas, en = !!l.find((c) => c.id === escena.mirada)?.critica; return l.filter((c) => !!c.critica === en); };
 /* Recorrido en el computador: dónde estás (abre la lista de lugares), una frase y «Siguiente». */
 function recorrido() {
   if (chico.matches) return; // ahí manda `selector`
@@ -246,7 +249,7 @@ function recorrido() {
     $('lugar').textContent = est.armazon === 'madera' ? 'Estructura en madera' : 'Estructura'; $('recorrido').querySelector('p').textContent = `${est.armazon === 'madera' ? 'Una opción para comparar: el plan sigue siendo acero.' : 'Lo que sostiene la casa, sin sus revestimientos.'} En materiales suma ${pesos(valer(escena.piezas))}. Toca una pieza para ver su costo.`;
     $('antes').style.visibility = 'hidden'; $('despues').textContent = 'Volver a la casa'; $('despues').title = ''; $('despues').onclick = () => verEstructura(false); return;
   }
-  const l = escena.miradas, i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
+  const l = tramo(), i = l.findIndex((c) => c.id === escena.mirada), sig = l[i + 1];
   $('lugar').textContent = l[i].nombre; $('recorrido').querySelector('p').textContent = l[i].texto;
   $('antes').style.visibility = i ? '' : 'hidden';
   $('antes').onclick = () => pararEn(l[i - 1].id);
@@ -255,6 +258,8 @@ function recorrido() {
 }
 function pararEn(id) { est.anduvo = false; quitarFicha(); if (chico.matches) $('gesto').hidden = true; escena.ir(id); $('centrar').hidden = true; opciones(); }
 /* Luz del día: el sol de esa hora y esa época, o el de ahora, y cuánta luz llega con las puertas abiertas o cerradas. */
+const MODOS = ['todo', 'casa', 'maqueta'], NOMBRE_MODO = { todo: 'Con todo', casa: 'Solo la casa', maqueta: 'Maqueta' }; // V60: qué se ve en el 3D; el orden es el de `MODOS` en tresd.js
+const MOMENTOS = [['Mañana', 9], ['Mediodía', 13], ['Atardecer', 19], ['Noche', 22]], epocaDeHoy = () => { const m = new Date().getMonth() + 1; return m > 11 || m < 3 ? 1 : m < 6 ? 2 : m < 9 ? 3 : 4; }; // V60: los cuatro momentos para comparar
 const EPOCAS = [['Ahora'], ['Verano', 12, 21], ['Otoño', 3, 21], ['Invierno', 6, 21], ['Primavera', 9, 21]], luz = { puesta: false, epoca: 0, hora: 10, abiertas: false };
 let reloj = 0;
 function ponerLuz(si) {
@@ -267,11 +272,12 @@ async function alumbrar() {
   const fecha = mes ? momento(hoy.a, mes, dia, luz.hora) : ya, h = Math.floor(luz.hora), min = Math.floor((luz.hora - h) * 60 + 0.01), cual = mes ? `${dia} de ${['marzo', 'junio', 'septiembre', 'diciembre'][mes / 3 - 1]}` : 'ahora';
   $('luz-hora').textContent = `${h}:${String(min).padStart(2, '0')}, ${cual}`; $('luz-reloj').value = luz.hora;
   $('luz-epoca').replaceChildren(...EPOCAS.map(([n], i) => boton(n, i === luz.epoca, () => { luz.epoca = i; alumbrar(); })));
+  $('luz-momento').replaceChildren(...MOMENTOS.map(([n, h]) => boton(n, !!luz.epoca && luz.hora === h, () => { luz.hora = h; if (!luz.epoca) luz.epoca = epocaDeHoy(); alumbrar(); })));
   $('luz-puertas').replaceChildren(crear('span', '', 'Puertas'), ...[['Cerradas', false], ['Abiertas', true]].map(([n, v]) => boton(n, v === luz.abiertas, () => { luz.abiertas = v; alumbrar(); })));
   escena?.luzDelDia(luz.puesta ? { fecha, abiertas: luz.abiertas } : null);
 }
 /* Mover el reloj saca de «Ahora» y pasa a la época en que estamos. */
-$('luz-reloj').oninput = (e) => { luz.hora = +e.target.value; if (!luz.epoca) { const m = new Date().getMonth() + 1; luz.epoca = m > 11 || m < 3 ? 1 : m < 6 ? 2 : m < 9 ? 3 : 4; } alumbrar(); };
+$('luz-reloj').oninput = (e) => { luz.hora = +e.target.value; if (!luz.epoca) luz.epoca = epocaDeHoy(); alumbrar(); };
 $('luz').onsubmit = (e) => e.preventDefault();
 $('luz-no').onclick = () => ponerLuz(false);
 /** Una frase con dónde está el sol y cuánta luz llega al lugar donde uno está. */

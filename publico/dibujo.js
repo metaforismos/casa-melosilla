@@ -1,5 +1,5 @@
 // Dibujo en SVG (unidades = metros). Cada función devuelve texto SVG a partir del modelo.
-import { SIDING, fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, acero, aceroAutos, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, puertasCloset, plataforma, altoEstanque, piezasBano } from './geometria.js';
+import { SIDING, vistaDe, piezasPiel, fmt, tramo, altoTecho, altoCieloRaso, vigaOculta, acero, aceroAutos, altoAutos, techosCostado, paneles, altoPatio, esAlta, proyectar, recintosDelCorte, altoTerreno, areaPasto, plantasDe, seQueda, techos, vidriosDe, franjasDe, lugarPellet, largoCasa, fondoCasa, trozosDivisor, tabiqueBano, puertasCloset, plataforma, altoEstanque, piezasBano } from './geometria.js';
 import { cimientoCorrido, llenos, murosMadera, pedazos, piezasMadera, postesMadera } from './madera.js';
 import { murosMetalcon, piezasMetalcon, resisten } from './metalcon.js';
 import { focosDe, mandosDe, piezas, circuitos, NOMBRES } from './electrico.js';
@@ -110,7 +110,9 @@ const banoPlanta = (m) => {
   return rect(a, b, c - g, d - g, 'piso humedo') + [[a, b, c, b + g], [a, d - g, c, d], [c - g, b, c, d], [a, y - g / 2, c - g, y + g / 2]].map((r) => rect(...r, 'poche')).join('') + linea(c + 0.06, de, c + 0.06, hasta, 'proyeccion') + m.muebles.filter((x) => delBano(m, x)).map(mueblePlanta).join('') + bodega + vanoPlanta(w, w.vanos[0]) + (wb ? vanoPlanta(wb, wb.vanos[0]) : '') + closet;
 };
 /** El muro de madera en planta: con entrada al baño, ese tramo va en trazos, porque la madera sigue por arriba. */
-const divisorPlanta = (m) => { if (!m.divisor) return ''; const [t, sobre] = trozosDivisor(m.divisor); return rect(...t.rect, 'divisor-planta') + (sobre ? rect(...sobre.rect, 'proyeccion') : ''); };
+const divisorPlanta = (m) => { if (!m.divisor) return ''; const [t, sobre] = trozosDivisor(m.divisor); return rect(...t.rect, 'divisor-planta') + (sobre ? rect(...sobre.rect, 'proyeccion') : '') + entradaPlanta(m); };
+/** El paño de madera y la banca de la entrada (V60), en planta. */
+const entradaPlanta = (m) => piezasPiel(m).filter((p) => p.es === 'entrada' || (p.es === 'banca' && p.mat === 'canto')).map((p) => rect(...p.r0, p.es === 'entrada' ? 'divisor-planta' : 'mueble mat-canto')).join('');
 
 const pisos = (m) => {
   const huella = `<polygon class="piso" points="${m.huella.map((p) => p.join()).join(' ')}"/>`;
@@ -185,7 +187,7 @@ export function terreno(m) {
       + m.exterior.filter((e) => ['terraza', 'autos'].includes(e.tipo) || e.baja).map(zona).join('') + alPasto(m) + `<polygon class="obra casa" points="${m.huella.map((p) => p.join()).join(' ')}"/>`
       + m.arboles.map(arbolPlanta).join('') + `<g class="medida-terreno">${m.claro.medidas.map(medidaTerreno).join('')}</g>`
       + (m.estanque ? trazo(m.estanque.rebalse, 'agua-tubo') + trazo(m.estanque.planza, 'planza') + estanquePlanta(m) + [[`${m.estanque.nombre}, ${m.estanque.litros.toLocaleString('es-CL')} litros`, 't-m t-fuerte'], [`${altoEstanque(m).toFixed(1).replace('.', ',')} m sobre la casa`, 't-m t-suave halo-no'], ['lugar por definir', 't-m t-suave halo-no']].map(([t, c], i) => texto(m.estanque.en[0] - 2, m.estanque.en[1] - 0.9 + i * 1.15, t, c.replace('t-m ', ''), 'text-anchor="end"')).join('') + texto(23.2, -5.5, 'Planza del estanque', 't-m n-planza halo', 'text-anchor="end"') + texto(33.4, -5.5, 'Rebalse', 't-m n-agua halo', 'text-anchor="start"') : '')
-      + texto(largoCasa(m) / 2, y1 + 2.3, 'El cerro sube hacia acá, cerca de ' + porciento(m.terreno.pendiente), 't-m t-suave halo-no')
+      + texto(largoCasa(m) / 2, y1 + 2.3, 'El cerro sube hacia acá, cerca de ' + porciento(m.terreno.pendiente) + (m.terreno.estimado ? ` (estimado sin topografía: entre ${porciento(m.terreno.estimado.de)} y ${porciento(m.terreno.estimado.a)})` : ''), 't-m t-suave halo-no')
       + (m.claro.rotulos ?? [['Casa', 21.7, 8.6], ['Terraza', 28.05, 9.6], ['Autos', 34, 5.4]]).map(([t, x, y]) => texto(x, y, t, 't-m t-fuerte')).join('')
       + texto(m.estanque ? largoCasa(m) / 2 : largoCasa(m) + 6, m.estanque ? -3.35 : -1.6, 'Lo sombreado se excava para la casa', 't-m t-marca')
       + m.claro.puntos.map((p) => texto(...p.en, p.texto, 't-m t-suave halo-no')).join('')
@@ -429,10 +431,10 @@ function piezaSvg(p, minimo) {
 
 /** Revestimiento de los muros: tablas de madera, zinc negro o siding pizarra (tabla horizontal), según el modelo. */
 const PIELES = { madera: ['var(--tabla)', '#bfa57e', 'var(--tabla-atras)', '#a9926d'], zinc: ['#3a4245', '#5b6569', '#4a5356', '#6b767a'], pizarra: ['#4b4d53', '#2b2c30', '#5a5c62', '#3c3d42'] };
-const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera, [an, al, raya] = m.revestimiento === 'pizarra' ? [1, SIDING, 'M0 0H1'] : [0.18, 1, 'M0 0V1'], patron = (id, color, junta) => `<pattern id="${id}" width="${an}" height="${al}" patternUnits="userSpaceOnUse"><rect width="${an}" height="${al}" fill="${color}"/><path d="${raya}" stroke="${junta}" stroke-width=".9"/></pattern>`; return `<defs>
+const defs = (m) => { const [a, ja, b, jb] = PIELES[m.revestimiento] ?? PIELES.madera, [an, al, raya] = m.revestimiento === 'pizarra' ? [1, vistaDe(m), 'M0 0H1'] : [0.18, 1, 'M0 0V1'], sube = m.piel ? ` y="${n(-m.piel.desde)}"` : '', patron = (id, color, junta) => `<pattern id="${id}" width="${an}" height="${al}"${sube} patternUnits="userSpaceOnUse"><rect width="${an}" height="${al}" fill="${color}"/><path d="${raya}" stroke="${junta}" stroke-width=".9"/></pattern>`; return `<defs>
 ${patron('tablas', a, ja)}
 ${patron('tablas-atras', b, jb)}
-<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}${m.divisor ? '\n<pattern id="tablas-divisor" width=".14" height="1" patternUnits="userSpaceOnUse"><rect width=".14" height="1" fill="#bb8d60"/><path d="M0 0V1" stroke="#80592f" stroke-width="1"/></pattern>' : ''}</defs>`; };
+${m.divisor?.oscuro ? '<style>.fibro, .mat-fibro { fill: #4b4d53; }</style>' : ''}<pattern id="emballetado" width=".4" height="1" patternUnits="userSpaceOnUse"><rect width=".4" height="1" fill="var(--cubierta)"/><path d="M0 0V1" stroke="#3b4a47" stroke-width="1"/></pattern>${m.pantallas ? '\n<pattern id="tablillas" width=".16" height="1" patternUnits="userSpaceOnUse"><rect width=".16" height="1" fill="#5b6a66"/><path d="M0 0V1" stroke="#26332f" stroke-width="1.6"/></pattern>' : ''}${m.divisor ? '\n<pattern id="tablas-divisor" width=".14" height="1" patternUnits="userSpaceOnUse"><rect width=".14" height="1" fill="#bb8d60"/><path d="M0 0V1" stroke="#80592f" stroke-width="1"/></pattern>' : ''}</defs>`; };
 
 const nivel = (u, z, lado) => `<g class="nivel">${linea(u, -z, u + lado * 0.45, -z)}${texto(u + lado * 0.55, -z, signo(z), lado < 0 ? 't-f' : '', `dy="${z > 0 ? '.35em' : z ? '.95em' : '-.05em'}"`)}</g>`;
 /** Marcas de nivel sin encimarse, en orden de importancia: la que queda a menos de 28 cm de otra ya puesta se omite. */
@@ -512,7 +514,7 @@ export function corte(m, c) {
   const cerro = !atras ? '' : (() => {
     const perfil = (corta, y0, y1) => { const l = []; for (let y = y0; y <= y1 + 1e-9; y += 0.2) l.push([U(y), altoTerreno(m, y, corta ? c.pos : undefined) - suelo]); return l; };
     const queda = perfil(true, -7, 0), hoy = perfil(false, -7, m.terreno.inicio), linea2 = (l, k) => `<polyline class="${k}" points="${l.map(([u, z]) => `${n(u)},${n(-z)}`).join(' ')}"/>`;
-    return poli([...queda, [U(0), -suelo - (alza ? alza + 0.35 : 0.5)], [U(-7), -suelo - (alza ? alza + 0.35 : 0.5)]], 'cerro') + linea2(hoy, 'cerro-hoy') + texto(U(-4.1), suelo + 0.95 + alza, 'Cerro', 't-m t-suave') + texto(U(-4.1), suelo + 1.5 + alza, 'en trazos, como es hoy', 't-m t-suave');
+    return poli([...queda, [U(0), -suelo - (alza ? alza + 0.35 : 0.5)], [U(-7), -suelo - (alza ? alza + 0.35 : 0.5)]], 'cerro') + linea2(hoy, 'cerro-hoy') + texto(U(-4.1), suelo + 0.95 + alza, 'Cerro', 't-m t-suave') + texto(U(-4.1), suelo + 1.5 + alza, 'en trazos, como es hoy', 't-m t-suave') + (m.terreno.estimado ? [m.terreno.estimado.de, m.terreno.estimado.a].map((p) => { const otro = { ...m, terreno: { ...m.terreno, pendiente: p } }, l = []; for (let y = -7; y <= -0.6 + 1e-9; y += 0.2) l.push([U(y), altoTerreno(otro, y) - suelo]); return linea2(l, 'cerro-margen'); }).join('') + texto(U(-4.1), suelo + 2.05 + alza, `estimado: ${porciento(m.terreno.pendiente)}, entre ${porciento(m.terreno.estimado.de)} y ${porciento(m.terreno.estimado.a)}; sin topografía`, 't-m t-suave') : '');
   })();
   const tierra = alza ? sueloEnAlto(m, c, U, [atras && U(1) > 0 ? -0.02 : a - 1.8, atras && U(1) < 0 ? 0.02 : b + 1.8], true) : null;
   return {

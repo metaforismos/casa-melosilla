@@ -1,8 +1,11 @@
 # Retomar
 
-Punto de partida para seguir otro día. Al 28-dic-2026.
+Punto de partida para seguir otro día. Al 31-dic-2026.
 
 ## Dónde quedó
+- **V60 hecha el 31-dic, sin publicar**: está en la rama `claude/v60-refinamiento`, con pull request en borrador. Publicar es hacer merge a `main`; desde ahí la portada abre en la V60 y la V59 se elige en la lista. Es la V59 con la fachada afinada: siding modulado con los vanos, vidrios altos 12 cm más bajos, forro negro en cada vano, esquineros, entrada con paño de madera y banca, piscina a 4,70 m, zanja del cerro sobre la cresta. Sube $139.545 (0,07 %). Informe completo, con lo que dijo cada especialista, lo descartado y lo pendiente: `docs/revision/v60/informe.md`. **Andrés no ha revisado los cambios uno por uno**, y la comparación con la V59 la hace un evaluador aparte: no decir que es mejor.
+- **Para comparar versiones**: en el 3D, la lista de lugares trae 14 vistas fijas («Para comparar versiones»); el botón «Con todo» pasa a «Solo la casa» y «Maqueta»; en «Luz del día» hay Mañana, Mediodía, Atardecer y Noche. `node herramientas/critica.mjs v59,v60 <carpeta>` las saca todas.
+- **La estructura se volvió a comprobar con la V60** (`verifica60.txt`, «TODO CUMPLE»): el muro entre el pasillo y los dormitorios queda a 98 % en su punta. Sin firma.
 - **Franklin mandó el contrato y el detalle técnico de la V59 el 29-dic** (sin firmar). Precio, dimensión y qué corregir: `mando/docs/finanzas/franklin-contrato.md` (privado). Diferencias con el plano: dice terciado y van tablas de pino de 5" (ya lo aceptó), 60 × 60 en vez de tablón, y el corte del cerro con siete terrazas de polines, sin precio.
 - **El corte del cerro va con terrazas, que pueden esperar** (Andrés, 29-dic; `decisiones.md`, «El terreno» 11). Cierra lo que más abajo aparece como pendiente sobre sostener el corte.
 - **El lavavajillas está dibujado en la cocina** de la V59 (Andrés, 29-dic), bajo el mesón y junto al lavaplatos. No está en el total, igual que los demás equipos sueltos.
@@ -55,6 +58,7 @@ Punto de partida para seguir otro día. Al 28-dic-2026.
 6. Todo esto es lectura de fotos (±1 m cerca de la casa), no topografía.
 
 ## Qué decide Andrés
+0. **La V60**: si se publica, y qué de lo «recomendado y no hecho» entra (sección 8 de `revision/v60/informe.md`: luz de la entrada con sensor, focos cálidos, polietileno en los muros, mosquiteros, faldón del quincho, pasto sembrado, entre otros). La fila de botones del 3D sumó uno («Con todo»): si sobra, decir cuál sale.
 1. **Luz del pasillo y ventanas altas en los dormitorios 2 y 3** (idea suya del 24-dic, con ventana interior al pasillo). Los tres arquitectos de `revision/luz-del-pasillo.md` descartan la ventana interior. Recomendado por ellos: una lucarna fija al fondo del pasillo y las ventanas altas solo si el calculista las acepta. El 25-dic se dibujó el techo en dos alturas (Andrés y Franklin), los tres arquitectos prefirieron lucarnas y **Andrés pidió dibujar una lucarna en su lugar** y después otra: dos de 0,60 × 0,90 m, fijas, en la V53. En el tramo más oscuro del pasillo dan el doble de luz que una sola (`revision/luz-del-pasillo.md`, última parte). Falta: contárselo a Franklin, que había mandado la referencia del corte de techo; cotizarlas a medida, con un hojalatero que garantice el agua (la que se vende lista es más chica y con domo acrílico); y las ventanas altas de los dormitorios, que siguen sin decidir.
 2. **¿Los $60 M pagan solo la construcción?** Recomendado: sí; agua, fosa, luz y permisos aparte.
 3. **Por dónde se parte.** Hay que volver a pensarlo para el rectángulo: ahora la única entrada principal está en el living.

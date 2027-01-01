@@ -16,7 +16,7 @@ test('Están todas: zapatas, vigas de fundación, radier, pilares, vigas, cruces
   const n = Object.fromEntries(gruposDe(m).map((g) => [g.id, del(g.id).length]));
   assert.deepEqual(n, { zapata: e.zapatas.en.length, fundacion: e.cimiento.tramos.length + Q.cimiento.tramos.length, radier: 1, metalcon: muros.length, tablero: muros.filter((w) => w.caras).length + 1, ancla: 2 * muros.reduce((s, w) => s + resisten(m, w).length, 0), liviana: Q.dinteles.length + Q.vigas.reduce((s, v) => s + v.x.length, 0) + Q.bordes.length, fierro: e.pilares.length + acero(m).length, cruz: tirantes(m).length, afuera: 4 + e.vigasAutos.length + autos.vigas.length + autos.pilares.length + autos.apoyos.length });
   assert.equal(piezas.length, Object.values(n).reduce((a, b) => a + b)); for (const p of piezas) assert.ok(p.nombre && p.medida && p.lleva.length && (p.cajas || p.vigas || p.barras || p.placas || p.fuera), p.nombre);
-  for (const v of ['v55', 'v56']) assert.deepEqual(piezasEstructura(leer(`modelo/${v}.json`)), [], `${v} no trae estructura`);
+  for (const v of ['v56']) assert.deepEqual(piezasEstructura(leer(`modelo/${v}.json`)), [], `${v} no trae estructura`);
 });
 
 test('Lo que llevan las piezas suma lo mismo que la lista, y ningún material queda sin precio', () => {

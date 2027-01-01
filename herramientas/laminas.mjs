@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
+import { CHROME } from './navegador.mjs';
 import { fachada, corte, planta, terreno, electrico, agua, estructura } from '../publico/dibujo.js';
 
 const [version, carpeta] = process.argv.slice(2), sal = resolve(carpeta);
@@ -17,7 +18,7 @@ await Promise.all(Object.entries(hojas).map(async ([nombre, [html, alto]]) => {
   const base = `${sal}/${version}-${nombre}`, antes = Date.now();
   writeFileSync(`${base}.html`, html);
   rmSync(`${base}.png`, { force: true }); // si queda la imagen anterior, se da por lista antes de dibujar la nueva
-  const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${sal}/.chrome-${nombre}`, `--window-size=1700,${alto}`, `--screenshot=${base}.png`, `file://${base}.html`], { stdio: 'ignore' });
+  const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', ...(process.env.CHROME ? ['--no-sandbox'] : []), `--user-data-dir=${sal}/.chrome-${nombre}`, `--window-size=1700,${alto}`, `--screenshot=${base}.png`, `file://${base}.html`], { stdio: 'ignore' });
   while (Date.now() - antes < 30000 && !existsSync(`${base}.png`)) await new Promise((r) => setTimeout(r, 500)); // Chrome no siempre se cierra solo
   await new Promise((r) => setTimeout(r, 1000));
   chrome.kill();

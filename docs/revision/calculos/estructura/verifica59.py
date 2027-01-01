@@ -6,8 +6,9 @@ import os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.join(AQUI, 'lateral')]
 import comun
 from comun import *
-X = expediente(os.path.join(AQUI, 'expediente-v59.json')); comun.expediente = lambda: X
-MOD = json.load(open(os.path.join(AQUI, '../../../../modelo/v59.json'))); Q = MOD['estructura']['metalcon']; e0 = base(); e0['secciones']['Ø19'] = barra(.019); mal = []
+V = sys.argv[1] if len(sys.argv) > 1 else 'v59'  # V60: misma estructura, otros vanos y pesos: python3 verifica59.py v60 > verifica60.txt
+X = expediente(os.path.join(AQUI, f'expediente-{V}.json')); comun.expediente = lambda: X
+MOD = json.load(open(os.path.join(AQUI, f'../../../../modelo/{V}.json'))); Q = MOD['estructura']['metalcon']; e0 = base(); e0['secciones']['Ø19'] = barra(.019); mal = []
 C = C_E * 1.5; XV, XC = Q['vivo']; vivo = lambda x, y: x >= XV and (y >= 3.16 or x >= XC)
 def dice(ok, t):
     print(('  ' if ok else '  NO CUMPLE  ') + t)

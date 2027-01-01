@@ -3,12 +3,16 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
+// En el Mac, el Chrome de siempre con su tarjeta; en otra máquina, CHROME=<ruta> y se dibuja por software.
+export const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const GPU = process.env.CHROME ? ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=metal', '--enable-gpu'];
+
 export const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Abre la página y entrega `cdp(método, parámetros)`, `js(código)`, `errores` y `cerrar()`. */
 export async function abrir({ url = 'http://localhost:4400/', ancho = 1280, alto = 760, dpr, movil = false } = {}) {
   const perfil = mkdtempSync(`${tmpdir()}/melosilla-`), puerto = 9300 + Math.floor(Math.random() * 600);
-  const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${puerto}`, `--user-data-dir=${perfil}`, '--no-first-run', '--use-angle=metal', '--enable-gpu', 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${puerto}`, `--user-data-dir=${perfil}`, '--no-first-run', ...GPU, 'about:blank'], { stdio: 'ignore' });
   const cerrar = async () => { chrome.kill(); await dormir(400); rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
   for (const s of ['SIGALRM', 'SIGTERM', 'SIGINT']) process.once(s, () => { chrome.kill(); process.exit(1); }); // si cortan el script, Chrome no queda abierto
   try {
