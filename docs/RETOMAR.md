@@ -3,7 +3,7 @@
 Punto de partida para seguir otro día. Al 1-ene-2027.
 
 ## Dónde quedó
-- **Una sola V60, publicada el 1-ene** (Andrés: «Consolida todo en una sola versión»; después, «Si» a publicarla): la portada abre en ella y la V59 se elige en la lista. Las ramas `claude/v60-refinamiento`, `claude/v61-terraza` y `claude/v62-quincho` quedan obsoletas: no hacerles merge. Trae, sobre la V59:
+- **Una sola V60, publicada el 1-ene** (Andrés: «Consolida todo en una sola versión»; después, «Si» a publicarla): la portada abre en ella y la V59 se elige en la lista. Las ramas `claude/v60-refinamiento`, `claude/v61-terraza` y `claude/v62-quincho` se borraron el 1-ene (Andrés): todo lo suyo está en `main`. Trae, sobre la V59:
   1. **Fachada afinada** (brief del 31-dic): siding modulado con los vanos, vidrios altos 12 cm más bajos, forro negro en cada vano, esquineros, piscina a 4,70 m, zanja del cerro sobre la cresta. Informe: `docs/revision/v60/informe.md`. Andrés no ha revisado los cambios uno por uno, y la comparación con la V59 la hace un evaluador aparte: no decir que es mejor.
   2. **Estar a cielo abierto** en el frente de la terraza: sofá, dos sillones y mesa de centro que miran a la piscina (a unos 11 m: sirve para mirar, no para alcanzar a un niño). Queda sin techo; techarlo es alargar el techo unos 3 m y lo decide Andrés.
   3. **Comedor del quincho para seis** en vez de diez, con el paso de los autos a la puerta entre la mesa y el estar.
