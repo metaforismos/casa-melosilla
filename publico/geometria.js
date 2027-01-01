@@ -418,10 +418,10 @@ export function cajas(q) {
     }
     case 'escritorio': return [caja(a, b, 0.71, c, d, 0.75, 'madera'), caja(a, b, 0, a + 0.04, d, 0.71, 'madera'), caja(c - 0.04, b, 0, c, d, 0.71, 'madera'), ...(q.cajoneras ?? []).map(([u, v]) => (c - a > d - b ? caja(u, b, 0, v, d - 0.03, 0.71, 'madera') : caja(a, u, 0, c - 0.03, v, 0.71, 'madera')))]; // `cajoneras`: de dónde a dónde, a lo largo
     case 'banca': return [caja(a, b, 0, c, d, 0.45, 'madera'), borde(q.espalda, 0.03, 1.6, 1.75, 'madera')]; // con percheros arriba
-    case 'mesa': {
-      const p = 0.07, g = 0.08;
+    case 'mesa': { // `alto` (V60): una mesa de centro, más baja
+      const p = 0.07, g = 0.08, z = q.alto ?? 0.75, bajo = q.alto ? q.alto - 0.04 : 0.71;
       const patas = [[a + g, b + g], [c - g - p, b + g], [a + g, d - g - p], [c - g - p, d - g - p]];
-      return [caja(a, b, 0.71, c, d, 0.75, 'madera'), ...patas.map(([x, y]) => caja(x, y, 0, x + p, y + p, 0.71, 'madera'))];
+      return [caja(a, b, bajo, c, d, z, 'madera'), ...patas.map(([x, y]) => caja(x, y, 0, x + p, y + p, bajo, 'madera'))];
     }
     case 'silla': {
       const p = 0.035;

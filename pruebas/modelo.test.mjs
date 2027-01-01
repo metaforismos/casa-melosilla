@@ -131,8 +131,8 @@ test('Se entra derecho desde los autos y bajo techo, y la terraza tiene una vent
   const logia = hoy.muros.find((w) => w.id === 'norte').vanos.filter((v) => v.recinto === 'Logia').map((v) => v.tipo);
   assert.deepEqual(logia.sort(), ['puerta', 'ventana']);
   // Paso recto y techado desde los autos hasta la puerta, y vidrios altos que no tocan el cielo.
-  const t = hoy.techoAutos, y0 = Math.max(...hoy.muebles.filter((x) => x.fuera).map((x) => x.rect[3]), hoy.divisor.rect[3]);
-  assert.ok(t.pilares[1][1] - y0 >= 1.5 && entrada.a - y0 >= 0.5);
+  const t = hoy.techoAutos, y0 = hoy.divisor.rect[3], y1 = t.pilares[1][1]; // desde la V60 hay muebles a los dos lados del paso: nada lo pisa
+  assert.ok(y1 - y0 >= 1.5 && entrada.a - y0 >= 0.5); for (const x of hoy.muebles.filter((k) => k.fuera)) assert.ok(x.rect[3] <= y0 + 1e-9 || x.rect[1] >= y1, `${x.tipo} en el paso de los autos a la puerta`);
   const alto = hoy.muros.find((w) => w.id === 'frente').vanos.filter(esAlta).at(-1);
   assert.ok(altoCieloRaso(hoy, 8.9) - alto.dintel >= 0.1 && altoCieloRaso(hoy, alta.de) - alta.dintel >= 0.1);
   for (const [x, y] of hoy.cieloRaso.focos) for (const { id, rect: [a, b, c, d] } of vigasDe(hoy)) if (id !== 'techo') assert.ok(Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d)) >= 0.07, `foco ${x}, ${y} bajo una viga`);
