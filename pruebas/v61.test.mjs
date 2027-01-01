@@ -35,8 +35,8 @@ test('El estar va en el frente de la terraza, pasado el techo: un sofá, dos sil
 
 test('No estorba el acceso: 1,50 m libres junto a la casa, el paso techado intacto y las gradas a mano', () => {
   for (const q of estar) assert.ok(q.rect[0] - T[0] >= 1.5, `${q.nombre ?? q.tipo}: deja ${(q.rect[0] - T[0]).toFixed(2)} m junto a la casa`);
-  // De la puerta a las gradas, por ese paso, no hay nada más: ni la banca ni la mesa del quincho se meten.
-  const puerta = m.muros.find((w) => w.id === 'autos').vanos.find((v) => v.tipo === 'puerta'), banca = m.entrada.banca, paso = [T[0] + m.entrada.grueso + banca[3], puerta.a, T[0] + 1.5, T[3]];
+  // De la puerta a las gradas, por ese paso, no hay nada más: ni la banca ni la mesa del quincho se meten. Desde la V62 no hay banca (Andrés la sacó con el paño de madera).
+  const puerta = m.muros.find((w) => w.id === 'autos').vanos.find((v) => v.tipo === 'puerta'), E = m.entrada, paso = [T[0] + (E ? E.grueso + E.banca[3] : 0), puerta.a, T[0] + 1.5, T[3]];
   for (const q of m.muebles.filter((x) => x.fuera)) assert.ok(!seTopan(q.rect, paso), `${q.nombre ?? q.tipo} en el paso a las gradas`); assert.ok(paso[2] - paso[0] >= 0.9, 'junto a la banca se pasa igual');
   // El paso techado de los autos a la puerta queda detrás de los respaldos.
   assert.ok(Math.min(...estar.map((q) => q.rect[1])) - techo.pilares[1][3] >= 0.2);
