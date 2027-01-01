@@ -14,7 +14,9 @@ const m = leer('v60'), v59 = leer('v59'), v = vistaDe(m), ext = m.muros.filter((
 const enHilada = (z) => Math.abs((z - m.piel.desde) / v - Math.round((z - m.piel.desde) / v)) * v < 0.0015;
 
 test('La planta, la estructura, el techo y las instalaciones son los de la V59', () => {
-  for (const k of ['huella', 'cuerpos', 'recintos', 'muebles', 'alturas', 'techoAutos', 'lucarnas', 'estructura', 'electrico', 'gas', 'quincho', 'exterior', 'interior', 'cieloRaso', 'claro', 'arboles', 'pasto', 'estanque', 'closetSolar']) assert.deepEqual(m[k], v59[k], k);
+  for (const k of ['huella', 'cuerpos', 'recintos', 'alturas', 'lucarnas', 'estructura', 'electrico', 'gas', 'quincho', 'interior', 'cieloRaso', 'claro', 'arboles', 'pasto', 'estanque', 'closetSolar']) assert.deepEqual(m[k], v59[k], k);
+  // Afuera cambian los muebles de la terraza (estar y mesa para seis: `v60-estar` y `v60-quincho`) y el lugar de dos rótulos; adentro, nada.
+  const adentro = (n) => n.muebles.filter((q) => !q.fuera); assert.deepEqual(adentro(m), adentro(v59)); assert.deepEqual(m.exterior.map(({ rotulo, ...e }) => e), v59.exterior.map(({ rotulo, ...e }) => e)); assert.deepEqual({ ...m.techoAutos, rotulo: 0 }, { ...v59.techoAutos, rotulo: 0 });
   // De los muros cambia solo el alto de dos tabiques y el de los vidrios altos, que se achican.
   const sinAlto = (w) => ({ ...w, alto: undefined, vanos: w.vanos.map((o) => (o.ante > 2.5 ? { ...o, ante: 0, dintel: 0 } : o)) });
   assert.deepEqual(m.muros.map(sinAlto), v59.muros.map(sinAlto));
@@ -49,7 +51,6 @@ test('La lista cobra el siding dibujado: el área del despiece es la de los muro
   assert.ok(Math.abs(area - k.muros - faldonPiel(m, k)) / area < 0.03, `${area.toFixed(1)} m² dibujados contra ${(k.muros + faldonPiel(m, k)).toFixed(1)} en la lista`);
   assert.ok(tablas * 1.1 <= 300, `${tablas} tablas más 10 % caben en dos pallets de 150`);
   const piel = lista(m).find((p) => p.id === 'piel').renglones.find((r) => r.precio === 'siding-pizarra'); assert.ok(piel.para.includes(`${tablas} tablas`));
-  assert.ok(lista(m).flatMap((p) => p.renglones).some((r) => r.precio === 'pino-muro-cara' && /junto a la puerta/.test(r.que)), 'el paño de la entrada está en la lista');
 });
 
 test('Cada ventana de afuera lleva forro del vidrio al plomo del muro, y nada asoma', () => {
@@ -58,22 +59,14 @@ test('Cada ventana de afuera lleva forro del vidrio al plomo del muro, y nada as
   for (const p of P.filter((q) => q.es !== 'banca' && q.es !== 'entrada')) { const [a, b, c, d] = p.r0; assert.ok(a >= -0.1 - 0.03 && b >= -0.1 - 0.03 && c <= 18.1 + 0.03 && d <= 9.1 + 0.03, `${p.es} asoma del muro`); }
   assert.equal(m.forro.sale ?? 0, 0, 'sin marcos salientes'); assert.equal(P.filter((p) => p.es === 'esquinero').length, 8, 'dos alas por esquina'); assert.equal(P.filter((p) => p.es === 'corona').length, 2);
   for (const p of P) { const r = loQueEs(m, { mat: p.mat, de: { piel: p.es } }); assert.ok(r, `${p.es} sin material`); }
-  const claves = new Set(paraLaCasa(m).partidas.flatMap((p) => p.filas).map((f) => f.clave)); for (const es of ['siding', 'forro', 'esquinero', 'corona', 'entrada']) assert.ok(claves.has(loQueEs(m, { de: { piel: es } })), es);
+  const claves = new Set(paraLaCasa(m).partidas.flatMap((p) => p.filas).map((f) => f.clave)); for (const es of ['siding', 'forro', 'esquinero', 'corona']) assert.ok(claves.has(loQueEs(m, { de: { piel: es } })), es);
 });
 
-test('Nada vive solo en el 3D: forros, uniones, esquineros y entrada salen también en fachadas y cortes', () => {
+test('Nada vive solo en el 3D: forros, uniones y esquineros salen también en fachadas y cortes', () => {
   const f = fachada(m, m.fachadas[0]).svg; assert.match(f, /class="junta-piel"/); assert.match(f, /y="-0\.8"/);
   assert.ok((f.match(/class="junta-piel"/g) ?? []).length === juntasPiel(m, muro(m, 'frente')).length);
   const { piezas } = proyectar(m, m.fachadas[0]); assert.ok(piezas.filter((p) => p.mat === 'marco' && p.tipo === 'afuera').length >= 8 * 4, 'forros del frente');
-  const costado = proyectar(m, m.fachadas.find((q) => q.id === 'F4')).piezas; assert.ok(costado.some((p) => p.mat === 'divisor' && p.tipo === 'afuera'), 'el paño de madera se ve desde los autos');
   assert.doesNotMatch(fachada(v59, v59.fachadas[0]).svg, /junta-piel/);
-});
-
-test('La entrada: paño de madera entre la puerta y la ventana, con una banca que no estorba', () => {
-  const E = m.entrada, w = muro(m, E.muro), puerta = w.vanos.find((o) => o.tipo === 'puerta'), ventana = w.vanos.find((o) => o.recinto === 'Comedor, a la terraza'), [a, b, alto] = E.pano, [p, q, fondo, z] = E.banca;
-  assert.equal(a, puerta.a); assert.equal(b, ventana.de); assert.equal(alto, puerta.dintel);
-  assert.ok(p - puerta.a >= 0.1 - 1e-9 && q <= b, 'la banca queda fuera del barrido de la puerta'); assert.ok(z < ventana.ante && fondo <= 0.45);
-  const mesa = m.muebles.find((x) => x.tipo === 'mesa' && x.fuera); assert.ok(mesa.rect[0] - (18.1 + E.grueso + fondo) >= 0.45, 'se pasa entre la banca y la mesa');
 });
 
 test('Bajo el techo de afuera todo termina a 2,20 m, la línea de los dinteles', () => {

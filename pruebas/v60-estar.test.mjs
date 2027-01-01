@@ -1,4 +1,4 @@
-// V61 (Andrés, 1-ene-2027: «unos sofás y sillones de terraza en la parte frontal del espacio del quincho, para que los adultos puedan ver cómodamente a los niños en la piscina… piensa en los espacios de tránsito»): el estar de la terraza. Si se mueve un mueble de afuera, la piscina o las gradas, mandan estas.
+// El estar de la V60 (Andrés, 1-ene-2027: «unos sofás y sillones de terraza en la parte frontal del espacio del quincho, para que los adultos puedan ver cómodamente a los niños en la piscina… piensa en los espacios de tránsito»): el estar de la terraza. Si se mueve un mueble de afuera, la piscina o las gradas, mandan estas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { paradas } from '../publico/tresd.js';
 import { ultima } from '../herramientas/ficha.mjs';
 
 const leer = (v) => JSON.parse(readFileSync(new URL(`../modelo/${v}.json`, import.meta.url)));
-const m = leer(ultima()), v61 = leer('v61'), v60 = leer('v60');
+const m = leer(ultima()), v59 = leer('v59');
 const T = m.exterior.find((e) => e.tipo === 'terraza').rect, techo = m.techoAutos, P = m.piscina.rect, centro = [(P[0] + P[2]) / 2, (P[1] + P[3]) / 2];
 // El estar: los muebles de afuera que van pasado el techo. Los asientos son los `sofa`; cada cuerpo del sofá largo es un puesto.
 const estar = m.muebles.filter((q) => q.fuera && q.rect[1] >= techo.rect[3]), asientos = estar.filter((q) => q.tipo === 'sofa'), mesa = estar.find((q) => q.tipo === 'mesa');
@@ -19,11 +19,9 @@ const esquina = [T[0], T[3]], seVe = ([x, y], [u, v]) => u >= esquina[0] || y + 
 const cuantoVe = (ojo) => { let n = 0, si = 0; for (let u = P[0] + 0.05; u < P[2]; u += 0.1) for (let v = P[1] + 0.05; v < P[3]; v += 0.1) { n++; if (seVe(ojo, [u, v])) si++; } return si / n; };
 const seTopan = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 0.005 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 0.005;
 
-test('La V61 es la V60 más el estar: la casa, el techo, la piscina y las instalaciones no cambian', () => {
-  const igual = ({ id, nombre, fecha, resumen, fuente, supuestos, muebles, rotulos, exterior, techoAutos, miradas, ...n }) => n; assert.deepEqual(igual(v61), igual(v60));
-  assert.deepEqual(v61.muebles.slice(0, v60.muebles.length), v60.muebles, 'los muebles de antes, en su lugar y en el mismo orden'); assert.equal(v61.muebles.length, v60.muebles.length + 4);
-  assert.deepEqual(v61.exterior.map(({ rotulo, ...e }) => e), v60.exterior.map(({ rotulo, ...e }) => e)); assert.deepEqual({ ...v61.techoAutos, rotulo: 0 }, { ...v60.techoAutos, rotulo: 0 }); assert.deepEqual(v61.supuestos.slice(0, v60.supuestos.length), v60.supuestos);
-  assert.deepEqual(v61.miradas.filter((q) => !['terraza', 'estar'].includes(q.id)), v60.miradas.filter((q) => q.id !== 'terraza'));
+test('El estar se suma sin mover lo que había: los muebles de la casa siguen en su lugar y el techo de afuera es el mismo', () => {
+  const fijos = (n) => n.muebles.filter((q) => !q.fuera); assert.deepEqual(fijos(m), fijos(v59)); assert.equal(v59.muebles.filter((q) => q.fuera && q.rect[1] >= techo.rect[3]).length, 0, 'antes no había nada pasado el techo');
+  assert.deepEqual({ ...m.techoAutos, rotulo: 0 }, { ...v59.techoAutos, rotulo: 0 });
 });
 
 test('El estar va en el frente de la terraza, pasado el techo: un sofá, dos sillones y una mesa baja', () => {
@@ -35,7 +33,7 @@ test('El estar va en el frente de la terraza, pasado el techo: un sofá, dos sil
 
 test('No estorba el acceso: 1,50 m libres junto a la casa, el paso techado intacto y las gradas a mano', () => {
   for (const q of estar) assert.ok(q.rect[0] - T[0] >= 1.5, `${q.nombre ?? q.tipo}: deja ${(q.rect[0] - T[0]).toFixed(2)} m junto a la casa`);
-  // De la puerta a las gradas, por ese paso, no hay nada más: ni la banca ni la mesa del quincho se meten. Desde la V62 no hay banca (Andrés la sacó con el paño de madera).
+  // De la puerta a las gradas, por ese paso, no hay nada más: ni la banca ni la mesa del quincho se meten. Desde el 1-ene no hay banca (Andrés la sacó con el paño de madera).
   const puerta = m.muros.find((w) => w.id === 'autos').vanos.find((v) => v.tipo === 'puerta'), E = m.entrada, paso = [T[0] + (E ? E.grueso + E.banca[3] : 0), puerta.a, T[0] + 1.5, T[3]];
   for (const q of m.muebles.filter((x) => x.fuera)) assert.ok(!seTopan(q.rect, paso), `${q.nombre ?? q.tipo} en el paso a las gradas`); assert.ok(paso[2] - paso[0] >= 0.9, 'junto a la banca se pasa igual');
   // El paso techado de los autos a la puerta queda detrás de los respaldos.
